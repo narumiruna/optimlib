@@ -26,6 +26,12 @@ public import Optimlib.Duality.Minimax
 public import Optimlib.Variational.NormalCone
 public import Optimlib.Variational.ConvexNormal
 public import Optimlib.Variational.Coderivative
+public import Optimlib.Variational.Inequality
+public import Optimlib.Complementarity.Problem
+
+public import Optimlib.Optimality.ConstraintQualification
+public import Optimlib.Optimality.FirstOrder
+public import Optimlib.Optimality.Convex
 
 public import Optimlib.Algorithm.ProjectedGradient
 public import Optimlib.Algorithm.GradientDescent

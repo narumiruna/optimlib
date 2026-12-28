@@ -120,6 +120,33 @@ $(u,-v)$ is a graph normal in the Euclidean product norm. For a linear map
 the output is the singleton containing its adjoint applied to $v$. Under a
 linear change of coordinates, normals transform by the inverse adjoint.
 
+## Constrained optimality
+
+In `Optimlib.NLP`, minimize $f(x)$ subject to $g_i(x)\le0$ and $h_j(x)=0$.
+The [KKT conditions](Optimlib/Optimality/ConstraintQualification.lean) require
+feasibility, nonnegative inequality multipliers, complementary slackness and
+stationarity. Equality multipliers have no sign restriction.
+
+- For differentiable objectives and inequalities and continuously differentiable
+  equalities at a local minimizer, the Mangasarian–Fromovitz constraint
+  qualification (MFCQ) makes the tangent and linearized cones equal and
+  [guarantees KKT multipliers](Optimlib/Optimality/FirstOrder.lean).
+  Linear independence of the active gradients (LICQ) also gives uniqueness.
+- For [convex differentiable objectives and inequalities with affine equalities](Optimlib/Optimality/Convex.lean),
+  a KKT certificate gives global optimality. Strict feasibility relative to the
+  equalities gives the converse, even if the equality gradients are dependent.
+  Stationarity alone is not a minimum test for a nonconvex objective.
+
+A [variational inequality](Optimlib/Variational/Inequality.lean) on a nonempty
+closed convex set asks for a feasible $x$ with
+$\langle F(x),z-x\rangle\ge0$ for all feasible $z$. Equivalently,
+$x=P(x-tF(x))$ for any fixed **positive** $t$. On a cone this becomes
+[complementarity](Optimlib/Complementarity/Problem.lean) of $x$ and $F(x)$
+with the positive dual. This covers the nonnegative orthant and products of
+second-order cones. Optimizing an objective over complementary pairs is a
+different problem: the feasible set can be nonconvex and changing the
+objective can change the solution set.
+
 ## First-order methods
 
 The iteration theorems concern exact arithmetic. For a differentiable objective
@@ -366,6 +393,9 @@ lake build Wanted
   nonattainment, sensitivity signs, infeasible certificates and matching pennies.
 - `OptimlibTest/NormalCone.lean` and `Coderivative.lean` check the union of the
   coordinate axes, orthants, projection signs and a nonsymmetric graph transform.
+- `OptimlibTest/FirstOrder.lean`, `ConvexKKT.lean` and `VariationalInequality.lean`
+  check constraint qualifications, multiplier signs, zero steps, product
+  complementarity and optimization over a nonconvex feasible set.
 - `OptimlibTest/ProjectedGradient.lean`, `GradientDescent.lean` and `Subgradient.lean`
   check a one-step SOC projection, the index range, a stationary nonminimum,
   critical-step oscillation and the difference between averages and last iterates.

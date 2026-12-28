@@ -34,7 +34,14 @@ optimlib/
 │   ├── Variational/
 │   │   ├── NormalCone.lean                             # Regular, limiting and Clarke geometry
 │   │   ├── ConvexNormal.lean                           # Indicators and projection optimality
-│   │   └── Coderivative.lean                           # Graph normals and coordinate changes
+│   │   ├── Coderivative.lean                           # Graph normals and coordinate changes
+│   │   └── Inequality.lean                             # VI and fixed points of projected steps
+│   ├── Complementarity/
+│   │   └── Problem.lean                                # Cone complementarity and constrained optimization
+│   ├── Optimality/
+│   │   ├── ConstraintQualification.lean                # Linearization, LICQ, MFCQ and feasible directions
+│   │   ├── FirstOrder.lean                             # KKT existence and uniqueness
+│   │   └── Convex.lean                                 # Convex certificates and Slater necessity
 │   ├── Algorithm/
 │   │   ├── ProjectedGradient.lean                      # Projection steps and convex gap
 │   │   ├── GradientDescent.lean                        # Stationarity and strong-convexity rates
@@ -84,6 +91,9 @@ optimlib/
 │   ├── Minimax.lean                                    # Matching pennies
 │   ├── NormalCone.lean                                 # Crossed axes, convex sets and polar signs
 │   ├── Coderivative.lean                               # Graph transform and inverse adjoint
+│   ├── FirstOrder.lean                                 # Failed and redundant constraint qualifications
+│   ├── ConvexKKT.lean                                  # Convexity and affine restrictions
+│   ├── VariationalInequality.lean                       # Positive steps, product cones and distinct objectives
 │   ├── ProjectedGradient.lean                          # Feasibility, index zero and squared distance
 │   ├── GradientDescent.lean                            # Oscillation and nonoptimal stationary points
 │   ├── Subgradient.lean                                # Averaging and zero bounds
