@@ -10,8 +10,17 @@ optimlib/
 ├── Optimlib/                                           # Reusable results by mathematical concept
 │   ├── Problem/
 │   │   ├── Basic.lean                                  # Feasible minimizers and extended optimal values
+│   │   ├── Existence.lean                              # Attainment from compact sublevels and coercivity
 │   │   └── NearestPoint.lean                           # Squared distance, variational inequality and cone projection
+│   ├── Convex/
+│   │   ├── Minimizers.lean                             # Convex solution sets, uniqueness and local minima
+│   │   ├── Conjugate.lean                              # Proper functions, subdifferentials and conjugates
+│   │   ├── Biconjugate.lean                            # Closed epigraphs and Fenchel–Moreau
+│   │   └── SubdiffSum.lean                             # Subdifferential sum rule
 │   ├── Analysis/
+│   │   ├── Descent.lean                                # First-order bounds and the descent lemma
+│   │   ├── QuadraticModel.lean                         # Line expansions and quadratic forms
+│   │   ├── Convergence.lean                            # Iteration estimates and convergence criteria
 │   │   ├── RightExpansion.lean                         # Parabolic expansion rules and radial coefficients
 │   │   ├── TangentSet.lean                             # Positive steps and inner and outer tangent sets
 │   │   ├── TangentSetDistance.lean                     # Distance and sequence criteria
@@ -44,6 +53,13 @@ optimlib/
 ├── OptimlibTest/
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
 │   ├── NearestPoint.lean                               # Projection tests and counterexamples
+│   ├── ConvexMinimizers.lean                           # Convexity and attainment
+│   ├── Descent.lean                                    # Sharp constants and critical step sizes
+│   ├── QuadraticModel.lean                             # Second derivatives and nonsymmetric matrices
+│   ├── Convergence.lean                                # Bounds, limits and a nonconvergent sequence
+│   ├── Conjugate.lean                                  # Indicators, subgradients and conjugates
+│   ├── Biconjugate.lean                                # Missing closedness and vertical separation
+│   ├── SubdiffSum.lean                                 # Sum rule qualification
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks
