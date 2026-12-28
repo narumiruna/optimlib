@@ -478,6 +478,26 @@ come from the limiting coderivative. All six cases include the ray
 (total dimension one): there is no spatial unit vector, so only the
 axis and vertex formulas can apply.
 
+## SOC complementarity constraints
+
+For $F(x)\in\Omega$ at a local minimum with $C^2$ data, condition (32)
+requires the derivative range plus the largest tangent translation
+subspace to fill the target. [`socMPCC_secondOrder`](Optimlib/Cone/SecondOrder/Optimality.lean)
+proves that the regular, limiting and Clarke multiplier sets are the
+same singleton. In each critical direction, the Lagrangian Hessian
+bounds the support of the actual second-order tangent set from above.
+This is a **necessary** condition, not a sufficient one.
+
+The proof replaces the external steps in [Chen et al., Theorem 5.4](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=19)
+with the following Lean results. Reference numbers in this table are the paper’s.
+
+| Step in the paper | Lean argument |
+| --- | --- |
+| Polarity [18, Corollary 11.25] and (33)–(34) | [`exists_unique_normalMultiplier`](Optimlib/Optimality/NormalMultiplier.lean) proves uniqueness by testing the derivative range and the tangent subspace. |
+| Regularity and normal chain rule [12, Theorem 4] | [`exists_preimage_error_bound`](Optimlib/Variational/PreimageBound.lean) proves a local distance estimate directly. Lifting first-order directions then gives multiplier existence without assuming a normal chain rule. |
+| Tangent chain rule [18, Proposition 13.13] | [`mem_posTangentConeAt_preimage_of_bound` and `mem_secondOrderTangentSet_preimage_of_bound`](Optimlib/Variational/PreimageTangent.lean) lift directions and accelerations. `fderiv_eq_zero_of_lifted_tangent` identifies the critical directions at the minimum. |
+| Auxiliary problem (35) and duality (36), using [2] and [4] | [`secondOrder_preimage`](Optimlib/Optimality/Preimage.lean) removes a translation direction, applies `isLocalMinOn_secondOrder_nonneg` to each lifted acceleration, then takes the supremum. No convexification or duality-gap assumption is needed. |
+
 ## Paper index
 
 The [2019 example](Examples/ChenYeZhangZhou2019.lean) specializes the library results
@@ -492,6 +512,8 @@ to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 | [Chen et al. (2019), Theorems 4.3 and 4.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=12) | `inner_eq_outer` and `secondOrder_cases` specialize the inner/outer equalities and the [six geometric cases](Optimlib/Cone/SecondOrder/ComplementaritySecondOrderTangent.lean), including the three alternatives on each single boundary. |
 | [Chen et al. (2019), Corollary 4.4](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=12) | `product_tangents` specializes the blockwise formulas and inner/outer equalities. |
 | [Chen et al. (2019), Proposition 5.1, Corollary 5.2 and Proposition 5.3](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=18) | `regular_tangent` gives the greatest translation subspace and `add_regular_tangent` gives both set equalities. |
+| [Chen et al. (2019), Theorem 5.4 and Proposition 5.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=19) | `socMPCC_secondOrder` and [support at zero or in the interior](Optimlib/Cone/SecondOrder/SecondSupport.lean), [on one boundary](Optimlib/Cone/SecondOrder/SecondSupportBoundary.lean) and [with both factors nonzero](Optimlib/Cone/SecondOrder/SecondSupportBoth.lean). |
+| [Chen et al. (2019), Example 5.1](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=24) | [`Example51.corrected_eq`](Examples/ChenYeZhangZhou2019.lean): on $(t,0,t,t)$ for $t\ge 0$ the Hessian term is zero, the support is $-t^2$, and the difference is $t^2$. |
 | [Outrata and Sun (2008), Theorems 1–2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=6) | [Regular coderivatives](Optimlib/Cone/SecondOrder/RegularCoderivative.lean) and limiting sets. Lean puts the scalar first, rather than last. The spatial unit-vector formulas require total dimension at least two. |
 | [Outrata and Sun (2008), Theorems 3–4](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=9) | [Nonzero boundary alternatives](Optimlib/Cone/SecondOrder/LimitingCoderivative.lean) and the [exact union at zero](Optimlib/Cone/SecondOrder/VertexCoderivative.lean). The ray is also checked directly against the positive part. |
 | [Nguyen, Alcantara, Hao and Chen (2025), §2.1, Proposition 2.1(c)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) | [`Optimlib.mem_secondOrderCone_iff_inner_nonneg`](Optimlib/Cone/SecondOrder/SelfDuality.lean) proves pointwise self-duality. `Optimlib.innerDual_secondOrderCone` gives the cone equality for complete spaces. |
@@ -499,7 +521,7 @@ to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 | [Chen and Tseng (2005), equations (10)–(11)](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=4) | [`socFischerBurmeister_eq_zero_iff`](Optimlib/Cone/SecondOrder/FischerBurmeister.lean) characterizes complementarity. `socFischerBurmeister_eq_zero_iff_projection` gives the projection test in complete spaces. |
 | [Outrata and Sun (2008), Lemma 2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=5) | [`hasDerivWithinAt_socProjection` and `tendsto_socProjection_slope`](Optimlib/Cone/SecondOrder/ProjectionDerivative.lean) give the right derivative and its difference quotient limit, with the scalar coordinate first. |
 
-The results above do not yet cover the multiplier rule in Theorem 5.4 or smoothing methods.
+Theorem 5.4 and Proposition 5.5 concern a single SOC complementarity pair.
 
 ## Verification
 
@@ -556,6 +578,10 @@ lake build Wanted
 - `OptimlibTest/StochasticSubgradient.lean`, `Robust.lean`, `IntegerProgram.lean`,
   `GlobalSearch.lean`, `Pareto.lean` and `QuadraticControl.lean` check all six
   applications and their assumption boundaries.
+- `OptimlibTest/PreimageBound.lean`, `PreimageTangent.lean`, `Preimage.lean` and
+  `NormalMultiplier.lean` check the range, lifting and multiplier hypotheses.
+  `SecondSupport.lean`, `SecondSupportBoth.lean` and `SecondSupportBoundary.lean`
+  check orthogonality, curvature and mixed terms.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`

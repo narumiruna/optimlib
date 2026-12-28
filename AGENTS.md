@@ -45,6 +45,8 @@ optimlib/
 │   ├── Variational/
 │   │   ├── NormalCone.lean                             # Regular, limiting and Clarke geometry
 │   │   ├── TangentAddition.lean                        # Adding a moving-base direction to a tangent
+│   │   ├── PreimageBound.lean                          # Local error bound from moving-base tangents
+│   │   ├── PreimageTangent.lean                        # Lifting directions and accelerations
 │   │   ├── ConvexNormal.lean                           # Indicators and projection optimality
 │   │   ├── Coderivative.lean                           # Graph normals and coordinate changes
 │   │   ├── Monotone.lean                               # Resolvents and Douglas–Rachford fixed points
@@ -56,6 +58,8 @@ optimlib/
 │   │   ├── FirstOrder.lean                             # KKT existence and uniqueness
 │   │   ├── CriticalCone.lean                           # Critical directions and Lagrangian Hessian
 │   │   ├── SecondOrder.lean                            # Necessary curvature under LICQ
+│   │   ├── NormalMultiplier.lean                       # Three normal multiplier sets
+│   │   ├── Preimage.lean                               # Necessary second-order support bound
 │   │   ├── QuadraticGrowth.lean                        # Growth and strict local optimality
 │   │   └── Convex.lean                                 # Convex certificates and Slater necessity
 │   ├── Algorithm/
@@ -119,6 +123,10 @@ optimlib/
 │           ├── VertexCoderivative.lean                 # Exact union at the vertex
 │           ├── ComplementarityNormal.lean              # Regular and Clarke normal cases
 │           ├── ComplementarityLimitingNormal.lean      # Limiting normal cases
+│           ├── SecondSupport.lean                      # Support at the vertex and interior points
+│           ├── SecondSupportBoth.lean                  # Support with two nonzero factors
+│           ├── SecondSupportBoundary.lean              # Curvature and mixed terms on a single boundary
+│           ├── Optimality.lean                         # Nondegeneracy and SOCMPCC necessary conditions
 │           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
@@ -172,6 +180,13 @@ optimlib/
 │   ├── GlobalSearch.lean                               # Evaluation counts and nonzero approximation error
 │   ├── Pareto.lean                                     # Zero weights and unsupported efficient points
 │   ├── QuadraticControl.lean                           # State elimination, iteration and loss of uniqueness
+│   ├── PreimageBound.lean                              # Regular and degenerate square maps
+│   ├── PreimageTangent.lean                            # Lifting and criticality counterexamples
+│   ├── NormalMultiplier.lean                           # Unique and nonunique normal multipliers
+│   ├── Preimage.lean                                   # Parabola and a failed range condition
+│   ├── SecondSupport.lean                              # Vertex orthogonality and interior support
+│   ├── SecondSupportBoth.lean                          # Signed support and coupled curvature
+│   ├── SecondSupportBoundary.lean                      # Reflected rays and moving partners
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks
@@ -187,7 +202,7 @@ optimlib/
 │   └── Cone/
 │       └── SecondOrder.lean                            # Research goals stated with def_wanted and proof_wanted
 └── Examples/
-    ├── ChenYeZhangZhou2019.lean                        # Equations (2)–(4), §§4–5 through Proposition 5.3
+    ├── ChenYeZhangZhou2019.lean                        # Tangents, second-order optimality and Example 5.1
     └── NguyenAlcantaraHaoChen2025.lean                 # Equations (4) and (5)
 ```
 

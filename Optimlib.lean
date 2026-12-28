@@ -36,6 +36,8 @@ public import Optimlib.Duality.Conic
 
 public import Optimlib.Variational.NormalCone
 public import Optimlib.Variational.TangentAddition
+public import Optimlib.Variational.PreimageBound
+public import Optimlib.Variational.PreimageTangent
 public import Optimlib.Variational.ConvexNormal
 public import Optimlib.Variational.Coderivative
 public import Optimlib.Variational.Inequality
@@ -47,6 +49,8 @@ public import Optimlib.Optimality.Convex
 public import Optimlib.Optimality.CriticalCone
 public import Optimlib.Optimality.SecondOrder
 public import Optimlib.Optimality.QuadraticGrowth
+public import Optimlib.Optimality.NormalMultiplier
+public import Optimlib.Optimality.Preimage
 
 public import Optimlib.Algorithm.ProjectedGradient
 public import Optimlib.Algorithm.GradientDescent
@@ -107,3 +111,7 @@ public import Optimlib.Cone.SecondOrder.LimitingCoderivative
 public import Optimlib.Cone.SecondOrder.VertexCoderivative
 public import Optimlib.Cone.SecondOrder.ComplementarityNormal
 public import Optimlib.Cone.SecondOrder.ComplementarityLimitingNormal
+public import Optimlib.Cone.SecondOrder.SecondSupport
+public import Optimlib.Cone.SecondOrder.SecondSupportBoth
+public import Optimlib.Cone.SecondOrder.SecondSupportBoundary
+public import Optimlib.Cone.SecondOrder.Optimality
