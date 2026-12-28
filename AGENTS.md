@@ -103,6 +103,12 @@ optimlib/
 │           ├── ComplementarityLineality.lean           # Largest translation subspace
 │           ├── ComplementarityRegularTangent.lean      # Moving-base Clarke tangents
 │           ├── ComplementarityTangentAddition.lean     # Addition to feasible accelerations
+│           ├── ProjectionGraph.lean                    # From complementarity pairs to graph normals
+│           ├── RegularCoderivative.lean                # Six regular projection coderivative cases
+│           ├── LimitingCoderivative.lean               # Limiting projection coderivatives away from zero
+│           ├── VertexCoderivative.lean                 # Exact union at the vertex
+│           ├── ComplementarityNormal.lean              # Regular and Clarke normal cases
+│           ├── ComplementarityLimitingNormal.lean      # Limiting normal cases
 │           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
@@ -145,6 +151,11 @@ optimlib/
 │   ├── TangentProduct.lean                             # Common-step product tangents and zero dimensions
 │   ├── ComplementarityLineality.lean                   # Coupled and single-boundary translations
 │   ├── ComplementarityRegularTangent.lean              # Clarke directions and excluded rays
+│   ├── RegularCoderivative.lean                        # Graph signs, frames and the scalar ray
+│   ├── LimitingCoderivative.lean                       # Boundary segments versus endpoint pairs
+│   ├── VertexCoderivative.lean                         # Mixed weights and nonconvexity
+│   ├── ComplementarityNormal.lean                      # Polarity, lineality and reflected normals
+│   ├── ComplementarityLimitingNormal.lean              # Normal inclusions and exact vertex cases
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks

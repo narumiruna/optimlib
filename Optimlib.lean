@@ -91,3 +91,9 @@ public import Optimlib.Cone.SecondOrder.ComplementarityTangentProduct
 public import Optimlib.Cone.SecondOrder.ComplementarityLineality
 public import Optimlib.Cone.SecondOrder.ComplementarityTangentAddition
 public import Optimlib.Cone.SecondOrder.ComplementarityRegularTangent
+public import Optimlib.Cone.SecondOrder.ProjectionGraph
+public import Optimlib.Cone.SecondOrder.RegularCoderivative
+public import Optimlib.Cone.SecondOrder.LimitingCoderivative
+public import Optimlib.Cone.SecondOrder.VertexCoderivative
+public import Optimlib.Cone.SecondOrder.ComplementarityNormal
+public import Optimlib.Cone.SecondOrder.ComplementarityLimitingNormal

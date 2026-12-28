@@ -448,6 +448,25 @@ is the largest subspace whose addition preserves the tangent cone. Adding
 it also preserves the [second-order tangent set](Optimlib/Cone/SecondOrder/ComplementarityTangentAddition.lean)
 in each tangent direction, including when the two accelerations are coupled.
 
+## SOC projection coderivatives and normals
+
+The [graph change of coordinates](Optimlib/Cone/SecondOrder/ProjectionGraph.lean)
+takes $(x,y)$ to $(x-y,x)$ and its adjoint takes $(a,b)$ to $(a+b,-a)$.
+Thus $u$ belongs to the coderivative at $x-y$ applied to $v$ exactly when
+$(u-v,-u)$ is normal to the complementary pairs at $(x,y)$. This holds
+separately for regular and limiting normals. The pair space uses the
+Euclidean product inner product.
+
+In finite dimensions, the coderivative is the adjoint derivative in
+smooth regions. At a nonzero boundary the limiting set can be a segment
+or just its two endpoints. At zero it is a union, not a convex hull.
+[Regular and Clarke normals](Optimlib/Cone/SecondOrder/ComplementarityNormal.lean)
+come from the polar of the tangent and the orthogonal complement of its
+largest translation subspace, respectively. [Limiting normals](Optimlib/Cone/SecondOrder/ComplementarityLimitingNormal.lean)
+come from the limiting coderivative. All six cases include the ray
+(total dimension one): there is no spatial unit vector, so only the
+axis and vertex formulas can apply.
+
 ## Paper index
 
 The [2019 example](Examples/ChenYeZhangZhou2019.lean) specializes the library results
@@ -462,13 +481,14 @@ to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 | [Chen et al. (2019), Theorems 4.3 and 4.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=12) | `inner_eq_outer` and `secondOrder_cases` specialize the inner/outer equalities and the [six geometric cases](Optimlib/Cone/SecondOrder/ComplementaritySecondOrderTangent.lean), including the three alternatives on each single boundary. |
 | [Chen et al. (2019), Corollary 4.4](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=12) | `product_tangents` specializes the blockwise formulas and inner/outer equalities. |
 | [Chen et al. (2019), Proposition 5.1, Corollary 5.2 and Proposition 5.3](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=18) | `regular_tangent` gives the greatest translation subspace and `add_regular_tangent` gives both set equalities. |
+| [Outrata and Sun (2008), Theorems 1–2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=6) | [Regular coderivatives](Optimlib/Cone/SecondOrder/RegularCoderivative.lean) and limiting sets. Lean puts the scalar first, rather than last. The spatial unit-vector formulas require total dimension at least two. |
+| [Outrata and Sun (2008), Theorems 3–4](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=9) | [Nonzero boundary alternatives](Optimlib/Cone/SecondOrder/LimitingCoderivative.lean) and the [exact union at zero](Optimlib/Cone/SecondOrder/VertexCoderivative.lean). The ray is also checked directly against the positive part. |
 | [Nguyen, Alcantara, Hao and Chen (2025), §2.1, Proposition 2.1(c)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) | [`Optimlib.mem_secondOrderCone_iff_inner_nonneg`](Optimlib/Cone/SecondOrder/SelfDuality.lean) proves pointwise self-duality. `Optimlib.innerDual_secondOrderCone` gives the cone equality for complete spaces. |
 | [Nguyen et al. (2025), §2.1, equations (4)–(5)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=3) | [`spectral_decomposition` and `projection_parts`](Examples/NguyenAlcantaraHaoChen2025.lean) specialize `soc_spectral_decomposition`, `coneProjection_secondOrderCone_eq_socPosPart` and `coneProjection_secondOrderCone_neg_eq_socNegPart` to one finite-dimensional block. |
 | [Chen and Tseng (2005), equations (10)–(11)](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=4) | [`socFischerBurmeister_eq_zero_iff`](Optimlib/Cone/SecondOrder/FischerBurmeister.lean) characterizes complementarity. `socFischerBurmeister_eq_zero_iff_projection` gives the projection test in complete spaces. |
 | [Outrata and Sun (2008), Lemma 2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=5) | [`hasDerivWithinAt_socProjection` and `tendsto_socProjection_slope`](Optimlib/Cone/SecondOrder/ProjectionDerivative.lean) give the right derivative and its difference quotient limit, with the scalar coordinate first. |
 
-The SOC results above do not yet cover projection coderivatives, the multiplier
-rule in Theorem 5.4 or smoothing methods.
+The results above do not yet cover the multiplier rule in Theorem 5.4 or smoothing methods.
 
 ## Verification
 
@@ -518,6 +538,10 @@ lake build Wanted
 - `OptimlibTest/TangentProduct.lean`, `ComplementarityRegularTangent.lean` and
   `ComplementarityLineality.lean` check common steps, moving base points
   and translation of the coupled accelerations.
+- `OptimlibTest/RegularCoderivative.lean`, `LimitingCoderivative.lean` and
+  `VertexCoderivative.lean` check scalar and vector cases, including
+  excluded midpoints. `ComplementarityNormal.lean` and
+  `ComplementarityLimitingNormal.lean` check signs and strict inclusions.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`
