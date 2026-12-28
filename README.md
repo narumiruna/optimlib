@@ -164,6 +164,47 @@ $RG/\sqrt{N}$. Here $R$ bounds the initial distance to a solution and $G$ bounds
 the sampled subgradient norms. For positive bounds use the step $R/(G\sqrt{N})$;
 for a zero bound the stationary update suffices. The average need not be the last iterate.
 
+## Composite objectives and splitting
+
+For proper lower semicontinuous convex $g$ on a finite-dimensional real
+inner product space and $t>0$, [the proximal map](Optimlib/Algorithm/Proximal.lean)
+uniquely minimizes $g(z)+\lVert z-x\rVert^2/(2t)$. It is firmly nonexpansive.
+Indicators recover projection, and absolute value gives soft thresholding.
+
+Let $f$ be convex with $L$-Lipschitz gradient and $p$ minimize $f+g$.
+For $t>0$, $Lt\le1$ and $k\ge1$:
+
+- [Forward–backward](Optimlib/Algorithm/ProximalGradient.lean) applies the prox
+  of $g$ after a gradient step for $f$. The gap at $x_k$ is bounded by
+  $\lVert x_0-p\rVert^2/(2tk)$. Setting $f=0$ gives the proximal point method.
+- [Acceleration](Optimlib/Algorithm/AcceleratedGradient.lean) starts at $x_0$
+  without extrapolation, then uses momentum $(k-1)/(k+2)$ for the next step.
+  The bound becomes $2\lVert x_0-p\rVert^2/(t(k+1)^2)$. The potential decreases;
+  the objective need not. Setting $g=0$ gives the smooth method.
+
+[Douglas–Rachford](Optimlib/Variational/Monotone.lean) uses reflected resolvents.
+A fixed point gives a solution after applying the first resolvent. For two
+convex objectives the converse uses the subdifferential sum rule qualification.
+
+[Two-block ADMM](Optimlib/Algorithm/ADMM.lean) minimizes each block in order
+under $Ax+Bz=b$, then adds the new residual times the positive penalty to the
+multiplier. With a saddle point and solvable updates, the residual tends to
+zero and the objective tends to the optimum. For $k>0$ some index from $2$
+through $k+1$ has squared residual at most the initial potential divided by $k$.
+This does not assert convergence of the primal variables or cover three blocks.
+
+## Newton steps and line search
+
+- [Newton's method](Optimlib/Algorithm/Newton.lean) converges locally with a
+  quadratic error bound near a nonsingular root when the derivative is
+  Lipschitz nearby. A full step solves a positive definite
+  [quadratic](Optimlib/Analysis/QuadraticObjective.lean) in finite dimensions.
+- [Armijo backtracking](Optimlib/Algorithm/LineSearch.lean) terminates on a
+  descent direction. For a lower-bounded objective with Lipschitz gradient,
+  uniform angle and relative direction-length bounds imply vanishing gradient
+  norms. At a stationary point with continuous, uniformly positive Hessian,
+  sufficiently nearby Newton steps pass the unit-step test for $0<c<1/2$.
+
 ## Nearest points and cone projections
 
 In a real Hilbert space, a nonempty closed convex set has a unique minimizer of
@@ -399,6 +440,11 @@ lake build Wanted
 - `OptimlibTest/ProjectedGradient.lean`, `GradientDescent.lean` and `Subgradient.lean`
   check a one-step SOC projection, the index range, a stationary nonminimum,
   critical-step oscillation and the difference between averages and last iterates.
+- `OptimlibTest/Proximal.lean`, `ProximalGradient.lean`, `AcceleratedGradient.lean`,
+  `Monotone.lean` and `ADMM.lean` check Lasso, a nonmonotone objective, reflections,
+  multiplier scaling and an unattained block minimum.
+- `OptimlibTest/Newton.lean` and `LineSearch.lean` check multiple roots,
+  backtracking and the failure of a full step on an indefinite quadratic.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`

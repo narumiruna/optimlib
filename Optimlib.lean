@@ -13,6 +13,7 @@ public import Optimlib.Analysis.Convergence
 public import Optimlib.Analysis.Descent
 public import Optimlib.Analysis.Jordan
 public import Optimlib.Analysis.QuadraticModel
+public import Optimlib.Analysis.QuadraticObjective
 public import Optimlib.Analysis.TangentSet
 public import Optimlib.Analysis.TangentSetDistance
 public import Optimlib.Analysis.TangentRetraction
@@ -36,6 +37,13 @@ public import Optimlib.Optimality.Convex
 public import Optimlib.Algorithm.ProjectedGradient
 public import Optimlib.Algorithm.GradientDescent
 public import Optimlib.Algorithm.Subgradient
+public import Optimlib.Algorithm.Proximal
+public import Optimlib.Algorithm.ProximalGradient
+public import Optimlib.Algorithm.AcceleratedGradient
+public import Optimlib.Algorithm.Newton
+public import Optimlib.Algorithm.LineSearch
+public import Optimlib.Variational.Monotone
+public import Optimlib.Algorithm.ADMM
 
 public import Optimlib.Cone.Projection
 public import Optimlib.Cone.Moreau

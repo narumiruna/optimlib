@@ -20,6 +20,7 @@ optimlib/
 │   ├── Analysis/
 │   │   ├── Descent.lean                                # First-order bounds and the descent lemma
 │   │   ├── Jordan.lean                                 # Inner-product identities for Jordan squares
+│   │   ├── QuadraticObjective.lean                     # Symmetric Hessian and affine gradient
 │   │   ├── QuadraticModel.lean                         # Line expansions and quadratic forms
 │   │   ├── Convergence.lean                            # Iteration estimates and convergence criteria
 │   │   ├── RightExpansion.lean                         # Parabolic expansion rules and radial coefficients
@@ -35,6 +36,7 @@ optimlib/
 │   │   ├── NormalCone.lean                             # Regular, limiting and Clarke geometry
 │   │   ├── ConvexNormal.lean                           # Indicators and projection optimality
 │   │   ├── Coderivative.lean                           # Graph normals and coordinate changes
+│   │   ├── Monotone.lean                               # Resolvents and Douglas–Rachford fixed points
 │   │   └── Inequality.lean                             # VI and fixed points of projected steps
 │   ├── Complementarity/
 │   │   └── Problem.lean                                # Cone complementarity and constrained optimization
@@ -45,7 +47,13 @@ optimlib/
 │   ├── Algorithm/
 │   │   ├── ProjectedGradient.lean                      # Projection steps and convex gap
 │   │   ├── GradientDescent.lean                        # Stationarity and strong-convexity rates
-│   │   └── Subgradient.lean                            # Horizon-dependent bounds for averaged points
+│   │   ├── Subgradient.lean                            # Horizon-dependent bounds for averaged points
+│   │   ├── Proximal.lean                               # Proximal map and soft thresholding
+│   │   ├── ProximalGradient.lean                       # Forward–backward and proximal point
+│   │   ├── AcceleratedGradient.lean                    # Accelerated potential and gap
+│   │   ├── Newton.lean                                 # Local convergence and quadratic objectives
+│   │   ├── LineSearch.lean                             # Armijo backtracking
+│   │   └── ADMM.lean                                   # Two-block objective and feasibility bounds
 │   └── Cone/
 │       ├── Projection.lean                             # Projection, dual complementarity and nonexpansiveness
 │       ├── Moreau.lean                                 # Polar cone, Moreau decomposition and orthant
@@ -97,6 +105,13 @@ optimlib/
 │   ├── ProjectedGradient.lean                          # Feasibility, index zero and squared distance
 │   ├── GradientDescent.lean                            # Oscillation and nonoptimal stationary points
 │   ├── Subgradient.lean                                # Averaging and zero bounds
+│   ├── Proximal.lean                                   # Projection and threshold endpoints
+│   ├── ProximalGradient.lean                           # Lasso and step restrictions
+│   ├── AcceleratedGradient.lean                        # Potential, tolerance and nonmonotonicity
+│   ├── Newton.lean                                     # Simple and multiple roots
+│   ├── LineSearch.lean                                 # Full steps and indefinite Hessians
+│   ├── Monotone.lean                                   # Reflections and fixed points
+│   ├── ADMM.lean                                       # Consensus and subproblem nonattainment
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks
