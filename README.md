@@ -521,6 +521,54 @@ If $B$ is invertible and the gradient is nonzero, $-B^{-1}g_x$ is a strict
 descent direction, where $g_x$ collects the first partial gradients. This
 does not prove convergence of a solver.
 
+## Smoothing power penalty
+
+[Equation (10)](Optimlib/Algorithm/PowerPenalty.lean) requires an **exact**
+solution of $F(x)=\alpha\Phi^-(\mu,x)^\sigma$, with positive parameters.
+The [spectral power](Optimlib/Cone/SecondOrder/PowerPenalty.lean) is applied
+to each scalar smoothing value. Three distinctions matter when using
+[Nguyen et al. (2025)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf):
+
+1. [Assumption 2.1(b)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) asks for a decreasing derivative.
+   [`IsNegSmoothing.not_antitone_deriv`](Optimlib/Analysis/Smoothing.lean)
+   shows that even a nonincreasing derivative contradicts (a): it would
+   force a concave limit. The proof on [p. 46](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=8) uses
+   nonincreasing **values**. The estimates below state that condition
+   explicitly. The square-root smoothing satisfies it. The paper says
+   that Assumption 2.1 is not required for $\sigma\ge 1$ on p. 42;
+   the bounds here use the value condition for all $\sigma>0$.
+   [`LinearExample.escaping_unbounded`](Examples/NguyenAlcantaraHaoChen2025.lean)
+   shows why pointwise smoothing alone is not enough. At $\sigma=\alpha=1$,
+   a positive smooth family admits exact solutions $1/\mu$ for every $\mu>0$.
+   They escape every fixed bound as $\mu$ decreases to zero.
+2. [Definition 3.1](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=6) fixes one block for all pairs.
+   [`UniformFixedBlockP`](Optimlib/Analysis/UniformBlock.lean) is impossible
+   for two or more nontrivial blocks: vary a different block. A fixed
+   witness implies `UniformBlockP`, which allows a different witness for
+   each pair. The estimates work for both quantifier orders.
+3. [`exists_powerPenalty_rate`](Optimlib/Algorithm/PenaltyRate.lean)
+   assumes finite dimensions, continuous $F$, a solution $p$, the smoothing
+   conditions above and a uniform block inequality with $\rho>0$, $\xi>1$.
+   For fixed $\sigma>0$ one constant $C>0$ works for every $\alpha>0$:
+   $\lVert p-x\rVert\le C/\alpha^{1/(\xi\sigma)}$ when
+   $0<\mu\le\delta(\alpha)$. Only the threshold may depend on
+   $\alpha$. The two limits separately do not ensure this error bound.
+
+In the same module, `exists_powerPenalty_block_bounds` proves both
+[estimates in (15)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=10).
+One constant bounds the smoothed and actual negative parts in every block
+at rate $1/\alpha^{1/\sigma}$. It does not depend on either parameter.
+
+[Algorithm 1](Optimlib/Algorithm/PenaltyStep.lean) stops when the maximum
+block projection residual is strictly below tolerance. The residual uses
+block $i$ of $F(x)$, including for coupled maps. The next point solves
+the equation at the **current** parameters, not the updated ones.
+For an infinite sequence of [updates](Optimlib/Algorithm/PenaltyUpdate.lean),
+infinitely many resets prevent smoothing from tending to zero. Finitely
+many resets leave the penalty eventually constant. Thus the two parameter
+limits cannot both hold for the whole run. The exact-solve bound is not
+a convergence guarantee for Algorithm 1 or for numerical Newton steps.
+
 ## Paper index
 
 The [2019 example](Examples/ChenYeZhangZhou2019.lean) specializes the library results
@@ -543,6 +591,8 @@ to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 | [Outrata and Sun (2008), Theorems 3–4](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=9) | [Nonzero boundary alternatives](Optimlib/Cone/SecondOrder/LimitingCoderivative.lean) and the [exact union at zero](Optimlib/Cone/SecondOrder/VertexCoderivative.lean). The ray is also checked directly against the positive part. |
 | [Nguyen, Alcantara, Hao and Chen (2025), §2.1, Proposition 2.1(c)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) | [`Optimlib.mem_secondOrderCone_iff_inner_nonneg`](Optimlib/Cone/SecondOrder/SelfDuality.lean) proves pointwise self-duality. `Optimlib.innerDual_secondOrderCone` gives the cone equality for complete spaces. |
 | [Nguyen et al. (2025), §2.1, equations (4)–(5)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=3) | [`spectral_decomposition` and `projection_parts`](Examples/NguyenAlcantaraHaoChen2025.lean) specialize `soc_spectral_decomposition`, `coneProjection_secondOrderCone_eq_socPosPart` and `coneProjection_secondOrderCone_neg_eq_socNegPart` to one finite-dimensional block. |
+| [Nguyen et al. (2025), Proposition 3.4 and Theorem 3.5](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=10) | [`exists_powerPenalty_block_bounds`](Optimlib/Algorithm/PenaltyRate.lean) proves (15). [`LinearExample.exactPoint_rate`, `convergent_solves` and `uncoupled_solves`](Examples/NguyenAlcantaraHaoChen2025.lean) show the threshold, convergence and a sequence with residual one. |
+| [Nguyen et al. (2025), Algorithm 1](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=13) | `LinearExample.first_step` uses (19)–(21). `not_tendsto_both_of_forall_isPenaltyStep` distinguishes infinite runs from sequences chosen for (16). |
 | [Chen and Tseng (2005), equations (10)–(11)](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=4) | [`socFischerBurmeister_eq_zero_iff`](Optimlib/Cone/SecondOrder/FischerBurmeister.lean) characterizes complementarity. `socFischerBurmeister_eq_zero_iff_projection` gives the projection test in complete spaces. |
 | [Outrata and Sun (2008), Lemma 2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=5) | [`hasDerivWithinAt_socProjection` and `tendsto_socProjection_slope`](Optimlib/Cone/SecondOrder/ProjectionDerivative.lean) give the right derivative and its difference quotient limit, with the scalar coordinate first. |
 
@@ -610,6 +660,10 @@ lake build Wanted
 - `OptimlibTest/Merit.lean`, `JordanInequality.lean` and the `Merit*.lean`
   tests cover scalar formulas, singularities, nonunique auxiliary solutions,
   gradient continuity and stationary points with nonzero residuals.
+- `OptimlibTest/Smoothing.lean`, `UniformBlock.lean`, `PowerPenalty.lean`,
+  `PenaltyScale.lean` and `PowerPenaltyBound.lean` check hypotheses and
+  estimates. `PenaltyUpdate.lean` and `PenaltyStep.lean` check the parameter
+  branches, the index of the solve and the stopping rule.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`

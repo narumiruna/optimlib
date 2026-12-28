@@ -35,6 +35,9 @@ optimlib/
 │   │   ├── TangentSetDistance.lean                     # Distance and sequence criteria
 │   │   ├── TangentProduct.lean                         # Product tangents under common step sequences
 │   │   ├── FiniteSampling.lean                         # Prefix information, resampling and uniform expectations
+│   │   ├── Smoothing.lean                              # Scalar negative-part smoothing and a failed assumption
+│   │   ├── UniformBlock.lean                           # Fixed and pair-dependent block inequalities
+│   │   ├── PenaltyScale.lean                           # Smoothing thresholds and power rates
 │   │   └── TangentRetraction.lean                      # Tangency via fixed points of a retraction
 │   ├── Duality/
 │   │   ├── Lagrange.lean                               # Gap, saddle and sensitivity certificates
@@ -80,6 +83,10 @@ optimlib/
 │   │   ├── BranchAndBound.lean                         # Finite tree search with certified pruning
 │   │   ├── GlobalSearch.lean                           # Grid and cell bounds on a Lipschitz objective
 │   │   ├── QuadraticControl.lean                       # Convergence for regularized linear tracking
+│   │   ├── PowerPenalty.lean                           # Exact equation and common solution bound
+│   │   ├── PenaltyRate.lean                            # Uniform error estimate and conditional limit
+│   │   ├── PenaltyUpdate.lean                          # Two branches and incompatible parameter limits
+│   │   ├── PenaltyStep.lean                            # Residual, stopping and subproblem index
 │   │   └── ADMM.lean                                   # Two-block objective and feasibility bounds
 │   └── Cone/
 │       ├── Projection.lean                             # Projection, dual complementarity and nonexpansiveness
@@ -136,6 +143,7 @@ optimlib/
 │           ├── MeritFormulas.lean                      # Interior, singular and zero gradient formulas
 │           ├── MeritPairing.lean                       # Euler identity and gradient pairing
 │           ├── MeritStationarity.lean                  # Column monotonicity, stationarity and descent
+│           ├── PowerPenalty.lean                       # Spectral smoothing and power inequalities
 │           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
@@ -205,6 +213,13 @@ optimlib/
 │   ├── MeritFormulas.lean                              # Explicit gradients and a singular inverse
 │   ├── MeritPairing.lean                               # Zero pairing and strict positivity
 │   ├── MeritStationarity.lean                          # Stationary counterexample and descent
+│   ├── Smoothing.lean                                  # Limits, derivative obstruction and sharp error
+│   ├── UniformBlock.lean                               # Block quantifiers and scale dependence
+│   ├── PowerPenalty.lean                               # Fractional powers and the scalar axis
+│   ├── PenaltyScale.lean                               # Thresholds and exponent checks
+│   ├── PowerPenaltyBound.lean                          # Exact solves and feasible shifts
+│   ├── PenaltyUpdate.lean                              # Both parameter paths and the threshold
+│   ├── PenaltyStep.lean                                # Current-equation solves and stopping
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks
@@ -221,7 +236,7 @@ optimlib/
 │       └── SecondOrder.lean                            # Research goals stated with def_wanted and proof_wanted
 └── Examples/
     ├── ChenYeZhangZhou2019.lean                        # Tangents, second-order optimality and Example 5.1
-    └── NguyenAlcantaraHaoChen2025.lean                 # Equations (4) and (5)
+    └── NguyenAlcantaraHaoChen2025.lean                 # Spectral identities and exact penalty solutions
 ```
 
 - Keep `Optimlib/Cone/Projection.lean` independent of SOC modules.

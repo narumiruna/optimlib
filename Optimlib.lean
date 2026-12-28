@@ -17,6 +17,9 @@ public import Optimlib.Convex.Biconjugate
 public import Optimlib.Convex.SubdiffSum
 
 public import Optimlib.Analysis.Convergence
+public import Optimlib.Analysis.Smoothing
+public import Optimlib.Analysis.UniformBlock
+public import Optimlib.Analysis.PenaltyScale
 public import Optimlib.Analysis.FiniteSampling
 public import Optimlib.Analysis.Descent
 public import Optimlib.Analysis.Jordan
@@ -62,6 +65,10 @@ public import Optimlib.Algorithm.Newton
 public import Optimlib.Algorithm.LineSearch
 public import Optimlib.Variational.Monotone
 public import Optimlib.Algorithm.ADMM
+public import Optimlib.Algorithm.PowerPenalty
+public import Optimlib.Algorithm.PenaltyRate
+public import Optimlib.Algorithm.PenaltyUpdate
+public import Optimlib.Algorithm.PenaltyStep
 public import Optimlib.Algorithm.StochasticSubgradient
 public import Optimlib.Algorithm.BranchAndBound
 public import Optimlib.Algorithm.GlobalSearch
@@ -87,6 +94,7 @@ public import Optimlib.Cone.SecondOrder.JordanStructure
 public import Optimlib.Cone.SecondOrder.Spectral
 public import Optimlib.Cone.SecondOrder.Projection
 public import Optimlib.Cone.SecondOrder.FischerBurmeister
+public import Optimlib.Cone.SecondOrder.PowerPenalty
 public import Optimlib.Cone.SecondOrder.Merit
 public import Optimlib.Cone.SecondOrder.JordanInequality
 public import Optimlib.Cone.SecondOrder.MeritAuxiliary
