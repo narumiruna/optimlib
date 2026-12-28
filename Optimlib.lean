@@ -6,6 +6,10 @@ public import Optimlib.Problem.NearestPoint
 public import Optimlib.Problem.LinearProgram
 public import Optimlib.Problem.QuadraticProgram
 public import Optimlib.Problem.ConicProgram
+public import Optimlib.Problem.Robust
+public import Optimlib.Problem.IntegerProgram
+public import Optimlib.Problem.Pareto
+public import Optimlib.Problem.QuadraticControl
 
 public import Optimlib.Convex.Minimizers
 public import Optimlib.Convex.Conjugate
@@ -13,6 +17,7 @@ public import Optimlib.Convex.Biconjugate
 public import Optimlib.Convex.SubdiffSum
 
 public import Optimlib.Analysis.Convergence
+public import Optimlib.Analysis.FiniteSampling
 public import Optimlib.Analysis.Descent
 public import Optimlib.Analysis.Jordan
 public import Optimlib.Analysis.QuadraticModel
@@ -53,6 +58,10 @@ public import Optimlib.Algorithm.Newton
 public import Optimlib.Algorithm.LineSearch
 public import Optimlib.Variational.Monotone
 public import Optimlib.Algorithm.ADMM
+public import Optimlib.Algorithm.StochasticSubgradient
+public import Optimlib.Algorithm.BranchAndBound
+public import Optimlib.Algorithm.GlobalSearch
+public import Optimlib.Algorithm.QuadraticControl
 public import Optimlib.Algorithm.InteriorPoint.LinearProgram
 public import Optimlib.Algorithm.InteriorPoint.ShortStep
 public import Optimlib.Algorithm.InteriorPoint.SecondOrder
@@ -76,6 +85,7 @@ public import Optimlib.Cone.SecondOrder.Projection
 public import Optimlib.Cone.SecondOrder.FischerBurmeister
 public import Optimlib.Cone.SecondOrder.NearestPoint
 public import Optimlib.Cone.SecondOrder.ConicProgram
+public import Optimlib.Cone.SecondOrder.Robust
 public import Optimlib.Cone.SecondOrder.ProjectionDerivative
 public import Optimlib.Cone.SecondOrder.TangentCriterion
 public import Optimlib.Cone.SecondOrder.Tangent

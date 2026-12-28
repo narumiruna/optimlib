@@ -254,6 +254,17 @@ slack to $-\mu$ times the barrier gradient gives gaps of $2\mu$ per SOC block
 and $n\mu$ for an $n$-by-$n$ matrix. These are centrality identities, not
 iteration bounds for SOCP or SDP.
 
+## Applications
+
+| Problem | Verified guarantee | Boundary |
+| --- | --- | --- |
+| [Stochastic subgradients](Optimlib/Algorithm/StochasticSubgradient.lean) | On a convex problem, projected steps with conditionally unbiased samples and a conditional second-moment bound $G^2$ give an expected average-iterate gap at most $RG/\sqrt{N}$ for the specified horizon and step. $R$ bounds the initial distance. | [Uniform finite sampling](Optimlib/Analysis/FiniteSampling.lean) uses the history before each draw. No almost-sure convergence claim. |
+| [Robust affine constraints](Optimlib/Problem/Robust.lean) | Nonnegative radii give an exact [SOC formulation for balls](Optimlib/Cone/SecondOrder/Robust.lean) and an LP lifting for boxes. Both preserve attainable objectives and the extended optimum. | Finitely many sample tests alone do not certify a ball. |
+| [Integer optimization](Optimlib/Problem/IntegerProgram.lean) | Relaxations and feasible incumbents bound the optimum. [Branch and bound](Optimlib/Algorithm/BranchAndBound.lean) returns a minimizer or proves infeasibility on a finite covered tree with valid bounds. | Node visits are bounded by the tree size. Comparisons are exact, not executable floating-point operations. |
+| [Lipschitz global search](Optimlib/Algorithm/GlobalSearch.lean) | A feasible $\delta$-net bounds the gap by $L\delta$. In a nondegenerate cube with the maximum norm, $n$ subdivisions per axis give $n^d$ distinct corners sampled in dimension $d$. | Dyadic refinement terminates at any positive tolerance with a certified cell bound, not necessarily an exact minimizer. |
+| [Vector objectives](Optimlib/Problem/Pareto.lean) | Positive weights imply Pareto optimality; nonnegative nonzero weights imply weak Pareto optimality. A convex upper image gives the converse for weak optimality. | A point of a nonconvex upper image can be efficient without any supporting weights. |
+| [Quadratic tracking](Optimlib/Problem/QuadraticControl.lean) | For a bounded linear state map between real Hilbert spaces and $r>0$, elimination gives a unique regularized solution. [Gradient descent](Optimlib/Algorithm/QuadraticControl.lean) at step $1/(\lVert A\rVert^2+r)$ converges in norm with a geometric objective bound. | The state map is an input. This does not prove well-posedness for a general PDE. |
+
 ## Nearest points and cone projections
 
 In a real Hilbert space, a nonempty closed convex set has a unique minimizer of
@@ -542,6 +553,9 @@ lake build Wanted
   `VertexCoderivative.lean` check scalar and vector cases, including
   excluded midpoints. `ComplementarityNormal.lean` and
   `ComplementarityLimitingNormal.lean` check signs and strict inclusions.
+- `OptimlibTest/StochasticSubgradient.lean`, `Robust.lean`, `IntegerProgram.lean`,
+  `GlobalSearch.lean`, `Pareto.lean` and `QuadraticControl.lean` check all six
+  applications and their assumption boundaries.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`

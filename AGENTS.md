@@ -14,6 +14,10 @@ optimlib/
 │   │   ├── LinearProgram.lean                          # Orthant specialization, LP certificates and attainment
 │   │   ├── QuadraticProgram.lean                       # Convex QPs and affine constraints
 │   │   ├── ConicProgram.lean                           # Conic feasibility, gap and certificates
+│   │   ├── Robust.lean                                 # Worst-case coefficients and box reformulation
+│   │   ├── IntegerProgram.lean                         # Relaxations and integer certificates
+│   │   ├── Pareto.lean                                 # Weak and strong efficiency and scalarization
+│   │   ├── QuadraticControl.lean                       # Optimal control and Tikhonov regularization
 │   │   └── NearestPoint.lean                           # Squared distance, variational inequality and cone projection
 │   ├── Convex/
 │   │   ├── Minimizers.lean                             # Convex solution sets, uniqueness and local minima
@@ -30,6 +34,7 @@ optimlib/
 │   │   ├── TangentSet.lean                             # Positive steps and inner and outer tangent sets
 │   │   ├── TangentSetDistance.lean                     # Distance and sequence criteria
 │   │   ├── TangentProduct.lean                         # Product tangents under common step sequences
+│   │   ├── FiniteSampling.lean                         # Prefix information, resampling and uniform expectations
 │   │   └── TangentRetraction.lean                      # Tangency via fixed points of a retraction
 │   ├── Duality/
 │   │   ├── Lagrange.lean                               # Gap, saddle and sensitivity certificates
@@ -67,6 +72,10 @@ optimlib/
 │   │   │   ├── ShortStep.lean                          # Feasible iterates and geometric gap
 │   │   │   ├── SecondOrder.lean                        # Lorentz determinant and block centrality
 │   │   │   └── Semidefinite.lean                       # Positive definiteness and log determinant
+│   │   ├── StochasticSubgradient.lean                  # Expected gap of the average iterate
+│   │   ├── BranchAndBound.lean                         # Finite tree search with certified pruning
+│   │   ├── GlobalSearch.lean                           # Grid and cell bounds on a Lipschitz objective
+│   │   ├── QuadraticControl.lean                       # Convergence for regularized linear tracking
 │   │   └── ADMM.lean                                   # Two-block objective and feasibility bounds
 │   └── Cone/
 │       ├── Projection.lean                             # Projection, dual complementarity and nonexpansiveness
@@ -87,6 +96,7 @@ optimlib/
 │           ├── Spectral.lean                           # Spectral decomposition and scalar maps
 │           ├── Projection.lean                         # Spectral formulas for both projections
 │           ├── FischerBurmeister.lean                  # Jordan square root and complementarity test
+│           ├── Robust.lean                             # Ball uncertainty as second-order cone constraints
 │           ├── ConicProgram.lean                       # SOCP certificates and quadratic reformulations
 │           ├── NearestPoint.lean                       # Fischer–Burmeister test for a nearest point
 │           ├── ProjectionDerivative.lean # First right derivative and Hadamard limit
@@ -156,6 +166,12 @@ optimlib/
 │   ├── VertexCoderivative.lean                         # Mixed weights and nonconvexity
 │   ├── ComplementarityNormal.lean                      # Polarity, lineality and reflected normals
 │   ├── ComplementarityLimitingNormal.lean              # Normal inclusions and exact vertex cases
+│   ├── StochasticSubgradient.lean                      # Unbiased samples, adaptedness and biased draws
+│   ├── Robust.lean                                     # Extremal coefficients and sample-only failure
+│   ├── IntegerProgram.lean                             # Knapsack gap and valid versus invalid pruning
+│   ├── GlobalSearch.lean                               # Evaluation counts and nonzero approximation error
+│   ├── Pareto.lean                                     # Zero weights and unsupported efficient points
+│   ├── QuadraticControl.lean                           # State elimination, iteration and loss of uniqueness
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks
