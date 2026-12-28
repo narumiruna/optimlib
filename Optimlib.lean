@@ -51,6 +51,10 @@ public import Optimlib.Algorithm.Newton
 public import Optimlib.Algorithm.LineSearch
 public import Optimlib.Variational.Monotone
 public import Optimlib.Algorithm.ADMM
+public import Optimlib.Algorithm.InteriorPoint.LinearProgram
+public import Optimlib.Algorithm.InteriorPoint.ShortStep
+public import Optimlib.Algorithm.InteriorPoint.SecondOrder
+public import Optimlib.Algorithm.InteriorPoint.Semidefinite
 
 public import Optimlib.Cone.Projection
 public import Optimlib.Cone.Moreau

@@ -60,6 +60,11 @@ optimlib/
 │   │   ├── AcceleratedGradient.lean                    # Accelerated potential and gap
 │   │   ├── Newton.lean                                 # Local convergence and quadratic objectives
 │   │   ├── LineSearch.lean                             # Armijo backtracking
+│   │   ├── InteriorPoint/
+│   │   │   ├── LinearProgram.lean                      # Log barrier and Newton direction
+│   │   │   ├── ShortStep.lean                          # Feasible iterates and geometric gap
+│   │   │   ├── SecondOrder.lean                        # Lorentz determinant and block centrality
+│   │   │   └── Semidefinite.lean                       # Positive definiteness and log determinant
 │   │   └── ADMM.lean                                   # Two-block objective and feasibility bounds
 │   └── Cone/
 │       ├── Projection.lean                             # Projection, dual complementarity and nonexpansiveness
@@ -128,6 +133,9 @@ optimlib/
 │   ├── ConicProgram.lean                               # Orthant, strict feasibility and duality
 │   ├── SecondOrderProgram.lean                         # Norm epigraphs, rotated constraints and products
 │   ├── SemidefiniteProgram.lean                        # Trace constraints and infeasible slacks
+│   ├── InteriorPoint.lean                              # LP centrality, the first step and boundary failures
+│   ├── SecondOrderBarrier.lean                         # Lorentz determinant, derivative and gap
+│   ├── SemidefiniteBarrier.lean                        # Log determinant, positivity and trace gap
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks

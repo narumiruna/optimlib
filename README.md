@@ -233,6 +233,27 @@ This does not assert convergence of the primal variables or cover three blocks.
   norms. At a stationary point with continuous, uniformly positive Hessian,
   sufficiently nearby Newton steps pass the unit-step test for $0<c<1/2$.
 
+## Interior-point methods
+
+The [linear program barrier](Optimlib/Algorithm/InteriorPoint/LinearProgram.lean)
+is the negative sum of coordinate logarithms on the positive orthant.
+With $n>0$ variables, centrality $x_i s_i=\mu>0$ implies a gap of $n\mu$.
+The [short-step method](Optimlib/Algorithm/InteriorPoint/ShortStep.lean)
+starts from a strictly feasible primal-dual point with average complementarity
+$\mu$ and $\sum_i |x_i s_i-\mu|\le\mu/4$. For surjective $A$, the Newton
+system has a unique solution and the full update preserves this neighborhood.
+After $k$ steps the gap is $q^k n\mu$ for $q=1-1/(8n)$.
+`LPNeighborhood.gap_le_epsilon` gives a logarithmic iteration threshold
+for each positive tolerance. This assumes an initial point in the neighborhood.
+
+The [SOC barrier](Optimlib/Algorithm/InteriorPoint/SecondOrder.lean) uses the
+negative logarithm of the Lorentz determinant on the positive sheet. The
+[SDP barrier](Optimlib/Algorithm/InteriorPoint/Semidefinite.lean) uses the
+negative log determinant on positive definite matrices. Setting the dual
+slack to $-\mu$ times the barrier gradient gives gaps of $2\mu$ per SOC block
+and $n\mu$ for an $n$-by-$n$ matrix. These are centrality identities, not
+iteration bounds for SOCP or SDP.
+
 ## Nearest points and cone projections
 
 In a real Hilbert space, a nonempty closed convex set has a unique minimizer of
@@ -479,6 +500,9 @@ lake build Wanted
   check feasibility, attainment, singularity and certificate signs.
 - `OptimlibTest/SecondOrderProgram.lean` and `SemidefiniteProgram.lean` check
   norm and trace optima, products and invalid slacks.
+- `OptimlibTest/InteriorPoint.lean` checks a two-variable short step and its
+  hypotheses. `SecondOrderBarrier.lean` and `SemidefiniteBarrier.lean` check
+  domains, directional derivatives and positive central gaps.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`
