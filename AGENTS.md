@@ -2,32 +2,50 @@
 
 ## Repository structure
 
-Target layout for second-order cone (SOC) work:
+Layout for second-order cone (SOC) work:
 
 ```text
 optimlib/
-├── Optimlib.lean                         # Public entry point
-├── Optimlib/                             # Reusable results by mathematical concept
+├── Optimlib.lean                                       # Public entry point
+├── Optimlib/                                           # Reusable results by mathematical concept
+│   ├── Analysis/
+│   │   ├── RightExpansion.lean                         # Parabolic expansion rules and radial coefficients
+│   │   ├── TangentSet.lean                             # Positive steps and inner and outer tangent sets
+│   │   ├── TangentSetDistance.lean                     # Distance and sequence criteria
+│   │   └── TangentRetraction.lean                      # Tangency via fixed points of a retraction
 │   └── Cone/
-│       ├── Projection.lean               # Projection and dual complementarity for closed convex cones
+│       ├── Projection.lean                             # Projection, dual complementarity and nonexpansiveness
 │       └── SecondOrder/
-│           ├── Basic.lean                # SOC definition, membership, closedness and convexity
-│           ├── SelfDuality.lean          # SOC self-duality
-│           ├── Complementarity.lean      # Projection criterion specialized to the SOC
-│           ├── JordanProduct.lean        # Jordan product and square
-│           ├── Spectral.lean             # Spectral decomposition and scalar maps
-│           ├── Projection.lean           # Spectral formulas for both projections
-│           ├── FischerBurmeister.lean    # Jordan square root and complementarity test
-│           └── ProjectionDerivative.lean # Right directional derivative of the projection
+│           ├── Basic.lean                              # SOC definition, membership, closedness and convexity
+│           ├── SelfDuality.lean                        # SOC self-duality
+│           ├── Complementarity.lean                    # Complementary pairs, reflection and projection test
+│           ├── JordanProduct.lean                      # Jordan product and square
+│           ├── Spectral.lean                           # Spectral decomposition and scalar maps
+│           ├── Projection.lean                         # Spectral formulas for both projections
+│           ├── FischerBurmeister.lean                  # Jordan square root and complementarity test
+│           ├── ProjectionDerivative.lean # First right derivative and Hadamard limit
+│           ├── ProjectionSecondFormula.lean            # Second derivative by region
+│           ├── ProjectionSecondDerivative.lean # Parabolic limits
+│           ├── TangentCriterion.lean                   # First-order projection tests
+│           ├── Tangent.lean                            # Tangent cones of the SOC and its negative
+│           ├── ComplementarityTangent.lean             # First-order cases for complementary pairs
+│           ├── SecondTangentCriterion.lean             # Second-order projection tests
+│           ├── SecondOrderTangent.lean                 # SOC curvature and second-order frontier
+│           ├── ComplementaritySecondBoth.lean          # Coupling at two nonzero points
+│           ├── ComplementaritySecondBoundary.lean      # One nonzero boundary point
+│           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
-│   ├── Cone.lean                         # Boundary cases and counterexamples
-│   └── SecondOrder.lean                  # Spectral calculus and derivative tests
+│   ├── Cone.lean                                       # Boundary cases and counterexamples
+│   ├── SecondOrder.lean                                # Spectral calculus and derivative tests
+│   ├── Tangent.lean                                    # Positive steps and first-order cases
+│   ├── ProjectionSecondDerivative.lean                 # Parabolic limits and thresholds
+│   └── SecondOrderTangent.lean                         # Curvature and second-order cases
 ├── Wanted/
 │   └── Cone/
-│       └── SecondOrder.lean              # Research goals stated with def_wanted and proof_wanted
+│       └── SecondOrder.lean                            # Research goals stated with def_wanted and proof_wanted
 └── Examples/
-    ├── ChenYeZhangZhou2019.lean          # Paper notation and equation (2)
-    └── NguyenAlcantaraHaoChen2025.lean   # Equations (4) and (5)
+    ├── ChenYeZhangZhou2019.lean                        # Equations (2)–(4) and Theorems 4.3 and 4.5
+    └── NguyenAlcantaraHaoChen2025.lean                 # Equations (4) and (5)
 ```
 
 - Keep `Optimlib/Cone/Projection.lean` independent of SOC modules.

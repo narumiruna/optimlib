@@ -1,5 +1,10 @@
 module
 
+public import Optimlib.Analysis.TangentSet
+public import Optimlib.Analysis.TangentSetDistance
+public import Optimlib.Analysis.TangentRetraction
+public import Optimlib.Analysis.RightExpansion
+
 public import Optimlib.Cone.Projection
 public import Optimlib.Cone.SecondOrder.Basic
 public import Optimlib.Cone.SecondOrder.SelfDuality
@@ -9,3 +14,13 @@ public import Optimlib.Cone.SecondOrder.Spectral
 public import Optimlib.Cone.SecondOrder.Projection
 public import Optimlib.Cone.SecondOrder.FischerBurmeister
 public import Optimlib.Cone.SecondOrder.ProjectionDerivative
+public import Optimlib.Cone.SecondOrder.TangentCriterion
+public import Optimlib.Cone.SecondOrder.Tangent
+public import Optimlib.Cone.SecondOrder.ProjectionSecondFormula
+public import Optimlib.Cone.SecondOrder.ProjectionSecondDerivative
+public import Optimlib.Cone.SecondOrder.ComplementarityTangent
+public import Optimlib.Cone.SecondOrder.SecondTangentCriterion
+public import Optimlib.Cone.SecondOrder.SecondOrderTangent
+public import Optimlib.Cone.SecondOrder.ComplementaritySecondBoundary
+public import Optimlib.Cone.SecondOrder.ComplementaritySecondBoth
+public import Optimlib.Cone.SecondOrder.ComplementaritySecondOrderTangent
