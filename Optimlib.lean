@@ -9,6 +9,9 @@ public import Optimlib.Analysis.TangentRetraction
 public import Optimlib.Analysis.RightExpansion
 
 public import Optimlib.Cone.Projection
+public import Optimlib.Cone.Moreau
+public import Optimlib.Cone.Product
+public import Optimlib.Cone.Farkas
 public import Optimlib.Cone.SecondOrder.Basic
 public import Optimlib.Cone.SecondOrder.SelfDuality
 public import Optimlib.Cone.SecondOrder.Complementarity

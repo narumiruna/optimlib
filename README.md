@@ -88,6 +88,32 @@ norm, not the maximum norm. Since this cone is self-dual,
 [`Optimlib.secondOrderCone_projection_sub_eq_iff`](Optimlib/Cone/SecondOrder/Complementarity.lean)
 uses $y\in K$ in place of $y\in K^\ast$.
 
+## Cone decompositions and infeasibility certificates
+
+The [polar cone](Optimlib/Cone/Moreau.lean) uses nonpositive inner products.
+It equals the negative of the positive dual. With the positive dual, Moreau's
+decomposition subtracts the projection of the **negated** input:
+
+$$
+z = \Pi_K(z) - \Pi_{K^\ast}(-z), \qquad
+\langle \Pi_K(z), \Pi_{K^\ast}(-z) \rangle = 0.
+$$
+
+`moreau_decomposition_unique` identifies both projections from a feasible
+orthogonal decomposition. The nonnegative orthant is self-dual and its
+projection is the coordinatewise positive part. In a [finite product of cones](Optimlib/Cone/Product.lean)
+with the ℓ² norm, both the positive dual and projection work block by block.
+
+[`farkas`](Optimlib/Cone/Farkas.lean) proves that **exactly one** system is feasible
+for a continuous linear map from a finite Euclidean space to a real Hilbert space:
+
+1. $Ax=b$ with $x\ge 0$.
+2. $A^*y\ge 0$ with $\langle b,y\rangle<0$.
+
+For example, $x_1+x_2=-1$ has no nonnegative solution: take $y=1$ in the
+second system. The proof uses closedness of the image of a finitely generated
+cone. An arbitrary closed cone, such as a PSD cone, need not have a closed image.
+
 ## SOC spectral calculus
 
 For $x=(t,u)$, the spectral values are $t-\lVert u\rVert$ and $t+\lVert u\rVert$.
@@ -206,6 +232,9 @@ lake build Wanted
   and the positive dual matter.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
+- `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`
+  check polar signs, block projections and both alternatives, including why a
+  non-strict separating inequality would be insufficient.
 - `OptimlibTest/SecondOrder.lean` checks spectral values, both projections,
   Fischer–Burmeister signs and one-sided derivatives, including tangent directions.
 - `OptimlibTest/Tangent.lean` checks the projection bounds, varying directions,

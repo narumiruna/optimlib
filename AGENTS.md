@@ -18,6 +18,9 @@ optimlib/
 │   │   └── TangentRetraction.lean                      # Tangency via fixed points of a retraction
 │   └── Cone/
 │       ├── Projection.lean                             # Projection, dual complementarity and nonexpansiveness
+│       ├── Moreau.lean                                 # Polar cone, Moreau decomposition and orthant
+│       ├── Product.lean                                # Finite Euclidean products of cones
+│       ├── Farkas.lean                                 # Closed finitely generated cones and certificates
 │       └── SecondOrder/
 │           ├── Basic.lean                              # SOC definition, membership, closedness and convexity
 │           ├── SelfDuality.lean                        # SOC self-duality
@@ -42,6 +45,9 @@ optimlib/
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
 │   ├── NearestPoint.lean                               # Projection tests and counterexamples
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
+│   ├── Moreau.lean                                     # Polar signs and orthant projections
+│   ├── Product.lean                                    # Empty, single and heterogeneous blocks
+│   ├── Farkas.lean                                     # Feasible and infeasible systems
 │   ├── SecondOrder.lean                                # Spectral calculus and derivative tests
 │   ├── Tangent.lean                                    # Positive steps and first-order cases
 │   ├── ProjectionSecondDerivative.lean                 # Parabolic limits and thresholds
