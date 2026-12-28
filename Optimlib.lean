@@ -18,6 +18,10 @@ public import Optimlib.Analysis.TangentSetDistance
 public import Optimlib.Analysis.TangentRetraction
 public import Optimlib.Analysis.RightExpansion
 
+public import Optimlib.Algorithm.ProjectedGradient
+public import Optimlib.Algorithm.GradientDescent
+public import Optimlib.Algorithm.Subgradient
+
 public import Optimlib.Cone.Projection
 public import Optimlib.Cone.Moreau
 public import Optimlib.Cone.Product

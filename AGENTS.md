@@ -26,6 +26,10 @@ optimlib/
 │   │   ├── TangentSet.lean                             # Positive steps and inner and outer tangent sets
 │   │   ├── TangentSetDistance.lean                     # Distance and sequence criteria
 │   │   └── TangentRetraction.lean                      # Tangency via fixed points of a retraction
+│   ├── Algorithm/
+│   │   ├── ProjectedGradient.lean                      # Projection steps and convex gap
+│   │   ├── GradientDescent.lean                        # Stationarity and strong-convexity rates
+│   │   └── Subgradient.lean                            # Horizon-dependent bounds for averaged points
 │   └── Cone/
 │       ├── Projection.lean                             # Projection, dual complementarity and nonexpansiveness
 │       ├── Moreau.lean                                 # Polar cone, Moreau decomposition and orthant
@@ -66,6 +70,9 @@ optimlib/
 │   ├── Conjugate.lean                                  # Indicators, subgradients and conjugates
 │   ├── Biconjugate.lean                                # Missing closedness and vertical separation
 │   ├── SubdiffSum.lean                                 # Sum rule qualification
+│   ├── ProjectedGradient.lean                          # Feasibility, index zero and squared distance
+│   ├── GradientDescent.lean                            # Oscillation and nonoptimal stationary points
+│   ├── Subgradient.lean                                # Averaging and zero bounds
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks

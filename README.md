@@ -85,6 +85,23 @@ In finite-dimensional real inner product spaces:
   Fejér monotonicity gives convergence if a subsequence converges to a solution;
   monotonicity alone does not suffice.
 
+## First-order methods
+
+The iteration theorems concern exact arithmetic. For a differentiable objective
+with $L$-Lipschitz gradient, take a step of length $1/L$, with $L>0$.
+
+| Assumptions | Guarantee |
+|---|---|
+| [Convex, closed convex feasible set, feasible start and minimizer](Optimlib/Algorithm/ProjectedGradient.lean) | The projected iterates remain feasible. The objective gap at step $k>0$ is at most $L\lVert x_0-x^*\rVert^2/(2k)$. |
+| [Unconstrained, strongly convex](Optimlib/Algorithm/GradientDescent.lean), $0<m\le L$ | The objective gap contracts by a factor $1-m/L$ per step. With a minimizer, the iterates converge to it. |
+| Unconstrained, lower bound $b$, possibly nonconvex | The minimum squared gradient norm over the first $k>0$ points is at most $2L(f(x_0)-b)/k$. A stationary point need not minimize the objective. |
+
+For a nonsmooth convex objective, [`subgradient_average_rate`](Optimlib/Algorithm/Subgradient.lean)
+bounds the objective gap at the **average of the first $N$ sampled points** by
+$RG/\sqrt{N}$. Here $R$ bounds the initial distance to a solution and $G$ bounds
+the sampled subgradient norms. For positive bounds use the step $R/(G\sqrt{N})$;
+for a zero bound the stationary update suffices. The average need not be the last iterate.
+
 ## Nearest points and cone projections
 
 In a real Hilbert space, a nonempty closed convex set has a unique minimizer of
@@ -310,6 +327,9 @@ lake build Wanted
   and what can fail without a continuity qualification.
 - `OptimlibTest/Descent.lean`, `QuadraticModel.lean` and `Convergence.lean`
   check coefficients, matrix symmetry, finite-step bounds and limits.
+- `OptimlibTest/ProjectedGradient.lean`, `GradientDescent.lean` and `Subgradient.lean`
+  check a one-step SOC projection, the index range, a stationary nonminimum,
+  critical-step oscillation and the difference between averages and last iterates.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`
