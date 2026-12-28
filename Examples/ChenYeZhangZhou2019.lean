@@ -5,9 +5,9 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Tangent formulas for one SOC complementarity set
+# Tangent formulas for SOC complementarity sets
 
-Chen, Ye, Zhang and Zhou (2019), [§§2–4](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=4).
+Chen, Ye, Zhang and Zhou (2019), [§§2–5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=4).
 The scalar coordinate comes first. The paper writes `x̂ = (x₁,-x₂)` for `socReflect x`.
 Steps tend to zero from above. The acceleration `(p,q)` has coefficient `h²/2`,
 not `h²`. The case `n = 0` is a ray: there is no nonzero boundary vector to normalize.
@@ -96,6 +96,44 @@ theorem secondOrder_cases {x y d w : V} (hxy : (x, y) ∈ Ω)
       (x = 0 ∧ y.fst = ‖y.snd‖ ∧ 0 < y.fst ∧ socBoundarySecondCondition y w d q p) ∨
       (x = 0 ∧ y = 0 ∧ (p, q) ∈ posTangentConeAt Ω (d, w)) :=
   mem_secondOrderTangentSet_socComplementaritySet_cases hxy hdw p q
+
+open scoped Pointwise
+
+/-- Corollary 4.4 (p. 2997): each inner set equals the outer product, with
+the same positive step sequence for every block. -/
+theorem product_tangents {ι : Type*} [Fintype ι] {x d : ι → V × V}
+    (hx : x ∈ Set.univ.pi fun _ => Ω)
+    (hd : d ∈ posTangentConeAt (Set.univ.pi fun _ => Ω) x) :
+    let S := Set.univ.pi fun _ : ι => Ω
+    innerTangentConeAt S x = posTangentConeAt S x ∧
+    posTangentConeAt S x = (Set.univ.pi fun i => posTangentConeAt Ω (x i)) ∧
+    innerSecondOrderTangentSet S x d = secondOrderTangentSet S x d ∧
+    secondOrderTangentSet S x d = Set.univ.pi fun i => secondOrderTangentSet Ω (x i) (d i) := by
+  let E := fun _ : ι => EuclideanSpace ℝ (Fin n)
+  obtain ⟨h₁, h₂⟩ := pi_socComplementaritySet_secondOrder_directionallyDifferentiable
+    (E := E) hx hd
+  exact ⟨h₁, posTangentConeAt_pi_socComplementaritySet (E := E) hx, h₂,
+    secondOrderTangentSet_pi_socComplementaritySet (E := E) hx hd⟩
+
+/-- Proposition 5.1: the regular tangent is the greatest translation
+subspace of the contingent cone, not its linear span. -/
+theorem regular_tangent {x y : V} (hxy : (x, y) ∈ Ω) :
+    ∃ L : Submodule ℝ (V × V), clarkeTangentConeAt Ω (x, y) = (L : Set (V × V)) ∧
+      IsGreatest {W : Submodule ℝ (V × V) |
+        posTangentConeAt Ω (x, y) + (W : Set (V × V)) ⊆ posTangentConeAt Ω (x, y)} L :=
+  ⟨socTangentLinealitySubmodule hxy, clarkeTangentConeAt_socComplementaritySet hxy,
+    isGreatest_socTangentLinealitySubmodule hxy⟩
+
+/-- Corollary 5.2 and Proposition 5.3 (pp. 3003–3004): tangency is unchanged at
+either order when a regular tangent is added. -/
+theorem add_regular_tangent {x y d w : V} (hxy : (x, y) ∈ Ω)
+    (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) :
+    posTangentConeAt Ω (x, y) + clarkeTangentConeAt Ω (x, y) = posTangentConeAt Ω (x, y) ∧
+    secondOrderTangentSet Ω (x, y) (d, w) + clarkeTangentConeAt Ω (x, y) =
+      secondOrderTangentSet Ω (x, y) (d, w) := by
+  rw [complementaritySet_eq, clarkeTangentConeAt_socComplementaritySet hxy]
+  exact ⟨posTangentConeAt_socComplementaritySet_add_lineality hxy,
+    secondOrderTangentSet_socComplementaritySet_add_lineality hxy hdw⟩
 
 end Optimlib.ChenYeZhangZhou2019
 

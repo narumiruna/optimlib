@@ -20,6 +20,7 @@ public import Optimlib.Analysis.QuadraticObjective
 public import Optimlib.Analysis.TangentSet
 public import Optimlib.Analysis.TangentSetDistance
 public import Optimlib.Analysis.TangentRetraction
+public import Optimlib.Analysis.TangentProduct
 public import Optimlib.Analysis.RightExpansion
 
 public import Optimlib.Duality.Lagrange
@@ -29,6 +30,7 @@ public import Optimlib.Duality.Minimax
 public import Optimlib.Duality.Conic
 
 public import Optimlib.Variational.NormalCone
+public import Optimlib.Variational.TangentAddition
 public import Optimlib.Variational.ConvexNormal
 public import Optimlib.Variational.Coderivative
 public import Optimlib.Variational.Inequality
@@ -85,3 +87,7 @@ public import Optimlib.Cone.SecondOrder.SecondOrderTangent
 public import Optimlib.Cone.SecondOrder.ComplementaritySecondBoundary
 public import Optimlib.Cone.SecondOrder.ComplementaritySecondBoth
 public import Optimlib.Cone.SecondOrder.ComplementaritySecondOrderTangent
+public import Optimlib.Cone.SecondOrder.ComplementarityTangentProduct
+public import Optimlib.Cone.SecondOrder.ComplementarityLineality
+public import Optimlib.Cone.SecondOrder.ComplementarityTangentAddition
+public import Optimlib.Cone.SecondOrder.ComplementarityRegularTangent

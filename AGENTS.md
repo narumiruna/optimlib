@@ -29,6 +29,7 @@ optimlib/
 │   │   ├── RightExpansion.lean                         # Parabolic expansion rules and radial coefficients
 │   │   ├── TangentSet.lean                             # Positive steps and inner and outer tangent sets
 │   │   ├── TangentSetDistance.lean                     # Distance and sequence criteria
+│   │   ├── TangentProduct.lean                         # Product tangents under common step sequences
 │   │   └── TangentRetraction.lean                      # Tangency via fixed points of a retraction
 │   ├── Duality/
 │   │   ├── Lagrange.lean                               # Gap, saddle and sensitivity certificates
@@ -38,6 +39,7 @@ optimlib/
 │   │   └── Minimax.lean                                # Finite games on probability simplices
 │   ├── Variational/
 │   │   ├── NormalCone.lean                             # Regular, limiting and Clarke geometry
+│   │   ├── TangentAddition.lean                        # Adding a moving-base direction to a tangent
 │   │   ├── ConvexNormal.lean                           # Indicators and projection optimality
 │   │   ├── Coderivative.lean                           # Graph normals and coordinate changes
 │   │   ├── Monotone.lean                               # Resolvents and Douglas–Rachford fixed points
@@ -97,6 +99,10 @@ optimlib/
 │           ├── SecondOrderTangent.lean                 # SOC curvature and second-order frontier
 │           ├── ComplementaritySecondBoth.lean          # Coupling at two nonzero points
 │           ├── ComplementaritySecondBoundary.lean      # One nonzero boundary point
+│           ├── ComplementarityTangentProduct.lean      # Tangents for heterogeneous SOC blocks
+│           ├── ComplementarityLineality.lean           # Largest translation subspace
+│           ├── ComplementarityRegularTangent.lean      # Moving-base Clarke tangents
+│           ├── ComplementarityTangentAddition.lean     # Addition to feasible accelerations
 │           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
@@ -136,6 +142,9 @@ optimlib/
 │   ├── InteriorPoint.lean                              # LP centrality, the first step and boundary failures
 │   ├── SecondOrderBarrier.lean                         # Lorentz determinant, derivative and gap
 │   ├── SemidefiniteBarrier.lean                        # Log determinant, positivity and trace gap
+│   ├── TangentProduct.lean                             # Common-step product tangents and zero dimensions
+│   ├── ComplementarityLineality.lean                   # Coupled and single-boundary translations
+│   ├── ComplementarityRegularTangent.lean              # Clarke directions and excluded rays
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks
@@ -151,7 +160,7 @@ optimlib/
 │   └── Cone/
 │       └── SecondOrder.lean                            # Research goals stated with def_wanted and proof_wanted
 └── Examples/
-    ├── ChenYeZhangZhou2019.lean                        # Equations (2)–(4) and Theorems 4.3 and 4.5
+    ├── ChenYeZhangZhou2019.lean                        # Equations (2)–(4), §§4–5 through Proposition 5.3
     └── NguyenAlcantaraHaoChen2025.lean                 # Equations (4) and (5)
 ```
 
