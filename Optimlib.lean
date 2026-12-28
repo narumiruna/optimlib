@@ -1,5 +1,8 @@
 module
 
+public import Optimlib.Problem.Basic
+public import Optimlib.Problem.NearestPoint
+
 public import Optimlib.Analysis.TangentSet
 public import Optimlib.Analysis.TangentSetDistance
 public import Optimlib.Analysis.TangentRetraction
@@ -13,6 +16,7 @@ public import Optimlib.Cone.SecondOrder.JordanProduct
 public import Optimlib.Cone.SecondOrder.Spectral
 public import Optimlib.Cone.SecondOrder.Projection
 public import Optimlib.Cone.SecondOrder.FischerBurmeister
+public import Optimlib.Cone.SecondOrder.NearestPoint
 public import Optimlib.Cone.SecondOrder.ProjectionDerivative
 public import Optimlib.Cone.SecondOrder.TangentCriterion
 public import Optimlib.Cone.SecondOrder.Tangent
