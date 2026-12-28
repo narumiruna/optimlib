@@ -11,6 +11,9 @@ optimlib/
 │   ├── Problem/
 │   │   ├── Basic.lean                                  # Feasible minimizers and extended optimal values
 │   │   ├── Existence.lean                              # Attainment from compact sublevels and coercivity
+│   │   ├── LinearProgram.lean                          # LP feasibility, certificates and attainment
+│   │   ├── QuadraticProgram.lean                       # Convex QPs and affine constraints
+│   │   ├── ConicProgram.lean                           # Conic certificates and orthant specialization
 │   │   └── NearestPoint.lean                           # Squared distance, variational inequality and cone projection
 │   ├── Convex/
 │   │   ├── Minimizers.lean                             # Convex solution sets, uniqueness and local minima
@@ -31,6 +34,7 @@ optimlib/
 │   │   ├── Lagrange.lean                               # Gap, saddle and sensitivity certificates
 │   │   ├── Slater.lean                                 # Conic inequalities and strict feasibility
 │   │   ├── Fenchel.lean                                # Fenchel–Rockafellar dual attainment
+│   │   ├── Conic.lean                                  # Conic duality and attainment under strict feasibility
 │   │   └── Minimax.lean                                # Finite games on probability simplices
 │   ├── Variational/
 │   │   ├── NormalCone.lean                             # Regular, limiting and Clarke geometry
@@ -43,6 +47,9 @@ optimlib/
 │   ├── Optimality/
 │   │   ├── ConstraintQualification.lean                # Linearization, LICQ, MFCQ and feasible directions
 │   │   ├── FirstOrder.lean                             # KKT existence and uniqueness
+│   │   ├── CriticalCone.lean                           # Critical directions and Lagrangian Hessian
+│   │   ├── SecondOrder.lean                            # Necessary curvature under LICQ
+│   │   ├── QuadraticGrowth.lean                        # Growth and strict local optimality
 │   │   └── Convex.lean                                 # Convex certificates and Slater necessity
 │   ├── Algorithm/
 │   │   ├── ProjectedGradient.lean                      # Projection steps and convex gap
@@ -62,6 +69,7 @@ optimlib/
 │       ├── PositiveSemidefinite/
 │       │   ├── Basic.lean                              # Real symmetric matrices, trace pairing and self-duality
 │       │   ├── Spectral.lean                           # Projection and the unique PSD square root
+│       │   ├── ConicProgram.lean                       # Trace gaps and SDP certificates
 │       │   └── Jordan.lean                             # Symmetrized product and trace complementarity
 │       └── SecondOrder/
 │           ├── Basic.lean                              # SOC definition, membership, closedness and convexity
@@ -72,6 +80,7 @@ optimlib/
 │           ├── Spectral.lean                           # Spectral decomposition and scalar maps
 │           ├── Projection.lean                         # Spectral formulas for both projections
 │           ├── FischerBurmeister.lean                  # Jordan square root and complementarity test
+│           ├── ConicProgram.lean                       # SOCP certificates and quadratic reformulations
 │           ├── NearestPoint.lean                       # Fischer–Burmeister test for a nearest point
 │           ├── ProjectionDerivative.lean # First right derivative and Hadamard limit
 │           ├── ProjectionSecondFormula.lean            # Second derivative by region
@@ -112,6 +121,13 @@ optimlib/
 │   ├── LineSearch.lean                                 # Full steps and indefinite Hessians
 │   ├── Monotone.lean                                   # Reflections and fixed points
 │   ├── ADMM.lean                                       # Consensus and subproblem nonattainment
+│   ├── SecondOrderConditions.lean                      # Active inequalities with zero multipliers
+│   ├── QuadraticGrowth.lean                            # Strict minima with and without quadratic growth
+│   ├── LinearProgram.lean                              # LP certificates and infeasible or unbounded problems
+│   ├── QuadraticProgram.lean                           # Singular objectives and multiplier signs
+│   ├── ConicProgram.lean                               # Orthant, strict feasibility and duality
+│   ├── SecondOrderProgram.lean                         # Norm epigraphs, rotated constraints and products
+│   ├── SemidefiniteProgram.lean                        # Trace constraints and infeasible slacks
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks

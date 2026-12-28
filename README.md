@@ -147,6 +147,34 @@ second-order cones. Optimizing an objective over complementary pairs is a
 different problem: the feasible set can be nonconvex and changing the
 objective can change the solution set.
 
+For twice continuously differentiable data, a local minimizer under LICQ
+has a [positive semidefinite Lagrangian Hessian](Optimlib/Optimality/SecondOrder.lean)
+on the [critical cone](Optimlib/Optimality/CriticalCone.lean). Active
+inequalities with zero multiplier need not hold as equalities in a critical
+direction. Conversely, at a KKT point, strict positivity on every nonzero
+critical direction implies [quadratic growth](Optimlib/Optimality/QuadraticGrowth.lean)
+and strict local optimality without another constraint qualification.
+
+## Linear, quadratic and conic programs
+
+For $Ax=b$, $x\in K$, the dual slack is $s=c-A^*y$. If $s$ belongs to
+the positive dual, the [objective gap](Optimlib/Problem/ConicProgram.lean)
+is $\langle s,x\rangle$. Zero gap certifies both optimizers.
+
+- In a [linear program](Optimlib/Problem/LinearProgram.lean), feasibility
+  and a lower bound suffice for both optima to be attained with equal values.
+- For a [convex quadratic program](Optimlib/Problem/QuadraticProgram.lean)
+  with symmetric positive semidefinite Hessian and affine constraints,
+  `QPCertificate.mem_minimizers` proves global optimality, not uniqueness.
+- In finite dimensions, [conic strong duality](Optimlib/Duality/Conic.lean)
+  gives attainment on the opposite side: strict primal feasibility and finite
+  primal value give a dual optimizer, and vice versa.
+- [Second-order cone programs](Optimlib/Cone/SecondOrder/ConicProgram.lean)
+  include product cones, the norm epigraph and rotated quadratic constraints.
+  For [semidefinite programs](Optimlib/Cone/PositiveSemidefinite/ConicProgram.lean)
+  the gap is $\operatorname{tr}(XS)$. With both sides feasible, it vanishes
+  exactly when $XS=0$.
+
 ## First-order methods
 
 The iteration theorems concern exact arithmetic. For a differentiable objective
@@ -445,6 +473,12 @@ lake build Wanted
   multiplier scaling and an unattained block minimum.
 - `OptimlibTest/Newton.lean` and `LineSearch.lean` check multiple roots,
   backtracking and the failure of a full step on an indefinite quadratic.
+- `OptimlibTest/SecondOrderConditions.lean` and `QuadraticGrowth.lean` check
+  critical directions, a cubic stationary point and a strict quartic minimum.
+- `OptimlibTest/LinearProgram.lean`, `QuadraticProgram.lean` and `ConicProgram.lean`
+  check feasibility, attainment, singularity and certificate signs.
+- `OptimlibTest/SecondOrderProgram.lean` and `SemidefiniteProgram.lean` check
+  norm and trace optima, products and invalid slacks.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`
