@@ -18,6 +18,15 @@ public import Optimlib.Analysis.TangentSetDistance
 public import Optimlib.Analysis.TangentRetraction
 public import Optimlib.Analysis.RightExpansion
 
+public import Optimlib.Duality.Lagrange
+public import Optimlib.Duality.Slater
+public import Optimlib.Duality.Fenchel
+public import Optimlib.Duality.Minimax
+
+public import Optimlib.Variational.NormalCone
+public import Optimlib.Variational.ConvexNormal
+public import Optimlib.Variational.Coderivative
+
 public import Optimlib.Algorithm.ProjectedGradient
 public import Optimlib.Algorithm.GradientDescent
 public import Optimlib.Algorithm.Subgradient

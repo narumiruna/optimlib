@@ -26,6 +26,15 @@ optimlib/
 │   │   ├── TangentSet.lean                             # Positive steps and inner and outer tangent sets
 │   │   ├── TangentSetDistance.lean                     # Distance and sequence criteria
 │   │   └── TangentRetraction.lean                      # Tangency via fixed points of a retraction
+│   ├── Duality/
+│   │   ├── Lagrange.lean                               # Gap, saddle and sensitivity certificates
+│   │   ├── Slater.lean                                 # Conic inequalities and strict feasibility
+│   │   ├── Fenchel.lean                                # Fenchel–Rockafellar dual attainment
+│   │   └── Minimax.lean                                # Finite games on probability simplices
+│   ├── Variational/
+│   │   ├── NormalCone.lean                             # Regular, limiting and Clarke geometry
+│   │   ├── ConvexNormal.lean                           # Indicators and projection optimality
+│   │   └── Coderivative.lean                           # Graph normals and coordinate changes
 │   ├── Algorithm/
 │   │   ├── ProjectedGradient.lean                      # Projection steps and convex gap
 │   │   ├── GradientDescent.lean                        # Stationarity and strong-convexity rates
@@ -70,6 +79,11 @@ optimlib/
 │   ├── Conjugate.lean                                  # Indicators, subgradients and conjugates
 │   ├── Biconjugate.lean                                # Missing closedness and vertical separation
 │   ├── SubdiffSum.lean                                 # Sum rule qualification
+│   ├── Lagrange.lean                                   # Attainment, sensitivity and missing hypotheses
+│   ├── Fenchel.lean                                    # Dual optimizer and adjoint sign
+│   ├── Minimax.lean                                    # Matching pennies
+│   ├── NormalCone.lean                                 # Crossed axes, convex sets and polar signs
+│   ├── Coderivative.lean                               # Graph transform and inverse adjoint
 │   ├── ProjectedGradient.lean                          # Feasibility, index zero and squared distance
 │   ├── GradientDescent.lean                            # Oscillation and nonoptimal stationary points
 │   ├── Subgradient.lean                                # Averaging and zero bounds

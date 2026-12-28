@@ -85,6 +85,41 @@ In finite-dimensional real inner product spaces:
   Fejér monotonicity gives convergence if a subsequence converges to a solution;
   monotonicity alone does not suffice.
 
+## Duality and sensitivity
+
+For the constraint $-g(x)\in K$, the multiplier belongs to the positive dual
+$K^*$ and [the Lagrangian](Optimlib/Duality/Lagrange.lean) is
+$f(x)+\langle g(x),y\rangle$. A feasible pair with zero gap certifies optimality.
+Relaxing the constraint to $b-g(x)\in K$ gives the lower bound
+$p(b)\ge p(0)-\langle b,y\rangle$ for an optimal multiplier at zero with
+no duality gap.
+
+- [Slater's condition](Optimlib/Duality/Slater.lean) gives equal values and a
+  **dual** maximizer for a convex objective, cone-convex constraints, a strictly
+  feasible point and a finite primal value. It need not give a primal minimizer.
+- [Fenchel–Rockafellar](Optimlib/Duality/Fenchel.lean) uses the dual objective
+  $-f^*(-A^*y)-g^*(y)$ for $f+g\circ A$. For proper convex functions in
+  finite dimensions, assume a finite infimum and continuity of $g$ at $Ax$
+  for some $x$ where both terms are finite.
+- [Finite zero-sum games](Optimlib/Duality/Minimax.lean) have a mixed saddle
+  point for nonempty action sets. The probability simplices are compact and
+  convex, and the continuous payoff is convex in the minimizing strategy and
+  concave in the maximizing strategy. Pure strategies need not suffice.
+
+## Normals and coderivatives
+
+[Regular, limiting and Clarke normal cones](Optimlib/Variational/NormalCone.lean)
+can differ. At a feasible point in finite dimensions the regular normal is
+the polar of the positive tangent cone. On a [convex set](Optimlib/Variational/ConvexNormal.lean)
+all three normals equal the indicator subdifferential: $v$ is normal at $x$
+if $\langle v,z-x\rangle\le 0$ for every feasible $z$. In particular, for the
+projection $p$ of $z$, the outward normal is $z-p$.
+
+Both [coderivatives](Optimlib/Variational/Coderivative.lean) test whether
+$(u,-v)$ is a graph normal in the Euclidean product norm. For a linear map
+the output is the singleton containing its adjoint applied to $v$. Under a
+linear change of coordinates, normals transform by the inverse adjoint.
+
 ## First-order methods
 
 The iteration theorems concern exact arithmetic. For a differentiable objective
@@ -327,6 +362,10 @@ lake build Wanted
   and what can fail without a continuity qualification.
 - `OptimlibTest/Descent.lean`, `QuadraticModel.lean` and `Convergence.lean`
   check coefficients, matrix symmetry, finite-step bounds and limits.
+- `OptimlibTest/Lagrange.lean`, `Fenchel.lean` and `Minimax.lean` check
+  nonattainment, sensitivity signs, infeasible certificates and matching pennies.
+- `OptimlibTest/NormalCone.lean` and `Coderivative.lean` check the union of the
+  coordinate axes, orthants, projection signs and a nonsymmetric graph transform.
 - `OptimlibTest/ProjectedGradient.lean`, `GradientDescent.lean` and `Subgradient.lean`
   check a one-step SOC projection, the index range, a stationary nonminimum,
   critical-step oscillation and the difference between averages and last iterates.
