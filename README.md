@@ -38,6 +38,53 @@ example {X : Type*} {f : X → ℝ} {S : Set X} {x : X}
   mem_minimizers_iff_optimalValue.mpr ⟨hx, h⟩
 ```
 
+For a [convex objective on a convex set](Optimlib/Convex/Minimizers.lean),
+the local and global solution sets agree and are convex. Strict convexity
+gives **at most** one solution. To prove that the problem has a solution,
+use [attainment on a nonempty compact sublevel](Optimlib/Problem/Existence.lean).
+For instance, a lower semicontinuous coercive objective attains its minimum on
+a nonempty closed feasible set in finite dimensions.
+
+## Convex analysis
+
+Use [`convexSubdiff`](Optimlib/Convex/Conjugate.lean) for an extended-real
+objective. A proper function never takes the value `⊥` and is finite somewhere.
+At a finite base point, the subgradient inequality characterizes equality
+in the Fenchel–Young bound.
+
+```lean
+import Optimlib
+
+open Optimlib
+
+example {f : ℝ → EReal} (hf : IsProperFunction f) (x : ℝ) :
+    0 ∈ convexSubdiff f x ↔ IsMinOn f Set.univ x :=
+  zero_mem_convexSubdiff_iff hf x
+```
+
+In finite-dimensional real inner product spaces:
+
+- [`fenchelMoreau`](Optimlib/Convex/Biconjugate.lean) recovers a proper,
+  lower semicontinuous function with convex epigraph from its biconjugate.
+  For the indicator of $(0,1)$, the biconjugate instead vanishes at both endpoints.
+- [`convexSubdiff_add`](Optimlib/Convex/SubdiffSum.lean) gives the subdifferential
+  of a sum at a common finite point when both functions are proper and convex
+  and the second is continuous at some common finite point.
+
+## Smooth bounds and convergence estimates
+
+- [`descent_lemma`](Optimlib/Analysis/Descent.lean) bounds the error above
+  the linear model by $L\lVert y-x\rVert^2/2$ when the gradient is
+  $L$-Lipschitz along the segment. The quadratic example shows why a step
+  of $2/L$ can oscillate rather than decrease the objective.
+- [`directionalSecond`](Optimlib/Analysis/QuadraticModel.lean) gives the
+  quadratic coefficient before the factor $t^2/2$ in the line expansion.
+  For $x^T A x/2$, the Hessian is $(A+A^T)/2$, even when $A$ is not symmetric.
+- [Convergence estimates](Optimlib/Analysis/Convergence.lean) turn telescoping,
+  reciprocal or geometric bounds into finite-step guarantees and limits.
+  Fejér monotonicity gives convergence if a subsequence converges to a solution;
+  monotonicity alone does not suffice.
+
 ## Nearest points and cone projections
 
 In a real Hilbert space, a nonempty closed convex set has a unique minimizer of
@@ -230,6 +277,11 @@ lake build Wanted
   empty, unbounded and compact feasible sets.
 - `OptimlibTest/NearestPoint.lean` checks the SOC example and shows why convexity
   and the positive dual matter.
+- `OptimlibTest/ConvexMinimizers.lean`, `Conjugate.lean`, `Biconjugate.lean`
+  and `SubdiffSum.lean` check convexity, attainment, subgradients, closedness
+  and what can fail without a continuity qualification.
+- `OptimlibTest/Descent.lean`, `QuadraticModel.lean` and `Convergence.lean`
+  check coefficients, matrix symmetry, finite-step bounds and limits.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`

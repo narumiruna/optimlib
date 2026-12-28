@@ -1,8 +1,17 @@
 module
 
 public import Optimlib.Problem.Basic
+public import Optimlib.Problem.Existence
 public import Optimlib.Problem.NearestPoint
 
+public import Optimlib.Convex.Minimizers
+public import Optimlib.Convex.Conjugate
+public import Optimlib.Convex.Biconjugate
+public import Optimlib.Convex.SubdiffSum
+
+public import Optimlib.Analysis.Convergence
+public import Optimlib.Analysis.Descent
+public import Optimlib.Analysis.QuadraticModel
 public import Optimlib.Analysis.TangentSet
 public import Optimlib.Analysis.TangentSetDistance
 public import Optimlib.Analysis.TangentRetraction
