@@ -11,9 +11,9 @@ optimlib/
 │   ├── Problem/
 │   │   ├── Basic.lean                                  # Feasible minimizers and extended optimal values
 │   │   ├── Existence.lean                              # Attainment from compact sublevels and coercivity
-│   │   ├── LinearProgram.lean                          # LP feasibility, certificates and attainment
+│   │   ├── LinearProgram.lean                          # Orthant specialization, LP certificates and attainment
 │   │   ├── QuadraticProgram.lean                       # Convex QPs and affine constraints
-│   │   ├── ConicProgram.lean                           # Conic certificates and orthant specialization
+│   │   ├── ConicProgram.lean                           # Conic feasibility, gap and certificates
 │   │   └── NearestPoint.lean                           # Squared distance, variational inequality and cone projection
 │   ├── Convex/
 │   │   ├── Minimizers.lean                             # Convex solution sets, uniqueness and local minima

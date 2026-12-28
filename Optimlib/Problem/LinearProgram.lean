@@ -5,7 +5,7 @@ Released under the MIT license as described in the file LICENSE.
 module
 
 public import Optimlib.Cone.Farkas
-public import Optimlib.Problem.Basic
+public import Optimlib.Problem.ConicProgram
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 /-!
@@ -14,7 +14,8 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 Minimize `⟪c, x⟫` subject to `A x = b` and `0 ≤ x`. The dual maximizes `⟪b, y⟫`
 subject to `0 ≤ c - A.adjoint y`. Closedness of a linear image of the orthant gives
 primal attainment. Farkas' lemma then gives a complementary dual slack, without
-assuming strict feasibility on either side.
+assuming strict feasibility on either side. Both feasible sets agree with the
+conic formulation on the nonnegative orthant.
 -/
 
 public section
@@ -173,5 +174,21 @@ theorem lp_strong_duality_of_optimalValue {p : ℝ}
   have hxp : ⟪c, x⟫ = p :=
     EReal.coe_eq_coe_iff.mp ((mem_minimizers_iff_optimalValue.mp hx).2.symm.trans hp)
   exact ⟨x, hx, y, hy, hxp, heq.symm.trans hxp⟩
+
+omit [FiniteDimensional ℝ Y] in
+theorem conicFeasible_nonnegOrthant (A : EuclideanSpace ℝ ι →L[ℝ] Y) (b : Y) :
+    conicFeasible (nonnegOrthant ι) A b = lpFeasible A b := by
+  ext x
+  rw [mem_lpFeasible_iff]
+  change (A x = b ∧ x ∈ nonnegOrthant ι) ↔ _
+  exact and_congr_right fun _ => mem_nonnegOrthant x
+
+theorem conicDualFeasible_nonnegOrthant (A : X →L[ℝ] Y) (c : X) :
+    conicDualFeasible (nonnegOrthant ι) A c = lpDualFeasible A c := by
+  ext y
+  rw [mem_lpDualFeasible_iff]
+  change c - A.adjoint y ∈ ProperCone.innerDual (nonnegOrthant ι : Set _) ↔ 0 ≤ c - A.adjoint y
+  rw [innerDual_nonnegOrthant]
+  exact mem_nonnegOrthant _
 
 end Optimlib

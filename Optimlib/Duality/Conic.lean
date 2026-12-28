@@ -6,7 +6,6 @@ module
 
 public import Optimlib.Duality.Slater
 public import Optimlib.Problem.ConicProgram
-public import Optimlib.Problem.LinearProgram
 
 /-!
 # Strict feasibility and conic duality
@@ -117,23 +116,5 @@ theorem conic_primal_attainment
     rw [← neg_le_neg_iff, ← EReal.coe_le_coe_iff, ← hv, le_optimalValue_iff]
     exact fun _ hy => EReal.coe_le_coe_iff.mpr (neg_le_neg (conic_weak_duality hz hy))
   exact ⟨x, ⟨⟨he, hx⟩, fun z hz => hub.trans (hl z hz)⟩, hub.antisymm (hl x ⟨he, hx⟩)⟩
-
-variable {ι : Type*} [Fintype ι]
-
-omit [CompleteSpace Y] in
-theorem conicFeasible_nonnegOrthant (A : EuclideanSpace ℝ ι →L[ℝ] Y) (b : Y) :
-    conicFeasible (nonnegOrthant ι) A b = lpFeasible A b := by
-  ext x
-  rw [mem_lpFeasible_iff]
-  change (A x = b ∧ x ∈ nonnegOrthant ι) ↔ _
-  exact and_congr_right fun _ => mem_nonnegOrthant x
-
-theorem conicDualFeasible_nonnegOrthant [FiniteDimensional ℝ Y] (A : EuclideanSpace ℝ ι →L[ℝ] Y) (c : EuclideanSpace ℝ ι) :
-    conicDualFeasible (nonnegOrthant ι) A c = lpDualFeasible A c := by
-  ext y
-  rw [mem_lpDualFeasible_iff]
-  change c - A.adjoint y ∈ ProperCone.innerDual (nonnegOrthant ι : Set _) ↔ 0 ≤ c - A.adjoint y
-  rw [innerDual_nonnegOrthant]
-  exact mem_nonnegOrthant _
 
 end Optimlib
