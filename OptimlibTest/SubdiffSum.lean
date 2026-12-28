@@ -1,5 +1,7 @@
-module
-
+/-
+Copyright (c) 2026 なるみ
+Released under the MIT license as described in the file LICENSE.
+-/
 import Optimlib
 
 set_option autoImplicit false
