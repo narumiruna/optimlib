@@ -498,6 +498,29 @@ with the following Lean results. Reference numbers in this table are the paper�
 | Tangent chain rule [18, Proposition 13.13] | [`mem_posTangentConeAt_preimage_of_bound` and `mem_secondOrderTangentSet_preimage_of_bound`](Optimlib/Variational/PreimageTangent.lean) lift directions and accelerations. `fderiv_eq_zero_of_lifted_tangent` identifies the critical directions at the minimum. |
 | Auxiliary problem (35) and duality (36), using [2] and [4] | [`secondOrder_preimage`](Optimlib/Optimality/Preimage.lean) removes a translation direction, applies `isLocalMinOn_secondOrder_nonneg` to each lifted acceleration, then takes the supremum. No convexification or duality-gap assumption is needed. |
 
+## Fischer–Burmeister merit
+
+The [merit](Optimlib/Cone/SecondOrder/Merit.lean) is half the squared norm of
+the Fischer–Burmeister residual. Its zero set is exactly the complementary
+pairs. For finitely many blocks the sum is nonnegative. If a zero exists,
+the global minimizers are exactly the zeros; otherwise even a constant
+positive merit can have minimizers.
+
+In finite dimensions the merit is [continuously differentiable](Optimlib/Cone/SecondOrder/MeritGradient.lean),
+even though the residual need not be differentiable at zero. For
+$z=\sqrt{x^2+y^2}$ and residual $\varphi=z-x-y$, take any solution of
+$z\circ h=\varphi$. The partial gradients are $x\circ h-\varphi$ and
+$y\circ h-\varphi$. [A bounded solution exists](Optimlib/Cone/SecondOrder/MeritAuxiliary.lean);
+the two products are unique even when $h$ is not.
+
+For differentiable maps $F,G$ with derivatives $A,B$ at the point,
+[`ColumnMonotoneAdjoints`](Optimlib/Cone/SecondOrder/MeritStationarity.lean)
+requires $A^*u-B^*v=0$ to imply $\langle u,v\rangle\ge 0$.
+Under this condition, stationarity of the sum is equivalent to zero merit.
+If $B$ is invertible and the gradient is nonzero, $-B^{-1}g_x$ is a strict
+descent direction, where $g_x$ collects the first partial gradients. This
+does not prove convergence of a solver.
+
 ## Paper index
 
 The [2019 example](Examples/ChenYeZhangZhou2019.lean) specializes the library results
@@ -514,6 +537,8 @@ to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 | [Chen et al. (2019), Proposition 5.1, Corollary 5.2 and Proposition 5.3](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=18) | `regular_tangent` gives the greatest translation subspace and `add_regular_tangent` gives both set equalities. |
 | [Chen et al. (2019), Theorem 5.4 and Proposition 5.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=19) | `socMPCC_secondOrder` and [support at zero or in the interior](Optimlib/Cone/SecondOrder/SecondSupport.lean), [on one boundary](Optimlib/Cone/SecondOrder/SecondSupportBoundary.lean) and [with both factors nonzero](Optimlib/Cone/SecondOrder/SecondSupportBoth.lean). |
 | [Chen et al. (2019), Example 5.1](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=24) | [`Example51.corrected_eq`](Examples/ChenYeZhangZhou2019.lean): on $(t,0,t,t)$ for $t\ge 0$ the Hessian term is zero, the support is $-t^2$, and the difference is $t^2$. |
+| [Chen and Tseng (2005), Propositions 1–2](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=9) | [Explicit gradient branches](Optimlib/Cone/SecondOrder/MeritFormulas.lean), [derivative](Optimlib/Cone/SecondOrder/MeritDerivative.lean) and `contDiff_socFBMerit`. |
+| [Chen and Tseng (2005), Lemma 6 and Proposition 3](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=19) | [Gradient pairing](Optimlib/Cone/SecondOrder/MeritPairing.lean), `gradient_sum_socFBMerit_eq_zero_iff` and `inner_gradient_sum_socFBMerit_neg` under (36). |
 | [Outrata and Sun (2008), Theorems 1–2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=6) | [Regular coderivatives](Optimlib/Cone/SecondOrder/RegularCoderivative.lean) and limiting sets. Lean puts the scalar first, rather than last. The spatial unit-vector formulas require total dimension at least two. |
 | [Outrata and Sun (2008), Theorems 3–4](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=9) | [Nonzero boundary alternatives](Optimlib/Cone/SecondOrder/LimitingCoderivative.lean) and the [exact union at zero](Optimlib/Cone/SecondOrder/VertexCoderivative.lean). The ray is also checked directly against the positive part. |
 | [Nguyen, Alcantara, Hao and Chen (2025), §2.1, Proposition 2.1(c)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) | [`Optimlib.mem_secondOrderCone_iff_inner_nonneg`](Optimlib/Cone/SecondOrder/SelfDuality.lean) proves pointwise self-duality. `Optimlib.innerDual_secondOrderCone` gives the cone equality for complete spaces. |
@@ -582,6 +607,9 @@ lake build Wanted
   `NormalMultiplier.lean` check the range, lifting and multiplier hypotheses.
   `SecondSupport.lean`, `SecondSupportBoth.lean` and `SecondSupportBoundary.lean`
   check orthogonality, curvature and mixed terms.
+- `OptimlibTest/Merit.lean`, `JordanInequality.lean` and the `Merit*.lean`
+  tests cover scalar formulas, singularities, nonunique auxiliary solutions,
+  gradient continuity and stationary points with nonzero residuals.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`

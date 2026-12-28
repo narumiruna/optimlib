@@ -127,6 +127,15 @@ optimlib/
 │           ├── SecondSupportBoth.lean                  # Support with two nonzero factors
 │           ├── SecondSupportBoundary.lean              # Curvature and mixed terms on a single boundary
 │           ├── Optimality.lean                         # Nondegeneracy and SOCMPCC necessary conditions
+│           ├── Merit.lean                              # Squared residual and minimizers
+│           ├── JordanInequality.lean                   # Joint bound for multiplication operators
+│           ├── MeritAuxiliary.lean                     # Bounded auxiliary solution and unique actions
+│           ├── MeritRoot.lean                          # Lipschitz control of the square root of a sum of squares
+│           ├── MeritDerivative.lean                    # Derivative at all pairs
+│           ├── MeritGradient.lean                      # Continuity of both partial gradients
+│           ├── MeritFormulas.lean                      # Interior, singular and zero gradient formulas
+│           ├── MeritPairing.lean                       # Euler identity and gradient pairing
+│           ├── MeritStationarity.lean                  # Column monotonicity, stationarity and descent
 │           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
@@ -187,6 +196,15 @@ optimlib/
 │   ├── SecondSupport.lean                              # Vertex orthogonality and interior support
 │   ├── SecondSupportBoth.lean                          # Signed support and coupled curvature
 │   ├── SecondSupportBoundary.lean                      # Reflected rays and moving partners
+│   ├── Merit.lean                                      # Zero set and positive minimum
+│   ├── JordanInequality.lean                           # Operator bound and non-cone failure
+│   ├── MeritAuxiliary.lean                             # Singular root solutions
+│   ├── MeritRoot.lean                                  # Displacement bound and the corner at zero
+│   ├── MeritDerivative.lean                            # Gradients on the ray and singular boundary
+│   ├── MeritGradient.lean                              # Continuity despite the auxiliary selection
+│   ├── MeritFormulas.lean                              # Explicit gradients and a singular inverse
+│   ├── MeritPairing.lean                               # Zero pairing and strict positivity
+│   ├── MeritStationarity.lean                          # Stationary counterexample and descent
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks

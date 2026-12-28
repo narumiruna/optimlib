@@ -87,6 +87,15 @@ public import Optimlib.Cone.SecondOrder.JordanStructure
 public import Optimlib.Cone.SecondOrder.Spectral
 public import Optimlib.Cone.SecondOrder.Projection
 public import Optimlib.Cone.SecondOrder.FischerBurmeister
+public import Optimlib.Cone.SecondOrder.Merit
+public import Optimlib.Cone.SecondOrder.JordanInequality
+public import Optimlib.Cone.SecondOrder.MeritAuxiliary
+public import Optimlib.Cone.SecondOrder.MeritRoot
+public import Optimlib.Cone.SecondOrder.MeritDerivative
+public import Optimlib.Cone.SecondOrder.MeritGradient
+public import Optimlib.Cone.SecondOrder.MeritFormulas
+public import Optimlib.Cone.SecondOrder.MeritPairing
+public import Optimlib.Cone.SecondOrder.MeritStationarity
 public import Optimlib.Cone.SecondOrder.NearestPoint
 public import Optimlib.Cone.SecondOrder.ConicProgram
 public import Optimlib.Cone.SecondOrder.Robust
