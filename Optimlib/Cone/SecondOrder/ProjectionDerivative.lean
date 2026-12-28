@@ -211,4 +211,13 @@ theorem tendsto_socProjection_slope (x d : V) :
   rw [Ici_sdiff_left] at h
   simpa only [funext (slope_def_module _ _), sub_zero, zero_smul, add_zero] using h
 
+/-- The slope has the same right limit when the direction varies with the step. -/
+theorem tendsto_socProjection_slope_hadamard (x d : V) :
+    Tendsto (fun a : ℝ × V => a.1⁻¹ • (coneProjection (secondOrderCone E) (x + a.1 • a.2) -
+      coneProjection (secondOrderCone E) x)) (𝓝[>] 0 ×ˢ 𝓝 d) (𝓝 (socProjectionDirectionalDeriv x d)) :=
+  tendsto_coneProjection_scaled (secondOrderCone E) (s := id) (u := fun _ => x)
+    (v := fun _ => coneProjection (secondOrderCone E) x)
+    (eventually_mem_nhdsWithin.mono fun _ ht => (show (0 : ℝ) < _ from ht).ne')
+    (tendsto_socProjection_slope x d)
+
 end Optimlib

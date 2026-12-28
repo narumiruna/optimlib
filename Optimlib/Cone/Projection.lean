@@ -43,6 +43,31 @@ theorem coneProjection_eq_iff_inner_le_zero (z p : H) :
   rw [coneProjection_eq_iff]
   exact and_congr_right fun hp => norm_eq_iInf_iff_real_inner_le_zero K.convex hp
 
+/-- The metric projection is firmly nonexpansive. -/
+theorem coneProjection_norm_sub_sq_le_inner (x y : H) :
+    ‖coneProjection K x - coneProjection K y‖ ^ 2 ≤
+      ⟪x - y, coneProjection K x - coneProjection K y⟫ := by
+  obtain ⟨hx, h⟩ := (coneProjection_eq_iff_inner_le_zero K x _).mp rfl
+  obtain ⟨hy, h'⟩ := (coneProjection_eq_iff_inner_le_zero K y _).mp rfl
+  specialize h _ hy
+  rw [← neg_sub (coneProjection K x) (coneProjection K y), inner_neg_right, neg_nonpos] at h
+  rw [← real_inner_self_eq_norm_sq, inner_sub_left, inner_sub_left]
+  rw [inner_sub_left] at h
+  specialize h' _ hx
+  rw [inner_sub_left] at h'
+  linarith
+
+/-- Projecting onto a closed convex cone cannot increase distances. -/
+theorem lipschitzWith_coneProjection : LipschitzWith 1 (coneProjection K) := by
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  simp only [NNReal.coe_one, one_mul, dist_eq_norm]
+  by_cases h : coneProjection K x = coneProjection K y
+  · simp [h]
+  have hle := (coneProjection_norm_sub_sq_le_inner K x y).trans (real_inner_le_norm _ _)
+  rw [pow_two] at hle
+  exact le_of_mul_le_mul_right hle (norm_sub_pos_iff.mpr h)
+
 /-- Projection characterizes complementarity with the positive dual cone, not necessarily `K`. -/
 theorem coneProjection_sub_eq_iff (x y : H) :
     coneProjection K (x - y) = x ↔
@@ -59,5 +84,29 @@ theorem coneProjection_sub_eq_iff (x y : H) :
     exact ⟨ProperCone.mem_innerDual.mpr fun _ hw => hxy.ge.trans (h _ hw), hxy⟩
   · rintro ⟨hy, hxy⟩ w hw
     exact hxy.le.trans (ProperCone.mem_innerDual.mp hy hw)
+
+open Filter Topology in
+/-- Nonexpansiveness controls perturbations in a scaled difference quotient. Both
+first-order steps and parabolic accelerations use the same estimate. -/
+theorem tendsto_coneProjection_scaled {s : ℝ → ℝ} {u v : ℝ → H} {d p : H}
+    (hs : ∀ᶠ t in 𝓝[>] (0 : ℝ), s t ≠ 0)
+    (h : Tendsto (fun t => (s t)⁻¹ • (coneProjection K (u t + s t • d) - v t))
+      (𝓝[>] 0) (𝓝 p)) :
+    Tendsto (fun a : ℝ × H => (s a.1)⁻¹ • (coneProjection K (u a.1 + s a.1 • a.2) - v a.1))
+      (𝓝[>] 0 ×ˢ 𝓝 d) (𝓝 p) := by
+  apply (h.comp tendsto_fst).congr_dist
+  have hd : Tendsto (fun a : ℝ × H => dist d a.2) (𝓝[>] 0 ×ˢ 𝓝 d) (𝓝 0) := by
+    simpa using (tendsto_const_nhds (x := d)).dist
+      (tendsto_snd : Tendsto Prod.snd (𝓝[>] (0 : ℝ) ×ˢ 𝓝 d) (𝓝 d))
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hd
+    (.of_forall fun _ => dist_nonneg)
+  filter_upwards [tendsto_fst.eventually hs] with a ha
+  simp only [Function.comp_apply, dist_eq_norm, ← smul_sub, sub_sub_sub_cancel_right,
+    norm_smul, norm_inv]
+  rw [inv_mul_le_iff₀ (norm_pos_iff.mpr ha)]
+  have hle := (lipschitzWith_coneProjection K).dist_le_mul
+    (u a.1 + s a.1 • d) (u a.1 + s a.1 • a.2)
+  simpa only [NNReal.coe_one, one_mul, dist_eq_norm, add_sub_add_left_eq_sub,
+    ← smul_sub, norm_smul] using hle
 
 end Optimlib

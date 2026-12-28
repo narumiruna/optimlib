@@ -1,7 +1,8 @@
 # optimlib
 
 A Lean 4 library for optimization theory built on Mathlib. It proves when
-projection onto a closed convex cone characterizes a complementary pair.
+projection onto a closed convex cone characterizes a complementary pair. For a
+second-order cone, it also characterizes feasible directions and accelerations.
 
 ## Build
 
@@ -87,21 +88,70 @@ $(P(x+hd)-P(x))/h$ as $h$ approaches zero **from the right**. The formula covers
 both cone interiors, both nonzero boundaries, the region between the cones and
 the origin. At the origin the derivative is $P(d)$, so it need not be linear in $d$.
 
+## SOC tangent sets
+
+Let $\Omega$ be the set of complementary pairs in one SOC. Start at $(x,y)\in\Omega$.
+The following tests use only differences between the two components:
+
+1. A direction $(d,w)$ is tangent exactly when $D(x-y;d-w)=d$.
+2. **For a tangent direction**, an acceleration $(p,q)$ is feasible to second
+   order exactly when $B(x-y;d-w,p-q)=p$.
+
+Here $D$ is the right derivative above. [`socProjectionSecondDirectionalDeriv`](Optimlib/Cone/SecondOrder/ProjectionSecondFormula.lean)
+computes $B$ along a parabolic path. Its [Hadamard limit](Optimlib/Cone/SecondOrder/ProjectionSecondDerivative.lean)
+keeps the first direction fixed and allows the acceleration to vary:
+
+$$
+B(z;d,p)=\lim_{h\downarrow0,\ p'\to p}
+\frac{P(z+hd+\tfrac12 h^2p')-P(z)-hD(z;d)}{\tfrac12 h^2}.
+$$
+
+For a geometric test instead, use `mem_secondOrderTangentSet_socComplementaritySet_cases`
+or one of its six cases. For example, at the origin the tangent direction becomes
+the new base point. If the direction is also zero, the feasible accelerations
+are exactly the complementary pairs:
+
+```lean
+import Optimlib
+
+open Optimlib
+
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (p q : WithLp 2 (ℝ × E)) :
+    (p, q) ∈ secondOrderTangentSet (socComplementaritySet E) (0, 0) (0, 0) ↔
+      (p, q) ∈ socComplementaritySet E := by
+  have h : ((0 : WithLp 2 (ℝ × E)), 0) ∈ socComplementaritySet E := by
+    simp [socComplementaritySet]
+  rw [mem_secondOrderTangentSet_socComplementaritySet_zero h,
+    mem_posTangentConeAt_socComplementaritySet_zero]
+```
+
+The [outer tangent sets](Optimlib/Analysis/TangentSet.lean) require feasible
+perturbations along **some** sequence of positive steps tending to zero. The inner
+sets require them along **every** such sequence. Both constructions agree for
+$\Omega$ at each order. The outer pair type `V × V` uses the maximum norm.
+Convergence in this norm and in the Euclidean product norm both mean convergence
+of each component, so the tangent sets agree even though distances can differ.
+
 ## Paper index
 
-The 2019 example defines the paper's notation outside the library. For the
-same equivalence with the projection on the left, use the public SOC theorem above.
+The [2019 example](Examples/ChenYeZhangZhou2019.lean) specializes the library results
+to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 
 | Source | Lean result |
 | --- | --- |
-| [Chen, Ye, Zhang and Zhou (2019), pp. 2987–2988, equation (2)](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=3) | [`Optimlib.ChenYeZhangZhou2019.mem_complementaritySet_iff`](Examples/ChenYeZhangZhou2019.lean) expresses membership in $\Omega$ as a projection identity. The total dimension is $m=n+1$, with `Fin n` indexing the vector coordinates. |
+| [Chen, Ye, Zhang and Zhou (2019), pp. 2987–2988, equation (2)](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=3) | [`Optimlib.ChenYeZhangZhou2019.mem_complementaritySet_iff`](Examples/ChenYeZhangZhou2019.lean) expresses membership in $\Omega$ as a projection identity. |
+| [Chen et al. (2019), Definitions 2.1–2.2](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=4) | [Distance criteria](Optimlib/Analysis/TangentSetDistance.lean) relate feasible sequences to the distance residual divided by the squared step. |
+| [Chen et al. (2019), Lemma 3.3 and Theorem 3.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=7) | [Curvature of the cone and its negative](Optimlib/Cone/SecondOrder/SecondOrderTangent.lean) and [`tendsto_socProjection_second_hadamard`](Optimlib/Cone/SecondOrder/ProjectionSecondDerivative.lean). |
+| [Chen et al. (2019), equations (3)–(4), Proposition 4.1 and Lemma 4.2](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=10) | [First-order cases](Optimlib/Cone/SecondOrder/ComplementarityTangent.lean) and [second-order projection test](Optimlib/Cone/SecondOrder/SecondTangentCriterion.lean). The paper example gives `mem_tangent_iff` and `mem_secondOrderTangent_iff`. |
+| [Chen et al. (2019), Theorems 4.3 and 4.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=12) | `inner_eq_outer` and `secondOrder_cases` specialize the inner/outer equalities and the [six geometric cases](Optimlib/Cone/SecondOrder/ComplementaritySecondOrderTangent.lean), including the three alternatives on each single boundary. |
 | [Nguyen, Alcantara, Hao and Chen (2025), §2.1, Proposition 2.1(c)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) | [`Optimlib.mem_secondOrderCone_iff_inner_nonneg`](Optimlib/Cone/SecondOrder/SelfDuality.lean) proves pointwise self-duality. `Optimlib.innerDual_secondOrderCone` gives the cone equality for complete spaces. |
 | [Nguyen et al. (2025), §2.1, equations (4)–(5)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=3) | [`spectral_decomposition` and `projection_parts`](Examples/NguyenAlcantaraHaoChen2025.lean) specialize `soc_spectral_decomposition`, `coneProjection_secondOrderCone_eq_socPosPart` and `coneProjection_secondOrderCone_neg_eq_socNegPart` to one finite-dimensional block. |
 | [Chen and Tseng (2005), equations (10)–(11)](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=4) | [`socFischerBurmeister_eq_zero_iff`](Optimlib/Cone/SecondOrder/FischerBurmeister.lean) characterizes complementarity. `socFischerBurmeister_eq_zero_iff_projection` gives the projection test in complete spaces. |
 | [Outrata and Sun (2008), Lemma 2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=5) | [`hasDerivWithinAt_socProjection` and `tendsto_socProjection_slope`](Optimlib/Cone/SecondOrder/ProjectionDerivative.lean) give the right derivative and its difference quotient limit, with the scalar coordinate first. |
 
-The library does not cover second-order directional derivatives, tangent sets or
-smoothing methods.
+These results are for one SOC. They do not cover products of complementarity sets,
+normal cones, coderivatives, the optimality conditions in §5 or smoothing methods.
 
 ## Verification
 
@@ -119,6 +169,14 @@ lake build Wanted
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/SecondOrder.lean` checks spectral values, both projections,
   Fischer–Burmeister signs and one-sided derivatives, including tangent directions.
-- The tests and paper examples use only `import Optimlib`.
+- `OptimlibTest/Tangent.lean` checks the projection bounds, varying directions,
+  positive steps and the nonconvex tangent cone at the origin.
+- `OptimlibTest/ProjectionSecondDerivative.lean` checks the limits in all six
+  regions, including boundary thresholds and varying accelerations.
+- `OptimlibTest/SecondOrderTangent.lean` checks curvature and all six geometric
+  cases. One counterexample satisfies both individual curvature equalities but
+  fails the coupling equation.
+- The tests and paper examples use only `import Optimlib`. To check one file
+  after `lake build`, run `lake env lean OptimlibTest/SecondOrderTangent.lean`.
 - `Wanted/` checks the statements of research goals, not their proofs.
   Neither the library nor the examples import these declarations.
