@@ -1,9 +1,13 @@
 # optimlib
 
-A Lean 4 library for optimization theory built on Mathlib. It relates feasible
-minimizers to optimal values, variational inequalities and cone projections.
-For a second-order cone, it also characterizes complementary pairs and their
-feasible directions and accelerations.
+A Lean 4 library for optimization theory built on Mathlib. Use it to prove
+that a solution exists, certify a candidate or bound an algorithm's error.
+The library covers convex analysis, duality, constrained optimality, conic
+programs, iterative methods and applications. It also formalizes the geometry
+of second-order cone complementarity problems.
+
+Use the [theorem index](docs/theorem-index.md) to find results by problem,
+check their assumptions and run the linked examples and counterexamples.
 
 ## Build
 
@@ -679,6 +683,17 @@ lake build Wanted
   `PenaltyScale.lean` and `PowerPenaltyBound.lean` check hypotheses and
   estimates. `PenaltyUpdate.lean` and `PenaltyStep.lean` check the parameter
   branches, the index of the solve and the stopping rule.
+- [IntegratedProjection](OptimlibTest/IntegratedProjection.lean) proves that
+  projecting $(3,-2,5)$ onto the orthant, verifying a quadratic program
+  certificate and taking a unit projected step all give $(3,0,5)$.
+  A second cone tests the sign of the residual without self-duality.
+- [IntegratedConic](OptimlibTest/IntegratedConic.lean) proves optimality for
+  a second-order cone program and a semidefinite program with the same
+  certificate theorem. Both have value $-3$.
+- [IntegratedComplementarity](OptimlibTest/IntegratedComplementarity.lean)
+  proves that for $x \mapsto x-z$ the projection of $z$ is the unique merit
+  zero. A separate estimate bounds the distance to this projection for exact
+  penalty solves with coupled parameters.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`

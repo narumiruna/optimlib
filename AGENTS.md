@@ -220,6 +220,9 @@ optimlib/
 │   ├── PowerPenaltyBound.lean                          # Exact solves and feasible shifts
 │   ├── PenaltyUpdate.lean                              # Both parameter paths and the threshold
 │   ├── PenaltyStep.lean                                # Current-equation solves and stopping
+│   ├── IntegratedProjection.lean                       # Nearest-point QP, KKT and projected steps
+│   ├── IntegratedConic.lean                            # Shared SOCP and SDP optimality certificate
+│   ├── IntegratedComplementarity.lean                  # Projection, zero merit and conditional penalty bound
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks
@@ -231,6 +234,8 @@ optimlib/
 │   ├── Tangent.lean                                    # Positive steps and first-order cases
 │   ├── ProjectionSecondDerivative.lean                 # Parabolic limits and thresholds
 │   └── SecondOrderTangent.lean                         # Curvature and second-order cases
+├── docs/
+│   └── theorem-index.md                                # Results, assumptions, boundary cases and replay commands
 ├── Wanted/
 │   └── Cone/
 │       └── SecondOrder.lean                            # Research goals stated with def_wanted and proof_wanted
