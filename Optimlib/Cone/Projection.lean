@@ -14,20 +14,26 @@ open scoped RealInnerProductSpace
 namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+
+/-- The nearest point of a nonempty closed convex set is unique. -/
+theorem existsUnique_norm_eq_iInf_of_closed_convex {S : Set H} (hne : S.Nonempty)
+    (hcl : IsClosed S) (hc : Convex ℝ S) (z : H) :
+    ∃! p : H, p ∈ S ∧ ‖z - p‖ = ⨅ w : S, ‖z - (w : H)‖ := by
+  obtain ⟨p, hp, hpmin⟩ := exists_norm_eq_iInf_of_complete_convex hne hcl.isComplete hc z
+  refine ⟨p, ⟨hp, hpmin⟩, ?_⟩
+  rintro q ⟨hq, hqmin⟩
+  have hpq := (norm_eq_iInf_iff_real_inner_le_zero hc hp).mp hpmin q hq
+  have hqp := (norm_eq_iInf_iff_real_inner_le_zero hc hq).mp hqmin p hp
+  rw [← neg_sub q p, inner_neg_right, neg_nonpos] at hqp
+  have h := sub_nonpos.mpr (hpq.trans hqp)
+  rwa [← inner_sub_left, sub_sub_sub_cancel_left, real_inner_self_nonpos, sub_eq_zero] at h
+
 variable (K : ProperCone ℝ H)
 
 /-- A closed convex cone in a real Hilbert space has a unique nearest point to `z`. -/
 theorem existsUnique_coneProjection (z : H) :
-    ∃! p : H, p ∈ K ∧ ‖z - p‖ = ⨅ w : K, ‖z - (w : H)‖ := by
-  obtain ⟨p, hp, hpmin⟩ :=
-    exists_norm_eq_iInf_of_complete_convex K.nonempty K.isClosed.isComplete K.convex z
-  refine ⟨p, ⟨hp, hpmin⟩, ?_⟩
-  rintro q ⟨hq, hqmin⟩
-  have hpq := (norm_eq_iInf_iff_real_inner_le_zero K.convex hp).mp hpmin q hq
-  have hqp := (norm_eq_iInf_iff_real_inner_le_zero K.convex hq).mp hqmin p hp
-  rw [← neg_sub q p, inner_neg_right, neg_nonpos] at hqp
-  have h := sub_nonpos.mpr (hpq.trans hqp)
-  rwa [← inner_sub_left, sub_sub_sub_cancel_left, real_inner_self_nonpos, sub_eq_zero] at h
+    ∃! p : H, p ∈ K ∧ ‖z - p‖ = ⨅ w : K, ‖z - (w : H)‖ :=
+  existsUnique_norm_eq_iInf_of_closed_convex K.nonempty K.isClosed K.convex z
 
 /-- Metric projection onto `K`, defined by distance minimization. -/
 noncomputable def coneProjection (z : H) : H := (existsUnique_coneProjection K z).choose

@@ -1,8 +1,9 @@
 # optimlib
 
-A Lean 4 library for optimization theory built on Mathlib. It proves when
-projection onto a closed convex cone characterizes a complementary pair. For a
-second-order cone, it also characterizes feasible directions and accelerations.
+A Lean 4 library for optimization theory built on Mathlib. It relates feasible
+minimizers to optimal values, variational inequalities and cone projections.
+For a second-order cone, it also characterizes complementary pairs and their
+feasible directions and accelerations.
 
 ## Build
 
@@ -16,9 +17,43 @@ lake exe cache get Optimlib
 lake build
 ```
 
-## Example
+## Minimizers and optimal values
 
-In the second-order cone (SOC), the boundary points `x = (1, 1)` and
+[`minimizers f S`](Optimlib/Problem/Basic.lean) contains the feasible points
+that attain the minimum of `f` on `S`. Unlike Mathlib's `IsMinOn f S x`, membership
+requires `x ∈ S`. The same distinction applies to `localMinimizers` and
+`IsLocalMinOn`. To maximize `f`, minimize its negative.
+
+`optimalValue f S : EReal` is the infimum, not a selected solution. It is
+`⊤` for an empty set and `⊥` for a problem unbounded below. A finite infimum
+can also go unattained: the identity on $(0,1)$ has infimum zero but no minimizer.
+
+```lean
+import Optimlib
+
+open Optimlib
+
+example {X : Type*} {f : X → ℝ} {S : Set X} {x : X}
+    (hx : x ∈ S) (h : optimalValue f S = f x) : x ∈ minimizers f S :=
+  mem_minimizers_iff_optimalValue.mpr ⟨hx, h⟩
+```
+
+## Nearest points and cone projections
+
+In a real Hilbert space, a nonempty closed convex set has a unique minimizer of
+[`halfSquaredDist z`](Optimlib/Problem/NearestPoint.lean), the function
+$x \mapsto \lVert x-z\rVert^2/2$. For a closed convex cone `K`, these tests are equivalent:
+
+- `p` minimizes that function over `K`.
+- `p ∈ K` and $\langle p-z,w-p\rangle \ge 0$ for all $w\in K$.
+- `coneProjection K z = p`.
+- `p` and `p - z` are orthogonal, with `p ∈ K` and `p - z` in the positive dual.
+
+For the second-order cone (SOC), the [Fischer–Burmeister test](Optimlib/Cone/SecondOrder/NearestPoint.lean)
+expresses all four conditions by the single equation
+`socFischerBurmeister p (p - z) = 0`.
+
+In the SOC, the boundary points `x = (1, 1)` and
 `y = (1, -1)` are orthogonal. The projection of `x - y` is therefore `x`.
 
 ```lean
@@ -165,6 +200,10 @@ lake env lean Examples/NguyenAlcantaraHaoChen2025.lean
 lake build Wanted
 ```
 
+- `OptimlibTest/Problem.lean` checks feasibility, attainment and examples with
+  empty, unbounded and compact feasible sets.
+- `OptimlibTest/NearestPoint.lean` checks the SOC example and shows why convexity
+  and the positive dual matter.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/SecondOrder.lean` checks spectral values, both projections,

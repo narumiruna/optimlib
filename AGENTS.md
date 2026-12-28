@@ -2,12 +2,15 @@
 
 ## Repository structure
 
-Layout for second-order cone (SOC) work:
+Library and public API checks:
 
 ```text
 optimlib/
 ├── Optimlib.lean                                       # Public entry point
 ├── Optimlib/                                           # Reusable results by mathematical concept
+│   ├── Problem/
+│   │   ├── Basic.lean                                  # Feasible minimizers and extended optimal values
+│   │   └── NearestPoint.lean                           # Squared distance, variational inequality and cone projection
 │   ├── Analysis/
 │   │   ├── RightExpansion.lean                         # Parabolic expansion rules and radial coefficients
 │   │   ├── TangentSet.lean                             # Positive steps and inner and outer tangent sets
@@ -23,6 +26,7 @@ optimlib/
 │           ├── Spectral.lean                           # Spectral decomposition and scalar maps
 │           ├── Projection.lean                         # Spectral formulas for both projections
 │           ├── FischerBurmeister.lean                  # Jordan square root and complementarity test
+│           ├── NearestPoint.lean                       # Fischer–Burmeister test for a nearest point
 │           ├── ProjectionDerivative.lean # First right derivative and Hadamard limit
 │           ├── ProjectionSecondFormula.lean            # Second derivative by region
 │           ├── ProjectionSecondDerivative.lean # Parabolic limits
@@ -35,6 +39,8 @@ optimlib/
 │           ├── ComplementaritySecondBoundary.lean      # One nonzero boundary point
 │           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
+│   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
+│   ├── NearestPoint.lean                               # Projection tests and counterexamples
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
 │   ├── SecondOrder.lean                                # Spectral calculus and derivative tests
 │   ├── Tangent.lean                                    # Positive steps and first-order cases
