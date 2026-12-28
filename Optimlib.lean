@@ -11,6 +11,7 @@ public import Optimlib.Convex.SubdiffSum
 
 public import Optimlib.Analysis.Convergence
 public import Optimlib.Analysis.Descent
+public import Optimlib.Analysis.Jordan
 public import Optimlib.Analysis.QuadraticModel
 public import Optimlib.Analysis.TangentSet
 public import Optimlib.Analysis.TangentSetDistance
@@ -21,10 +22,14 @@ public import Optimlib.Cone.Projection
 public import Optimlib.Cone.Moreau
 public import Optimlib.Cone.Product
 public import Optimlib.Cone.Farkas
+public import Optimlib.Cone.PositiveSemidefinite.Basic
+public import Optimlib.Cone.PositiveSemidefinite.Spectral
+public import Optimlib.Cone.PositiveSemidefinite.Jordan
 public import Optimlib.Cone.SecondOrder.Basic
 public import Optimlib.Cone.SecondOrder.SelfDuality
 public import Optimlib.Cone.SecondOrder.Complementarity
 public import Optimlib.Cone.SecondOrder.JordanProduct
+public import Optimlib.Cone.SecondOrder.JordanStructure
 public import Optimlib.Cone.SecondOrder.Spectral
 public import Optimlib.Cone.SecondOrder.Projection
 public import Optimlib.Cone.SecondOrder.FischerBurmeister

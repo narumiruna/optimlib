@@ -19,6 +19,7 @@ optimlib/
 │   │   └── SubdiffSum.lean                             # Subdifferential sum rule
 │   ├── Analysis/
 │   │   ├── Descent.lean                                # First-order bounds and the descent lemma
+│   │   ├── Jordan.lean                                 # Inner-product identities for Jordan squares
 │   │   ├── QuadraticModel.lean                         # Line expansions and quadratic forms
 │   │   ├── Convergence.lean                            # Iteration estimates and convergence criteria
 │   │   ├── RightExpansion.lean                         # Parabolic expansion rules and radial coefficients
@@ -30,11 +31,16 @@ optimlib/
 │       ├── Moreau.lean                                 # Polar cone, Moreau decomposition and orthant
 │       ├── Product.lean                                # Finite Euclidean products of cones
 │       ├── Farkas.lean                                 # Closed finitely generated cones and certificates
+│       ├── PositiveSemidefinite/
+│       │   ├── Basic.lean                              # Real symmetric matrices, trace pairing and self-duality
+│       │   ├── Spectral.lean                           # Projection and the unique PSD square root
+│       │   └── Jordan.lean                             # Symmetrized product and trace complementarity
 │       └── SecondOrder/
 │           ├── Basic.lean                              # SOC definition, membership, closedness and convexity
 │           ├── SelfDuality.lean                        # SOC self-duality
 │           ├── Complementarity.lean                    # Complementary pairs, reflection and projection test
 │           ├── JordanProduct.lean                      # Jordan product and square
+│           ├── JordanStructure.lean                    # SOC instance of the common Jordan laws
 │           ├── Spectral.lean                           # Spectral decomposition and scalar maps
 │           ├── Projection.lean                         # Spectral formulas for both projections
 │           ├── FischerBurmeister.lean                  # Jordan square root and complementarity test
@@ -64,6 +70,9 @@ optimlib/
 │   ├── Moreau.lean                                     # Polar signs and orthant projections
 │   ├── Product.lean                                    # Empty, single and heterogeneous blocks
 │   ├── Farkas.lean                                     # Feasible and infeasible systems
+│   ├── PositiveSemidefinite.lean                       # Zero, rank-one and indefinite matrices
+│   ├── PSDSpectral.lean                                # Repeated eigenvalues and projection
+│   ├── Jordan.lean                                     # Both products, nonassociativity and complementarity
 │   ├── SecondOrder.lean                                # Spectral calculus and derivative tests
 │   ├── Tangent.lean                                    # Positive steps and first-order cases
 │   ├── ProjectionSecondDerivative.lean                 # Parabolic limits and thresholds

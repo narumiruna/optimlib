@@ -161,6 +161,34 @@ For example, $x_1+x_2=-1$ has no nonnegative solution: take $y=1$ in the
 second system. The proof uses closedness of the image of a finitely generated
 cone. An arbitrary closed cone, such as a PSD cone, need not have a closed image.
 
+## Positive semidefinite matrices
+
+[`SymmetricMatrix ι`](Optimlib/Cone/PositiveSemidefinite/Basic.lean) bundles a
+real symmetric matrix. For finite indices its inner product is the trace of the
+matrix product and its norm is the Frobenius norm. In **this space** the positive
+semidefinite (PSD) cone is self-dual. No norm is installed on all matrices.
+
+- [Projection](Optimlib/Cone/PositiveSemidefinite/Spectral.lean) keeps the
+  eigenvectors and replaces each eigenvalue by its positive part. A PSD input
+  also has a unique PSD square root.
+- For PSD matrices $A$ and $B$, [trace complementarity](Optimlib/Cone/PositiveSemidefinite/Jordan.lean)
+  is equivalent to $AB=0$, and also to $(AB+BA)/2=0$.
+- The [shared Jordan laws](Optimlib/Analysis/Jordan.lean) show that pairing a
+  Jordan square with the unit gives the squared norm for both PSD and SOC
+  products. Neither example requires associativity.
+
+```lean
+import Optimlib
+
+open Optimlib
+
+example {ι : Type*} [Fintype ι] {x : SymmetricMatrix ι}
+    (hx : x ∈ positiveSemidefiniteCone ι) :
+    ∃! y : SymmetricMatrix ι, y ∈ positiveSemidefiniteCone ι ∧
+      y.toMatrix * y.toMatrix = x.toMatrix :=
+  SymmetricMatrix.existsUnique_sqrt hx
+```
+
 ## SOC spectral calculus
 
 For $x=(t,u)$, the spectral values are $t-\lVert u\rVert$ and $t+\lVert u\rVert$.
@@ -287,6 +315,9 @@ lake build Wanted
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`
   check polar signs, block projections and both alternatives, including why a
   non-strict separating inequality would be insufficient.
+- `OptimlibTest/PositiveSemidefinite.lean`, `PSDSpectral.lean` and `Jordan.lean`
+  check eigenvalue signs, repeated roots, projection of a nondiagonal matrix,
+  nonassociativity and complementary rank-one matrices.
 - `OptimlibTest/SecondOrder.lean` checks spectral values, both projections,
   Fischer–Burmeister signs and one-sided derivatives, including tangent directions.
 - `OptimlibTest/Tangent.lean` checks the projection bounds, varying directions,
