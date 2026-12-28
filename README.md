@@ -52,6 +52,41 @@ norm, not the maximum norm. Since this cone is self-dual,
 [`Optimlib.secondOrderCone_projection_sub_eq_iff`](Optimlib/Cone/SecondOrder/Complementarity.lean)
 uses $y\in K$ in place of $y\in K^\ast$.
 
+## SOC spectral calculus
+
+For $x=(t,u)$, the spectral values are $t-\lVert u\rVert$ and $t+\lVert u\rVert$.
+[`socSpectralMap`](Optimlib/Cone/SecondOrder/Spectral.lean) applies a real function
+`f` to both values and recombines the results. On the scalar axis the result is
+$(f(t),0)$, even if the vector space has dimension zero.
+
+- [`socJordanProduct`](Optimlib/Cone/SecondOrder/JordanProduct.lean) maps $(t,u)$ and
+  $(s,v)$ to $(ts+\langle u,v\rangle,tv+su)$. Its square `socSquare` is the
+  spectral map for $f(t)=t^2$.
+- [`socPosPart` and `socNegPart`](Optimlib/Cone/SecondOrder/Projection.lean) use
+  $\max(t,0)$ and $\max(-t,0)$. They equal the projections of $x$ and $-x$,
+  respectively, and their **difference** is $x$.
+- [`socJordanSqrt`](Optimlib/Cone/SecondOrder/FischerBurmeister.lean) gives the unique
+  square root in the cone for inputs in the cone. The Fischer–Burmeister function
+  takes this root of the sum of the two squares and subtracts $x+y$.
+
+Convert the zero test to a spectral formula without assuming either input is in the cone:
+
+```lean
+import Optimlib
+
+open Optimlib
+
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (x y : WithLp 2 (ℝ × E)) :
+    socFischerBurmeister x y = 0 ↔ socPosPart (x - y) = x := by
+  rw [socFischerBurmeister_eq_zero_iff_projection, coneProjection_secondOrderCone_eq_socPosPart]
+```
+
+For the projection $P$, `socProjectionDirectionalDeriv x d` gives the limit of
+$(P(x+hd)-P(x))/h$ as $h$ approaches zero **from the right**. The formula covers
+both cone interiors, both nonzero boundaries, the region between the cones and
+the origin. At the origin the derivative is $P(d)$, so it need not be linear in $d$.
+
 ## Paper index
 
 The 2019 example defines the paper's notation outside the library. For the
@@ -61,9 +96,12 @@ same equivalence with the projection on the left, use the public SOC theorem abo
 | --- | --- |
 | [Chen, Ye, Zhang and Zhou (2019), pp. 2987–2988, equation (2)](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=3) | [`Optimlib.ChenYeZhangZhou2019.mem_complementaritySet_iff`](Examples/ChenYeZhangZhou2019.lean) expresses membership in $\Omega$ as a projection identity. The total dimension is $m=n+1$, with `Fin n` indexing the vector coordinates. |
 | [Nguyen, Alcantara, Hao and Chen (2025), §2.1, Proposition 2.1(c)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) | [`Optimlib.mem_secondOrderCone_iff_inner_nonneg`](Optimlib/Cone/SecondOrder/SelfDuality.lean) proves pointwise self-duality. `Optimlib.innerDual_secondOrderCone` gives the cone equality for complete spaces. |
+| [Nguyen et al. (2025), §2.1, equations (4)–(5)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=3) | [`spectral_decomposition` and `projection_parts`](Examples/NguyenAlcantaraHaoChen2025.lean) specialize `soc_spectral_decomposition`, `coneProjection_secondOrderCone_eq_socPosPart` and `coneProjection_secondOrderCone_neg_eq_socNegPart` to one finite-dimensional block. |
+| [Chen and Tseng (2005), equations (10)–(11)](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=4) | [`socFischerBurmeister_eq_zero_iff`](Optimlib/Cone/SecondOrder/FischerBurmeister.lean) characterizes complementarity. `socFischerBurmeister_eq_zero_iff_projection` gives the projection test in complete spaces. |
+| [Outrata and Sun (2008), Lemma 2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=5) | [`hasDerivWithinAt_socProjection` and `tendsto_socProjection_slope`](Optimlib/Cone/SecondOrder/ProjectionDerivative.lean) give the right derivative and its difference quotient limit, with the scalar coordinate first. |
 
-These results do not cover the 2019 paper's directional derivatives or tangent
-sets, or the 2025 paper's spectral decomposition or explicit projection formula.
+The library does not cover second-order directional derivatives, tangent sets or
+smoothing methods.
 
 ## Verification
 
@@ -73,12 +111,14 @@ there to export modules from `Optimlib/`. Run the other checks separately:
 ```sh
 lake test
 lake env lean Examples/ChenYeZhangZhou2019.lean
+lake env lean Examples/NguyenAlcantaraHaoChen2025.lean
 lake build Wanted
 ```
 
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
-- The tests and paper example use only `import Optimlib` and print the axiom
-  dependencies of the theorems they check.
+- `OptimlibTest/SecondOrder.lean` checks spectral values, both projections,
+  Fischer–Burmeister signs and one-sided derivatives, including tangent directions.
+- The tests and paper examples use only `import Optimlib`.
 - `Wanted/` checks the statements of research goals, not their proofs.
-  Neither the library nor the example imports these declarations.
+  Neither the library nor the examples import these declarations.
