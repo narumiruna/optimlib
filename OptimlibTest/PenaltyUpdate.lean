@@ -53,6 +53,21 @@ theorem penaltyUpdate_always_reset :
     (Eventually.of_forall fun _ => by norm_num).frequently
   exact ⟨h, ht, fun hm => h.not_tendsto_both (by norm_num [μ]) ⟨hm, ht⟩⟩
 
+/-- Only the constant-penalty schedule eventually satisfies the capped
+threshold. This holds no matter which positive function the estimate gives. -/
+theorem penaltyUpdate_coupled_paths {δ : ℝ → ℝ} (hδ : ∀ a, 0 < a → 0 < δ a) :
+    (∀ᶠ k : ℕ in atTop, (1 / 2 : ℝ) ^ (k + 1) ≤ min (δ 1) (1 / 1)) ∧
+      ¬ (∀ᶠ k : ℕ in atTop, (1 / 2 : ℝ) ≤ min (δ (3 ^ k)) (1 / 3 ^ k)) := by
+  constructor
+  · apply (penaltyUpdate_always_reduce.1.eventually_le_threshold_iff
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hδ).mpr
+    exact .of_forall fun _ => le_rfl
+  · intro h
+    have hle := (penaltyUpdate_always_reset.1.eventually_le_threshold_iff
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hδ).mp h
+    obtain ⟨_, hbad⟩ := hle.exists
+    norm_num at hbad
+
 end Optimlib.Examples
 
 #print axioms Optimlib.penaltyUpdate
@@ -72,6 +87,8 @@ end Optimlib.Examples
 #print axioms Optimlib.IsPenaltyUpdate.frequently_lt_of_tendsto_alpha_atTop
 #print axioms Optimlib.IsPenaltyUpdate.tendsto_alpha_atTop_iff
 #print axioms Optimlib.IsPenaltyUpdate.not_tendsto_both
+#print axioms Optimlib.IsPenaltyUpdate.eventually_le_threshold_iff
+#print axioms Optimlib.Examples.penaltyUpdate_coupled_paths
 #print axioms Optimlib.Examples.penaltyUpdate_above_threshold
 #print axioms Optimlib.Examples.penaltyUpdate_at_or_below_threshold
 #print axioms Optimlib.Examples.penaltyUpdate_always_reduce

@@ -170,18 +170,16 @@ theorem convergent_solves :
       (∀ k, IsPowerPenaltySolution sqrtNegSmoothing id (μ k) (penalty k) 1
         (exactPoint (μ k) (penalty k))) ∧
       Tendsto (fun k => exactPoint (μ k) (penalty k)) atTop (𝓝 0) := by
-  obtain ⟨C, _, δ, hδ, rate⟩ := exactPoint_rate
-  let μ (k : ℕ) := min (1 / penalty k) (δ (penalty k))
+  obtain ⟨δ, hδ, converge⟩ := exists_powerPenalty_convergence
+    isNegSmoothing_sqrtNegSmoothing antitone_sqrtNegSmoothing continuous_id
+    fixedBlock.uniformBlockP one_pos one_lt_two one_pos zero_solution
+  let μ (k : ℕ) := min (δ (penalty k)) (1 / penalty k)
   have hμ (k : ℕ) : 0 < μ k :=
-    lt_min (one_div_pos.mpr (penalty_pos k)) (hδ _ (penalty_pos k))
-  refine ⟨μ, hμ, ?_, fun k => exactPoint_solves (hμ k) (penalty_pos k), ?_⟩
-  · refine tendsto_nhdsWithin_iff.mpr ⟨?_, Eventually.of_forall hμ⟩
-    exact tendsto_const_nhds.squeeze tendsto_one_div_add_atTop_nhds_zero_nat
-      (fun k => (hμ k).le) (fun _ => min_le_left _ _)
-  · apply tendsto_of_powerPenalty_rate (C := C) one_lt_two one_pos penalty_tendsto
-    refine Eventually.of_forall fun k => ?_
-    rw [mul_one]
-    exact rate (hμ k) (penalty_pos k) (min_le_right _ _)
+    lt_min (hδ _ (penalty_pos k)) (one_div_pos.mpr (penalty_pos k))
+  have hx (k : ℕ) := exactPoint_solves (hμ k) (penalty_pos k)
+  obtain ⟨hm, hp⟩ := converge (μ := μ) (x := fun k => exactPoint (μ k) (penalty k))
+    penalty_tendsto (.of_forall fun k => ⟨hμ k, le_rfl, hx k⟩)
+  exact ⟨μ, hμ, hm, hx, hp⟩
 
 /-- A slower decay of smoothing exactly cancels the penalty factor in `exactPoint`. -/
 noncomputable def slowSmoothing (k : ℕ) : ℝ :=

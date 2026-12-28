@@ -14,8 +14,8 @@ public import Optimlib.Cone.SecondOrder.Projection
 Equation (16) of Nguyen, Alcantara, Hao and Chen (2025, pp. 48–49) has a
 constant independent of the penalty parameter. We use the monotonicity of
 smoothing values used in the proof, not the impossible derivative condition
-printed in Assumption 2.1(b). An exact solution need not exist for every
-parameter. The conclusion concerns solutions when they exist.
+printed in Assumption 2.1(b). This module bounds exact solutions but
+does not prove their existence.
 -/
 
 public section
@@ -136,5 +136,28 @@ theorem tendsto_of_powerPenalty_rate {H : Type*} [NormedAddCommGroup H]
   refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_
     ((tendsto_powerPenalty_rate (C := C) hξ hσ).comp ha)
   exact hx.mono fun k hk => by rw [norm_sub_rev]; exact hk
+
+/-- One threshold suffices for every sequence of exact solves. Capping it
+by the reciprocal penalty also forces the smoothing parameter to vanish.
+The update test for this cap is `IsPenaltyUpdate.eventually_le_threshold_iff`. -/
+theorem exists_powerPenalty_convergence [∀ i, FiniteDimensional ℝ (E i)] {F : X → X} {p : X}
+    (hφ : IsNegSmoothing φ) (ha : ∀ μ, 0 < μ → Antitone (φ μ)) (hF : Continuous F)
+    (hp : UniformBlockP F ρ ξ) (hρ : 0 < ρ) (hξ : 1 < ξ) (hσ : 0 < σ)
+    (hs : ∀ i, (p i, F p i) ∈ socComplementaritySet (E i)) :
+    ∃ δ : ℝ → ℝ, (∀ a, 0 < a → 0 < δ a) ∧
+      ∀ {μ α : ℕ → ℝ} {x : ℕ → X}, Tendsto α atTop atTop →
+        (∀ᶠ k in atTop, 0 < μ k ∧ μ k ≤ min (δ (α k)) (1 / α k) ∧
+          IsPowerPenaltySolution φ F (μ k) (α k) σ (x k)) →
+        Tendsto μ atTop (𝓝[>] 0) ∧ Tendsto x atTop (𝓝 p) := by
+  obtain ⟨C, _, δ, hδ, rate⟩ := exists_powerPenalty_rate hφ ha hF hp hρ hξ hσ hs
+  refine ⟨δ, hδ, ?_⟩
+  intro μ α x hα hx
+  constructor
+  · refine tendsto_nhdsWithin_iff.mpr ⟨?_, hx.mono fun _ hk => hk.1⟩
+    exact squeeze_zero' (hx.mono fun _ hk => hk.1.le)
+      (hx.mono fun _ hk => hk.2.1.trans (min_le_right _ _)) (hα.const_div_atTop 1)
+  · apply tendsto_of_powerPenalty_rate (C := C) hξ hσ hα
+    filter_upwards [hx, hα.eventually_gt_atTop 0] with k hk hak
+    exact rate hk.1 hak (hk.2.1.trans (min_le_left _ _)) hk.2.2
 
 end Optimlib

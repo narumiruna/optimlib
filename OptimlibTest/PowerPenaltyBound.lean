@@ -101,6 +101,7 @@ end Optimlib.Examples
 #print axioms Optimlib.exists_powerPenalty_block_bounds
 #print axioms Optimlib.exists_powerPenalty_rate
 #print axioms Optimlib.tendsto_of_powerPenalty_rate
+#print axioms Optimlib.exists_powerPenalty_convergence
 #print axioms Optimlib.Examples.powerPenalty_exact_half
 #print axioms Optimlib.Examples.powerPenalty_wrong_index
 #print axioms Optimlib.Examples.powerPenalty_two_rays

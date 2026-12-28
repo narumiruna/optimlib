@@ -563,11 +563,21 @@ at rate $1/\alpha^{1/\sigma}$. It does not depend on either parameter.
 block projection residual is strictly below tolerance. The residual uses
 block $i$ of $F(x)$, including for coupled maps. The next point solves
 the equation at the **current** parameters, not the updated ones.
-For an infinite sequence of [updates](Optimlib/Algorithm/PenaltyUpdate.lean),
-infinitely many resets prevent smoothing from tending to zero. Finitely
-many resets leave the penalty eventually constant. Thus the two parameter
-limits cannot both hold for the whole run. The exact-solve bound is not
-a convergence guarantee for Algorithm 1 or for numerical Newton steps.
+
+For arbitrary sequences of exact solves,
+`exists_powerPenalty_convergence` gives a positive threshold function $\delta$.
+If $\alpha_k\to+\infty$ and eventually
+$0<\mu_k\le\min(\delta(\alpha_k),1/\alpha_k)$, then $\mu_k\to0$ and the
+solutions converge to $p$.
+
+For positive initial parameters, $c_1>1$ and $0<c_2<1$,
+[`IsPenaltyUpdate.eventually_le_threshold_iff`](Optimlib/Algorithm/PenaltyUpdate.lean)
+shows that the capped threshold holds eventually **exactly when** resets
+are finite. Then the penalty becomes constant. Infinitely many resets
+make the penalty diverge but prevent smoothing from tending to zero.
+Thus no infinite run meets both requirements of this convergence theorem.
+This does not rule out convergence by another argument or give a guarantee
+for numerical Newton steps.
 
 ## Paper index
 

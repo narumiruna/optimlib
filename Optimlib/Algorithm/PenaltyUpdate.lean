@@ -169,6 +169,28 @@ theorem not_tendsto_both (h : IsPenaltyUpdate μ α β c₁ c₂ τ) (hμ : 0 < 
   exact h.frequently_lt_of_tendsto_alpha_atTop ha
     ((h.eventually_le_of_tendsto_mu_zero hμ hm).mono fun _ hk => hk.not_gt)
 
+/-- The sufficient smoothing threshold used for (16) can hold eventually
+on a run exactly when the penalty stops growing. -/
+theorem eventually_le_threshold_iff (h : IsPenaltyUpdate μ α β c₁ c₂ τ)
+    (hμ : 0 < μ 0) (hα : 0 < α 0) (hc₁ : 1 < c₁) (hc₂ : 0 < c₂) (hc₂' : c₂ < 1)
+    {δ : ℝ → ℝ} (hδ : ∀ a, 0 < a → 0 < δ a) :
+    (∀ᶠ k in atTop, μ k ≤ min (δ (α k)) (1 / α k)) ↔ ∀ᶠ k in atTop, β k ≤ τ := by
+  constructor
+  · intro hs
+    by_contra hβ
+    have ha := (h.tendsto_alpha_atTop_iff hα hc₁).mpr
+      ((not_eventually.mp hβ).mono fun _ hk => lt_of_not_ge hk)
+    refine h.not_tendsto_both hμ ⟨?_, ha⟩
+    exact squeeze_zero' (Eventually.of_forall fun k => (h.mu_pos hμ hc₂ k).le)
+      (hs.mono fun _ hk => hk.trans (min_le_right _ _)) (ha.const_div_atTop 1)
+  · intro hβ
+    obtain ⟨N, hN⟩ := h.eventually_constant_alpha hβ
+    have ha := h.alpha_pos hα hc₁ N
+    have hm := (h.tendsto_mu_zero_iff hμ hc₂ hc₂').mpr hβ
+    filter_upwards [eventually_ge_atTop N,
+      hm.eventually_le_const (lt_min (hδ _ ha) (one_div_pos.mpr ha))] with k hk hle
+    rwa [hN k hk]
+
 end IsPenaltyUpdate
 
 end Optimlib
