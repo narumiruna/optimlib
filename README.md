@@ -549,6 +549,8 @@ to each scalar smoothing value. Three distinctions matter when using
 3. [`exists_powerPenalty_rate`](Optimlib/Algorithm/PenaltyRate.lean)
    assumes finite dimensions, continuous $F$, a solution $p$, the smoothing
    conditions above and a uniform block inequality with $\rho>0$, $\xi>1$.
+   Continuity of $F$ suffices here, whereas the [paper's introduction](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=2)
+   assumes continuously differentiable blocks.
    For fixed $\sigma>0$ one constant $C>0$ works for every $\alpha>0$:
    $\lVert p-x\rVert\le C/\alpha^{1/(\xi\sigma)}$ when
    $0<\mu\le\delta(\alpha)$. Only the threshold may depend on
@@ -570,7 +572,10 @@ If $\alpha_k\to+\infty$ and eventually
 $0<\mu_k\le\min(\delta(\alpha_k),1/\alpha_k)$, then $\mu_k\to0$ and the
 solutions converge to $p$.
 
-For positive initial parameters, $c_1>1$ and $0<c_2<1$,
+[Algorithm 1 on p. 51](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=13)
+restricts both the initial smoothing $\mu_0$ and the reset threshold $\tau$
+to $(0,1)$. The update classification allows any $\mu_0>0$ and any real $\tau$.
+For $\alpha_0>0$, $c_1>1$ and $0<c_2<1$,
 [`IsPenaltyUpdate.eventually_le_threshold_iff`](Optimlib/Algorithm/PenaltyUpdate.lean)
 shows that the capped threshold holds eventually **exactly when** resets
 are finite. Then the penalty becomes constant. Infinitely many resets
