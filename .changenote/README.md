@@ -12,14 +12,15 @@ and internal proof changes that leave the public API unchanged normally need no 
 From the repository root, adapt this example to your change:
 
 ```sh
-uvx changenote add projection-bound --package optimlib --bump minor \
-  --message "Add a bound on the distance to a projection."
+uvx changenote add fix-projection-bound --package optimlib --bump patch \
+  --message "Correct the constant in the projection error bound."
 uvx changenote status
 ```
 
-Use `patch` for compatible fixes and `minor` for new API. For breaking changes,
-explain how to migrate. Review the proposed version and commit the generated
-Markdown note with your change.
+The initial release groups all historical changes under one `patch` bump.
+For later releases, use `patch` for compatible fixes and `minor` for new API.
+For breaking changes, explain how to migrate. Review the proposed version
+and commit the generated Markdown note with your change.
 
 ## Release on GitHub
 
