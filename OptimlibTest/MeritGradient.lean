@@ -15,7 +15,6 @@ section MeritGradient
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- A nonzero singular root need not give a zero gradient. -/
 theorem fbGrad_limit_singular :
     let x := vec (-1, -1)
     socLambdaMin (socFBRoot x 0) = 0 ∧
@@ -49,7 +48,6 @@ theorem fbMerit_contDiffAt_origin :
     ContDiffAt ℝ 1 (fun p : V × V => socFBMerit p.1 p.2) 0 :=
   contDiff_socFBMerit.contDiffAt
 
-/-- The choice of auxiliary vector cannot be continuous at the origin. -/
 theorem fbAux_not_continuousAt_origin :
     ¬ ContinuousAt (fun p : V × V => socFBAux p.1 p.2) 0 := by
   intro hc

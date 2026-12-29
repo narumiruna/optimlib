@@ -21,7 +21,6 @@ private theorem ray_proper : IsProperFunction (convexIndicator (Ioi (1 : ℝ))) 
 private theorem coe_proper : IsProperFunction (fun z : ℝ => (z : EReal)) :=
   ⟨EReal.coe_ne_bot, 0, EReal.coe_ne_top _⟩
 
-/-- The open ray excludes the endpoint that would minimize `2x`. -/
 theorem fenchel_primal_not_attained :
     let p := fun x => convexIndicator (Ioi (1 : ℝ)) x + (twice x : EReal)
     (⨅ x, p x) = ↑(2 : ℝ) ∧ ¬ ∃ x, p x = ⨅ z, p z := by
@@ -43,7 +42,6 @@ theorem fenchel_primal_not_attained :
   rw [he]
   exact ⟨rfl, fun ⟨x, hx⟩ => (hgt x).ne' hx⟩
 
-/-- Strong duality and dual attainment do not require a primal minimizer. -/
 theorem fenchel_open_ray :
     let f := convexIndicator (Ioi (1 : ℝ))
     let g := fun z : ℝ => (z : EReal)
@@ -66,7 +64,6 @@ theorem fenchel_open_ray :
     (hp.trans_ne (EReal.coe_ne_bot _))
   exact ⟨he.symm.trans hp, ha.imp fun _ h => h.trans hp⟩
 
-/-- `y = 1` attains the dual value. Using `A* y` instead of `-A* y` fails. -/
 theorem fenchel_adjoint_sign :
     let f := convexIndicator (Ioi (1 : ℝ))
     let g := fun z : ℝ => (z : EReal)

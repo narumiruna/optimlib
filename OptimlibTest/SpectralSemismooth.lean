@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# SOC spectral transfer: a jump, a scalar kink and a sharp order bound
--/
-
 set_option autoImplicit false
 
 noncomputable section
@@ -21,7 +17,6 @@ local notation "Pair" => WithLp 2 (ℝ × ℝ)
 local notation "pair" => (WithLp.toLp 2 : ℝ × ℝ → Pair)
 local notation "Ray" => WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 0))
 
-/-- A scalar jump between two separated spectral values. -/
 def jump (s : ℝ) : ℝ := if 0 < s then 1 else 0
 
 theorem jump_strong {a : ℝ} (ha : a ≠ 0) : StronglySemismoothAt jump a := by
@@ -54,8 +49,6 @@ theorem jump_not_semismooth : ¬ SemismoothAt jump 0 := by
   have := tendsto_nhds_unique he (h.lipschitz.continuousAt.tendsto.comp ht)
   norm_num [jump] at this
 
-/-- The spectral values -1 and 1 straddle the jump. The local result does
-not require even continuity on the intervening interval. -/
 theorem jump_separated : StronglySemismoothAt (socSpectralMap jump) (pair (0, 1)) ∧
     ¬ (∀ x : Pair, SemismoothAt (socSpectralMap jump) x) := by
   constructor
@@ -64,7 +57,6 @@ theorem jump_separated : StronglySemismoothAt (socSpectralMap jump) (pair (0, 1)
   · intro h
     exact jump_not_semismooth (semismooth_socSpectralMap_iff.mp h 0)
 
-/-- Testing only the larger spectral value misses the discontinuity at the smaller one. -/
 theorem jump_missing_min :
     StronglySemismoothAt jump (socLambdaMax (pair (1, 1))) ∧
     ¬ SemismoothAt (socSpectralMap jump) (pair (1, 1)) := by
@@ -72,7 +64,6 @@ theorem jump_missing_min :
   exact jump_not_semismooth (by
     simpa [socLambdaMin] using (semismoothAt_socSpectralMap_iff.mp h).1)
 
-/-- The same failure is possible at the larger spectral value. -/
 theorem jump_missing_max :
     StronglySemismoothAt jump (socLambdaMin (pair (-1, 1))) ∧
     ¬ StronglySemismoothAt (socSpectralMap jump) (pair (-1, 1)) := by
@@ -80,7 +71,6 @@ theorem jump_missing_max :
   exact jump_not_semismooth (by
     simpa [socLambdaMax] using (stronglySemismoothAt_socSpectralMap_iff.mp h).2.semismoothAt)
 
-/-- With no vector coordinates, there is only the scalar test. -/
 theorem ray_equivalences (f : ℝ → ℝ) (x : Ray) :
     (SemismoothAt (socSpectralMap f) x ↔ SemismoothAt f x.fst) ∧
     (StronglySemismoothAt (socSpectralMap f) x ↔ StronglySemismoothAt f x.fst) := by
@@ -102,7 +92,6 @@ theorem abs_not_smooth : ¬ DifferentiableAt ℝ A 0 := by
   rw [map_neg, hp] at hn
   norm_num at hn
 
-/-- The scalar error is locally zero, so even order two holds at every point. -/
 theorem abs_order_two (a : ℝ) : SemismoothOrderAt A a 2 := by
   have hl : LipschitzWith 1 A := lipschitzWith_one_norm
   have hp (t : ℝ) (ht : 0 < t) : HasFDerivAt A (ContinuousLinearMap.id ℝ ℝ) t := by
@@ -136,33 +125,26 @@ theorem abs_order_two (a : ℝ) : SemismoothOrderAt A a 2 := by
   rw [he, norm_zero]
   positivity
 
-/-- Capping order two yields the quadratic bound everywhere. -/
 theorem abs_soc_strong {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (x : WithLp 2 (ℝ × E)) : StronglySemismoothAt (socSpectralMap A) x := by
   simpa only [min_eq_left (by norm_num : (1 : ℝ) ≤ 2)] using
     semismoothOrder_socSpectralMap abs_order_two x
 
-/-- On a nonzero scalar axis the two coincident values still require only
-one scalar test, not a neighborhood of differentiability. -/
 theorem repeated_axis (f : ℝ → ℝ) :
     StronglySemismoothAt (socSpectralMap f) (pair (2, 0)) ↔ StronglySemismoothAt f 2 := by
   simp [stronglySemismoothAt_socSpectralMap_iff, socLambdaMin, socLambdaMax]
 
-/-- A fractional order transfers unchanged, including at a simple zero value. -/
 theorem abs_fractional : SemismoothOrderAt (socSpectralMap A) (pair (1, 1)) (1 / 2) := by
   have h (s : ℝ) := (abs_order_two s).mono (show (0 : ℝ) < 1 / 2 by norm_num) (by norm_num)
   simpa only [min_eq_right (by norm_num : (1 / 2 : ℝ) ≤ 1)] using
     semismoothOrderAt_socSpectralMap (x := pair (1, 1)) (h _) (h _)
 
-/-- The repeated zero eigenvalue retains a scalar kink, even though the
-Clarke remainders satisfy a quadratic bound. -/
 theorem abs_repeated :
     StronglySemismoothAt (socSpectralMap A) (0 : Pair) ∧
     ¬ DifferentiableAt ℝ (socSpectralMap A) (0 : Pair) := by
   refine ⟨abs_soc_strong _, fun h => ?_⟩
   exact abs_not_smooth (differentiableAt_of_socSpectralMap h (.inl (by simp [socLambdaMin])))
 
-/-- Both transfer directions and the kink also make sense in dimension one. -/
 theorem abs_ray :
     (∀ x : Ray, StronglySemismoothAt (socSpectralMap A) x) ∧
     HasRightDerivative (socSpectralMap A) (0 : Ray) (-socUnit _) (socUnit _) ∧
@@ -180,8 +162,6 @@ theorem abs_ray :
 
 local notation "Triple" => WithLp 2 (ℝ × Pair)
 
-/-- In the plane with scalar coordinate zero, spectral absolute value
-has scalar coordinate equal to the Euclidean norm. -/
 theorem abs_plane {z : Triple} (hz : z.fst = 0) : (socSpectralMap A z).fst = ‖z‖ := by
   have he : z = WithLp.toLp 2 (0, z.snd) := by
     apply WithLp.ofLp_injective 2
@@ -190,8 +170,6 @@ theorem abs_plane {z : Triple} (hz : z.fst = 0) : (socSpectralMap A z).fst = ‖
   simp [socLambdaMin, socLambdaMax, hz, abs_of_nonneg (norm_nonneg _)]
   simpa only [WithLp.norm_toLp_snd] using (congrArg norm he).symm
 
-/-- The radial derivative at another unit vector sees the normal component
-of the chord. The error is at least half its squared length. -/
 theorem abs_chord {x y v : Triple} (hx : x.fst = 0) (hy : y.fst = 0)
     (h₁ : ‖x‖ = 1) (h₂ : ‖y‖ = 1)
     (hd : HasRightDerivative (socSpectralMap A) y (y - x) v) :
@@ -212,7 +190,6 @@ theorem abs_chord {x y v : Triple} (hx : x.fst = 0) (hy : y.fst = 0)
   rw [norm_sub_sq_real, h₁, h₂]
   linarith
 
-/-- A curved path in the plane of the last two coordinates. -/
 def circle (t : ℝ) : Triple := WithLp.toLp 2 (0, normalize (pair (1, t)))
 
 theorem circle_unit (t : ℝ) : ‖circle t‖ = 1 := by
@@ -236,8 +213,6 @@ theorem circle_limit : Tendsto circle (𝓝[>] 0) (𝓝 (circle 0)) := by
   exact ((WithLp.prod_continuous_toLp 2 ℝ Pair).tendsto _).comp
     (tendsto_const_nhds.prodMk_nhds ((hp.norm.inv₀ hn).smul hp))
 
-/-- Order two holds globally for scalar absolute value. On this SOC the
-quadratic estimate is sharp: every order above one fails at the mixed point. -/
 theorem abs_order_cap {ρ : ℝ} (hρ : 1 < ρ) :
     StronglySemismoothAt (socSpectralMap A) (circle 0) ∧
     ¬ SemismoothOrderAt (socSpectralMap A) (circle 0) ρ := by

@@ -10,7 +10,6 @@ namespace Optimlib.Examples
 
 open Set
 
-/-- The projection forgets an arbitrary Boolean coordinate. -/
 theorem forget_indicator (S : Set ℝ) :
     Prod.fst '' minimizers Prod.fst (S ×ˢ (univ : Set Bool)) = minimizers id S := by
   refine image_minimizers_eq_of_image_eq ?_ (fun _ _ => rfl)
@@ -25,7 +24,6 @@ theorem constant_can_add_minimizers :
 
 private noncomputable def jump (x : ℝ) : ℝ := if x ≤ 0 then x else x + 1
 
-/-- The attained values lie on the upper branch, but their infimum does not. -/
 theorem jump_at_infimum :
     StrictMonoOn jump (id '' Ioo (0 : ℝ) 1) ∧
     minimizers (jump ∘ id) (Ioo 0 1) = minimizers id (Ioo 0 1) ∧

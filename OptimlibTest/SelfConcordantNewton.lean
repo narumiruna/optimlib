@@ -27,7 +27,6 @@ private theorem logPlus_direction {x d : ℝ} (hx : 0 < x) (hd : d = x * (1 - x)
   field_simp
   ring
 
-/-- At the unique positive root of the gradient, the full step has zero decrement. -/
 theorem logPlus_root :
     (∀ x : ℝ, 0 < x → (gradient logPlus x = 0 ↔ x = 1)) ∧
       EqualityNewtonDirection (0 : ℝ →L[ℝ] ℝ) (negLogHessian 1) (gradient logPlus 1) 0 0 ∧
@@ -43,8 +42,6 @@ theorem logPlus_root :
       logPlus_hessian.full_step mixedSelfConcordantOn_negLog hessianPosOn_negLog
         dikinOn_negLog (mem_Ioi.mpr one_pos) hd (by simp) he
 
-/-- At the closed quarter endpoint, a full step goes from `5/4` to `15/16`.
-The new decrement is exactly `1/16`, within the predicted `1/9`. -/
 theorem logPlus_full_step :
     let x : ℝ := 5 / 4
     let d : ℝ := -5 / 16
@@ -67,8 +64,6 @@ theorem logPlus_full_step :
   · rw [hr]
     norm_num
 
-/-- From `3`, the full step leaves the domain. The damped step reaches the root
-and attains the logarithmic decrease bound. -/
 theorem logPlus_damping :
     let d : ℝ := -6
     let r := localNorm (negLogHessian 3) d
@@ -88,8 +83,6 @@ theorem logPlus_damping :
   simp [logPlus]
   ring
 
-/-- The damped prefix `3/4, 9/10, 54/55` crosses the `1/16` threshold
-on its second step. The lower bound `1` follows from `log x ≤ x - 1`. -/
 theorem logPlus_two_damped_steps :
     let η : ℝ := 1 / 16
     (2 : ℝ) ≤ (logPlus (3 / 4) - 1) / (η - Real.log (1 + η)) ∧
@@ -117,8 +110,6 @@ theorem logPlus_two_damped_steps :
 local notation "Plane" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => WithLp.toLp 2 (V := ℝ × ℝ)
 
-/-- On `x₂ = 1`, the normal gradient component is nonzero. Only the tangential
-component counts toward the quarter threshold. -/
 theorem quarter_on_affine_slice :
     let A := WithLp.sndL 2 ℝ ℝ ℝ
     let I := ContinuousLinearMap.id ℝ Plane

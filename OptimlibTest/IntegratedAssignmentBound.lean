@@ -4,14 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# The optimal face and the assignment gap
-
-Use the Euclidean norm on the four entries (the Frobenius norm of the
-matrix). The fifth row repeats the first; the marginal equations are not
-assumed independent.
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -138,8 +130,6 @@ theorem fractional :
     norm_num [face] at he ⊢
     exact he
 
-/-- The marginal system may have redundant equations; integrality concerns
-the feasible set, not a particular row representation. -/
 theorem no_gap :
     optimalValue (fun x => ⟪c, x⟫) (lpFeasible A b) =
       optimalValue (fun z => ⟪c, ι z⟫) (Z (lpFeasible A b)) ∧
@@ -149,7 +139,6 @@ theorem no_gap :
 
 open scoped Matrix.Norms.Frobenius
 
-/-- Flattening the four entries preserves the Frobenius distance. -/
 theorem frobenius (x y : E) :
     ‖(Matrix.of fun i j : Fin 2 => x (i, j) - y (i, j))‖ = dist x y := by
   simp only [dist_eq_norm, Matrix.frobenius_norm_def, PiLp.norm_eq_of_L2,

@@ -10,8 +10,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- Even the unbounded linear objective has a unique proximal point. Its proximal map
-is a translation, so the firm nonexpansiveness bound is sharp. -/
 theorem prox_linear_translation {t : ℝ} (ht : 0 < t) (x y : ℝ) :
     let f := fun z : ℝ => (z : EReal)
     (∃! p, IsMinOn (proxObjective f t x) Set.univ p) ∧ prox f t x = x - t ∧
@@ -32,22 +30,18 @@ theorem prox_linear_translation {t : ℝ} (ht : 0 < t) (x y : ℝ) :
     le_antisymm (prox_norm_sub_sq_le_inner hf hc hl ht x y) ?_⟩
   rw [he, he, sub_sub_sub_cancel_right, real_inner_self_eq_norm_sq]
 
-/-- On a closed convex cone the proximal map of its indicator is the A02 projection. -/
 theorem prox_indicator_cone {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (K : ProperCone ℝ H) {t : ℝ} (ht : 0 < t) (x : H) :
     prox (convexIndicator (K : Set H)) t x = coneProjection K x := by
   rw [prox_convexIndicator_eq_iff K.nonempty K.isClosed K.convex ht,
     mem_minimizers_iff_coneProjection]
 
-/-- Both threshold endpoints map to zero, and the outer branches have opposite shifts. -/
 theorem prox_abs_thresholds :
     let f := fun z : ℝ => (↑|z| : EReal)
     prox f 2 (-5) = -3 ∧ prox f 2 (-2) = 0 ∧ prox f 2 1 = 0 ∧
     prox f 2 2 = 0 ∧ prox f 2 5 = 3 := by
   norm_num [prox_abs (by norm_num : (0 : ℝ) < 2), softThreshold]
 
-/-- In Lean `0⁻¹ = 0`. For a zero objective the formal residual condition at step
-zero holds everywhere, so it cannot characterize a single proximal point. -/
 theorem prox_zero_step_fails :
     let f := fun _ : ℝ => (0 : EReal)
     (¬ ∃! p, IsMinOn (proxObjective f 0 1) Set.univ p) ∧

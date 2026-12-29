@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Exact termination and breakdown of linear conjugate gradients -/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -34,8 +32,6 @@ private theorem diag_three_pos (x : Plane) (hx : x ≠ 0) : 0 < ⟪diag 3 x, x�
 local notation "rhs" => vec (1, 1)
 local notation "z" => linearCG (diag 3) rhs 0
 
-/-- The dimension bound is sharp: the first residual is nonzero, but after
-exactly two steps we have the unique solution and the state freezes. -/
 theorem two_steps_not_one :
     (z 0).r ≠ 0 ∧ (z 1).r = vec (1 / 2, -1 / 2) ∧ diag 3 (z 1).x ≠ rhs ∧
     (z 2).x = vec (1, 1 / 3) ∧ diag 3 (z 2).x = rhs ∧ ∀ n ≥ 2, z n = z 2 := by
@@ -59,8 +55,6 @@ theorem two_steps_not_one :
   have he := congrArg WithLp.fst hr₁
   norm_num at he
 
-/-- The second search direction is conjugate to the first, whereas the two
-residuals are orthogonal in the original inner product. -/
 theorem two_orthogonalities :
     ⟪(z 1).r, (z 0).r⟫ = 0 ∧ ⟪(z 1).d, diag 3 (z 0).d⟫ = 0 ∧
       ⟪(z 1).d, (z 0).d⟫ ≠ 0 := by
@@ -70,14 +64,11 @@ theorem two_orthogonalities :
     real_inner_smul_left, real_inner_self_eq_norm_sq, two_steps_not_one.2.1, cg_zero]
   norm_num [WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_inner_apply]
 
-/-- With a solved start no positive step is needed, even at index zero. -/
 theorem solved_start {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (A : E →L[ℝ] E) (x : E) (n : ℕ) : linearCG A (A x) x n = ⟨x, 0, 0⟩ := by
   have hr : (linearCG A (A x) x 0).r = 0 := sub_self _
   rw [cg_freeze _ _ _ hr (Nat.zero_le n), cg_zero, sub_self]
 
-/-- Symmetry and solvability do not suffice. For `diag(1,-1)` the very first
-step equation has a zero denominator and a strictly positive numerator. -/
 theorem indefinite_zero_denominator :
     let A := diag (-1)
     let s := linearCG A rhs 0 0

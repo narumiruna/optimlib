@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Douglas–Rachford can drift for two disjoint parallel lines
--/
-
 set_option autoImplicit false
 
 open Filter Topology

@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# One correction on the positive ray
-
-Minimize `9x/8` over `x ≥ 0` with no equalities. At `x = t = 1`, the initial
-and shifted decrements attain the bounds `1/8` and `19/80`, respectively.
--/
-
 set_option autoImplicit false
 
 namespace Optimlib.Examples.PathRay
@@ -42,7 +35,6 @@ theorem barrier : ConicBarrier K φ H 1 := by
 
 theorem surjective : Function.Surjective A := fun _ => ⟨0, Subsingleton.elim _ _⟩
 
-/-- At the starting point the Newton equation is `d = 1 - 9t/8`. -/
 theorem pair (t : ℝ) : pathPair A c₀ φ H t 1 = (1 - t * c₀, 0) := by
   apply barrier.pair_eq surjective (by simp [ProperCone.coe_nonneg])
   refine ⟨?_, rfl⟩
@@ -54,12 +46,10 @@ theorem start : PathNear K A 0 c₀ φ H 1 1 ∧ pathDecrement A c₀ φ H 1 1 =
     norm_num [pathDecrement, pair, localNorm_negLogHessian zero_lt_one]
   exact ⟨⟨zero_lt_one, by simp [ProperCone.coe_nonneg], rfl, hd.le⟩, hd⟩
 
-/-- The geometric upper bound is sharp at update count zero. -/
 theorem zero_updates :
     pathWeight 1 1 0 = 1 ∧ pathPoint A c₀ φ H 1 1 1 0 = 1 ∧ gap 0 = 9 / 8 := by
   simp [pathWeight, pathPoint, pathGap]
 
-/-- Solving at the old weight would give `7/8`, not the actual first iterate. -/
 theorem first_update :
     let s := pathWeight 1 1 1
     let z := pathPoint A c₀ φ H 1 1 1 1
@@ -101,7 +91,6 @@ theorem small_tolerance :
   exact Nat.ceil_pos.mpr (lt_max_of_lt_right (div_pos (Real.log_pos (by norm_num [ε]))
     (Real.log_pos (one_lt_pathFactor le_rfl))))
 
-/-- At zero weight the formal bound divides by zero and misses the initial gap. -/
 theorem zero_weight :
     ¬ PathNear K A 0 c₀ φ H 0 1 ∧ pathDecrement A c₀ φ H 0 1 = 1 ∧
       9 * 1 / (8 * 0) < pathGap A 0 c₀ φ H 1 0 1 0 := by
@@ -109,7 +98,6 @@ theorem zero_weight :
   · norm_num [pathDecrement, pair, localNorm_negLogHessian zero_lt_one]
   · norm_num [pathGap, pathPoint, Real.inner_apply]
 
-/-- Both formulas return zero, but no finite iterate attains zero gap. -/
 theorem zero_tolerance :
     pathCount 1 1 0 = 0 ∧ pathSqrtCount 1 1 0 = 0 ∧ ∀ k, 0 < gap k := by
   refine ⟨by simp [pathCount], by simp [pathSqrtCount], ?_⟩

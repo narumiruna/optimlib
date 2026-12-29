@@ -12,7 +12,6 @@ namespace Optimlib.Examples
 
 local notation "V" => EuclideanSpace ℝ (Fin 2)
 
-/-- The QP multipliers `(1, 0)` recover the nearest point in the nonnegative orthant. -/
 theorem qp_nearestPoint_orthant :
     let z : V := !₂[-1, 2]
     let p : V := !₂[0, 2]
@@ -40,8 +39,6 @@ theorem qp_nearestPoint_orthant :
   rw [heq, minimizers_quadraticObjective_id] at hm
   exact (mem_minimizers_iff_coneProjection _ _ _).mp hm
 
-/-- A nonzero rank-one Hessian admits distinct minimizers on the line `x₀ = 1`.
-The equality multiplier is negative. -/
 theorem qp_singular_multiple_minimizers :
     let u : V := !₂[1, 0]
     let v : V := !₂[1, 1]
@@ -80,8 +77,6 @@ theorem qp_singular_multiple_minimizers :
   · rw [hQ, hQ]
     rfl
 
-/-- In the nearest-point QP for `z = 1` on `x ≥ 0`, the negative multiplier `-1`
-gives stationarity and complementarity at the nonoptimal point zero. -/
 theorem qp_wrong_sign_multiplier :
     let Q := ContinuousLinearMap.id ℝ ℝ
     let a : Unit → ℝ := fun _ => -1

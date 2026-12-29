@@ -4,12 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Parameter limits versus iteration limits for a moving ray
-
-The parameter can vary in the minimization theorem. In the VI iteration it stays fixed.
--/
-
 set_option autoImplicit false
 
 open Filter Set Topology

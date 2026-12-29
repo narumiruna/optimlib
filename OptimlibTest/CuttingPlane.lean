@@ -4,20 +4,12 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Cutting the two-item knapsack
-
-Half of the capacity row yields an integer normal. Half of a box row does not:
-rounding that bound would prune the best integer choice.
--/
-
 set_option autoImplicit false
 
 namespace Optimlib.Examples.CuttingPlane
 
 open Matrix BranchTree
 
-/-- Two items weigh two each and have profits three and two. -/
 def relaxation : Set (Fin 2 → ℝ) :=
   {x | x 0 ∈ Set.Icc 0 1 ∧ x 1 ∈ Set.Icc 0 1 ∧ 2 * x 0 + 2 * x 1 ≤ 3}
 
@@ -25,7 +17,6 @@ noncomputable def cost (x : Fin 2 → ℝ) : ℝ := -3 * x 0 - 2 * x 1
 
 def candidates : Finset (Fin 2 → ℤ) := {![0, 0], ![0, 1], ![1, 0]}
 
-/-- The list is exhaustive, not just a subset of the feasible integer points. -/
 theorem integer_domain : integerPoint ⁻¹' relaxation = (candidates : Set (Fin 2 → ℤ)) := by
   ext z
   simp [relaxation, Set.mem_Icc, integerPoint, candidates, funext_iff, Fin.forall_fin_two]
@@ -55,7 +46,6 @@ theorem integral_normal : half ᵥ* capacity ∈ Set.range integerPoint := by
   refine ⟨![1, 1], ?_⟩
   norm_num [funext_iff, Fin.forall_fin_two, integerPoint, half, capacity, vecMul, dotProduct]
 
-/-- The right side is the floor of `3/2`. -/
 theorem capacity_cut_iff (x : Fin 2 → ℝ) :
     x ∈ cgCut capacity (fun _ => 3) half ↔ x 0 + x 1 ≤ 1 := by
   norm_num [cgCut, capacity, half, vecMul, dotProduct, Fin.sum_univ_two]
@@ -66,7 +56,6 @@ theorem cut_integer_domain : integerPoint ⁻¹' tightened = (candidates : Set (
 theorem cut_keeps_candidates : IsIntegerRelaxation candidates tightened :=
   keeps_candidates.inter_cgCut capacity_row half_nonneg integral_normal
 
-/-- Before rounding, taking half the second item is optimal. -/
 theorem fractional_minimum : ![1, 1 / 2] ∈ minimizers cost relaxation := by
   refine ⟨by norm_num [relaxation], fun x hx => ?_⟩
   norm_num [cost]
@@ -77,7 +66,6 @@ theorem fractional_excluded : ![1, 1 / 2] ∉ tightened := by
   have := (capacity_cut_iff _).mp h.2
   norm_num at this
 
-/-- The cut keeps the first item alone, and this point attains the new LP minimum. -/
 theorem cut_minimum : integerPoint ![1, 0] ∈ minimizers cost tightened := by
   have hp : integerPoint ![1, 0] ∈ relaxation := by norm_num [relaxation, integerPoint]
   refine ⟨⟨hp, cgCut_valid half_nonneg integral_normal (capacity_row _ hp)⟩, fun x hx => ?_⟩
@@ -96,14 +84,12 @@ theorem integer_minimum : ![1, 0] ∈ minimizers (cost ∘ integerPoint) candida
   (cut_keeps_candidates.optimal_of_gap_eq_zero (by simp [candidates]) strict_improvement.2.1.ge
     (by norm_num [cost, integerPoint])).1
 
-/-- Removing the same fractional point cannot improve the zero objective. -/
 theorem zero_cost_no_improvement : tightened ⊂ relaxation ∧
     optimalValue (fun _ => 0) tightened = optimalValue (fun _ => 0) relaxation := by
   refine ⟨⟨Set.inter_subset_left, fun h => fractional_excluded (h fractional_minimum.1)⟩,
     le_antisymm ?_ (cgCut_bounds capacity_row half_nonneg integral_normal _).1⟩
   exact le_optimalValue_iff.mpr fun _ _ => optimalValue_le _ cut_minimum.1
 
-/-- Try the second item first, then apply `b` to the other two candidates. -/
 noncomputable def tree (b : ℝ) : BranchTree (Fin 2 → ℤ) :=
   .split (-4) (.point ![0, 1]) (.split b (.point ![1, 0]) (.point ![0, 0]))
 
@@ -112,7 +98,6 @@ theorem covers (b : ℝ) : (tree b).Covers candidates := by
   ext z
   simp [tree, points, candidates, or_comm]
 
-/-- The original LP certifies the root, and the cut LP certifies its right child. -/
 theorem valid_bounds : (tree (-3)).ValidBounds (cost ∘ integerPoint) := by
   have hmem : ∀ z ∈ (tree (-3)).points, z ∈ candidates := by
     rw [show (tree (-3)).points = candidates from covers _]
@@ -132,7 +117,6 @@ theorem box_row (x : Fin 2 → ℝ) (hx : x ∈ relaxation) : boxRow *ᵥ x ≤ 
   intro i
   simpa [boxRow, mulVec, dotProduct, Fin.sum_univ_two] using hx.1.2
 
-/-- Half of `x ≤ 1` has a fractional normal. Rounding the right side loses the integer optimum. -/
 theorem fractional_normal_fails : half ᵥ* boxRow ∉ Set.range integerPoint ∧
     integerPoint ![1, 0] ∈ relaxation ∧ integerPoint ![1, 0] ∉ invalid ∧
     ¬IsIntegerRelaxation candidates invalid := by
@@ -142,7 +126,6 @@ theorem fractional_normal_fails : half ᵥ* boxRow ∉ Set.range integerPoint �
   exact ⟨fun ha => hout (cgCut_valid half_nonneg ha (box_row _ hp)), hp, fun h => hout h.2,
     fun h => hout (h ![1, 0] (by simp [candidates])).2⟩
 
-/-- An integer normal alone does not suffice if the multiplier is negative. -/
 theorem negative_multiplier_fails :
     (fun _ => (-1 : ℝ)) ᵥ* boxRow ∈ Set.range integerPoint ∧
       integerPoint ![0, 1] ∈ relaxation ∧
@@ -151,7 +134,6 @@ theorem negative_multiplier_fails :
     norm_num [funext_iff, Fin.forall_fin_two, integerPoint, relaxation, cgCut, boxRow,
       vecMul, dotProduct, Fin.sum_univ_two]
 
-/-- The invalid cut has LP minimum `-2`, strictly above the integer minimum `-3`. -/
 theorem invalid_value : optimalValue cost invalid = ((-2 : ℝ) : EReal) ∧
     optimalValue (cost ∘ integerPoint) candidates < optimalValue cost invalid := by
   have hm : integerPoint ![0, 1] ∈ minimizers cost invalid := by
@@ -165,7 +147,6 @@ theorem invalid_value : optimalValue cost invalid = ((-2 : ℝ) : EReal) ∧
     (mem_minimizers_iff_optimalValue.mp integer_minimum).2, EReal.coe_lt_coe_iff]
   norm_num [cost, integerPoint]
 
-/-- The spurious bound ties the incumbent and wrongly prunes the first item. -/
 theorem wrong_pruning : ¬(tree (-2)).ValidBounds (cost ∘ integerPoint) ∧
     branchAndBound (cost ∘ integerPoint) (tree (-2)) = some ![0, 1] ∧
     ![0, 1] ∉ minimizers (cost ∘ integerPoint) candidates := by

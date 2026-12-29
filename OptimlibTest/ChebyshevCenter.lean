@@ -18,7 +18,6 @@ private theorem interval_rows (l u c r : ℝ) :
       0 ≤ r ∧ -c + r ≤ -l ∧ c + r ≤ u := by
   simp [chebyshevLinearFeasible, Fin.forall_fin_two]
 
-/-- Adding the two row bounds gives `2r ≤ 4`. Equality forces the center to be 1. -/
 theorem chebyshevCenter_interval :
     let F := inscribedBallFeasible (Set.Icc (-1 : ℝ) 3)
     minimizers (fun p => -p.2) F = {(1, 2)} ∧
@@ -41,14 +40,12 @@ theorem chebyshevCenter_interval :
   obtain ⟨_, hl, hu⟩ := (interval_rows _ _ _ _).mp hp.1
   exact Prod.ext (show c = 1 by linarith) (show r = 2 by linarith)
 
-/-- A zero row is either redundant or inconsistent, independent of the center. -/
 theorem chebyshevCenter_zeroNormal (b c r : ℝ) :
     (c, r) ∈ inscribedBallFeasible (halfspaceIntersection (fun _ : Unit => (0 : ℝ)) (fun _ => b)) ↔
       0 ≤ r ∧ 0 ≤ b := by
   rw [mem_inscribedBallFeasible_halfspaceIntersection_iff]
   simp
 
-/-- The constraints `c ≥ 1` and `c ≤ 0` exclude even radius zero. -/
 theorem chebyshevCenter_inconsistent :
     let F := inscribedBallFeasible (halfspaceIntersection ![-(1 : ℝ), 1] ![-1, 0])
     F = ∅ ∧ optimalValue (fun p => -p.2) F = ⊤ := by
@@ -59,7 +56,6 @@ theorem chebyshevCenter_inconsistent :
     linarith
   exact ⟨h, by rw [h, optimalValue_empty]⟩
 
-/-- The existence theorem applies to a singleton, with no positive-radius ball. -/
 theorem chebyshevCenter_singleton :
     minimizers (fun p => -p.2) (inscribedBallFeasible ({0} : Set ℝ)) = {(0, 0)} := by
   rw [← Set.Icc_self, interval_halfspaces]
@@ -74,7 +70,6 @@ theorem chebyshevCenter_singleton :
     exact Prod.ext (show c = 0 by linarith) (show r = 0 by linarith)
   exact Set.eq_singleton_iff_unique_mem.mpr ⟨unique p hp ▸ hp, unique⟩
 
-/-- In the whole space every nonnegative radius is feasible. -/
 theorem chebyshevCenter_univ (H : Type*) [NormedAddCommGroup H] :
     let F := inscribedBallFeasible (Set.univ : Set H)
     optimalValue (fun p => -p.2) F = ⊥ ∧ minimizers (fun p => -p.2) F = ∅ := by
@@ -90,7 +85,6 @@ theorem chebyshevCenter_univ (H : Type*) [NormedAddCommGroup H] :
 
 local notation "Point" => EuclideanSpace ℝ (Fin 0)
 
-/-- Without nontriviality even a nonempty bounded intersection can have no largest ball. -/
 theorem chebyshevCenter_zeroDimension :
     let S := halfspaceIntersection (fun _ : Unit => (0 : Point)) (fun _ => 0)
     S.Nonempty ∧ Bornology.IsBounded S ∧ (∀ c : Point, ∀ r : ℝ, 0 ≤ r → Metric.closedBall c r = S) ∧

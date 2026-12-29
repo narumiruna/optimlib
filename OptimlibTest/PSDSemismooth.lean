@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# PSD projection at a double positive root and a two-dimensional kernel
--/
-
 set_option autoImplicit false
 
 noncomputable section
@@ -19,12 +15,10 @@ namespace Optimlib.Examples.PSDSemismooth
 local notation "S" => SymmetricMatrix (Fin 5)
 local notation "P" => coneProjection (positiveSemidefiniteCone (Fin 5))
 
-/-- Two repeated positive eigenvalues, two zero eigenvalues, and a negative one. -/
 def roots : Fin 5 → ℝ := ![2, 2, 0, 0, -1]
 
 def base : S := ofMatrix _ (isHermitian_diagonal roots)
 
-/-- One step probes the mixed block, the repeated positive block and the kernel. -/
 def step : S :=
   ofMatrix !![0, 3, 0, 0, 1; 3, 0, 0, 0, 0; 0, 0, 0, 2, 0; 0, 0, 2, 0, 0; 1, 0, 0, 0, 1]
     (by ext i j; fin_cases i <;> fin_cases j <;> simp)
@@ -39,15 +33,12 @@ theorem base_frame : (inFrame 1 base).toMatrix = diagonal roots := by rw [inFram
 theorem directional_response : HasRightDerivative P base step response :=
   hasRightDerivative_psdProjection base step
 
-/-- All Clarke selections agree across the positive and negative blocks. -/
 theorem mixed_coefficient (V : S →L[ℝ] S) (hV : V ∈ clarkeJacobian P base) (H : S) :
     (V H).toMatrix 0 4 = 2 / 3 * H.toMatrix 0 4 := by
   have h := inFrame_clarkeJacobian_psdProjection base_frame hV H 0 4 (by norm_num [roots])
   norm_num [roots, absDD] at h
   exact h
 
-/-- Here the mixed entry is one, so the quotient is exactly `2/3`. The
-positive repeated block is unchanged, and the negative block vanishes. -/
 theorem response_entries :
     response.toMatrix 0 4 = 2 / 3 ∧ response.toMatrix 0 1 = 3 ∧ response.toMatrix 4 4 = 0 := by
   obtain ⟨V, hV, h⟩ := directional_response.exists_mem_clarkeJacobian
@@ -60,8 +51,6 @@ theorem response_entries :
 
 abbrev Kernel := {i // roots i = 0}
 
-/-- The off-diagonal perturbation is the difference of two orthogonal rank-one
-matrices. Its positive part is the all-ones matrix. -/
 theorem kernel_positive_part (i j : Kernel) :
     (coneProjection (positiveSemidefiniteCone Kernel) (kernelCompression roots step)).toMatrix i j =
       1 := by
@@ -92,7 +81,6 @@ theorem kernel_positive_part (i j : Kernel) :
   rw [hp]
   simp [A, u, vecMulVec_apply]
 
-/-- Read both the input and output kernel blocks in the original order. -/
 theorem kernel_response :
     step.toMatrix.submatrix ![2, 3] ![2, 3] = !![0, 2; 2, 0] ∧
     response.toMatrix.submatrix ![2, 3] ![2, 3] = !![1, 1; 1, 1] := by
@@ -113,13 +101,11 @@ theorem kernel_response :
     rw [Matrix.submatrix_apply, h]
     fin_cases i <;> fin_cases j <;> rfl
 
-/-- Entrywise truncation leaves this diagonal zero, but the true response is one. -/
 theorem not_entrywise : response.toMatrix 2 2 ≠ max (step.toMatrix 2 2) 0 := by
   have h := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℝ => A 0 0) kernel_response.2
   norm_num at h
   norm_num [h, step_matrix]
 
-/-- Scaling a perturbation by a nonnegative number scales its spectral absolute value. -/
 theorem abs_scale (H : S) {t : ℝ} (ht : 0 ≤ t) :
     (t • H).spectralAbs = t • H.spectralAbs := by
   apply (spectralAbs_eq_iff _ _).mpr
@@ -127,7 +113,6 @@ theorem abs_scale (H : S) {t : ℝ} (ht : 0 ≤ t) :
   rw [toMatrix_smul, toMatrix_smul, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.smul_mul, Matrix.mul_smul, spectralAbs_mul_self]
 
-/-- At a zero base the remainder vanishes identically for every invertible endpoint. -/
 theorem zero_exact (Y : S) (hY : Y.toMatrix.det ≠ 0) :
     Y.spectralAbs - (0 : S).spectralAbs - fderiv ℝ spectralAbs Y (Y - 0) = 0 := by
   have hd : spectralAbsDirectionalDeriv Y Y = Y.spectralAbs := by
@@ -140,7 +125,6 @@ theorem zero_exact (Y : S) (hY : Y.toMatrix.det ≠ 0) :
   rw [spectralAbs_zero, sub_zero, sub_zero, fderiv_spectralAbs_apply
     ((differentiableAt_spectralAbs_iff_det_ne_zero Y).mpr hY), hd, sub_self]
 
-/-- The full directional map at the vertex is projection itself. -/
 theorem zero_direction (H : S) : HasRightDerivative P 0 H (P H) := by
   have hd : spectralAbsDirectionalDeriv 0 H = H.spectralAbs := by
     apply tendsto_nhds_unique (tendsto_spectralAbsDirectionalDeriv 0 H)
@@ -153,7 +137,6 @@ theorem zero_direction (H : S) : HasRightDerivative P 0 H (P H) := by
   norm_num at h
   exact h
 
-/-- Opposite directions at zero do not give opposite right derivatives. -/
 theorem zero_directions : HasRightDerivative P 0 1 1 ∧ HasRightDerivative P 0 (-1) 0 := by
   have hp : P 1 = 1 := by
     have he := coneProjection_sub_eq_iff (positiveSemidefiniteCone (Fin 5)) 1 0
@@ -168,7 +151,6 @@ theorem zero_directions : HasRightDerivative P 0 1 1 ∧ HasRightDerivative P 0 
   rw [hn] at hn'
   exact ⟨hp', hn'⟩
 
-/-- There is no linear map that simultaneously represents the right derivatives. -/
 theorem zero_not_linear : ¬ ∃ L : S →L[ℝ] S, ∀ H, HasRightDerivative P 0 H (L H) := by
   rintro ⟨L, h⟩
   have hp := tendsto_nhds_unique (h 1) zero_directions.1
@@ -177,19 +159,15 @@ theorem zero_not_linear : ¬ ∃ L : S →L[ℝ] S, ∀ H, HasRightDerivative P 
   have e := congrArg (fun M : S => M.toMatrix 0 0) hn
   norm_num at e
 
-/-- Strong semismoothness at the vertex does not imply Fréchet differentiability. -/
 theorem zero_not_differentiable : StronglySemismoothAt P 0 ∧ ¬DifferentiableAt ℝ P 0 := by
   refine ⟨stronglySemismoothAt_psdProjection 0, fun hd => ?_⟩
   exact zero_not_linear ⟨_, hasRightDerivative_fderiv hd⟩
 
-/-- An invertible perturbation of a rank-one base for each nonzero parameter. -/
 def edge (t : ℝ) : SymmetricMatrix (Fin 2) :=
   ofMatrix !![1, t; t, 0] (by ext i j; fin_cases i <;> fin_cases j <;> simp)
 
 theorem edge_matrix (t : ℝ) : (edge t).toMatrix = !![1, t; t, 0] := rfl
 
-/-- These endpoints do not commute with the base. Although the determinant
-vanishes quadratically, the same remainder constant works for every nonzero step. -/
 theorem uniform_crossing :
     ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, t ≠ 0 →
       (edge t).toMatrix.det = -(t ^ 2) ∧
@@ -211,8 +189,6 @@ theorem uniform_crossing :
     rw [mul_assoc, ← hn]
     exact hb (edge t) (by rw [hd]; exact neg_ne_zero.mpr (pow_ne_zero _ ht))
 
-/-- At singular endpoints, replacing a generalized derivative by Lean's default
-zero `fderiv` invalidates the quadratic estimate, even along a ray of PSD matrices. -/
 theorem singular_endpoint_failure :
     let X := edge 0
     ¬ ∃ C : ℝ, 0 < C ∧ ∀ᶠ Y in 𝓝 X,
@@ -248,8 +224,6 @@ theorem singular_endpoint_failure :
     hn, mul_one] at hb
   nlinarith [mul_lt_mul_of_pos_right ((lt_div_iff₀ hC).mp hs) ht]
 
-/-- With no coordinates the determinant is one. The estimate at zero is
-unconditional, and both projection and absolute value remain strongly semismooth. -/
 theorem empty_index :
     let X : SymmetricMatrix (Fin 0) := 0
     StronglySemismoothAt spectralAbs X ∧

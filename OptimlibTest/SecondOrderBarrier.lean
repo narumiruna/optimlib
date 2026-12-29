@@ -19,14 +19,12 @@ theorem socBarrier_positive :
       socLogBarrier (vec (2, 1)) = -Real.log 3 := by
   norm_num [mem_interior_secondOrderCone, socLogBarrier, socDet]
 
-/-- The vector component contributes with the opposite sign to the scalar component. -/
 theorem socBarrier_vector_derivative :
     HasDerivAt (fun t : ℝ => socLogBarrier (vec (2, 1) + t • vec (0, 1))) (2 / 3) 0 := by
   apply (hasDerivAt_socLogBarrier socBarrier_positive.2.1 (vec (0, 1))).congr_deriv
   rw [socLogBarrierGradient, real_inner_smul_left, socReflect_inner]
   norm_num [socDet]
 
-/-- The opposite sheet has the same determinant but lies outside the barrier domain. -/
 theorem socBarrier_negative_sheet :
     socDet (vec (-2, 1)) = 3 ∧ vec (-2, 1) ∉ socLogBarrierDomain ℝ := by
   norm_num [socLogBarrierDomain, socDet]
@@ -36,7 +34,6 @@ theorem socBarrier_boundary :
       vec (1, 1) ∉ socLogBarrierDomain ℝ := by
   norm_num [socLogBarrierDomain, socDet]
 
-/-- Fix the vector coordinate at one. The multiplier is nonzero and the gap is three. -/
 theorem socBarrier_central_gap :
     let A := WithLp.sndL 2 ℝ ℝ ℝ
     (1 : ℝ) ∈ conicDualFeasible (secondOrderCone ℝ) A (vec (2, 0)) ∧
@@ -54,7 +51,6 @@ theorem socBarrier_central_gap :
     socp_dualFeasible_gap_of_central (by norm_num : 0 < (3 / 2 : ℝ))
       (show A (vec (2, 1)) = 1 from rfl) socBarrier_positive.2.1 hc
 
-/-- Two blocks share one parameter, so the contributions to the gap add. -/
 theorem socBarrier_two_blocks :
     let x := WithLp.toLp 2 (fun _ : Fin 2 => vec (2, 1))
     let c := WithLp.toLp 2 (fun _ : Fin 2 => vec (2, -1))

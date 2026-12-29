@@ -15,9 +15,6 @@ variable {ι : Type*} [Fintype ι] [Nonempty ι] {E : ι → Type*}
 local notation "X" => PiLp 2 (fun i => WithLp 2 (ℝ × E i))
 local notation "K" => productCone (fun i => secondOrderCone (E i))
 
-/-- For the affine map `x ↦ x - z`, the unique zero of the sum of merit
-functions is the projection. Exact power penalty solutions approximate this
-same point when the smoothing parameter meets the penalty-dependent threshold. -/
 theorem projection_merit_and_powerPenalty (z : X) {σ : ℝ} (hσ : 0 < σ) :
     let p := coneProjection K z
     (∀ x : X, (∑ i, socFBMerit (x i) ((x - z) i)) = 0 ↔ x = p) ∧

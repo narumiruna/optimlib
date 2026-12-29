@@ -11,7 +11,6 @@ open scoped NNReal RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- For `min x` on the nonnegative half-line, start at `3` and take unit steps. -/
 theorem projectedGradient_halfLine :
     ∃ x : ℕ → ℝ, x 0 = 3 ∧
       (∀ i, x (i + 1) ∈ minimizers (halfSquaredDist (x i - 1)) (Ici 0)) ∧
@@ -31,7 +30,6 @@ theorem projectedGradient_halfLine :
     norm_num [hx] at h
     exact h
 
-/-- Even for the half-line example the bound is false at index zero. -/
 theorem projectedGradient_zero_index :
     ∃ x : ℕ → ℝ, x 0 = 3 ∧
       (∀ i, x (i + 1) ∈ minimizers (halfSquaredDist (x i - 1)) (Ici 0)) ∧
@@ -39,7 +37,6 @@ theorem projectedGradient_zero_index :
   obtain ⟨x, hx, hs, _⟩ := projectedGradient_halfLine
   exact ⟨x, hx, hs, by norm_num [hx]⟩
 
-/-- The unconstrained quadratic with smoothness bound `2` halves each iterate. -/
 theorem gradientDescent_halving {k : ℕ} (hk : 0 < k) :
     halfSquaredDist (0 : ℝ) ((1 / 2) ^ k) ≤ 1 / k := by
   let f := halfSquaredDist (0 : ℝ)
@@ -68,7 +65,6 @@ theorem gradientDescent_halving {k : ℕ} (hk : 0 < k) :
   norm_num [x, f, halfSquaredDist, ← div_div] at h ⊢
   exact h
 
-/-- For the SOC projection of `(0,2)`, a unit step from any start gives `(1,1)`. -/
 theorem projectedGradient_soc_one_step (a b : WithLp 2 (ℝ × ℝ)) :
     let K := secondOrderCone ℝ
     let z := WithLp.toLp 2 ((0 : ℝ), (2 : ℝ))

@@ -18,7 +18,6 @@ local notation "Y" => (WithLp.toLp 2 (1, WithLp.toLp 2 (-1, 0)) : V)
 local notation "D" => (WithLp.toLp 2 (0, WithLp.toLp 2 (0, 1)) : V)
 local notation "U" => socUnit Plane
 
-/-- Even with no spatial coordinates, only the interior component may move. -/
 theorem complementarity_clarke_interior_axes :
     let e := socUnit (EuclideanSpace ℝ (Fin 0))
     let S := socComplementaritySet (EuclideanSpace ℝ (Fin 0))
@@ -28,11 +27,9 @@ theorem complementarity_clarke_interior_axes :
     mem_clarkeTangentConeAt_socComplementaritySet_interior_right (by simp [socUnit])]
   simp [socUnit, WithLp.ext_iff]
 
-/-- Both zero components give a Clarke direction at the vertex. -/
 theorem complementarity_clarke_vertex : (0, 0) ∈ clarkeTangentConeAt Ω (0, 0) :=
   (mem_clarkeTangentConeAt_socComplementaritySet_zero _ _).mpr ⟨rfl, rfl⟩
 
-/-- The positive scalar axis is contingent but not Clarke tangent at the vertex. -/
 theorem complementarity_clarke_vertex_excludes_axis :
     (U, 0) ∈ posTangentConeAt Ω (0, 0) ∧ (U, 0) ∉ clarkeTangentConeAt Ω (0, 0) := by
   have h : ((0 : V), 0) ∈ Ω := by simp [socComplementaritySet]
@@ -42,7 +39,6 @@ theorem complementarity_clarke_vertex_excludes_axis :
   simp only [mem_posTangentConeAt_socComplementaritySet_zero]
   simp [socComplementaritySet, socUnit]
 
-/-- Transverse motion along either single boundary is Clarke tangent. -/
 theorem complementarity_clarke_transverse :
     (D, 0) ∈ clarkeTangentConeAt Ω (X, 0) ∧ (0, D) ∈ clarkeTangentConeAt Ω (0, X) := by
   have hx : (X).fst = ‖(X).snd‖ := by norm_num [WithLp.prod_norm_eq_of_L2]
@@ -50,7 +46,6 @@ theorem complementarity_clarke_transverse :
     mem_clarkeTangentConeAt_socComplementaritySet_right hx (by simp)]
   norm_num [socReflect, WithLp.prod_inner_apply]
 
-/-- An inward move is a contingent direction only. -/
 theorem complementarity_clarke_excludes_inward :
     (U, 0) ∈ posTangentConeAt Ω (X, 0) ∧ (U, 0) ∉ clarkeTangentConeAt Ω (X, 0) := by
   have hx : (X).fst = ‖(X).snd‖ := by norm_num [WithLp.prod_norm_eq_of_L2]
@@ -59,7 +54,6 @@ theorem complementarity_clarke_excludes_inward :
     mem_clarkeTangentConeAt_socComplementaritySet_left hx (by simp)]
   norm_num [socReflect, socUnit, WithLp.prod_inner_apply]
 
-/-- The reflected ray gives the other branch excluded by Clarke tangency. -/
 theorem complementarity_clarke_excludes_ray :
     (D, Y) ∈ posTangentConeAt Ω (X, 0) ∧ (D, Y) ∉ clarkeTangentConeAt Ω (X, 0) := by
   have hx : (X).fst = ‖(X).snd‖ := by norm_num [WithLp.prod_norm_eq_of_L2]
@@ -70,7 +64,6 @@ theorem complementarity_clarke_excludes_ray :
   · simp [socReflect, WithLp.ext_iff]
   · simp [WithLp.ext_iff]
 
-/-- At two nonzero points the transverse velocities are coupled. -/
 theorem complementarity_clarke_coupled :
     (D, -D) ∈ clarkeTangentConeAt Ω (X, Y) ∧ (D, D) ∉ clarkeTangentConeAt Ω (X, Y) := by
   have hxy : (X, Y) ∈ Ω := by

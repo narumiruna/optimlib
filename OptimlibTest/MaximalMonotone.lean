@@ -4,16 +4,12 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Minty coordinates, inverse scales and failures of maximality -/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples.MaximalMonotone
 
-/-- Repeated inputs do not obstruct extension. Reflecting `-1, 1` about 2 forces
-`0` to be mapped to `4`. -/
 theorem reflected_endpoints :
     let a := fun i : ℕ => if i = 0 then (-1 : ℝ) else 1
     let b := fun i => 4 - a i
@@ -28,7 +24,6 @@ theorem reflected_endpoints :
   norm_num [a, b, Real.norm_eq_abs, abs_le] at hlo hhi
   linarith
 
-/-- The full relation contains every related point but is not monotone. -/
 theorem full_graph_fails_monotonicity :
     let A := fun _ : ℝ => (Set.univ : Set ℝ)
     (∀ x u, (∀ y v, v ∈ A y → 0 ≤ ⟪u - v, x - y⟫) → u ∈ A x) ∧
@@ -40,7 +35,6 @@ theorem full_graph_fails_monotonicity :
     norm_num [Real.inner_apply] at hh
   exact ⟨fun _ _ _ => Set.mem_univ _, hn, fun h => hn h.1⟩
 
-/-- The empty graph has no positive-step resolvent values, hence is not maximal. -/
 theorem empty_graph :
     let A := fun _ : ℝ => (∅ : Set ℝ)
     IsMonotoneGraph A ∧ (∀ t z, resolvent A t z = ∅) ∧ ¬ IsMaximalMonotoneGraph A := by
@@ -49,7 +43,6 @@ theorem empty_graph :
   refine ⟨fun {_ _ _ _} hu => (Set.notMem_empty _ hu).elim, he, fun hm => ?_⟩
   exact Set.not_nonempty_iff_eq_empty.mpr (he 1 0) (hm.resolvent_nonempty zero_lt_one 0)
 
-/-- The pair `(1,2)` gives just the input `5` at scale two. -/
 theorem singleton_graph :
     let A := fun x : ℝ => {u : ℝ | x = 1 ∧ u = 2}
     IsMonotoneGraph A ∧ resolvent A 2 5 = {1} ∧ resolvent A 2 1 = ∅ ∧
@@ -70,8 +63,6 @@ theorem singleton_graph :
   · rw [isMaximalMonotoneGraph_iff_resolvent_nonempty ht]
     exact fun h => Set.not_nonempty_iff_eq_empty.mpr he (h.2 1)
 
-/-- A singleton *domain* is different from a singleton graph. Its indicator has every
-slope at the unique point and the constant resolvent recovers the entire graph. -/
 theorem indicator_singleton (a : ℝ) {t : ℝ} (ht : 0 < t) :
     let A := convexSubdiff (convexIndicator ({a} : Set ℝ))
     IsMaximalMonotoneGraph A ∧ (∀ u, u ∈ A a) ∧
@@ -92,8 +83,6 @@ theorem indicator_singleton (a : ℝ) {t : ℝ} (ht : 0 < t) :
     (hm.1.resolvent_subsingleton ht z).eq_singleton_of_mem ((mem_resolvent_iff ht).mpr (ha _))
   exact ⟨hm, ha, hr, mintyGraph_eq_of_resolvent ht hr⟩
 
-/-- The affine map `z ↦ z/2 + 1` corresponds at scale two to the slope `x/2 - 1`.
-The forward resolvent and inverse graph computations use the same positive scale. -/
 theorem affine_correspondence :
     let A := fun x : ℝ => ({x / 2 - 1} : Set ℝ)
     let J := fun z : ℝ => z / 2 + 1
@@ -113,8 +102,6 @@ theorem affine_correspondence :
   exact ⟨he, hJ, (isMaximalMonotoneGraph_iff_exists_resolvent ht).mpr ⟨J, hr, hJ⟩,
     hr, by rw [hr]; norm_num [J]⟩
 
-/-- The equivalence itself maps the scaled affine graph to the expected function,
-and its inverse maps back to the whole graph. -/
 theorem affine_equiv :
     let A := fun x : ℝ => ({x / 2 - 1} : Set ℝ)
     let J := fun z : ℝ => z / 2 + 1
@@ -126,8 +113,6 @@ theorem affine_equiv :
   have hi : e.symm ⟨J, hf⟩ = ⟨A, hm⟩ := Subtype.ext he
   exact ⟨hm, hf, by rw [← hi, e.apply_symm_apply], hi⟩
 
-/-- A nonexpansive (but not firmly nonexpansive) full resolvent need not come from
-a monotone graph. -/
 theorem reflection_not_firm :
     let J := fun z : ℝ => -z
     let A := mintyGraph J 2
@@ -142,8 +127,6 @@ theorem reflection_not_firm :
   have hm : ¬ IsMonotoneGraph A := fun h => hn ((isMonotoneGraph_mintyGraph_iff ht).mp h)
   exact ⟨LipschitzWith.id.neg, resolvent_mintyGraph J ht, hn, hm, fun h => hm h.1⟩
 
-/-- Choose only the positive branch of sign at `0`. The zero-step resolvent is the
-identity everywhere although the graph omits `(0,0)` and is not maximal. -/
 theorem zero_step_sign :
     let s := fun x : ℝ => if x < 0 then (-1 : ℝ) else 1
     let A := fun x => ({s x} : Set ℝ)

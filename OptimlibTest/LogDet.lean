@@ -10,7 +10,6 @@ namespace Optimlib.Examples
 
 local notation "S" => SymmetricMatrix (Fin 2)
 
-/-- The normalization and finite SDP barrier also work at a repeated eigenvalue. -/
 theorem negLogDet_repeated :
     let x := (4 : ℝ) • (1 : S)
     x.toMatrix.PosDef ∧ (∀ i, x.isHermitian.eigenvalues i = 4) ∧
@@ -24,8 +23,6 @@ theorem negLogDet_repeated :
     simpa [x] using h.symm
   · norm_num [x, SymmetricMatrix.negLogDet, Matrix.det_smul]
 
-/-- `diag(2,1)` and `I + (1,1)(1,1)ᵀ` do not commute. The normalized trace is 3,
-the normalized determinant is `3/2`, and the midpoint has determinant `11/4`. -/
 theorem negLogDet_noncommuting :
     let x := SymmetricMatrix.ofMatrix _ (Matrix.isHermitian_diagonal (![2, 1] : Fin 2 → ℝ))
     let y : S := SymmetricMatrix.ofMatrix !![2, 1; 1, 2] (by
@@ -59,8 +56,6 @@ theorem negLogDet_noncommuting :
     norm_num [x, hy', SymmetricMatrix.negLogDet, Matrix.det_fin_two] at h ⊢
     exact h
 
-/-- Positive determinant is not the domain test. At `-I₂` the real expression
-is zero but the extended barrier is infinite. -/
 theorem negLogDet_negative_identity :
     let x := -(1 : S)
     x.toMatrix.det = 1 ∧ ¬x.toMatrix.PosDef ∧ x.negLogDet = 0 ∧ sdpLogBarrier x = ⊤ := by

@@ -4,16 +4,12 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Set limits, moving graphs and the endpoint of a ray -/
-
 set_option autoImplicit false
 
 open Filter Set
 open scoped Topology RealInnerProductSpace
 
 namespace Optimlib.Examples.SetLimit
-
-/-! ## Alternation and finite empty prefixes -/
 
 def alternating (n : ℕ) : Set ℝ := if n % 2 = 0 then {0} else {1}
 
@@ -53,7 +49,6 @@ theorem alternating_no_limit : ¬ ∃ T, PKConverges alternating T := by
   have he := h.outerLimit_eq.trans h.innerLimit_eq.symm
   simp [alternating_outer, alternating_inner] at he
 
-/-- Insert `k` empty sets, retaining the original sequence starting at index `k`. -/
 def delayed {E : Type*} (k : ℕ) (S : ℕ → Set E) (n : ℕ) : Set E :=
   if n < k then ∅ else S (n - k)
 
@@ -71,7 +66,6 @@ theorem empty_prefix_limits {E : Type*} [MetricSpace E] (k : ℕ) (S : ℕ → S
     conv_lhs => rw [← map_add_atTop_eq_nat k, eventually_map]
     simp [delayed]
 
-/-- Membership at every index is too strong even for an eventually constant sequence. -/
 theorem recovery_without_selection :
     PKConverges (delayed 2 (fun _ => {(1 : ℝ)})) {1} ∧
     ¬ ∃ u : ℕ → ℝ, ∀ n, u n ∈ delayed 2 (fun _ => {1}) n := by
@@ -83,8 +77,6 @@ theorem recovery_without_selection :
     · exact fun x hx => ⟨fun _ => x, .of_forall fun _ => hx, tendsto_const_nhds⟩
   · rintro ⟨u, hu⟩
     simpa [delayed] using hu 0
-
-/-! ## Increasing slopes and an escaping output -/
 
 def steep (n : ℕ) (x : ℝ) : Set ℝ := {(n : ℝ) * x}
 
@@ -116,7 +108,6 @@ theorem steep_inverse_graph :
     GraphConverges (fun n y => {x | y ∈ steep n x}) (fun _ => {(0 : ℝ)}) :=
   steep_graph.inverse
 
-/-- With the input held fixed at zero the graphs would miss every nonzero output. -/
 theorem vertical_fiber :
     (∀ n, steep n 0 = {0}) ∧ vertical 0 = univ ∧ vertical 0 ≠ {0} := by
   refine ⟨fun n => by simp [steep], by simp [vertical], ?_⟩
@@ -124,7 +115,6 @@ theorem vertical_fiber :
   have h₁ : (1 : ℝ) ∈ vertical 0 := rfl
   simp [h] at h₁
 
-/-- The equation for the second branch excludes the input zero without division. -/
 def escaping (x : ℝ) : Set ℝ := {y | y = 0 ∨ x * y = 1}
 
 theorem escaping_fibers :
@@ -160,8 +150,6 @@ theorem escaping_not_upper : ¬ UpperHemicontinuousAt escaping 0 := by
   obtain ⟨x, hx, hsub⟩ := ((eventually_mem_set.mpr (Ioo_mem_nhdsGT zero_lt_one)).and hev).exists
   have hm : 1 / x ∈ escaping x := by rw [escaping_fibers.2 x hx.1.ne']; simp
   exact (one_lt_one_div hx.1 hx.2).not_gt (hsub hm)
-
-/-! ## Positive tangents and negative normals -/
 
 theorem ray_outer (t : ℕ → ℝ) (hp : ∀ n, 0 < t n) :
     outerLimit (fun n => {w | (0 : ℝ) + t n • w ∈ Ici 0}) = Ici 0 := by

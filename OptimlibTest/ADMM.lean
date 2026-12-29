@@ -16,7 +16,6 @@ private theorem admm_square_convex :
   have hc := (convexOn_univ_norm (E := ℝ)).pow (fun _ _ => norm_nonneg _) 2
   simpa [realEpigraph, Real.norm_eq_abs, sq_abs, -EReal.coe_pow] using hc.convex_epigraph
 
-/-- Scalar consensus: minimize `x² + z²` subject to `x = z`, with penalty two. -/
 noncomputable def admmConsensus : ADMMProblem ℝ ℝ ℝ where
   f x := ↑(x ^ 2 : ℝ)
   g z := ↑(z ^ 2 : ℝ)
@@ -54,7 +53,6 @@ theorem admm_consensus_step (s : ADMMState ℝ ℝ ℝ) :
     linarith only [sq_nonneg (a - (x / 2 + s.y / 4))]
   · simp [ADMMProblem.residual, admmConsensus, sub_eq_add_neg]
 
-/-- Residual `-1` changes the unscaled multiplier from `4` to `2`, not `6` or `3`. -/
 theorem admm_consensus_update : admmConsensus.Step ⟨0, 2, 4⟩ ⟨0, 1, 2⟩ := by
   convert admm_consensus_step ⟨0, 2, 4⟩ using 1
   norm_num
@@ -83,7 +81,6 @@ private theorem admm_indicator_epi :
   by_cases hx : x ∈ expEpigraph <;>
     simp [mem_realEpigraph, hx, EReal.coe_nonneg, EReal.coe_ne_top]
 
-/-- Minimize `z²` subject to `exp x ≤ w` and `w = 1`. The first block is `(x,w)`. -/
 noncomputable def admmEscape : ADMMProblem (ℝ × ℝ) ℝ ℝ where
   f := convexIndicator expEpigraph
   g := admmConsensus.g
@@ -112,8 +109,6 @@ theorem admm_escape_saddle : admmEscape.IsSaddle ⟨(0, 1), 0, 0⟩ := by
     have h₀ : ((0, 1) : ℝ × ℝ) ∈ expEpigraph := by simp [expEpigraph]
     simp [ADMMProblem.value, admmEscape, admmConsensus, h₀, hm, -EReal.coe_pow, sq_nonneg]
 
-/-- With old multiplier two, the first block cost is `w² - 1` on the epigraph.
-It approaches `-1` along the graph as `x → -∞`, but every finite cost is larger. -/
 theorem admm_escape_no_minimum :
     let F := admmBlockObjective admmEscape.f admmEscape.A (-1) 2 admmEscape.ρ
     (∀ p, ((-1 : ℝ) : EReal) < F p) ∧
@@ -135,7 +130,6 @@ theorem admm_escape_no_minimum :
     simp only [h, EReal.tendsto_coe]
     simpa using (Real.tendsto_exp_atBot.pow 2).sub_const 1
 
-/-- Even with a saddle point, there need not be a next iterate from this state. -/
 theorem admm_escape_no_step : ¬ ∃ t, admmEscape.Step ⟨(0, 1), 0, 2⟩ t := by
   rintro ⟨t, ht⟩
   apply not_le_of_gt (admm_escape_no_minimum.1 t.x)

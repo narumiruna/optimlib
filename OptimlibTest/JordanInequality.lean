@@ -12,7 +12,6 @@ section JordanInequality
 
 local notation "V" => WithLp 2 (ℝ × WithLp 2 (ℝ × ℝ))
 
-/-- A negative scalar input is allowed. The inequality is strict on the transverse axis. -/
 theorem jordan_norm_sq_add_strict :
     let x : V := WithLp.toLp 2 (-2, WithLp.toLp 2 (-1, 0))
     let y : V := WithLp.toLp 2 (2, WithLp.toLp 2 (2, 0))
@@ -30,8 +29,6 @@ theorem jordan_norm_sq_add_strict :
   · norm_num [x, y, z, d, socJordanProduct, WithLp.prod_norm_sq_eq_of_L2,
       WithLp.prod_inner_apply, Real.inner_apply, Real.norm_eq_abs]
 
-/-- Exchanging the first two coordinates of the root changes a spectral sign.
-The square is unchanged, but the norm inequality fails. -/
 theorem jordan_norm_sq_add_fails_outside_cone :
     let x : V := WithLp.toLp 2 (-2, WithLp.toLp 2 (-1, 0))
     let y : V := WithLp.toLp 2 (2, WithLp.toLp 2 (2, 0))

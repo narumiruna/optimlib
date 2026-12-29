@@ -36,7 +36,6 @@ private theorem reciprocalSum_eval (x : Unit → ℝ) :
     reciprocalSum.objective.eval x = x () + (x ())⁻¹ := by
   simp [reciprocalSum, pair_eval, identityTerm, power, Monomial.eval, rpow_neg_one]
 
-/-- `x + 1/x` is minimized at `1`, hence the log problem is minimized at `0`. -/
 theorem reciprocalSum_minimum :
     1 ∈ minimizers reciprocalSum.objective.eval reciprocalSum.feasible ∧
     0 ∈ minimizers reciprocalSum.objective.logEval reciprocalSum.logFeasible ∧
@@ -63,7 +62,6 @@ private theorem identityCost_eval (x : Unit → ℝ) : identityCost.eval x = x (
   change (∑ _ : Unit, identityTerm.eval x) = _
   simp [identityTerm, power, Monomial.eval]
 
-/-- Positive feasible objectives can approach zero without attaining it. -/
 theorem identity_no_minimum :
     optimalValue identityCost.eval identityProblem.feasible = 0 ∧
     optimalValue identityCost.logEval identityProblem.logFeasible = ⊥ ∧
@@ -89,7 +87,6 @@ private def shifted : GeometricProgram Unit Empty Empty where
   ineq := Empty.elim
   eqn := Empty.elim
 
-/-- A positive infimum also need not be attained: `x + 1` tends to `1`. -/
 theorem shifted_unattained :
     optimalValue shifted.objective.eval shifted.feasible = 1 ∧
     optimalValue shifted.objective.logEval shifted.logFeasible = 0 ∧
@@ -113,7 +110,6 @@ private noncomputable def inconsistent : GeometricProgram Unit Empty Bool where
   ineq := Empty.elim
   eqn b := if b then identityTerm else power (1 / 2) 1 (by norm_num)
 
-/-- The equalities `x = 1` and `x/2 = 1` cannot both hold. -/
 theorem inconsistent_equalities :
     inconsistent.feasible = ∅ ∧ inconsistent.logFeasible = ∅ ∧
     optimalValue identityCost.eval inconsistent.feasible = ⊤ ∧
@@ -132,7 +128,6 @@ private noncomputable def capped : GeometricProgram Unit Unit Empty where
   ineq _ := identityCost
   eqn := Empty.elim
 
-/-- The constraint `x ≤ 1` retains strict positivity and becomes `y ≤ 0`. -/
 theorem capped_domain (x y : Unit → ℝ) :
     (x ∈ capped.feasible ↔ 0 < x () ∧ x () ≤ 1) ∧
     (y ∈ capped.logFeasible ↔ y () ≤ 0) := by
@@ -140,15 +135,12 @@ theorem capped_domain (x y : Unit → ℝ) :
     simp [Optimlib.GeometricProgram.feasible, capped, identityCost_eval, Unique.forall_iff]
   exact ⟨h x, by rw [capped.mem_logFeasible_iff, h]; simp [exp_pos]⟩
 
-/-- Dropping positivity from the inverse change of variables would allow zero. -/
 theorem capped_zero :
     (0 : Unit → ℝ) ∉ capped.feasible ∧ log ∘ (0 : Unit → ℝ) ∈ capped.logFeasible := by
   obtain ⟨hx, hy⟩ := capped_domain 0 (log ∘ 0)
   rw [hx, hy]
   simp
 
-/-- A two-term objective with unequal coefficients and a fractional exponent,
-paired with a one-term constraint. -/
 theorem capped_fractional (y : Unit → ℝ) :
     capped.objective.eval (fun _ => 1 / 4) = 7 / 4 ∧
     capped.objective.logEval y = log (exp (log 2 + (1 / 2) * y ()) + exp (log 3 + y ())) := by

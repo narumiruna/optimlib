@@ -10,7 +10,6 @@ namespace Optimlib.Examples.SpernerGrid
 
 open Finset Kuhn
 
-/-- The dimension-zero base case is an actual labeled point, not an empty cell. -/
 theorem point_count :
     Sperner 4 (d := 0) (fun _ => 0) ∧ (fullCells 4 (d := 0) (fun _ => 0)).card = 1 := by
   constructor
@@ -29,7 +28,6 @@ private theorem two_cells {d m : ℕ} {s c t : Finset (Vertex d)} (hd : 0 < d) (
   rw [card_pair hne]
   rcases card_incident hd hm hs with ⟨_, he⟩ | ⟨_, he⟩ <;> omega
 
-/-- Each interior point of this two-step interval has both neighboring edges. -/
 theorem interval_middle :
     incident 2 ({![0, 1]} : Finset (Vertex 1)) =
       {{![0, 0], ![0, 1]}, {![0, 1], ![0, 2]}} := by
@@ -38,7 +36,6 @@ theorem interval_middle :
     rw [mem_pieces]
     exact ⟨⟨by unfold Valid; decide, by unfold Near; decide⟩, by decide⟩
 
-/-- The right endpoint has just one incident edge. -/
 theorem interval_endpoint : (incident 2 ({![0, 2]} : Finset (Vertex 1))).card = 1 := by
   have hs : ({![0, 2]} : Finset (Vertex 1)) ∈ facets 1 2 := by
     rw [mem_pieces]
@@ -46,7 +43,6 @@ theorem interval_endpoint : (incident 2 ({![0, 2]} : Finset (Vertex 1))).card = 
   have hb : Boundary 2 ({![0, 2]} : Finset (Vertex 1)) := by unfold Boundary; decide
   exact ((card_incident (by decide) (by decide) hs).resolve_right (fun h => h.1 hb)).2
 
-/-- The same diagonal admits both orders of the two increments. -/
 theorem triangle_swap :
     incident 2 ({![0, 0, 1], ![0, 1, 2]} : Finset (Vertex 2)) =
       {{![0, 0, 1], ![0, 1, 1], ![0, 1, 2]}, {![0, 0, 1], ![0, 0, 2], ![0, 1, 2]}} := by
@@ -55,7 +51,6 @@ theorem triangle_swap :
     rw [mem_pieces]
     exact ⟨⟨by unfold Valid; decide, by unfold Near; decide⟩, by decide⟩
 
-/-- Rotating the second coordinate step from the beginning to the end. -/
 theorem triangle_rotation :
     incident 2 ({![0, 0, 1], ![0, 1, 1]} : Finset (Vertex 2)) =
       {{![0, 0, 0], ![0, 0, 1], ![0, 1, 1]}, {![0, 0, 1], ![0, 1, 1], ![0, 1, 2]}} := by
@@ -64,8 +59,6 @@ theorem triangle_rotation :
     rw [mem_pieces]
     exact ⟨⟨by unfold Valid; decide, by unfold Near; decide⟩, by decide⟩
 
-/-- Along the equal-coordinate wall only one intermediate point is legal.
-Checking just the endpoints of the walk would give a spurious second triangle. -/
 theorem equal_coordinate_wall :
     incident 2 ({![0, 0, 0], ![0, 1, 1]} : Finset (Vertex 2)) =
       {{![0, 0, 0], ![0, 0, 1], ![0, 1, 1]}} ∧ ¬ Valid 2 (d := 2) ![0, 1, 0] := by
@@ -80,8 +73,6 @@ theorem equal_coordinate_wall :
   rw [singleton_subset_iff, incident, mem_filter, mem_pieces]
   exact ⟨⟨⟨by unfold Valid; decide, by unfold Near; decide⟩, by decide⟩, by decide⟩
 
-/-- A zero scale collapses the interval. The remaining grid point is a facet but
-belongs to no edge. -/
 theorem zero_mesh : ({![0, 0]} : Finset (Vertex 1)) ∈ facets 1 0 ∧ cells 1 0 = ∅ := by
   constructor
   · rw [mem_pieces]
@@ -98,7 +89,6 @@ theorem zero_mesh : ({![0, 0]} : Finset (Vertex 1)) ∈ facets 1 0 ∧ cells 1 0
     rw [hz, hz, ite_eq_left rfl] at h
     omega
 
-/-- Three changes of color on the interval, not just an existence witness. -/
 theorem alternating_interval :
     let label : Coloring 1 := fun x => if x 1 = 0 ∨ x 1 = 2 then 1 else 0
     Odd (fullCells 3 label).card ∧ 3 ≤ (fullCells 3 label).card := by
@@ -120,11 +110,9 @@ theorem alternating_interval :
     all_goals first | (unfold Valid; decide) | (unfold Near; decide) | (unfold label; decide) | decide
   exact le_trans (show 3 ≤ t.card by unfold t; decide) (card_le_card hsub)
 
-/-- A legal two-dimensional rule: use the first strictly positive difference. -/
 def triangleColor (x : Vertex 2) : Fin 3 :=
   if x 1 = 0 then (if x 2 = 0 then 2 else 1) else 0
 
-/-- Arbitrarily fine triangular grids have odd parity for this rule. -/
 theorem triangle_odd {m : ℕ} (hm : 0 < m) : Odd (fullCells m triangleColor).card := by
   apply odd_fullCells hm
   intro x hx
@@ -137,7 +125,6 @@ theorem triangle_odd {m : ℕ} (hm : 0 < m) : Odd (fullCells m triangleColor).ca
   unfold triangleColor
   split_ifs <;> omega
 
-/-- The labels 1, 0, 0 give two marked edges but not a fully labeled triangle. -/
 theorem repeated_color :
     (markedIn 2 triangleColor {![0, 0, 1], ![0, 1, 1], ![0, 1, 2]}).card = 2 := by
   have hc : ({![0, 0, 1], ![0, 1, 1], ![0, 1, 2]} : Finset (Vertex 2)) ∈ cells 2 2 := by
@@ -153,7 +140,6 @@ theorem repeated_color :
     exact ⟨⟨⟨⟨by unfold Valid; decide, by unfold Near; decide⟩, by decide⟩, by decide⟩, by decide⟩
   exact (he.resolve_left (fun h => hnf h.1)).2.resolve_left hp.ne'
 
-/-- Dropping the positive-coordinate condition permits a constant label and no full cell. -/
 theorem bad_constant : ¬ Sperner 2 (d := 1) (fun _ => 0) ∧
     fullCells 2 (d := 1) (fun _ => 0) = ∅ := by
   constructor
@@ -166,8 +152,6 @@ theorem bad_constant : ¬ Sperner 2 (d := 1) (fun _ => 0) ∧
     obtain ⟨x, _, hx⟩ := mem_image.mp (he.symm ▸ mem_univ 1)
     exact (show (0 : Fin 2) ≠ 1 by decide) hx
 
-/-- The real simplex interface produces a positive first coordinate within one
-mesh step of the endpoint where that coordinate vanishes. -/
 theorem interval_cluster {m : ℕ} (hm : 0 < m) :
     ∃ x ∈ probabilitySimplex (Fin 2), 0 < x 0 ∧ x 0 ≤ 1 / (m : ℝ) := by
   let label : EuclideanSpace ℝ (Fin 2) → Fin 2 := fun x => if 0 < x 0 then 0 else 1

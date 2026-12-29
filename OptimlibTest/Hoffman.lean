@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Public checks for mixed linear error bounds
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -20,8 +16,6 @@ local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 local notation "Line" => EuclideanSpace ℝ Unit
 local notation "EmptyRows" => EuclideanSpace ℝ Empty
 
-/-- The negative entry drops out. Two positive entries use the Euclidean norm,
-not the sup norm. -/
 theorem clipped_euclidean :
     let v : Plane := !₂[-2, 3]
     ‖v‖ = Real.sqrt 13 ∧ ‖v⁺‖ = 3 ∧ ‖(!₂[3, 4] : Plane)⁺‖ = 5 := by
@@ -32,7 +26,6 @@ theorem clipped_euclidean :
   · apply (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp
     norm_num [norm_posPart_sq, Fin.sum_univ_two]
 
-/-- Sign reversal is not an allowed scale for the positive part. -/
 theorem negative_scale_fails :
     let v : Plane := !₂[-2, 3]
     ((-1 : ℝ) • v)⁺ ≠ (-1 : ℝ) • v⁺ := by
@@ -49,13 +42,11 @@ private noncomputable def B : Plane →L[ℝ] Line :=
 private noncomputable def A : Plane →L[ℝ] Line :=
   ((EuclideanSpace.proj 0 + EuclideanSpace.proj 1) : Plane →L[ℝ] ℝ).smulRight (scalar 1)
 
-/-- Translate both the lower bound and the affine line. -/
 theorem mixed_mem (x : Plane) (s t : ℝ) :
     x ∈ polyhedron B (scalar s) A (scalar t) ↔ -x 0 ≤ s ∧ x 0 + x 1 = t := by
   change (∀ i, B x i ≤ scalar s i) ∧ A x = scalar t ↔ _
   simp [B, A, scalar, PiLp.ext_iff]
 
-/-- For `x₁ ≥ 0, x₁+x₂ = 1`, the endpoint is nearest to `(-1,3)`. -/
 theorem mixed_nearest :
     (!₂[0, 1] : Plane) ∈ minimizers (halfSquaredDist !₂[-1, 3])
       (polyhedron B (scalar 0) A (scalar 1)) := by
@@ -65,7 +56,6 @@ theorem mixed_nearest :
   norm_num [PiLp.inner_apply, Real.inner_apply, Fin.sum_univ_two]
   linarith
 
-/-- The nearest distance is strictly larger than the sum of block violations. -/
 theorem mixed_distance :
     let x : Plane := !₂[-1, 3]
     Metric.infDist x (polyhedron B (scalar 0) A (scalar 1)) = Real.sqrt 5 ∧
@@ -85,7 +75,6 @@ theorem mixed_distance :
     exact mixed_nearest.2 hy
   · norm_num [x, violation, B, A, scalar, EuclideanSpace.norm_eq, posPart_apply]
 
-/-- A unit coefficient fails even for a consistent two-row system. -/
 theorem no_unit_hoffman :
     let x : Plane := !₂[-1, 3]
     ¬ ∃ p ∈ polyhedron B (scalar 0) A (scalar 1),
@@ -95,7 +84,6 @@ theorem no_unit_hoffman :
   rw [mixed_distance.1, mixed_distance.2, one_mul, Real.sqrt_le_iff] at hle
   norm_num at hle
 
-/-- On this unbounded ray, both bounds apply with no strict-feasibility hypothesis. -/
 theorem two_sided_bound :
     let S := polyhedron B (scalar 0) A (scalar 1)
     ∃ H : ℝ, 1 < H ∧ ∀ x, Metric.infDist x S ≤ H * violation B (scalar 0) A (scalar 1) x ∧
@@ -109,7 +97,6 @@ theorem two_sided_bound :
   have hlt : (2 : ℝ) < Real.sqrt 5 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
   linarith
 
-/-- Changing both right-hand sides at once still uses a single constant. -/
 theorem shifted_ray :
     ∃ H : ℝ, 0 < H ∧ ∀ s t : ℝ, ∃ p : Plane, s ≤ p 0 ∧ p 0 + p 1 = t ∧
       ‖(!₂[0, 1] : Plane) - p‖ ≤ H * (|s| + |1 - t|) := by
@@ -127,8 +114,6 @@ private noncomputable def opposite : ℝ →L[ℝ] Plane :=
 
 private noncomputable def noEq : ℝ →L[ℝ] EmptyRows := 0
 
-/-- `[0,1]` at zero: the omitted upper row allows a small positive step,
-but not an arbitrary step. Outside the polar the masked residual can vanish. -/
 theorem active_step :
     let d : Plane := !₂[1, 0]
     let I := {i | opposite 0 i = d i}
@@ -153,7 +138,6 @@ theorem active_step :
     have hh := h.1 0
     norm_num [opposite, d, ContinuousLinearMap.toSpanSingleton_apply] at hh
 
-/-- Opposite rows impose the single equality `x = t`, with exact residual. -/
 theorem opposite_rows (t x : ℝ) :
     polyhedron opposite !₂[t, -t] noEq 0 = {t} ∧
       violation opposite !₂[t, -t] noEq 0 x = |x - t| := by
@@ -174,8 +158,6 @@ theorem opposite_rows (t x : ℝ) :
     · rw [max_eq_right (by linarith), max_eq_left (by linarith)]
       ring
 
-/-- Repeating the inequality does change the Euclidean residual. It does
-not obstruct the existence of a uniform feasible witness. -/
 theorem repeated_rows :
     let C := ContinuousLinearMap.toSpanSingleton ℝ (!₂[1, 1] : Plane)
     violation C 0 noEq 0 1 = Real.sqrt 2 ∧
@@ -193,7 +175,6 @@ theorem repeated_rows :
     obtain ⟨p, hp, hle⟩ := h _ _ ⟨t, ht⟩ x
     exact ⟨p, by simpa [C, ContinuousLinearMap.toSpanSingleton_apply] using hp.1 0, hle⟩
 
-/-- No constraints: the witness must coincide with the trial point. -/
 theorem empty_rows (x : ℝ) :
     ∃ p ∈ polyhedron noEq 0 noEq 0, x = p ∧ violation noEq 0 noEq 0 x = 0 := by
   have hx : x ∈ polyhedron noEq 0 noEq 0 := ⟨le_rfl, rfl⟩
@@ -203,7 +184,6 @@ theorem empty_rows (x : ℝ) :
   rw [he, mul_zero] at hle
   exact ⟨p, hp, sub_eq_zero.mp (norm_eq_zero.mp (hle.antisymm (norm_nonneg _))), he⟩
 
-/-- Nonempty row types, zero maps and a zero-dimensional domain. -/
 theorem zero_dimension :
     let C : EmptyRows →L[ℝ] Line := 0
     ∃ H : ℝ, 0 < H ∧ ∀ x, ∃ p ∈ polyhedron C 0 C 0,
@@ -212,8 +192,6 @@ theorem zero_dimension :
   obtain ⟨H, hH, h⟩ := exists_hoffman C C
   exact ⟨H, hH, h _ _ ⟨0, le_rfl, rfl⟩⟩
 
-/-- A consistent zero row has no effect. The inconsistent row `0 ≤ -1`
-has positive violation and no feasible witness for any proposed bound. -/
 theorem zero_row (x H : ℝ) :
     let C : ℝ →L[ℝ] Line := 0
     violation C (scalar 1) noEq 0 x = 0 ∧
@@ -229,8 +207,6 @@ theorem zero_row (x H : ℝ) :
   · rintro ⟨p, hp, _⟩
     exact (by norm_num : ¬ (0 : ℝ) ≤ -1) (hp.1 ())
 
-/-- The point measurement may ignore a coordinate. The residual measurement
-may vanish on a negative vector, since it only sees the positive part. -/
 theorem relaxed_measurements :
     let f := fun z : Plane => |z 0|
     let g := fun y : Plane => ‖y⁺‖
@@ -249,8 +225,6 @@ theorem relaxed_measurements :
   refine ⟨by simp [f], ?_, H, hH, fun d x => h d ⟨d, by simp⟩ x⟩
   exact norm_eq_zero.mpr (posPart_eq_zero.mpr (by intro i; fin_cases i <;> norm_num))
 
-/-- If the measurement misses the positive residual `(1,1)`, the repeated
-inequality `x ≤ 0` at `x = 1` has no bounded correction. -/
 theorem missed_positive_residual (H : ℝ) :
     let g := fun y : Plane => |y 0 - y 1|
     Continuous g ∧ (∀ y, 0 ≤ g y) ∧

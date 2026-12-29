@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Polyhedral descriptions, recession directions and elimination
-
-The examples use mixed Euclidean systems on the real line and projections of
-ordinary products. The projection of a half-strip has a one-sided kernel ray.
--/
-
 set_option autoImplicit false
 
 open Set
@@ -20,7 +13,6 @@ namespace Optimlib.Examples.Polyhedron
 local notation "NoRows" => EuclideanSpace ℝ Empty
 local notation "TwoRows" => EuclideanSpace ℝ (Fin 2)
 
-/-- Neither inequality nor equality rows are required. Every direction is feasible. -/
 theorem empty_rows :
     let A : ℝ →L[ℝ] NoRows := 0
     Mixed.polyhedron A 0 A 0 = univ ∧ IsPolyhedralSet (Mixed.polyhedron A 0 A 0) ∧
@@ -32,7 +24,6 @@ theorem empty_rows :
   exact ⟨h, Mixed.isPolyhedralSet_polyhedron A 0 A 0,
     (Mixed.recessionCone_polyhedron ⟨0, le_rfl, rfl⟩).trans h⟩
 
-/-- The two equality rows both fix `x = 1`; both homogeneous rows fix `v = 0`. -/
 theorem repeated_equalities :
     let A := ContinuousLinearMap.toSpanSingleton ℝ (!₂[1, 1] : TwoRows)
     let B : ℝ →L[ℝ] NoRows := 0
@@ -48,7 +39,6 @@ theorem repeated_equalities :
   ext x
   simp [Mixed.polyhedron, B, A, ContinuousLinearMap.toSpanSingleton_apply]
 
-/-- Opposite rows represent an interval, even if its endpoints are reversed. -/
 theorem interval_rows (a b : ℝ) :
     let B := ContinuousLinearMap.toSpanSingleton ℝ (!₂[1, -1] : TwoRows)
     Mixed.polyhedron B !₂[b, -a] (0 : ℝ →L[ℝ] NoRows) 0 = Icc a b := by
@@ -57,8 +47,6 @@ theorem interval_rows (a b : ℝ) :
   change ((∀ i, B x i ≤ (!₂[b, -a] : TwoRows) i) ∧ (0 : NoRows) = 0) ↔ a ≤ x ∧ x ≤ b
   simp [Fin.forall_fin_two, B, ContinuousLinearMap.toSpanSingleton_apply, and_comm]
 
-/-- `x ≤ 0` and `x ≥ 1` are incompatible. Homogenization gives only zero,
-whereas every direction preserves the empty set. -/
 theorem contradictory_rows :
     let B := ContinuousLinearMap.toSpanSingleton ℝ (!₂[1, -1] : TwoRows)
     let A : ℝ →L[ℝ] NoRows := 0
@@ -75,10 +63,8 @@ theorem contradictory_rows :
   rw [hr, hh]
   exact fun h => one_ne_zero (show (1 : ℝ) ∈ ({0} : Set ℝ) by rw [← h]; exact mem_univ _)
 
-/-- A triangle with one row independent of the ordinate and two opposite bounds on it. -/
 def triangle : Set (ℝ × ℝ) := {p | 1 ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ 3}
 
-/-- All three rows act on the ordinary product, not a product inner product space. -/
 theorem triangle_polyhedral : IsPolyhedralSet triangle := by
   let X := ContinuousLinearMap.fst ℝ ℝ ℝ
   let Y := ContinuousLinearMap.snd ℝ ℝ ℝ
@@ -88,8 +74,6 @@ theorem triangle_polyhedral : IsPolyhedralSet triangle := by
   change 1 ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ 3 ↔ -p.1 ≤ -1 ∧ p.1 - p.2 ≤ 0 ∧ p.2 ≤ 3
   rw [neg_le_neg_iff, sub_nonpos]
 
-/-- The lower endpoint comes from the unchanged row. Comparing the other two
-rows gives the upper endpoint. Both endpoints have feasible lifts. -/
 theorem triangle_projection :
     Prod.fst '' triangle = Icc 1 3 ∧ IsPolyhedralSet (Icc (1 : ℝ) 3) := by
   have h : Prod.fst '' triangle = Icc 1 3 := by
@@ -101,8 +85,6 @@ theorem triangle_projection :
       exact ⟨(x, x), ⟨hl, le_rfl, hu⟩, rfl⟩
   exact ⟨h, h ▸ triangle_polyhedral.fst⟩
 
-/-- The projected interval admits a mixed description and its homogeneous system
-has only the zero solution. -/
 theorem projected_mixed_system :
     ∃ (κ τ : Type) (_ : Fintype κ) (_ : Fintype τ)
       (B : ℝ →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
@@ -118,8 +100,6 @@ theorem projected_mixed_system :
   exact (isBounded_iff_recessionCone_eq_singleton (C := Icc (1 : ℝ) 3)
     ⟨1, le_rfl, by norm_num⟩ isClosed_Icc (convex_Icc _ _)).mp isCompact_Icc.isBounded
 
-/-- The vertical ray in the kernel does not contain its negative. Projection is
-still polyhedral and closed; the lower bound on the ordinate needs no upper bound. -/
 theorem one_sided_kernel :
     let C := Icc (1 : ℝ) 3 ×ˢ Ici (0 : ℝ)
     let L := ContinuousLinearMap.fst ℝ ℝ ℝ
@@ -142,8 +122,6 @@ theorem one_sided_kernel :
     have h := hk _ hd rfl (1, 0) (by norm_num [C]) 1 zero_le_one
     norm_num [C] at h
 
-/-- Restrict the graph of `x ↦ -2x` to the projected interval. Its second
-projection has the two endpoints in reverse order. -/
 theorem negative_linear_graph :
     let G := {p : ℝ × ℝ | -2 * p.1 = p.2}
     let D := G ∩ (Prod.fst ⁻¹' Icc 1 3)
@@ -167,7 +145,6 @@ theorem negative_linear_graph :
     · change 1 ≤ -y / 2 ∧ -y / 2 ≤ 3
       constructor <;> linarith
 
-/-- The graph theorem does not hold for arbitrary continuous maps. -/
 theorem square_graph_not_polyhedral :
     ¬ IsPolyhedralSet {p : ℝ × ℝ | p.1 ^ 2 = p.2} := by
   intro h

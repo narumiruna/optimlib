@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Relative interior, indicator sums and a failed chain rule at a vertical tangent -/
-
 set_option autoImplicit false
 
 open Set Filter Topology
@@ -23,7 +21,6 @@ private theorem ri_Icc {a b : ℝ} (h : a < b) :
   rw [hspan, show (↑(⊤ : AffineSubspace ℝ ℝ) : Set ℝ) = univ from rfl, nhdsWithin_univ] at hn
   exact mem_interior_iff_mem_nhds.mpr hn
 
-/-- Project a rectangle to its first coordinate. Both orders give the open unit interval. -/
 theorem rectangle_projection :
     let C := Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 2
     let L := ContinuousLinearMap.fst ℝ ℝ ℝ
@@ -35,7 +32,6 @@ theorem rectangle_projection :
   have hL : L '' C = Icc 0 1 := fst_image_prod _ ⟨0, by norm_num⟩
   exact ⟨h, by rw [← h, hL, ri_Icc zero_lt_one]⟩
 
-/-- Intervals touching only at a common endpoint violate the intersection formula. -/
 theorem touching_intervals :
     let C := Icc (-1 : ℝ) 0
     let D := Icc (0 : ℝ) 1
@@ -49,7 +45,6 @@ theorem touching_intervals :
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- The coordinate axis on which coordinate `i` vanishes. -/
 noncomputable def axis (i : Fin 2) : Submodule ℝ Plane := (EuclideanSpace.proj i).ker
 
 private theorem axis_zero_ri (i : Fin 2) :
@@ -59,7 +54,6 @@ private theorem axis_zero_ri (i : Fin 2) :
   exact mem_intrinsicInterior_iff_nhdsWithin.mpr ⟨(axis i).zero_mem,
     mem_of_superset self_mem_nhdsWithin h⟩
 
-/-- Neither axis has an ambient continuity point of the indicator in its domain. -/
 theorem axis_indicator_discontinuous (i : Fin 2) :
     ∀ x ∈ effectiveDomain (convexIndicator (axis i : Set Plane)),
       ¬ ContinuousAt (convexIndicator (axis i : Set Plane)) x := by
@@ -73,7 +67,6 @@ theorem axis_indicator_discontinuous (i : Fin 2) :
   change (EuclideanSpace.single i (1 : ℝ)) i = 0 at h
   simp [EuclideanSpace.single] at h
 
-/-- A transverse intersection has a relative interior even when it is a singleton. -/
 theorem axes_intersection :
     let U := (axis 0 : Set Plane)
     let V := (axis 1 : Set Plane)
@@ -103,7 +96,6 @@ private theorem indicator_convex {H : Type*} [NormedAddCommGroup H] [NormedSpace
   rw [he]
   exact h.prod (convex_Ici _)
 
-/-- Relative interior gives the exact split despite the two discontinuities. -/
 theorem axis_indicator_split :
     let f := convexIndicator (axis 0 : Set Plane)
     let g := convexIndicator (axis 1 : Set Plane)
@@ -115,10 +107,8 @@ theorem axis_indicator_split :
     (indicator_convex (axis 0).convex) (indicator_convex (axis 1).convex)
     (by simp) (by simp) ⟨0, by simpa using axis_zero_ri 0, by simpa using axis_zero_ri 1⟩
 
-/-- The map `x ↦ -2x` used to check the sign of the adjoint. -/
 noncomputable def scale : ℝ →L[ℝ] ℝ := (-2 : ℝ) • ContinuousLinearMap.id ℝ ℝ
 
-/-- The unit-slope objective, finite on the whole real line. -/
 noncomputable def value (x : ℝ) : EReal := ↑x
 
 private theorem value_proper : IsProperFunction value :=
@@ -146,14 +136,11 @@ private theorem value_adjoint (x : ℝ) : scale.adjoint '' convexSubdiff value x
     simp [scale]
   rw [hs, image_singleton, ha]
 
-/-- Pulling back the unit slope along `x ↦ -2x` reverses its sign and doubles its size. -/
 theorem negative_scale_slope (x : ℝ) :
     convexSubdiff (value ∘ scale) x = {-2} := by
   rw [convexSubdiff_comp_linear_of_ri scale value_proper value_convex
     (EReal.coe_ne_top _) ⟨0, value_ri _⟩, value_adjoint]
 
-/-- The combined rule applies at the *endpoint* of a nonclosed domain. Its qualification
-point is `1/2`, not the evaluation point `0`. -/
 theorem half_open_sum_chain :
     convexSubdiff (convexIndicator (Ico 0 1) + value ∘ scale) 0 = Iic (-2) := by
   have h₀ : (0 : ℝ) ∈ Ico 0 1 := ⟨le_rfl, zero_lt_one⟩
@@ -179,7 +166,6 @@ theorem half_open_sum_chain :
   · intro hu
     exact ⟨u + 2, by linarith, by ring⟩
 
-/-- Negative square root extended by infinity on the strictly negative half-line. -/
 noncomputable def negRoot (x : ℝ) : EReal := if 0 ≤ x then ↑(-Real.sqrt x) else ⊤
 
 private theorem negRoot_convex : Convex ℝ (realEpigraph negRoot) := by
@@ -196,7 +182,6 @@ private theorem negRoot_convex : Convex ℝ (realEpigraph negRoot) := by
   rw [he]
   exact hc.neg.convex_epigraph
 
-/-- A supporting slope would satisfy `u t ≤ -1` for all positive `t`, even as `t → 0`. -/
 theorem negRoot_no_slope : convexSubdiff negRoot 0 = ∅ := by
   apply eq_empty_of_forall_notMem
   intro u hu
@@ -213,8 +198,6 @@ theorem negRoot_no_slope : convexSubdiff negRoot 0 = ∅ := by
     linarith
   norm_num at h
 
-/-- The zero map meets the effective domain only at its endpoint. The composition has
-zero as a subgradient there, whereas the adjoint image of the original subdifferential is empty. -/
 theorem zero_map_chain_failure :
     let L : ℝ →L[ℝ] ℝ := 0
     IsProperFunction negRoot ∧ Convex ℝ (realEpigraph negRoot) ∧

@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Empty frames, scaled rays and spectral multiplicity
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -21,7 +17,6 @@ local notation "Z" => EuclideanSpace ℝ (Fin 0)
 theorem zero_product : IsJordanProduct (fun _ _ : Z => (0 : Z)) 0 := by
   constructor <;> intros <;> first | exact Subsingleton.elim _ _ | simp
 
-/-- In dimension zero the empty product is one, not zero. -/
 theorem empty_frame :
     zero_product.jordanRank = 0 ∧ zero_product.jordanSpectrum 0 = 0 ∧
     zero_product.jordanTrace 0 = 0 ∧ zero_product.jordanDet 0 = 1 := by
@@ -36,7 +31,6 @@ end Empty
 
 section Ray
 
-/-- A ray whose multiplicative unit has ambient norm `r` for `r > 0`. -/
 theorem ray {r : ℝ} (hr : r ≠ 0) : IsJordanProduct (fun x y : ℝ => x * y / r) r where
   add_left _ _ _ := by ring
   smul_left _ _ _ := by simp only [smul_eq_mul]; ring
@@ -51,7 +45,6 @@ theorem ray_frame {r : ℝ} (hr : r ≠ 0) : (ray hr).JordanFrame (fun _ : Unit 
   refine ⟨hr, (ray hr).unit_right r, fun u v _ _ huv _ => ?_⟩
   exact mul_eq_zero.mp ((div_eq_zero_iff.mp huv).resolve_right hr)
 
-/-- On a ray the determinant and trace are both the single coefficient. -/
 theorem ray_values {r : ℝ} (hr : r ≠ 0) (s : ℝ) :
     (ray hr).jordanRank = 1 ∧ (ray hr).jordanTrace s = s / r ∧ (ray hr).jordanDet s = s / r := by
   have hs : s = ∑ _ : Unit, (s / r) • r := by simp [smul_eq_mul, div_mul_cancel₀ _ hr]
@@ -59,7 +52,6 @@ theorem ray_values {r : ℝ} (hr : r ≠ 0) (s : ℝ) :
     (ray_frame hr).jordanDet_eq_prod hs]
   simp
 
-/-- Pairing with the unit without dividing by its squared norm gives the wrong trace. -/
 theorem trace_ne_pairing :
     (ray (by norm_num : (2 : ℝ) ≠ 0)).jordanTrace 2 ≠ ⟪(2 : ℝ), 2⟫ := by
   rw [(ray_values (by norm_num : (2 : ℝ) ≠ 0) 2).2.1]
@@ -72,7 +64,6 @@ section Plane
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "e" => (WithLp.toLp 2 ((1 : ℝ), (2 : ℝ)))
 
-/-- Two rays with different scales in the same algebra. -/
 theorem plane : IsJordanProduct
     (fun x y : V => WithLp.toLp 2 (x.fst * y.fst, x.snd * y.snd / 2)) e := by
   constructor
@@ -115,14 +106,12 @@ theorem axis_frame : plane.JordanFrame axis := by
   · apply WithLp.ofLp_injective 2
     norm_num [Fintype.sum_bool, axis]
 
-/-- Nonzero overlap is essential in the primitive norm comparison. -/
 theorem orthogonal_unequal_norm :
     ⟪axis true, axis false⟫ = 0 ∧ ‖axis true‖ ≠ ‖axis false‖ := by
   refine ⟨by norm_num [axis, WithLp.prod_inner_apply, Real.inner_apply], fun h => ?_⟩
   have he := congrArg (fun r : ℝ => r ^ 2) h
   norm_num [axis, WithLp.prod_norm_sq_eq_of_L2] at he
 
-/-- The normalized trace reads the two coordinates in their respective scales. -/
 theorem plane_values (x y : ℝ) :
     plane.jordanTrace (WithLp.toLp 2 (x, y)) = x + y / 2 ∧
     plane.jordanDet (WithLp.toLp 2 (x, y)) = x * (y / 2) := by
@@ -134,13 +123,11 @@ theorem plane_values (x y : ℝ) :
     WithLp.prod_norm_sq_eq_of_L2]
   ring
 
-/-- Even the zero eigenvalue occurs twice when the coefficient is zero. -/
 theorem repeated_spectrum (t : ℝ) : plane.jordanSpectrum (t • e) = Multiset.replicate 2 t := by
   have ht : t • e = ∑ i, t • axis i := by rw [← Finset.smul_sum, axis_frame.sum_eq]
   rw [axis_frame.jordanSpectrum_eq (a := Function.const Bool t) ht, Multiset.map_const]
   simp
 
-/-- A one-member complete system loses multiplicity if primitivity is omitted. -/
 theorem coarse_system : plane.SpectralIdempotents (fun _ : Unit => e) ∧
     ¬ plane.JordanFrame (fun _ : Unit => e) ∧ plane.jordanTrace e ≠ ∑ _ : Unit, (1 : ℝ) := by
   refine ⟨⟨fun _ => ?_, fun _ => plane.unit_right _, fun hij => (hij (Subsingleton.elim _ _)).elim,

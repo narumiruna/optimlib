@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Extragradient on a skew field and at the critical step
--/
-
 set_option autoImplicit false
 
 open Set Filter Topology

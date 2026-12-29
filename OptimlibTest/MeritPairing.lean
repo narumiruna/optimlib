@@ -15,7 +15,6 @@ section MeritPairing
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- Coincident positive inputs need not give a zero pairing. -/
 theorem fbGrad_pairing_positive :
     let e := socUnit ℝ
     0 < ⟪socFBGradX e e, socFBGradY e e⟫ := by
@@ -23,7 +22,6 @@ theorem fbGrad_pairing_positive :
   rw [ne_eq, inner_socFBGrad_eq_zero_iff]
   simp [socFischerBurmeister_eq_zero_iff, socUnit]
 
-/-- Strict positivity fails for two nonzero complementary boundary points. -/
 theorem fbGrad_pairing_zero :
     let x := vec (1, 1)
     let y := vec (1, -1)
@@ -31,7 +29,6 @@ theorem fbGrad_pairing_zero :
   rw [inner_socFBGrad_eq_zero_iff, socFischerBurmeister_eq_zero_iff]
   norm_num [WithLp.prod_inner_apply, Real.inner_apply]
 
-/-- At a singular root, the Euler pairing is twice the merit, not the merit. -/
 theorem fbGrad_pairing_singular :
     let x := vec (-1, -1)
     socLambdaMin (socFBRoot x 0) = 0 ∧ ⟪x, socFBGradX x 0⟫ = 8 ∧
@@ -51,8 +48,6 @@ theorem fbGrad_pairing_singular :
 
 local notation "vec₃" => (WithLp.toLp 2 : ℝ × V → WithLp 2 (ℝ × V))
 
-/-- Orthogonal inputs outside the cone give a positive pairing even though the two
-gradients are not parallel. -/
 theorem fbGrad_pairing_nonparallel :
     let x := vec₃ (0, vec (3, 0))
     let y := vec₃ (0, vec (0, 4))

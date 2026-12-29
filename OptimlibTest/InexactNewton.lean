@@ -11,14 +11,12 @@ open scoped NNReal RealInnerProductSpace Topology
 
 namespace Optimlib.Examples.InexactNewton
 
-/-- The scalar equation `x² - 1 = 0` has a nonconstant Jacobian. -/
 theorem square_derivative (x : ℝ) :
     HasFDerivAt (fun z : ℝ => z ^ 2 - 1) ((2 * x) • ContinuousLinearMap.id ℝ ℝ) x := by
   have hd : HasDerivAt (fun z : ℝ => z ^ 2 - 1) (2 * x) x := by
     simpa using (hasDerivAt_pow 2 x).sub_const 1
   exact hd.hasFDerivAt.congr_fderiv (ContinuousLinearMap.ext fun y => mul_comm y (2 * x))
 
-/-- The Jacobian is invertible on the positive half-line. -/
 theorem square_invertible {x : ℝ} (hx : 0 < x) :
     (fderiv ℝ (fun z : ℝ => z ^ 2 - 1) x).IsInvertible := by
   apply isInvertible_of_inner_pos
@@ -28,7 +26,6 @@ theorem square_invertible {x : ℝ} (hx : 0 < x) :
   rw [real_inner_smul_left, real_inner_self_eq_norm_sq]
   positivity
 
-/-- Zero forcing at `2` gives exactly the Newton point `5/4`, not yet a root. -/
 theorem zero_forcing_exact :
     let f := fun z : ℝ => z ^ 2 - 1
     IsInexactNewtonStep f 2 (5 / 4) 0 ∧ newtonStep f 2 = 5 / 4 ∧ f (5 / 4) ≠ 0 := by
@@ -42,8 +39,6 @@ theorem zero_forcing_exact :
   exact ⟨(isInexactNewtonStep_zero_iff (square_derivative 2).differentiableAt hi).mpr he,
     he, by norm_num [f]⟩
 
-/-- At the positive root, local quadratic convergence follows from the
-residual stopping rule alone. No uniform forcing cap is assumed here. -/
 theorem square_local_quadratic :
     let f := fun z : ℝ => z ^ 2 - 1
     ∃ ρ > 0, ∃ D > 0, ∀ (u η : ℕ → ℝ), u 0 ∈ closedBall (1 : ℝ) ρ →
@@ -66,7 +61,6 @@ theorem square_local_quadratic :
   · intro u η hu hs hη
     simpa using hq u η hu hs (by simpa using hη)
 
-/-- The linear residual for the identity is exactly the next point. -/
 theorem identity_step_iff {x y η : ℝ} (hη : 0 ≤ η) :
     IsInexactNewtonStep id x y η ↔ ‖y‖ ≤ η * ‖x‖ := by
   constructor
@@ -75,7 +69,6 @@ theorem identity_step_iff {x y η : ℝ} (hη : 0 ≤ η) :
   · intro h
     exact ⟨differentiableAt_id, hη, by simpa [fderiv_id] using h⟩
 
-/-- Unit forcing allows zero steps forever at the nonroot `1`. -/
 theorem unit_forcing_stalls :
     let u := fun _ : ℕ => (1 : ℝ)
     id (u 0) ≠ 0 ∧ (∀ k, IsInexactNewtonStep id (u k) (u (k + 1)) 1) ∧
@@ -84,7 +77,6 @@ theorem unit_forcing_stalls :
   refine ⟨one_ne_zero, fun k => (identity_step_iff zero_le_one).mpr (by simp [u]), ?_⟩
   exact fun h => one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h)
 
-/-- A sharp choice of bounds for the identity permits forcing up to `1/2`. -/
 theorem identity_ball : InexactNewtonBall (id : ℝ → ℝ) 0 0 1 1 1 (1 / 2) := by
   refine ⟨zero_lt_one, zero_lt_one, zero_lt_one, by norm_num, by norm_num, rfl,
     fun _ _ => differentiableAt_id, ?_, ?_, ?_, ?_⟩
@@ -99,7 +91,6 @@ theorem identity_ball : InexactNewtonBall (id : ℝ → ℝ) 0 0 1 1 1 (1 / 2) :
   · intro x _
     rw [fderiv_id, ContinuousLinearMap.norm_id]
 
-/-- Starting at a root forces the next error to be zero, even without a cap. -/
 theorem root_is_fixed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {p y : E} {L : ℝ≥0}
     {r M K ηmax η : ℝ} (h : InexactNewtonBall f p L r M K ηmax)
@@ -108,8 +99,6 @@ theorem root_is_fixed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   rw [dist_self, mul_zero] at hd
   exact dist_eq_zero.mp (le_antisymm hd dist_nonneg)
 
-/-- Fixed forcing `1/2` permits steps `-x/2` at every index. Their exact
-linear rate excludes the superlinear estimate, even with constant Jacobian. -/
 theorem fixed_forcing_not_superlinear :
     let u := fun k : ℕ => (1 / 2 : ℝ) ^ k
     (∀ k, IsInexactNewtonStep id (u k) (u (k + 1)) (1 / 2) ∧
@@ -133,8 +122,6 @@ theorem fixed_forcing_not_superlinear :
     rw [hd] at hk
     linarith only [hk, dist_pos.mpr (hpos k).ne']
 
-/-- Forcing equal to the residual gives nonzero errors `2^(-2^k)`. The
-public rate estimates give both superlinear and quadratic convergence. -/
 theorem residual_forcing_quadratic :
     let u := fun k : ℕ => (1 / 2 : ℝ) ^ (2 ^ k)
     (∀ k, 0 < u k ∧ IsInexactNewtonStep id (u k) (u (k + 1)) (u k) ∧

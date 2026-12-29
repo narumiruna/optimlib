@@ -33,7 +33,6 @@ private theorem lineality_pair : (X, Y) ∈ Ω := by
 private theorem lineality_single : (X, 0) ∈ Ω :=
   ⟨lineality_pair.1, (secondOrderCone Plane).zero_mem, inner_zero_right _⟩
 
-/-- A nonzero feasible direction at the vertex need not be in lineality. -/
 theorem lineality_vertex :
     ((0 : V), 0) ∈ L 0 0 ∧ (U, 0) ∈ posTangentConeAt Ω (0, 0) ∧ (U, 0) ∉ L 0 0 := by
   rw [mem_posTangentConeAt_socComplementaritySet_zero]
@@ -45,14 +44,12 @@ theorem lineality_interiors :
   simp [mem_socTangentLineality_interior_left hi, mem_socTangentLineality_interior_right hi,
     WithLp.ext_iff]
 
-/-- Neither an inward direction nor a positive reflected partner gives a line. -/
 theorem lineality_single_boundary :
     (D, 0) ∈ L X 0 ∧ (0, D) ∈ L 0 X ∧ (U, 0) ∉ L X 0 ∧ (D, Y) ∉ L X 0 := by
   simp only [mem_socTangentLineality_left lineality_boundary one_pos,
     mem_socTangentLineality_right lineality_boundary one_pos, lineality_transverse]
   norm_num [socReflect, socUnit, WithLp.prod_inner_apply, WithLp.ext_iff]
 
-/-- No subspace that preserves the tangent cone can contain the inward direction. -/
 theorem lineality_largest (W : Submodule ℝ (V × V))
     (hW : posTangentConeAt Ω (X, 0) + (W : Set (V × V)) ⊆ posTangentConeAt Ω (X, 0)) :
     (U, 0) ∉ W := by
@@ -60,7 +57,6 @@ theorem lineality_largest (W : Submodule ℝ (V × V))
     (isGreatest_socTangentLinealitySubmodule lineality_single).2 hW
   exact fun hu => lineality_single_boundary.2.2.1 (hle hu)
 
-/-- A positive reflected partner is allowed with transverse but not inward motion. -/
 theorem lineality_first_add :
     (D, Y) ∈ posTangentConeAt Ω (X, 0) + L X 0 ∧
     (U, Y) ∉ posTangentConeAt Ω (X, 0) + L X 0 := by
@@ -82,7 +78,6 @@ theorem lineality_inward :
   simpa using add_mem_secondOrderTangentSet_socComplementaritySet lineality_single ht
     ((h 0 0).mpr rfl) lineality_single_boundary.1
 
-/-- A positive normal acceleration permits transverse but not inward translation. -/
 theorem lineality_zero_partner :
     (U + D, Y) ∈ T₂ (X, 0) (D, 0) ∧ (U + U, Y) ∉ T₂ (X, 0) (D, 0) + L X 0 := by
   have ht : (D, 0) ∈ posTangentConeAt Ω (X, 0) := lineality_single_boundary.1.1
@@ -104,7 +99,6 @@ theorem lineality_zero_partner :
     norm_num [WithLp.prod_norm_eq_of_L2, socReflect, socUnit, WithLp.prod_inner_apply,
       WithLp.ext_iff]
 
-/-- The positive partner fixes the transverse component of the second acceleration. -/
 theorem lineality_positive_partner :
     (U + D, (-2 : ℝ) • D) ∈ T₂ (X, 0) (D, Y) ∧ (U + D, 0) ∉ T₂ (X, 0) (D, Y) + L X 0 := by
   have hy : ∃ c : ℝ, 0 < c ∧ Y = c • socReflect X := ⟨1, one_pos, (one_smul ℝ _).symm⟩
@@ -124,13 +118,11 @@ theorem lineality_positive_partner :
   norm_num [socReflect, socUnit, unitFirst, radialFirst, NormedSpace.normalize,
     WithLp.prod_inner_apply, WithLp.prod_norm_eq_of_L2, WithLp.ext_iff]
 
-/-- Both directions are transverse. The second must cancel the first. -/
 theorem lineality_coupled :
     (D, -D) ∈ L X Y ∧ (D, 0) ∉ L X Y := by
   simp only [mem_socTangentLineality_both lineality_pair one_pos one_pos]
   norm_num [socReflect, WithLp.prod_inner_apply, WithLp.ext_iff, Prod.ext_iff]
 
-/-- Translating just one acceleration preserves the curvature equalities but breaks coupling. -/
 theorem lineality_coupled_translation :
     (U + D, U + -D) ∈ T₂ (X, Y) (D, -D) ∧ (U + D, U) ∉ T₂ (X, Y) (D, -D) + L X Y := by
   have ht : (D, -D) ∈ posTangentConeAt Ω (X, Y) := lineality_coupled.1.1

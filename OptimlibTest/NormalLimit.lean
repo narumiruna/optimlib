@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! Local truncation, extra normals at the cut, and a missing limit point. -/
-
 set_option autoImplicit false
 
 open Filter Set
@@ -13,12 +11,10 @@ open scoped Topology RealInnerProductSpace
 
 namespace Optimlib.Examples.NormalLimit
 
-/-- The half-open interval is locally closed at its included endpoint. -/
 theorem halfOpen_local : IsLocallyClosedAt (Ico (0 : ℝ) 2) 0 := by
   exact (isClosed_Ici.isLocallyClosed.inter isOpen_Iio.isLocallyClosed).isLocallyClosedAt
     (show (0 : ℝ) ∈ Ici 0 ∩ Iio 2 by norm_num)
 
-/-- A nonzero outward normal survives passage to the limit and compact truncation. -/
 theorem halfOpen_cut : ∃ r : ℝ, 0 < r ∧ IsCompact (Ico (0 : ℝ) 2 ∩ Metric.closedBall 0 r) ∧
     regularNormalConeAt (Ico (0 : ℝ) 2 ∩ Metric.closedBall 0 r) 0 = regularNormalConeAt (Ico 0 2) 0 ∧
     (-1 : ℝ) ∈ limitingNormalConeAt (Ico (0 : ℝ) 2 ∩ Metric.closedBall 0 r) 0 := by
@@ -34,7 +30,6 @@ theorem halfOpen_cut : ∃ r : ℝ, 0 < r ∧ IsCompact (Ico (0 : ℝ) 2 ∩ Met
   rw [Real.inner_apply, sub_zero]
   exact mul_nonpos_of_nonpos_of_nonneg (le_of_lt hv) hy.1
 
-/-- At the boundary of the cutting ball, an artificial positive normal appears. -/
 theorem cut_boundary : (1 : ℝ) ∈ regularNormalConeAt (Ico 0 2 ∩ Metric.closedBall 0 1) 1 ∧
     (1 : ℝ) ∉ limitingNormalConeAt (Ico 0 2) 1 := by
   constructor
@@ -50,7 +45,6 @@ theorem cut_boundary : (1 : ℝ) ∈ regularNormalConeAt (Ico 0 2 ∩ Metric.clo
         Ioo_subset_Ico_self
     simp [limitingNormalConeAt_of_mem_interior h]
 
-/-- At the omitted endpoint, closing the regular graph alone would incorrectly include zero. -/
 theorem omitted_endpoint :
     WithLp.toLp 2 ((0 : ℝ), (0 : ℝ)) ∈ closure (setValuedGraph (regularNormalConeAt (Ioo 0 1))) ∧
     (0 : ℝ) ∉ limitingNormalConeAt (Ioo 0 1) 0 := by

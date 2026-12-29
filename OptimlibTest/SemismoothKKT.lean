@@ -11,8 +11,6 @@ open scoped RealInnerProductSpace Topology
 
 namespace Optimlib.Examples.SemismoothKKT
 
-/-! ## The half-plane `x₁ ≥ 0` with one equality and gradient `x ↦ x` -/
-
 local notation "X" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => WithLp.toLp 2 (V := ℝ × ℝ)
 local notation "A" => WithLp.sndL 2 ℝ ℝ ℝ
@@ -47,7 +45,6 @@ theorem projection_smul (x : X) {t : ℝ} (ht : 0 ≤ t) : P (t • x) = t • P
   change max (t * x.fst) 0 = t * max x.fst 0
   rw [mul_max_of_nonneg _ _ ht, mul_zero]
 
-/-- At the origin homogeneity makes the radial remainder vanish exactly. -/
 theorem projection_strong : StronglySemismoothAt P 0 := by
   have hz : P 0 = 0 := by simpa using projection_smul 0 (le_refl (0 : ℝ))
   refine StronglySemismoothAt.of_fderiv
@@ -68,7 +65,6 @@ theorem projection_strong : StronglySemismoothAt P 0 := by
     have he := tendsto_nhds_unique (hasRightDerivative_fderiv hx x) hr
     simp [hz, he]
 
-/-- Every Clarke matrix preserves the equality row `x₂`, including at the kink. -/
 theorem clarke_snd {V : X →L[ℝ] X} (hv : V ∈ clarkeJacobian P 0) : (A).comp V = A := by
   let L := ContinuousLinearMap.compL ℝ X X ℝ A
   have he : (A) ∘ P = (A) := by funext x; rw [Function.comp_apply, projection]; rfl
@@ -81,8 +77,6 @@ theorem clarke_snd {V : X →L[ℝ] X} (hv : V ∈ clarkeJacobian P 0) : (A).com
     exact hd.unique (A).hasFDerivAt
   exact hs hv
 
-/-- With `x₂ = 0`, the second block row fixes `u₂`; the first then fixes the
-multiplier. The factor `1/2` excludes any remaining primal kernel. -/
 theorem clarke_regular (V : X →L[ℝ] X) (hv : V ∈ clarkeJacobian P 0) :
     (coneKKTMatrix A Iₓ τ V).IsInvertible := by
   have hi : Function.Injective (coneKKTMatrix A Iₓ τ V).toLinearMap := by
@@ -107,7 +101,6 @@ theorem clarke_regular (V : X →L[ℝ] X) (hv : V ∈ clarkeJacobian P 0) :
   exact ⟨ContinuousLinearEquiv.ofBijective _ (LinearMap.ker_eq_bot.mpr hi)
     (LinearMap.range_eq_top.mpr (LinearMap.injective_iff_surjective.mp hi)), rfl⟩
 
-/-- The same root is regular for both families, with no chain rule assumption. -/
 theorem boundary_rates :
     StronglySemismoothAt (coneKKTResidual K A 0 id τ) 0 ∧
     (∃ r, SemismoothNewtonBall (coneKKTResidual K A 0 id τ)
@@ -133,7 +126,6 @@ theorem boundary_rates :
     coneKKT_newton_local_quadratic hp hP contDiffAt_id hl hP.lipschitz.clarkeJacobian_family
       (fun _ => Subset.rfl) hi⟩
 
-/-- Both one-sided projection matrices occur at zero. -/
 theorem two_branches : Iₓ ∈ bJacobian P 0 ∧ D ∈ bJacobian P 0 := by
   let a := fun n : ℕ => 1 / ((n : ℝ) + 1)
   have ha (n) : 0 < a n := by unfold a; positivity
@@ -157,7 +149,6 @@ theorem two_branches : Iₓ ∈ bJacobian P 0 ∧ D ∈ bJacobian P 0 := by
       ContinuousLinearMap.comp_apply, adjoint_snd]
     rfl
 
-/-- The two selected block matrices act differently on the first primal axis. -/
 theorem distinct_blocks :
     let J := coneKKTFamily (bJacobian P) A id τ 0
     let d : X × ℝ := (vec (1, 0), 0)
@@ -171,8 +162,6 @@ theorem distinct_blocks :
   refine ⟨_, ⟨Iₓ, two_branches.1, rfl⟩, _, ⟨D, two_branches.2, rfl⟩, ?_, ?_, ?_⟩ <;>
     norm_num [d, adjoint_snd, Prod.ext_iff, WithLp.ext_iff]
 
-/-- Changing only the equality to `x₁ = 0` makes the second branch singular:
-a pure multiplier direction vanishes. -/
 theorem singular_boundary :
     coneKKTResidual K B 0 id τ 0 = 0 ∧
     ∃ V ∈ coneKKTFamily (bJacobian P) B id τ 0, ¬ V.IsInvertible := by
@@ -189,8 +178,6 @@ theorem singular_boundary :
   have hz : coneKKTMatrix B Iₓ τ D (0, 1) = 0 := by simp [he, adjoint_snd]
   exact one_ne_zero (congrArg Prod.snd (hi.injective (hz.trans (map_zero _).symm)))
 
-/-! ## The sign, step and optimality conditions are independent of the rate. -/
-
 theorem zero_step_loses_duality :
     let R := ProperCone.nonneg ℝ ℝ
     let I := ContinuousLinearMap.id ℝ ℝ
@@ -203,7 +190,6 @@ theorem zero_step_loses_duality :
     (show (1 : ℝ) ∈ R by simp [R, ProperCone.mem_nonneg])
   norm_num [I, Real.inner_apply] at hn
 
-/-- The root of the concave objective `-x²` at the endpoint is not a minimizer. -/
 theorem nonconvex_root :
     let R := ProperCone.nonneg ℝ ℝ
     let f := fun x : ℝ => -(x ^ 2)
@@ -221,7 +207,6 @@ theorem nonconvex_root :
 
 open SymmetricMatrix
 
-/-- Nonzero complementary rank-one matrices give both optima at a nonunit step. -/
 theorem sdp_rank_one :
     let C := positiveSemidefiniteCone (Fin 2)
     let T := traceCLM (Fin 2)
@@ -243,7 +228,6 @@ theorem sdp_rank_one :
   exact ⟨hr, by simpa [Real.inner_apply, mul_comm] using
     sdp_optimal_of_coneKKTResidual_eq_zero (by norm_num : (0 : ℝ) < 2) hr⟩
 
-/-- Reversing the slack keeps the matrix product zero but destroys the root. -/
 theorem sdp_negative_slack :
     let C := positiveSemidefiniteCone (Fin 2)
     let T := traceCLM (Fin 2)

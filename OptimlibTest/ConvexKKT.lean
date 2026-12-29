@@ -12,7 +12,6 @@ namespace Optimlib.Examples
 
 open NLP
 
-/-- Without objective convexity a stationary point can fail to minimize. -/
 theorem neg_sq_kkt_not_minimizer :
     let f := fun x : ℝ => -(x ^ 2)
     let g := fun _ : Empty => fun _ : ℝ => (0 : ℝ)
@@ -25,7 +24,6 @@ theorem neg_sq_kkt_not_minimizer :
   have hle : f 0 ≤ f 1 := h.2 (by simp [feasibleSet])
   norm_num [f] at hle
 
-/-- The active inequality has multiplier 2 at the global minimum. -/
 theorem sq_one_sub_kkt_minimizer :
     let f := fun x : ℝ => x ^ 2
     let g := fun _ : Unit => fun x : ℝ => 1 - x
@@ -43,14 +41,12 @@ theorem sq_one_sub_kkt_minimizer :
     (fun j => j.elim) df.differentiableAt (fun _ => dg.differentiableAt)⟩
   exact (convexOn_const 1 convex_univ).sub (concaveOn_id convex_univ)
 
-/-- The functional constraint and the closed ray have exactly the same solutions. -/
 theorem sq_one_sub_minimizers_eq_Ici :
     minimizers (fun x : ℝ => x ^ 2)
       (feasibleSet (fun _ : Unit => fun x : ℝ => 1 - x) (fun _ : Empty => fun _ => 0)) =
       minimizers (fun x : ℝ => x ^ 2) (Ici 1) := by
   exact minimizers_feasibleSet_eq fun y => by simp
 
-/-- Two copies of the same equality do not obstruct Slater necessity. -/
 theorem slater_kkt_repeated_equality :
     let g := fun _ : Unit => fun _ : ℝ => (-1 : ℝ)
     let h := fun _ : Bool => (id : ℝ → ℝ)

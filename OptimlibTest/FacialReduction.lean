@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Zero and one cut on a ray, a cone containing a line, and invalid certificates -/
-
 set_option autoImplicit false
 
 open Set
@@ -17,12 +15,10 @@ local notation "K" => ProperCone.nonneg ℝ ℝ
 local notation "A" => ContinuousLinearMap.id ℝ ℝ
 local notation "Z" => (⊥ : ProperCone ℝ ℝ)
 
-/-- Neither taking the minimal face of the whole ray nor a zero normal shrinks it. -/
 theorem whole_ray : minimalFace K (K : Set ℝ) = (K : Set ℝ) ∧ supportFace K 0 = K :=
   ⟨Subset.antisymm ((IsConeFace.refl K).minimalFace_subset Subset.rfl)
     (subset_minimalFace K _), supportFace_zero K⟩
 
-/-- The equation `x = 1` requires no cuts, and no legal first step exists. -/
 theorem at_one : FacialChain A 1 K [] K ∧ RelativeSlater K A 1 ∧
     (¬ ∃ y, FacialCertificate K A 1 y) ∧ minimalFace K {1} = (K : Set ℝ) := by
   have hi : (1 : ℝ) ∈ intrinsicInterior ℝ (K : Set ℝ) := by
@@ -33,7 +29,6 @@ theorem at_one : FacialChain A 1 K [] K ∧ RelativeSlater K A 1 ∧
   exact ⟨.nil K, hs, fun ⟨_, h⟩ => h.not_relativeSlater hs,
     ((IsConeFace.refl K).eq_minimalFace_singleton hi).symm⟩
 
-/-- A singleton has empty interior on the line but fills its own zero-dimensional span. -/
 theorem zero_face : Module.finrank ℝ (coneSpan Z) = 0 ∧ interior (Z : Set ℝ) = ∅ ∧
     (coneSpan Z).subtypeL '' interior (spanCone Z : Set (coneSpan Z)) = {0} ∧
     RelativeSlater Z A 0 := by
@@ -44,7 +39,6 @@ theorem zero_face : Module.finrank ℝ (coneSpan Z) = 0 ∧ interior (Z : Set �
   · rw [coneSpan, ProperCone.coe_bot, Submodule.span_singleton_eq_bot.mpr rfl, finrank_bot]
   · rw [ProperCone.coe_bot, interior_singleton]
 
-/-- For `x = 0`, the multiplier `1` gives the proper cut with positive witness `1`. -/
 theorem zero_certificate : FacialCertificate K A 0 1 ∧ supportFace K ((A).adjoint 1) = Z := by
   constructor
   · refine ⟨ProperCone.mem_innerDual.mpr ?_, inner_zero_left _, 1,
@@ -57,7 +51,6 @@ theorem zero_certificate : FacialCertificate K A 0 1 ∧ supportFace K ((A).adjo
     rintro rfl
     exact le_rfl
 
-/-- The one-step sequence reaches the minimal face and stops. -/
 theorem at_zero : FacialChain A 0 K [1] Z ∧ ¬ RelativeSlater K A 0 ∧
     (¬ ∃ y, FacialCertificate Z A 0 y) ∧ minimalFace K (conicFeasible K A 0) = {0} := by
   have hc : FacialChain A 0 K [1] Z :=
@@ -67,7 +60,6 @@ theorem at_zero : FacialChain A 0 K [1] Z ∧ ¬ RelativeSlater K A 0 ∧
   exact ⟨hc, zero_certificate.1.not_relativeSlater, (hc.terminal_iff hf).mpr hs,
     (hc.eq_minimalFace hs).symm⟩
 
-/-- A different choice of multipliers still takes exactly one step to the same zero face. -/
 theorem terminal_ray {ys : List ℝ} {F : ProperCone ℝ ℝ} (hc : FacialChain A 0 K ys F)
     (ht : ¬ ∃ y, FacialCertificate F A 0 y) : F = Z ∧ ys.length = 1 := by
   have hf : (conicFeasible K A 0).Nonempty := ⟨0, rfl, (K).zero_mem⟩
@@ -80,7 +72,6 @@ theorem terminal_ray {ys : List ℝ} {F : ProperCone ℝ ℝ} (hc : FacialChain 
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- With a half-plane as cone, the minimal face of the origin is the entire boundary line. -/
 theorem half_plane :
     let w : Plane := !₂[1, 0]
     let H := (K).comap (innerSL ℝ w)
@@ -114,8 +105,6 @@ theorem half_plane :
     exact hm.2.left_mem_of_mem_openSegment hp hn (subset_minimalFace H _ h0)
       (by simpa only [midpoint_self_neg] using midpoint_mem_openSegment (𝕜 := ℝ) x (-x))
 
-/-- For repeated equations `x = 0, x = 0`, the nonzero multiplier `(1,-1)`
-passes both weak checks but cannot cut. The multiplier `(1,0)` can. -/
 theorem redundant_multiplier :
     let e : Plane := !₂[1, 1]
     let B := (innerSL ℝ e).adjoint
@@ -150,8 +139,6 @@ theorem redundant_multiplier :
     simpa only [FacialCertificate, ContinuousLinearMap.adjoint_id, ContinuousLinearMap.id_apply,
       inner_zero_left] using zero_certificate.1
 
-/-- If `0x = 1`, neither a relative Slater point nor a reduction certificate exists.
-The nonempty-slice hypothesis in the alternative is necessary. -/
 theorem infeasible_no_certificate :
     let B : ℝ →L[ℝ] ℝ := 0
     conicFeasible K B 1 = ∅ ∧ ¬ RelativeSlater K B 1 ∧ ¬ ∃ y, FacialCertificate K B 1 y := by

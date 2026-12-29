@@ -12,8 +12,6 @@ namespace Optimlib.Examples
 
 local notation "V" => EuclideanSpace ℝ (Fin 3)
 
-/-- The projection, QP certificates, KKT points and unit projected steps all give
-`(3, 0, 5)`. The multiplier on the only active inequality is `2`. -/
 theorem orthant_nearestPoint_agreement :
     let z : V := !₂[3, -2, 5]
     let p : V := !₂[3, 0, 5]
@@ -78,8 +76,6 @@ theorem orthant_nearestPoint_agreement :
     ext y
     rw [hgrad, heq, projectedGradient_halfSquaredDist_iff, hm]
 
-/-- Fixing the third coordinate to zero changes the projection. The residual `p - z`
-belongs to the positive dual, but not to the primal cone, and its negative fails dual feasibility. -/
 theorem nearestPoint_nonselfdual_residual :
     let z : V := !₂[3, -2, 5]
     let p : V := !₂[3, 0, 0]

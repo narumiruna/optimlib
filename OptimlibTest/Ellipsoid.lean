@@ -21,7 +21,6 @@ private def endpoint (i : Bool) : E := WithLp.toLp 2 fun _ => if i then 1 else -
 private theorem norm_eq (x : E) : ‖x‖ = |x 0| := by
   simp [EuclideanSpace.norm_eq, Real.sqrt_sq_eq_abs]
 
-/-- Both identity models give the interval `[-1,1]` in its sole coordinate. -/
 theorem interval_models :
     outerSet (1 : S) 0 = interval ∧ innerSet (1 : S) 0 = interval := by
   constructor
@@ -30,7 +29,6 @@ theorem interval_models :
   · ext x
     simp [innerSet, interval, norm_eq, abs_le]
 
-/-- The two endpoints suffice for the enclosing constraints. -/
 theorem interval_hull : convexHull ℝ (Set.range endpoint) = interval := by
   apply Set.Subset.antisymm
   · rw [← interval_models.1, convexHull_subset_outerSet_iff]
@@ -49,15 +47,12 @@ theorem interval_hull : convexHull ℝ (Set.range endpoint) = interval := by
     rw [he]
     exact convex_convexHull ℝ _ (h false) (h true) (by linarith) (by linarith) (by ring)
 
-/-- The same endpoints as row normals give the two bounding half-spaces. -/
 theorem interval_rows : {y : E | ∀ i, ⟪endpoint i, y⟫ ≤ 1} = interval := by
   ext x
   simp [interval, endpoint, PiLp.inner_apply]
   intro _
   constructor <;> intro h <;> linarith
 
-/-- The unit interval attains the minimum for the hull of its endpoints, both
-in volume and in the convex negative log determinant model. -/
 theorem interval_outer_optimal :
     let K := convexHull ℝ (Set.range endpoint)
     (1, 0) ∈ minimizers outerVolume (outerFeasible K) ∧
@@ -71,7 +66,6 @@ theorem interval_outer_optimal :
     exact ENNReal.ofReal_ne_top
   · exact measure_mono (he.symm.subset.trans hp.2)
 
-/-- In the reverse containment problem the identity attains maximum volume. -/
 theorem interval_inner_optimal :
     let K := {y : E | ∀ i, ⟪endpoint i, y⟫ ≤ 1}
     ((1, 0) ∈ innerFeasible K ∧ IsMaxOn innerVolume (innerFeasible K) (1, 0)) ∧
@@ -88,7 +82,6 @@ theorem interval_inner_optimal :
     exact ENNReal.ofReal_ne_top
   · exact measure_mono (hp.2.trans he.subset)
 
-/-- Every positive scale encloses the singleton, with no upper bound on the scale. -/
 theorem singleton_scale {r : ℝ} (hr : 0 < r) :
     (r • (1 : S), 0) ∈ outerFeasible ({0} : Set E) ∧
       outerVolume (r • (1 : S), 0) = unitBallVolume (Fin 1) / r := by
@@ -97,7 +90,6 @@ theorem singleton_scale {r : ℝ} (hr : 0 < r) :
   rw [outerVolume_eq hp]
   simp
 
-/-- The infimum is finite even though the feasible scales are unbounded. -/
 theorem singleton_value : optimalValue outerVolume (outerFeasible ({0} : Set E)) = 0 := by
   apply le_antisymm
   · by_contra! h
@@ -109,7 +101,6 @@ theorem singleton_value : optimalValue outerVolume (outerFeasible ({0} : Set E))
     exact hlt.not_ge hle
   · exact le_optimalValue_iff.mpr fun _ _ => EReal.coe_nonneg.mpr ENNReal.toReal_nonneg
 
-/-- Positive definiteness rules out zero volume, hence there is no minimizer. -/
 theorem singleton_unattained : minimizers outerVolume (outerFeasible ({0} : Set E)) = ∅ := by
   apply Set.eq_empty_of_forall_notMem
   intro p hp
@@ -117,8 +108,6 @@ theorem singleton_unattained : minimizers outerVolume (outerFeasible ({0} : Set 
   rw [singleton_value, outerVolume_eq h.1] at he
   exact (EReal.coe_pos.mpr (div_pos (unitBallVolume_pos _) h.1.det_pos)).ne he
 
-/-- At a singular matrix the preimage can be the whole space. Total real division
-by zero would give zero instead of the actual infinite measure. -/
 theorem singular_outer :
     volume (outerSet (0 : S) 0) = ⊤ ∧
       ENNReal.ofReal (unitBallVolume (Fin 1) / (0 : S).toMatrix.det) = 0 := by

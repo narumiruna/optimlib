@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Epi-convergence and stability of minimization
-
-Moving domains, infinite values, a strict outer inclusion, genuinely approximate
-solutions, and minimizers that escape in the absence of a common level bound.
--/
-
 set_option autoImplicit false
 
 open Filter Set
@@ -20,12 +13,10 @@ namespace Optimlib.Examples.EpiConvergence
 
 noncomputable section
 
-/-- Locations of the moving singletons and a convenient positive null sequence. -/
 def step (n : ℕ) : ℝ := 1 / (n + 1 : ℝ)
 
 theorem step_tendsto : Tendsto step atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
 
-/-- The singleton moves to zero, but no member of the sequence contains zero. -/
 theorem moving_singleton :
     EpiConverges (fun n => convexIndicator {step n}) (convexIndicator {(0 : ℝ)}) ∧
     ¬ Tendsto (fun n => convexIndicator {step n} 0) atTop (𝓝 (convexIndicator {(0 : ℝ)} 0)) := by
@@ -50,7 +41,6 @@ theorem moving_singleton :
     have := tendsto_nhds_unique_of_forall h tendsto_const_nhds he
     simp at this
 
-/-- Neither infinite value qualifies as a minimum, including the infeasible indicator problem. -/
 theorem infinite_no_minimizers :
     (⨅ x : ℝ, (x : EReal) + convexIndicator ∅ x) = ⊤ ∧
     argmin (fun x : ℝ => (x : EReal) + convexIndicator ∅ x) = ∅ ∧
@@ -58,7 +48,6 @@ theorem infinite_no_minimizers :
   rw [iInf_add_convexIndicator, argmin_add_convexIndicator]
   simp [minimizers, argmin]
 
-/-- The limit has no lowest real epigraph height, yet a full recovery sequence exists. -/
 theorem recovery_at_bot :
     EpiConverges (fun n x => ↑(x - n : ℝ)) (fun _ => ⊥) ∧
     ∃ u : ℕ → ℝ, Tendsto u atTop (𝓝 0) ∧
@@ -70,7 +59,6 @@ theorem recovery_at_bot :
     exact EReal.coe_le_coe (sub_le_comm.mp hn.le)
   exact ⟨he, he.recovery 0⟩
 
-/-- The restriction of `x/(n+1)` to the fixed interval `[-1,1]`. -/
 def tilt (n : ℕ) (x : ℝ) : EReal := ↑(x / (n + 1 : ℝ)) + convexIndicator (Icc (-1) 1) x
 
 theorem tilt_proper (n : ℕ) : IsProperFunction (tilt n) := by
@@ -140,7 +128,7 @@ theorem tilt_outer : outerLimit (fun n => argmin (tilt n)) = {(-1 : ℝ)} := by
   · rintro rfl
     exact ⟨id, strictMono_id, fun _ => -1, fun _ => rfl, tendsto_const_nhds⟩
 
-/-- The hypotheses of Theorem 7.33 hold, but the outer inclusion is strict. -/
+/-- Theorem 7.33. -/
 theorem tilt_strict_outer :
     Tendsto (fun n => ⨅ x, tilt n x) atTop (𝓝 0) ∧
     outerLimit (fun n => argmin (tilt n)) ⊂ argmin (convexIndicator (Icc (-1 : ℝ) 1)) ∧
@@ -156,7 +144,6 @@ theorem tilt_strict_outer :
   norm_num at hv
   exact hv
 
-/-- A continuous, finite limiting objective. -/
 def square (x : ℝ) : EReal := ↑(x ^ 2)
 
 theorem square_proper : IsProperFunction square :=
@@ -165,7 +152,6 @@ theorem square_proper : IsProperFunction square :=
 theorem square_lsc : LowerSemicontinuous square :=
   (EReal.continuous_coe_iff.mpr (continuous_id.pow 2)).lowerSemicontinuous
 
-/-- The same joint lower limit works along every prescribed sequence of shifts. -/
 theorem shifted_square_epi {t : ℕ → ℝ} (ht : Tendsto t atTop (𝓝 0)) :
     EpiConverges (fun n x => square (x - t n)) square := by
   have hj (x : ℝ) :
@@ -195,7 +181,6 @@ theorem square_levelBounded : EventuallyLevelBounded (fun _ => square) := by
   have h : x ^ 2 ≤ a := EReal.coe_le_coe_iff.mp hx
   exact ⟨by nlinarith [sq_nonneg (x + 1)], by nlinarith [sq_nonneg (x - 1)]⟩
 
-/-- The first iterate may be arbitrary. Every subsequent iterate uses the full tolerance. -/
 def trial (n : ℕ) : ℝ := if n = 0 then 10 else step n
 
 theorem approximate_not_exact :
@@ -218,7 +203,6 @@ theorem approximate_not_exact :
   · rw [square_value, zero_add, square, EReal.coe_le_coe_iff]
     norm_num [trial, step]
 
-/-- The moving second well has depth `-1`, below the minimum of the limiting square. -/
 def well (n : ℕ) (x : ℝ) : EReal := ↑(min (x ^ 2) ((x - n) ^ 2 - 1))
 
 theorem well_proper (n : ℕ) : IsProperFunction (well n) :=
@@ -230,7 +214,6 @@ theorem well_lsc (n : ℕ) : LowerSemicontinuous (well n) := by
   apply EReal.continuous_coe_iff.mpr
   fun_prop
 
-/-- Along every convergent sequence the moving well eventually has no effect. -/
 theorem well_along {x : ℝ} {u : ℕ → ℝ} (hu : Tendsto u atTop (𝓝 x)) :
     Tendsto (fun n => well n (u n)) atTop (𝓝 (square x)) := by
   apply (EReal.tendsto_coe.mpr (hu.pow 2)).congr'
@@ -262,8 +245,6 @@ theorem well_argmin (n : ℕ) : argmin (well n) = {(n : ℝ)} := by
   · rintro rfl
     exact EReal.coe_le_coe (min_le_of_right_le (by simp))
 
-/-- All properness and semicontinuity conditions hold. The minimizers `n` escape,
-so there is no common level bound and the optimal values do not converge to the new one. -/
 theorem escaping_minima :
     EpiConverges well square ∧ (∀ n, IsProperFunction (well n) ∧ LowerSemicontinuous (well n)) ∧
     IsProperFunction square ∧ LowerSemicontinuous square ∧

@@ -10,12 +10,10 @@ namespace Optimlib.Examples.OnePointExtension
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Adding the first point does not require a witness in the old index type. -/
 theorem empty_family (a b : Empty → H) (z : H) :
     ∃ r : H, ∀ i, ‖r - b i‖ ≤ ‖z - a i‖ :=
   exists_lipschitz_extension_point a b (fun i => nomatch i) z
 
-/-- The first two constraints force the extension to be 4. The third has slack. -/
 theorem three_points :
     let a : Fin 3 → ℝ := ![0, 3, 6]
     let b : Fin 3 → ℝ := ![5, 2, 3]
@@ -32,8 +30,6 @@ theorem three_points :
     linarith
   exact Set.eq_singleton_iff_unique_mem.mpr ⟨eq r hr ▸ hr, eq⟩
 
-/-- The reflection `x ↦ v - x` on the punctured space determines its missing value,
-without a finite-dimensional assumption. -/
 theorem punctured_reflection (v : H) :
     {r : H | ∀ x : H, x ≠ 0 → ‖r - (v - x)‖ ≤ ‖x‖} = {v} := by
   let a : {x : H // x ≠ 0} → H := Subtype.val
@@ -52,7 +48,6 @@ theorem punctured_reflection (v : H) :
     linarith [norm_pos_iff.mpr (sub_ne_zero.mpr h)]
   exact Set.eq_singleton_iff_unique_mem.mpr ⟨eq r hr' ▸ hr', eq⟩
 
-/-- Doubling the separation of the endpoints makes the two midpoint balls disjoint. -/
 theorem expanding_pair :
     let a : Bool → ℝ := fun i => if i then 1 else -1
     let b := fun i => 2 * a i

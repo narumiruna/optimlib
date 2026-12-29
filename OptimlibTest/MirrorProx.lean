@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Mirror-Prox on an interval and a disk
-
-The interval separates predictions from corrections. A planar rotation attains
-the uniform gap bound at the largest allowed step.
--/
-
 set_option autoImplicit false
 
 open Set Filter Topology
@@ -30,7 +23,6 @@ noncomputable def P (x v : ℝ) : ℝ :=
 theorem prox : IsBregmanProx S S id P :=
   isBregmanProx_metricProjection domain_nonempty isClosed_Icc (convex_Icc ..)
 
-/-- A translated point outside the interval gives a unique boundary minimizer. -/
 theorem clipped_minimizer :
     P (1 / 2) 2 = -1 ∧
     minimizers (fun u : ℝ => ⟪(2 : ℝ), u⟫ + bregman (fun z => ‖z‖ ^ 2 / 2) id u (1 / 2)) S =
@@ -42,14 +34,12 @@ theorem clipped_minimizer :
   exact ⟨(isBregmanStep_iff_metricProjection domain_nonempty isClosed_Icc (convex_Icc ..) _ _ _).mp hs,
     hs.minimizers_eq (isBregmanOn_quadratic S)⟩
 
-/-- Testing only the center set misses a feasible descent direction. -/
 theorem centers_only_not_enough :
     IsBregmanStep {0} {0} (id : ℝ → ℝ) 0 1 0 ∧ ¬ IsBregmanStep S {0} id 0 1 0 := by
   refine ⟨by simp [IsBregmanStep], fun hs => ?_⟩
   have h := hs.2 (-1) (by norm_num)
   norm_num [Real.inner_apply] at h
 
-/-- With zero curvature, a valid certificate need not select a unique minimizer. -/
 theorem flat_potential :
     IsBregmanStep S S (fun _ => 0) 0 0 0 ∧
     minimizers (fun u : ℝ => ⟪(0 : ℝ), u⟫ + bregman (fun _ => 0) (fun _ => 0) u 0) S ≠ {0} := by
@@ -59,7 +49,6 @@ theorem flat_potential :
     exact ⟨one_mem, isMinOn_iff.mpr fun u _ => by simp [bregman]⟩
   norm_num at h
 
-/-- A single prediction is `1/2`, but the correction from the same center is `3/4`. -/
 theorem one_step :
     mirrorProxAverage P id (1 / 2) 1 1 = 1 / 2 ∧ mirrorProx P id (1 / 2) 1 = 3 / 4 := by
   have hy : viStep domain_nonempty isClosed_Icc (convex_Icc ..) id (1 / 2) 1 = 1 / 2 := by
@@ -70,7 +59,6 @@ theorem one_step :
   · rw [mirrorProx_eq_extragradient domain_nonempty isClosed_Icc (convex_Icc ..) prox id _ one_mem,
       extragradient, hy, metricProjection_of_mem] <;> norm_num
 
-/-- The nonconstant run starting at `1` has vanishing average gap. -/
 theorem gap_limit :
     Tendsto (fun N => weakVIGap S id (mirrorProxAverage P id (1 / 2) 1 N)) atTop (𝓝 0) := by
   have hm : IsStronglyMonotoneOn S id 0 := by
@@ -83,7 +71,6 @@ theorem gap_limit :
   rw [bregman_quadratic, Real.norm_eq_abs, sq_abs]
   nlinarith [hu.1, hu.2]
 
-/-- The weak gap on the interval is attained at the test point `z/2`. -/
 theorem interval_gap {z : ℝ} (hz : z ∈ S) : weakVIGap S id z = z ^ 2 / 4 := by
   apply IsGreatest.csSup_eq
   refine ⟨⟨z / 2, ?_, ?_⟩, ?_⟩
@@ -93,7 +80,6 @@ theorem interval_gap {z : ℝ} (hz : z ∈ S) : weakVIGap S id z = z ^ 2 / 4 := 
     simp only [id_eq, Real.inner_apply]
     nlinarith [sq_nonneg (u - z / 2)]
 
-/-- At `tL = σ` the last center has positive gap forever, unlike the predictions. -/
 theorem last_gap (N : ℕ) :
     weakVIGap S id ((mirrorProx P id 1)^[N + 1] 1) = 1 / 4 ∧
     weakVIGap S id (mirrorProxAverage P id 1 1 (N + 1)) = 0 := by
@@ -107,7 +93,6 @@ theorem last_gap (N : ℕ) :
   rw [hfix, ha, interval_gap one_mem, interval_gap (by norm_num : (0 : ℝ) ∈ S)]
   norm_num
 
-/-- Doubling the critical step breaks the one-step estimate at the test point `0`. -/
 theorem oversized_step :
     let d := bregman (fun z : ℝ => ‖z‖ ^ 2 / 2) id
     let y := mirrorPredict P id 2 1
@@ -121,7 +106,6 @@ theorem oversized_step :
     linarith [hu.2]
   norm_num [hy, hz, bregman_quadratic]
 
-/-- Pointwise estimates can hold without a finite supremum of the test values. -/
 theorem unbounded_line {N : ℕ} (hN : 0 < N) :
     let z := mirrorProxAverage (fun x v : ℝ => x - v) (fun _ => 1) 1 0 N
     (∀ u : ℝ, z - u ≤ (u ^ 2 / 2) / N) ∧ ¬ BddAbove ((fun u : ℝ => ⟪(1 : ℝ), z - u⟫) '' univ) := by
@@ -145,8 +129,6 @@ local notation "E" => WithLp 2 (ℝ × ℝ)
 
 noncomputable def rot (x : E) : E := WithLp.toLp 2 (-x.snd, x.fst)
 
-/-- For a quarter turn on the radius-two disk, `N = t = L = σ = 1` and `Ω = 2`.
-The lower bound uses the feasible test point `(1,-1)`. -/
 theorem sharp_gap :
     let x : E := WithLp.toLp 2 (1, 1)
     let C := Metric.closedBall x 2

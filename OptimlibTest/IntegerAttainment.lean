@@ -4,14 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Attainment without exact relaxation
-
-The unbounded ray `2x ≥ 1` has infinitely many integer points. The LP and IP
-both attain their minima for cost `x`, at different points. Changing the cost
-or adding a row shows why a lower bound and integer feasibility are needed.
--/
-
 set_option autoImplicit false
 
 open scoped Pointwise RealInnerProductSpace
@@ -23,10 +15,8 @@ open IntegerPolyhedron Matrix
 local notation "Line" => EuclideanSpace ℝ (Fin 1)
 local notation "IntLine" => Fin 1 → ℤ
 
-/-- The nonnegative relaxation of `2x ≥ 1`. -/
 def ray : Set Line := P !![-2] ![-1]
 
-/-- The LP starts at one half. -/
 theorem mem_ray (x : Line) : x ∈ ray ↔ 1 / 2 ≤ x 0 := by
   rw [ray, mem_P_iff]
   change ((∀ i, 0 ≤ x i) ∧ _) ↔ _
@@ -35,7 +25,6 @@ theorem mem_ray (x : Line) : x ∈ ray ↔ 1 / 2 ≤ x 0 := by
   · rintro ⟨_, h⟩; linarith
   · intro h; constructor <;> linarith
 
-/-- The first feasible integer is one. -/
 theorem mem_integer_ray (z : IntLine) : z ∈ Z ray ↔ 1 ≤ z 0 := by
   rw [mem_Z_iff, mem_ray, ι_apply]
   constructor
@@ -45,7 +34,6 @@ theorem mem_integer_ray (z : IntLine) : z ∈ Z ray ↔ 1 ≤ z 0 := by
   · intro h
     exact (by norm_num : (1 : ℝ) / 2 ≤ 1).trans (by exact_mod_cast h)
 
-/-- Finite representatives suffice even though no finite list covers the integer ray. -/
 theorem unbounded_ray :
     ¬ Bornology.IsBounded ray ∧ (Z ray).Infinite ∧
       ∃ T : Finset IntLine, Z ray = (T : Set IntLine) + Z (P !![-2] 0) := by
@@ -70,7 +58,6 @@ theorem unbounded_ray :
   · rw [← hrec]
     exact exists_finset_add_recessionCone _ _
 
-/-- Attainment on the integer ray for an arbitrary nonnegative real coefficient. -/
 theorem attained_on_ray (c : Line) (hc : 0 ≤ c 0) :
     (minimizers (fun z => ⟪c, ι z⟫) (Z ray)).Nonempty := by
   refine integer_minimizers_nonempty_of_bddBelow unbounded_ray.2.1.nonempty ⟨0, ?_⟩
@@ -78,7 +65,6 @@ theorem attained_on_ray (c : Line) (hc : 0 ≤ c 0) :
   have hz' : 0 ≤ ι z 0 := (mem_Z_iff.mp hz).1 0
   simpa [PiLp.inner_apply, Real.inner_apply] using mul_nonneg hz' hc
 
-/-- Both minima are attained, but the LP value `1/2` is strictly below the IP value `1`. -/
 theorem strict_relaxation_gap :
     let c : Line := !₂[1]
     ![1] ∈ minimizers (fun z => ⟪c, ι z⟫) (Z ray) ∧
@@ -104,7 +90,6 @@ theorem strict_relaxation_gap :
     EReal.coe_lt_coe_iff, hcost, hcost]
   norm_num
 
-/-- Reversing the cost on the same feasible set destroys the lower bound and attainment. -/
 theorem negative_cost :
     let c : Line := !₂[-1]
     ¬ BddBelow ((fun z => ⟪c, ι z⟫) '' Z ray) ∧
@@ -119,7 +104,6 @@ theorem negative_cost :
   exact ⟨fun hb => h (integer_minimizers_nonempty_of_bddBelow unbounded_ray.2.1.nonempty hb),
     Set.not_nonempty_iff_eq_empty.mp h⟩
 
-/-- Adding `2x ≤ 1` keeps LP feasibility but leaves no integer minimizer despite a lower bound. -/
 theorem no_integer_point :
     let S := P !![-2; 2] ![-1, 1]
     let c : Line := !₂[1]

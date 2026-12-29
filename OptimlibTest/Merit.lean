@@ -10,7 +10,6 @@ namespace Optimlib.Examples
 
 local notation "Ray" => EuclideanSpace ℝ (Fin 0)
 
-/-- With no vector coordinates the SOC merit reduces to the scalar NCP merit. -/
 theorem socFBMerit_fin_zero (a b : ℝ) :
     socFBMerit (WithLp.toLp 2 (a, (0 : Ray))) (WithLp.toLp 2 (b, 0)) =
       (Real.sqrt (a ^ 2 + b ^ 2) - (a + b)) ^ 2 / 2 := by
@@ -18,7 +17,6 @@ theorem socFBMerit_fin_zero (a b : ℝ) :
     socSpectralMap_of_snd_eq_zero _ _ (Subsingleton.elim _ _), WithLp.prod_norm_sq_eq_of_L2]
   simp [Real.norm_eq_abs, sq_abs]
 
-/-- Pairing the variable with zero gives the entire cone as the solution set. -/
 theorem socFBMerit_minimizers_zero_right :
     minimizers (fun z : WithLp 2 (ℝ × ℝ) => socFBMerit z 0) Set.univ = secondOrderCone ℝ := by
   ext z
@@ -27,7 +25,6 @@ theorem socFBMerit_minimizers_zero_right :
 
 local notation "Tail" => fun i : Fin 2 => EuclideanSpace ℝ (Fin i.val)
 
-/-- A scalar block and a two-dimensional block must both vanish for a diagonal pair. -/
 theorem socFBMerit_diagonal_two_blocks (z : ∀ i, WithLp 2 (ℝ × Tail i)) :
     z ∈ minimizers (fun w => ∑ i, socFBMerit (w i) (w i)) Set.univ ↔ z = 0 := by
   rw [mem_minimizers_sum_socFBMerit_iff (H := Tail) (fun w => w) (fun w => w)
@@ -37,8 +34,6 @@ theorem socFBMerit_diagonal_two_blocks (z : ∀ i, WithLp 2 (ℝ × Tail i)) :
   · rintro rfl
     simp [socComplementaritySet]
 
-/-- Both constant outputs belong to the cone, but they are not orthogonal. Every point
-minimizes the merit, and no point attains zero. -/
 theorem socFBMerit_constant_positive :
     let F := fun _ : ℝ => socUnit ℝ
     (∀ z, z ∈ minimizers (fun w => socFBMerit (F w) (F w)) Set.univ) ∧

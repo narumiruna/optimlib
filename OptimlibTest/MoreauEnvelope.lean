@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Moreau envelope: reciprocal scales, polar signs and the Huber transition -/
-
 set_option autoImplicit false
 
 open Set
@@ -18,8 +16,6 @@ private theorem indicator_epigraph {H : Type*} (S : Set H) :
   ext ⟨x, r⟩
   by_cases hx : x ∈ S <;> simp [mem_realEpigraph, hx]
 
-/-- For `x²` the two proximal points are both nonzero. The dual step and input
-must both be divided by two. -/
 theorem quadratic_scaling :
     let f := fun x : ℝ => (↑(x ^ 2) : EReal)
     prox f 2 5 = 1 ∧ prox (fenchelConjugate f) (1 / 2) (5 / 2) = 2 ∧
@@ -45,8 +41,6 @@ theorem quadratic_scaling :
   norm_num [hp, smul_eq_mul] at hd ⊢
   linarith only [hd]
 
-/-- On a cone, the scaled dual proximal term is the polar projection. In the
-positive-dual convention it is the negative of the projection of `-x`. -/
 theorem cone_polar_sign {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [FiniteDimensional ℝ H] (K : ProperCone ℝ H) {t : ℝ} (ht : 0 < t) (x : H) :
     t • prox (fenchelConjugate (convexIndicator (K : Set H))) t⁻¹ (t⁻¹ • x) =
@@ -74,7 +68,6 @@ theorem cone_polar_sign {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
   rw [h₁, ← sub_eq_add_neg]
   exact (moreau_decomposition K x).1
 
-/-- The open positive ray loses the inverse-subgradient implication at the missing endpoint. -/
 theorem open_ray_not_closed :
     let f := convexIndicator (Ioi (0 : ℝ))
     IsProperFunction f ∧ Convex ℝ (realEpigraph f) ∧ ¬ LowerSemicontinuous f ∧
@@ -105,7 +98,6 @@ theorem open_ray_not_closed :
   refine ⟨hf, hc, fun hl => hn ?_, hn, hd⟩
   exact (mem_convexSubdiff_iff_mem_convexSubdiff_conjugate hf hc hl 0 0).mpr hd
 
-/-- The absolute value as an extended-real cost. -/
 noncomputable def absCost (x : ℝ) : EReal := ↑|x|
 
 private theorem absCost_proper : IsProperFunction absCost :=
@@ -118,7 +110,6 @@ private theorem absCost_convex : Convex ℝ (realEpigraph absCost) := by
 private theorem absCost_lsc : LowerSemicontinuous absCost :=
   (continuous_coe_real_ereal.comp (continuous_abs : Continuous (abs : ℝ → ℝ))).lowerSemicontinuous
 
-/-- Soft thresholding gives the quadratic central branch and both linear tails. -/
 theorem abs_envelope {t : ℝ} (ht : 0 < t) (x : ℝ) :
     moreauEnvelope absCost t x = if |x| ≤ t then x ^ 2 / (2 * t) else |x| - t / 2 := by
   rw [moreauEnvelope_eq absCost_proper absCost_convex absCost_lsc ht,
@@ -139,7 +130,6 @@ theorem abs_envelope {t : ℝ} (ht : 0 < t) (x : ℝ) :
     field_simp
     ring
 
-/-- The gradient is clipped to the interval `[-1,1]`. -/
 theorem abs_gradient {t : ℝ} (ht : 0 < t) (x : ℝ) :
     HasGradientAt (moreauEnvelope absCost t)
       (if x < -t then -1 else if t < x then 1 else x / t) x := by
@@ -148,8 +138,6 @@ theorem abs_gradient {t : ℝ} (ht : 0 < t) (x : ℝ) :
   convert h using 1
   split_ifs <;> field_simp <;> ring
 
-/-- At both transition points the interior slope equals the adjacent exterior slope.
-The two points also attain the Lipschitz bound. -/
 theorem abs_gradient_thresholds {t : ℝ} (ht : 0 < t) :
     let e := moreauEnvelope absCost t
     HasGradientAt e (-1) (-t) ∧ HasGradientAt e 1 t ∧
@@ -164,7 +152,6 @@ theorem abs_gradient_thresholds {t : ℝ} (ht : 0 < t) :
     Real.norm_of_nonneg (by linarith : 0 ≤ t - -t)]
   field_simp
 
-/-- Smoothing the cusp gives a convex differentiable objective with the same unique minimizer. -/
 theorem abs_smoothing {t : ℝ} (ht : 0 < t) :
     let e := moreauEnvelope absCost t
     ConvexOn ℝ univ e ∧ LipschitzWith (t⁻¹).toNNReal (gradient e) ∧
@@ -178,7 +165,6 @@ theorem abs_smoothing {t : ℝ} (ht : 0 < t) :
   exact ⟨fun h => abs_nonpos_iff.mp (by simpa only [abs_zero] using h 0),
     by rintro rfl y; simpa only [abs_zero] using abs_nonneg y⟩
 
-/-- The distance formula on a translated half-line, outside and inside its effective domain. -/
 theorem half_line_distance :
     let e := moreauEnvelope (convexIndicator (Ici (1 : ℝ))) 2
     e (-3) = 4 ∧ e 3 = 0 := by
@@ -192,7 +178,6 @@ theorem half_line_distance :
     (convex_Ici _) (by norm_num : (0 : ℝ) < 2)
   norm_num [he, hd, Metric.infDist_zero_of_mem (show (3 : ℝ) ∈ Ici 1 by norm_num)]
 
-/-- At step zero the penalty vanishes, so every base point minimizes the formal envelope. -/
 theorem zero_step_changes_minimizers :
     (∀ x, moreauEnvelopeValue absCost 0 x = 0) ∧
       IsMinOn (moreauEnvelope absCost 0) univ 1 ∧ ¬ IsMinOn absCost univ 1 := by
@@ -205,7 +190,6 @@ theorem zero_step_changes_minimizers :
   rw [absCost, absCost, EReal.coe_le_coe_iff] at h
   norm_num at h
 
-/-- An empty effective domain gives no real envelope value and an improper conjugate. -/
 theorem empty_domain (x : ℝ) :
     let f := convexIndicator (∅ : Set ℝ)
     moreauEnvelopeValue f 1 x = ⊤ ∧ (¬ ∃ r : ℝ, moreauEnvelopeValue f 1 x = r) ∧

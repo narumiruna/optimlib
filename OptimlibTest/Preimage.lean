@@ -21,8 +21,6 @@ private theorem preimage_singleton_clarke :
       (mem_clarkeNormalConeAt_iff_of_convex (convex_singleton _)).mpr ⟨rfl, by simp⟩
     exact real_inner_self_nonpos.mp (hn.2 d hd)
 
-/-- On the parabola `y = x²`, minimizing `y` gives multiplier `-1` for `y - x² = 0`.
-The horizontal unit vector is critical and the Lagrangian curvature there is two. -/
 theorem preimage_parabola_min :
     let f := WithLp.sndL 2 ℝ ℝ ℝ
     let F := fun z : WithLp 2 (ℝ × ℝ) => z.snd - z.fst ^ 2
@@ -70,8 +68,6 @@ theorem preimage_parabola_min :
       ← iteratedDeriv_two_line hF, Real.inner_apply]
     simp [F, f, d]
 
-/-- For `min x` subject to `x² = 0`, the only feasible point is a minimum.
-The range condition fails, and even the Clarke multiplier set is empty. -/
 theorem preimage_square_no_multiplier :
     let F := fun x : ℝ => x ^ 2
     IsLocalMinOn id (F ⁻¹' {0}) 0 ∧

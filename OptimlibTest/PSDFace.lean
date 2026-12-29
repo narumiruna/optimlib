@@ -4,12 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# PSD coordinates and a slice that requires two certified reductions
-
-Indices in matrix formulas start at one. Lean uses `Fin` indices starting at zero.
--/
-
 set_option autoImplicit false
 
 open scoped Matrix RealInnerProductSpace
@@ -18,7 +12,6 @@ namespace Optimlib.Examples.PSDFace
 
 open SymmetricMatrix
 
-/-- A frame with no columns is orthonormal and encodes exactly the zero face. -/
 theorem empty_columns :
     let U := (1 : Matrix (Fin 2) (Fin 2) ℝ).submatrix id (Fin.elim0 : Fin 0 → Fin 2)
     Uᵀ * U = 1 ∧
@@ -34,7 +27,6 @@ theorem empty_columns :
     · rintro rfl
       exact ⟨0, (positiveSemidefiniteCone _).zero_mem, map_zero _⟩
 
-/-- The first two coordinate vectors give a reversible lift even for a nondiagonal input. -/
 theorem coordinate_lift :
     let U : Matrix (Fin 3) (Fin 2) ℝ := !![1, 0; 0, 1; 0, 0]
     let Z := ofMatrix _ (Matrix.posSemidef_vecMulVec_self_star ![(1 : ℝ), -1]).isHermitian
@@ -48,8 +40,6 @@ theorem coordinate_lift :
   refine ⟨psdLift_mem U (Matrix.posSemidef_vecMulVec_self_star _), ?_, psdCompress_psdLift hU Z⟩
   norm_num [U, Z, Matrix.mul_apply, Matrix.vecMulVec_apply, Fin.sum_univ_two, Matrix.vecHead]
 
-/-- A tilted rank-one face contains a matrix with a nonzero off-diagonal entry.
-It is a proper face, recovered from its generating point and not a coordinate face. -/
 theorem tilted_face :
     let U : Matrix (Fin 2) (Fin 1) ℝ := !![3/5; 4/5]
     let X := psdLift U 1
@@ -71,7 +61,6 @@ theorem tilted_face :
     have heq := congrArg (fun M => M 0 0) h.2
     norm_num [U, Matrix.mul_apply, Matrix.vecHead, Function.swap] at heq
 
-/-- Without column normalization compression need not invert the lift. -/
 theorem unnormalized_frame :
     let U : Matrix (Fin 1) (Fin 1) ℝ := !![2]
     psdCompress U (psdLift U 1) ≠ 1 ∧ 1 - psdLift U 1 ∉ positiveSemidefiniteCone (Fin 1) := by
@@ -93,7 +82,6 @@ local notation "E₁₁" => (ofMatrix _ (Matrix.isHermitian_diagonal ![(1 : ℝ)
 local notation "E₂₂" => (ofMatrix _ (Matrix.isHermitian_diagonal ![(0 : ℝ), 1, 0]))
 local notation "E₃₃" => (ofMatrix _ (Matrix.isHermitian_diagonal ![(0 : ℝ), 0, 1]))
 
-/-- The two equations are `X₁₁ = 0` and `X₂₂ + 2 X₁₃ = 0`. -/
 noncomputable def equations : S →L[ℝ] Y :=
   LinearMap.toContinuousLinearMap {
     toFun := fun X => !₂[X.toMatrix 0 0, X.toMatrix 1 1 + 2 * X.toMatrix 0 2]
@@ -108,7 +96,6 @@ noncomputable def equations : S →L[ℝ] Y :=
       fin_cases i <;> simp
       ring }
 
-/-- The second normal has two symmetric off-diagonal entries. -/
 noncomputable def coupled : S := ofMatrix !![0, 0, 1; 0, 1, 0; 1, 0, 0] (by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
   ext i j
@@ -123,7 +110,6 @@ theorem pairing (y : Y) (X : S) :
   rw [ContinuousLinearMap.adjoint_inner_left, equations_apply]
   simp [PiLp.inner_apply, Fin.sum_univ_two, mul_comm]
 
-/-- The equation adjoint sends the coordinate multipliers to `E₁₁` and `E₂₂ + E₁₃ + E₃₁`. -/
 theorem adjoint_equations (y : Y) : equations.adjoint y = y 0 • E₁₁ + y 1 • coupled := by
   refine ext_inner_right ℝ fun X => ?_
   have h₂ : ⟪coupled, X⟫ = X.toMatrix 1 1 + 2 * X.toMatrix 0 2 := by
@@ -136,7 +122,6 @@ theorem adjoint_equations (y : Y) : equations.adjoint y = y 0 • E₁₁ + y 1 
 local notation "F₁" => supportFace K (equations.adjoint e₁)
 local notation "F₂" => supportFace F₁ (equations.adjoint e₂)
 
-/-- The first equation is nonnegative on the whole PSD cone and positive at the identity. -/
 theorem first_certificate : FacialCertificate K equations 0 e₁ := by
   refine ⟨?_, inner_zero_left _, 1, Matrix.PosSemidef.one, ?_⟩
   · rw [innerDual_positiveSemidefiniteCone, adjoint_equations]
@@ -146,7 +131,6 @@ theorem first_certificate : FacialCertificate K equations 0 e₁ := by
 theorem mem_first {X : S} : X ∈ F₁ ↔ X.toMatrix.PosSemidef ∧ X.toMatrix 0 0 = 0 := by
   simp [mem_supportFace, pairing]
 
-/-- On the first face the off-diagonal term vanishes. -/
 theorem second_pairing {X : S} (hX : X ∈ F₁) : ⟪equations.adjoint e₂, X⟫ = X.toMatrix 1 1 := by
   obtain ⟨hp, hz⟩ := mem_first.mp hX
   have h := psd_apply_eq_zero_of_diag_eq_zero hp hz 2
@@ -156,7 +140,6 @@ theorem second_pairing {X : S} (hX : X ∈ F₁) : ⟪equations.adjoint e₂, X�
 theorem middle_mem : E₂₂ ∈ F₁ := by
   norm_num [mem_first, Matrix.posSemidef_diagonal_iff, Fin.forall_fin_succ]
 
-/-- The second equation is nonnegative on the first face and positive at `E₂₂`. -/
 theorem second_certificate : FacialCertificate F₁ equations 0 e₂ := by
   refine ⟨ProperCone.mem_innerDual.mpr ?_, inner_zero_left _, E₂₂, middle_mem, ?_⟩
   · intro X hX
@@ -165,11 +148,9 @@ theorem second_certificate : FacialCertificate F₁ equations 0 e₂ := by
   · rw [second_pairing middle_mem]
     norm_num
 
-/-- Both cuts are proper and use multipliers of the original equations. -/
 theorem two_steps : FacialChain equations 0 K [e₁, e₂] F₂ :=
   .cons first_certificate (.cons second_certificate (.nil _))
 
-/-- Two zero diagonal entries in a PSD matrix leave only the final diagonal ray. -/
 theorem final_ray : (F₂ : Set S) = {X | ∃ t : ℝ, 0 ≤ t ∧ X = t • E₃₃} := by
   ext X
   constructor
@@ -187,7 +168,6 @@ theorem final_ray : (F₂ : Set S) = {X | ∃ t : ℝ, 0 ≤ t ∧ X = t • E�
     apply (F₂).smul_mem _ ht
     norm_num [mem_supportFace, pairing, Matrix.posSemidef_diagonal_iff, Fin.forall_fin_succ]
 
-/-- Every point of the last face satisfies both equations, so the chain terminates. -/
 theorem terminal : RelativeSlater F₂ equations 0 := by
   obtain ⟨X, hX⟩ := Set.Nonempty.intrinsicInterior (F₂).convex (F₂).nonempty
   refine relativeSlater_iff.mpr ⟨X, hX, ?_⟩
@@ -201,20 +181,16 @@ theorem terminal : RelativeSlater F₂ equations 0 := by
     fin_cases i <;> norm_num
   rw [he, smul_zero]
 
-/-- The final ray is the minimal face of the original feasible set. -/
 theorem minimal_ray : minimalFace K (conicFeasible K equations 0) =
     {X | ∃ t : ℝ, 0 ≤ t ∧ X = t • E₃₃} := by
   rw [← two_steps.eq_minimalFace terminal, final_ray]
 
-/-- Any valid first multiplier has zero second component: the third diagonal entry of
-its PSD normal vanishes, so the `(1,3)` entry must vanish too. -/
 theorem first_multiplier {y : Y} (hy : FacialCertificate K equations 0 y) : y 1 = 0 := by
   have hp := hy.1
   rw [innerDual_positiveSemidefiniteCone, mem_positiveSemidefiniteCone, adjoint_equations] at hp
   have hz := psd_apply_eq_zero_of_diag_eq_zero hp (i := 2) (by simp [coupled]) 0
   simpa [coupled] using hz
 
-/-- A legal first cut never removes the middle coordinate projection. -/
 theorem middle_survives {F : ProperCone ℝ S} {y : Y} (h : FacialChain equations 0 K [y] F) :
     E₂₂ ∈ F := by
   cases h with
@@ -223,7 +199,6 @@ theorem middle_survives {F : ProperCone ℝ S} {y : Y} (h : FacialChain equation
     exact mem_supportFace.mpr ⟨(mem_supportFace.mp middle_mem).1,
       by simp [pairing, first_multiplier hy]⟩
 
-/-- The ray is exposed as a PSD face, but no one-step chain using the equations reaches it. -/
 theorem no_one_step : IsExposed ℝ (K : Set S) (F₂ : Set S) ∧
     ¬ ∃ y, FacialChain equations 0 K [y] F₂ := by
   refine ⟨two_steps.isConeFace.isExposed_psd (F₂).nonempty, ?_⟩
@@ -232,7 +207,6 @@ theorem no_one_step : IsExposed ℝ (K : Set S) (F₂ : Set S) ∧
   rw [second_pairing middle_mem] at h
   norm_num at h
 
-/-- No choice of a different endpoint gives a terminal chain of length one. -/
 theorem no_terminal_step :
     ¬ ∃ (y : Y) (F : ProperCone ℝ S), FacialChain equations 0 K [y] F ∧
       RelativeSlater F equations 0 := by

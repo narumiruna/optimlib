@@ -17,7 +17,6 @@ local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "Ray" => EuclideanSpace ℝ (Fin 0)
 local notation "S" => WithLp 2 (ℝ × Ray)
 
-/-- At a nonzero singular square the displacement still has first order. -/
 theorem fbRoot_boundary_displacement :
     let x : V := WithLp.toLp 2 (1, 1)
     socLambdaMin (socSquare x) = 0 ∧
@@ -43,12 +42,10 @@ theorem fbRoot_origin_lipschitz (p : S × S) :
     simp [fbRoot_fin_zero]
   simpa [h₀] using lipschitzWith_iff_norm_sub_le.mp lipschitzWith_socFBRoot p 0
 
-/-- Continuity of the residual requires no regularity hypothesis at either input. -/
 theorem fb_continuous_fin_zero :
     Continuous (fun p : S × S => socFischerBurmeister p.1 p.2) :=
   continuous_socFBRoot.sub (continuous_fst.add continuous_snd)
 
-/-- The scalar root on the first axis is absolute value, not differentiable at zero. -/
 theorem fbRoot_not_differentiableAt_origin :
     ¬ DifferentiableAt ℝ (fun p : S × S => socFBRoot p.1 p.2) 0 := by
   intro h

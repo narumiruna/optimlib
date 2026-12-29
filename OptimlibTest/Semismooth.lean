@@ -1,13 +1,5 @@
 import Optimlib
 
-/-!
-# Semismoothness at a corner and at a fractional power
-
-Positive homogeneity gives exact radial derivatives. Without a local Lipschitz
-bound this does not suffice. A `C¹` fractional power separates semismoothness
-of order one half from strong semismoothness.
--/
-
 set_option autoImplicit false
 
 noncomputable section
@@ -18,14 +10,12 @@ namespace Optimlib.Examples.Semismooth
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- On each ray the norm has constant slope. -/
 theorem norm_right_zero (d : E) : HasRightDerivative (fun z : E => ‖z‖) 0 d ‖d‖ := by
   apply Tendsto.congr' _ tendsto_const_nhds
   filter_upwards [eventually_mem_nhdsWithin] with t (ht : 0 < t)
   rw [zero_add, norm_zero, sub_zero, norm_smul, Real.norm_of_nonneg ht.le, smul_eq_mul,
     inv_mul_cancel_left₀ ht.ne']
 
-/-- Positive homogeneity determines the radial action at every differentiability point. -/
 theorem radial_action {f : E → ℝ} (hh : ∀ (t : ℝ), 0 < t → ∀ z, f (t • z) = t * f z)
     {y : E} (hy : DifferentiableAt ℝ f y) : fderiv ℝ f y y = f y := by
   apply tendsto_nhds_unique (hasRightDerivative_fderiv hy y)
@@ -34,7 +24,6 @@ theorem radial_action {f : E → ℝ} (hh : ∀ (t : ℝ), 0 < t → ∀ z, f (t
   rw [show y + t • y = (1 + t) • y by rw [add_smul, one_smul], hh _ (by positivity),
     add_mul, one_mul, add_sub_cancel_left, smul_eq_mul, inv_mul_cancel_left₀ ht.ne']
 
-/-- The exact zero error bound at differentiability points passes to the full family. -/
 theorem norm_strong : StronglySemismoothAt (fun z : E => ‖z‖) 0 := by
   refine StronglySemismoothAt.of_fderiv (locallyLipschitzAt_of_lipschitzWith
     LipschitzWith.id.norm 0) (fun d => ⟨_, norm_right_zero d⟩) ⟨1, zero_lt_one, ?_⟩
@@ -44,21 +33,17 @@ theorem norm_strong : StronglySemismoothAt (fun z : E => ‖z‖) 0 := by
     (by rw [Real.norm_of_nonneg ht.le])) hy
   simp [he]
 
-/-- Even at the corner, every moving Jacobian action tends to the same radial limit. -/
 theorem norm_moving_action (d : E) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ a : ℝ × E in 𝓝[>] 0 ×ˢ 𝓝 d,
       ∀ V ∈ clarkeJacobian (fun z : E => ‖z‖) (a.1 • a.2), dist (V a.2) ‖d‖ < ε := by
   simpa only [zero_add] using norm_strong.semismoothAt.hadamard (norm_right_zero d) ε hε
 
-/-- Recover semismoothness from the moving-action test, including when `E` is trivial. -/
 theorem norm_via_hadamard [FiniteDimensional ℝ E] : SemismoothAt (fun z : E => ‖z‖) 0 := by
   apply semismoothAt_iff_hadamard.mpr
   refine ⟨locallyLipschitzAt_of_lipschitzWith LipschitzWith.id.norm 0,
     fun d => ⟨_, norm_right_zero d, ?_⟩⟩
   simpa only [zero_add] using norm_moving_action d
 
-/-- Subtraction preserves semismoothness but independently chosen Clarke selections
-need not subtract to a selection of the difference. -/
 theorem cancellation : StronglySemismoothAt (fun y : ℝ => ‖y‖ - ‖y‖) 0 ∧
     ∃ V ∈ clarkeJacobian (fun z : ℝ => ‖z‖) 0, ∃ W ∈ clarkeJacobian (fun z : ℝ => ‖z‖) 0,
       V - W ∉ clarkeJacobian (fun y : ℝ => ‖y‖ - ‖y‖) 0 := by
@@ -72,7 +57,6 @@ theorem cancellation : StronglySemismoothAt (fun y : ℝ => ‖y‖ - ‖y‖) 0
   have hVW : V = W := sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm he (norm_nonneg _)))
   norm_num [← hVW, hv] at hw
 
-/-- The derivative on the vertical ray changes discontinuously with the direction. -/
 def spike (z : ℝ × ℝ) : ℝ := if z.1 = 0 then z.2 else 0
 
 theorem spike_homogeneous (t : ℝ) (ht : 0 < t) (z : ℝ × ℝ) : spike (t • z) = t * spike z := by
@@ -84,8 +68,6 @@ theorem spike_right (d : ℝ × ℝ) : HasRightDerivative spike 0 d (spike d) :=
   rw [zero_add, spike_homogeneous t ht, show spike 0 = 0 by simp [spike], sub_zero,
     smul_eq_mul, inv_mul_cancel_left₀ ht.ne']
 
-/-- All right derivatives exist and classical derivative errors vanish. The moving
-slope along `(t, 1)` is zero rather than one, ruling out local Lipschitz continuity. -/
 theorem spike_counterexample : RightDifferentiableAt spike 0 ∧
     (∀ y, DifferentiableAt ℝ spike y → spike y - spike 0 - fderiv ℝ spike y y = 0) ∧
     ¬ LocallyLipschitzAt spike 0 ∧ ¬ SemismoothAt spike 0 := by
@@ -102,7 +84,6 @@ theorem spike_counterexample : RightDifferentiableAt spike 0 ∧
   refine ⟨fun d => ⟨_, spike_right d⟩, fun y hy => ?_, hn, fun h => hn h.lipschitz⟩
   rw [radial_action spike_homogeneous hy, show spike 0 = 0 by simp [spike], sub_zero, sub_self]
 
-/-- The positive-part power `max(x, 0)^(3/2)`, written using the real square root. -/
 def rootPower (x : ℝ) := x * Real.sqrt x
 
 theorem rootPower_derivative (x : ℝ) : HasDerivAt rootPower (3 / 2 * Real.sqrt x) x := by
@@ -138,7 +119,6 @@ theorem rootPower_remainder (y : ℝ) :
       unfold rootPower; ring, norm_neg, Real.norm_eq_abs, abs_mul, abs_mul,
     abs_of_nonneg (Real.sqrt_nonneg y), abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
 
-/-- The power has a uniform bound of order one half. -/
 theorem rootPower_half : SemismoothOrderAt rootPower 0 (1 / 2) := by
   have hs := semismoothAt_of_contDiffAt (rootPower_smooth.contDiffAt (x := 0))
   refine SemismoothOrderAt.of_fderiv (by norm_num) hs.lipschitz hs.directional
@@ -149,7 +129,6 @@ theorem rootPower_half : SemismoothOrderAt rootPower 0 (1 / 2) := by
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (le_abs_self y)) (abs_nonneg _)) (by norm_num)
 
-/-- A quadratic remainder would force `1/2 ≤ C * √y` as `y` decreases to zero. -/
 theorem rootPower_not_strong : ¬ StronglySemismoothAt rootPower 0 := by
   intro h
   obtain ⟨C, _, hC⟩ := h.quadratic
@@ -169,7 +148,6 @@ theorem rootPower_not_strong : ¬ StronglySemismoothAt rootPower 0 := by
       Real.sq_sqrt hy.le, sq, mul_assoc]
   norm_num at hfalse
 
-/-- Adding the norm corner preserves the half-order bound and does not improve it to order one. -/
 theorem corner_plus_half : SemismoothOrderAt (fun y => ‖y‖ + rootPower y) 0 (1 / 2) ∧
     ¬ StronglySemismoothAt (fun y => ‖y‖ + rootPower y) 0 := by
   have hn := norm_strong (E := ℝ)
@@ -178,13 +156,11 @@ theorem corner_plus_half : SemismoothOrderAt (fun y => ‖y‖ + rootPower y) 0 
   apply rootPower_not_strong
   simpa only [add_sub_cancel_left] using h.sub hn
 
-/-- The missing Lipschitz condition on the derivative is essential for the quadratic rule. -/
 theorem rootPower_derivative_not_locally_lipschitz :
     ¬ LocallyLipschitzAt (fderiv ℝ rootPower) 0 := by
   intro hl
   exact rootPower_not_strong (stronglySemismoothAt_of_contDiffAt rootPower_smooth.contDiffAt hl)
 
-/-- Even a strongly semismooth outer norm cannot restore the missing order. -/
 theorem composition_separates_orders : SemismoothAt (fun z => ‖rootPower z‖) 0 ∧
     ¬ StronglySemismoothAt (fun z => ‖rootPower z‖) 0 := by
   have hn : StronglySemismoothAt (fun x : ℝ => ‖x‖) (rootPower 0) := by
@@ -199,8 +175,6 @@ theorem composition_separates_orders : SemismoothAt (fun z => ‖rootPower z‖)
   rw [he]
   exact rootPower_not_strong
 
-/-- With a polynomial inner map the quadratic composition and linear combination
-rules apply at the same nonsmooth point. -/
 theorem curved_corner : StronglySemismoothAt (fun y : ℝ => ‖y + y * y‖ - (2 : ℝ) • ‖y‖) 0 := by
   let g (y : ℝ) := y + y * y
   have hg : ContDiffAt ℝ 2 g 0 := contDiffAt_id.add (contDiffAt_id.mul contDiffAt_id)

@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Public checks for most violated halfspace corrections
-
-The positive orthant has Hoffman constant and row norms equal to one. The rate
-certificate applies to either choice at a tie, not to a fixed unviolated row.
--/
-
 set_option autoImplicit false
 
 open Metric
@@ -26,19 +19,16 @@ private noncomputable def B : Plane →L[ℝ] Plane := -ContinuousLinearMap.id �
 
 private theorem consistent : {p | B p ≤ 0}.Nonempty := ⟨0, (map_zero B).le⟩
 
-/-- The two outward normals are the *negative* coordinate vectors. -/
 theorem orthant_normal (i : Fin 2) : rowNormal B i = EuclideanSpace.single i (-1) := by
   apply ext_inner_right ℝ
   intro x
   rw [inner_rowNormal, EuclideanSpace.inner_single_left]
   simp [B]
 
-/-- Both denominators in the correction formula are one. -/
 theorem orthant_norm (i : Fin 2) : ‖rowNormal B i‖ = 1 := by
   rw [orthant_normal, EuclideanSpace.single, PiLp.norm_single]
   norm_num
 
-/-- An update exists at every point, with no tie-breaking convention. -/
 theorem orthant_update (x : Plane) : ∃ y, HalfspaceCorrection B 0 x y :=
   exists_halfspaceCorrection consistent x
 
@@ -62,19 +52,15 @@ private theorem step {x y : Plane} (i : Fin 2) (hi : x i < 0) (hmin : ∀ j, x i
     simp
   · simp [hj]
 
-/-- From `(-2,-1)` correct the first row, then the second row. -/
 theorem two_steps :
     HalfspaceCorrection B 0 !₂[-2, -1] !₂[0, -1] ∧ HalfspaceCorrection B 0 !₂[0, -1] 0 := by
   refine ⟨step 0 ?_ ?_ ?_, step 1 ?_ ?_ ?_⟩ <;> norm_num [Fin.forall_fin_two]
 
-/-- A tie at `(-1,-1)` admits two distinct successors. -/
 theorem tied_rows :
     HalfspaceCorrection B 0 !₂[-1, -1] !₂[0, -1] ∧
       HalfspaceCorrection B 0 !₂[-1, -1] !₂[-1, 0] ∧ (!₂[0, -1] : Plane) ≠ !₂[-1, 0] := by
   refine ⟨step 0 ?_ ?_ ?_, step 1 ?_ ?_ ?_, ?_⟩ <;> norm_num [Fin.forall_fin_two, PiLp.ext_iff]
 
-/-- A feasible point cannot move. Its distance to a different feasible point,
-here the origin, cannot contract by a factor smaller than one. -/
 theorem feasible_fixed :
     let x : Plane := !₂[1, 2]
     (∀ y, HalfspaceCorrection B 0 x y ↔ y = x) ∧
@@ -87,8 +73,6 @@ theorem feasible_fixed :
   norm_num [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, x]
   linarith
 
-/-- For a zero row with negative right-hand side, the positive violation alone
-does not imply that an update exists. -/
 theorem inconsistent_zero_row :
     let C : ℝ →L[ℝ] Plane := 0
     let d : Plane := !₂[-1, 0]
@@ -104,8 +88,6 @@ theorem inconsistent_zero_row :
     rw [inner_rowNormal, inner_zero_left]
     rfl
 
-/-- Projection to the orthant attains the violation norm. The reverse bound
-uses the operator norm of `-I` and the empty equality block. -/
 theorem orthant_distance (x : Plane) : infDist x {p | B p ≤ 0} = ‖(B x - 0)⁺‖ := by
   apply le_antisymm
   · have hx : x⁺ ∈ {p | B p ≤ 0} := neg_nonpos.mpr (posPart_nonneg x)
@@ -123,8 +105,6 @@ theorem orthant_distance (x : Plane) : infDist x {p | B p ≤ 0} = ‖(B x - 0)�
     rw [violation_zero_eq, show ‖B‖ = 1 by simp [B, ContinuousLinearMap.norm_id]] at h
     simpa [polyhedron] using h
 
-/-- Repeatedly correcting the satisfied first row at `(1,-1)` would stay
-infeasible at distance one. This is not a legal most violated row step. -/
 theorem fixed_row_stalls :
     let x : Plane := !₂[1, -1]
     B x 0 < 0 ∧ correctRow B 0 x 0 = x ∧ infDist x {p | B p ≤ 0} = 1 ∧
@@ -145,7 +125,6 @@ private noncomputable def path : ℕ → Plane
   | 1 => !₂[0, -1]
   | _ => 0
 
-/-- A complete trajectory with two nonzero corrections and a feasible tail. -/
 theorem path_legal (n : ℕ) : HalfspaceCorrection B 0 (path n) (path (n + 1)) := by
   match n with
   | 0 => exact two_steps.1
@@ -162,14 +141,11 @@ private theorem initial : infDist (path 0) {p | B p ≤ 0} ^ 2 = 5 := by
   rw [orthant_distance, norm_posPart_sq]
   norm_num [path, B, Fin.sum_univ_two]
 
-/-- With `m = 2`, `H = M = 1`, the certified squared-distance ratio is `2/3`. -/
 theorem path_rate (n : ℕ) : infDist (path n) {p | B p ≤ 0} ^ 2 ≤ (2 / 3 : ℝ) ^ n * 5 := by
   have h := halfspaceCorrection_infDist_sq_le_geometric consistent zero_lt_one le_rfl bound
     (fun i => (orthant_norm i).le) path_legal n
   rwa [factor, initial] at h
 
-/-- The logarithmic certificate guarantees distance at most one after four steps.
-The explicit trajectory reaches the orthant sooner. -/
 theorem path_tolerance (n : ℕ) (hn : 4 ≤ n) : infDist (path n) {p | B p ≤ 0} ≤ 1 := by
   apply halfspaceCorrection_infDist_le_epsilon consistent zero_lt_one le_rfl bound
     (fun i => (orthant_norm i).le) path_legal zero_lt_one
@@ -181,7 +157,6 @@ theorem path_tolerance (n : ℕ) (hn : 4 ≤ n) : infDist (path n) {p | B p ≤ 
     norm_num
   · exact Nat.zero_le _
 
-/-- One factor from Hoffman's theorem covers every translation of the orthant. -/
 theorem shifted_rate :
     ∃ q ∈ Set.Ioo (0 : ℝ) 1, ∀ (d : Plane) (u : ℕ → Plane),
       (∀ k, HalfspaceCorrection B d (u k) (u (k + 1))) → ∀ n,

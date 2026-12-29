@@ -10,7 +10,6 @@ open Filter Topology
 
 namespace Optimlib.Examples
 
-/-- At the included endpoint `δ`, one constant works for every positive `α`. -/
 theorem penaltyScale_sqrt_endpoint :
     ∃ C : ℝ, 0 < C ∧ ∀ α : ℝ, 0 < α → ∃ δ : ℝ, 0 < δ ∧
       α * δ ≤ 1 ∧ α * δ ≤ 1 / α ∧ 2 < α * sqrtNegSmoothing δ (-(C / α)) := by
@@ -19,7 +18,6 @@ theorem penaltyScale_sqrt_endpoint :
   obtain ⟨δ, hδ, hμ⟩ := h α hα
   exact ⟨δ, hδ, by simpa [sqrtNegSmoothing_zero δ hδ] using hμ δ hδ le_rfl⟩
 
-/-- The smoothing threshold cannot also be uniform in `α`, even for `σ = 1`. -/
 theorem penaltyScale_sqrt_no_uniform_threshold :
     ¬ ∃ δ : ℝ, 0 < δ ∧ ∀ α : ℝ, 0 < α → ∀ μ : ℝ, 0 < μ → μ ≤ δ →
       α * sqrtNegSmoothing μ 0 ≤ 1 := by
@@ -28,7 +26,6 @@ theorem penaltyScale_sqrt_no_uniform_threshold :
   rw [sqrtNegSmoothing_zero δ hδ, div_mul_cancel₀ _ hδ.ne'] at h
   norm_num at h
 
-/-- With `M = α = σ = 1`, the choice `C = 1` fails the strict lower bound. -/
 theorem penaltyScale_sqrt_small_constant :
     ¬ ∃ δ : ℝ, 0 < δ ∧ ∀ μ : ℝ, 0 < μ → μ ≤ δ → 2 < sqrtNegSmoothing μ (-1) := by
   rintro ⟨δ, hδ, h⟩
@@ -37,7 +34,6 @@ theorem penaltyScale_sqrt_small_constant :
   norm_num at hle
   exact (h _ hμ (min_le_left _ _)).not_ge (hle.trans (by linarith [min_le_right δ (1 : ℝ)]))
 
-/-- For `ξ = 2` and `σ = 1 / 2` the rate is reciprocal, not inverse square root. -/
 theorem powerPenalty_reciprocal_rate {a α : ℝ} (ha : 0 ≤ a) (hα : 0 < α)
     (h : a ^ 2 ≤ 1 / α ^ 2) : a ≤ 1 / α ∧ Tendsto (fun t : ℝ => 1 / t) atTop (𝓝 0) := by
   have hξ : (1 : ℝ) < 2 := by norm_num
@@ -48,7 +44,6 @@ theorem powerPenalty_reciprocal_rate {a α : ℝ} (ha : 0 ≤ a) (hα : 0 < α)
     exact hr h
   · simpa using tendsto_powerPenalty_rate (C := 1) hξ hσ
 
-/-- At `σ = 0` the same expression is constant, not a decay bound. -/
 theorem powerPenalty_zero_exponent_no_decay :
     ¬ Tendsto (fun a : ℝ => 1 / a ^ (1 / (2 * (0 : ℝ)))) atTop (𝓝 0) := by
   simp only [mul_zero, div_zero, Real.rpow_zero, div_one]

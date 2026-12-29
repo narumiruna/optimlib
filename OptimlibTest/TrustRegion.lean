@@ -11,8 +11,6 @@ open scoped RealInnerProductSpace Topology
 
 namespace Optimlib.Examples.TrustRegion
 
-/-- The negative identity gives negative curvature in every nonzero direction.
-The Cauchy point lies on the boundary and satisfies the decrease bound. -/
 theorem negative_identity_boundary {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {g : H} {Δ : ℝ} (hg : g ≠ 0) (hΔ : 0 < Δ) :
     let B := -ContinuousLinearMap.id ℝ H
@@ -29,8 +27,6 @@ theorem negative_identity_boundary {H : Type*} [NormedAddCommGroup H] [InnerProd
     exact neg_nonpos.mpr (sq_nonneg _)
   · simpa only [div_one] using (cauchy_decrease hB zero_lt_one hg hΔ).2
 
-/-- Positive curvature: a wide radius gives the unconstrained minimizer,
-whereas a smaller radius truncates the ray. -/
 theorem positive_curvature_truncation :
     let B := (2 : ℝ) • ContinuousLinearMap.id ℝ ℝ
     cauchyPoint B 1 3 = -(1 / 2) ∧ cauchyPoint B 1 (1 / 4) = -(1 / 4) ∧
@@ -40,14 +36,11 @@ theorem positive_curvature_truncation :
   norm_num [cauchyPoint, cauchyLength, NormedSpace.normalize, quadraticObjective,
     Real.inner_apply, he, min_def]
 
-/-- The gradient used in both trials for the scalar half square. -/
 theorem half_square_gradient (x : ℝ) : HasGradientAt (fun y : ℝ => y ^ 2 / 2) x x := by
   apply HasDerivAt.hasGradientAt'
   refine ((hasDerivAt_pow 2 x).div_const 2).congr_deriv ?_
   ring
 
-/-- At radius three, the linear model predicts a decrease of three but the
-objective increases. -/
 theorem oversized_trial_rejected :
     let f := fun x : ℝ => x ^ 2 / 2
     let p := cauchyPoint 0 (gradient f 1) 3
@@ -61,7 +54,6 @@ theorem oversized_trial_rejected :
   refine ⟨(half_square_gradient 1).differentiableAt, hp, hq, ?_⟩
   norm_num [TrustRegionAccepts, hp, hq, f]
 
-/-- At radius one the ratio is exactly the threshold, so the step is accepted. -/
 theorem unit_trial_accepted :
     let f := fun x : ℝ => x ^ 2 / 2
     let p := cauchyPoint 0 (gradient f 1) 1
@@ -75,8 +67,6 @@ theorem unit_trial_accepted :
   refine ⟨(half_square_gradient 1).differentiableAt, hp, hq, ?_⟩
   norm_num [TrustRegionAccepts, hp, hq, f]
 
-/-- Even a nonzero step can predict zero decrease. No threshold permits using
-this prediction in a ratio test. -/
 theorem zero_prediction_invalid :
     let predicted := -quadraticObjective (ContinuousLinearMap.id ℝ ℝ) (-1) (-2)
     predicted = 0 ∧ ∀ actual η, ¬ TrustRegionAccepts actual predicted η := by
@@ -84,8 +74,6 @@ theorem zero_prediction_invalid :
   have hz : predicted = 0 := by norm_num [predicted, quadraticObjective, Real.inner_apply]
   exact ⟨hz, fun _ _ h => (ne_of_gt h.1) hz⟩
 
-/-- Repeatedly dividing the initial radius three by three eventually accepts
-all Cauchy trials. This combines feasibility, sufficient decrease and the ratio test. -/
 theorem geometric_cauchy_trials :
     let f := fun x : ℝ => x ^ 2 / 2
     Differentiable ℝ f ∧ ∀ᶠ n : ℕ in atTop,

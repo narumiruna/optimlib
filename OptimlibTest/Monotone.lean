@@ -8,7 +8,6 @@ set_option autoImplicit false
 
 namespace Optimlib.Examples
 
-/-- The one-pair graph is monotone but has no resolvent value at `1`. -/
 theorem monotone_resolvent_can_be_empty :
     let A := fun x : ℝ => {u : ℝ | x = 0 ∧ u = 0}
     IsMonotoneGraph A ∧ 0 ∈ A 0 ∧ resolvent A 1 1 = ∅ := by
@@ -21,8 +20,6 @@ theorem monotone_resolvent_can_be_empty :
     rintro rfl
     exact one_ne_zero
 
-/-- For the constant graph `{1}` and the normal cone to `{0}`, the step length `2`
-lifts the solution `0` to the fixed point `2`. The two resolvents are different. -/
 theorem douglasRachford_translation_projection :
     let J := fun z : ℝ => z - 2
     let K := fun _ : ℝ => (0 : ℝ)
@@ -53,7 +50,6 @@ private theorem absE_convex : Convex ℝ (realEpigraph absE) := by
 
 private theorem absE_continuous : Continuous absE := continuous_coe_real_ereal.comp continuous_abs
 
-/-- Soft thresholding supplies the unique value of the resolvent. -/
 theorem monotone_abs_resolvent :
     IsMonotoneGraph (convexSubdiff absE) ∧ resolvent (convexSubdiff absE) 2 3 = {1} := by
   refine ⟨isMonotoneGraph_convexSubdiff _, ?_⟩
@@ -61,13 +57,11 @@ theorem monotone_abs_resolvent :
     (by norm_num)]
   norm_num [prox_abs (by norm_num : (0 : ℝ) < 2), softThreshold]
 
-/-- The reflected value is `-1` whereas the proximal point is `0`. -/
 theorem reflected_resolvent_ne_prox :
     reflectedResolvent (prox absE 2) 1 = -1 ∧ prox absE 2 1 = 0 ∧
     reflectedResolvent (prox absE 2) 1 ≠ prox absE 2 1 := by
   norm_num [reflectedResolvent, prox_abs (by norm_num : (0 : ℝ) < 2), softThreshold]
 
-/-- For `|x| + |x|`, the shadow minimizes the objective but the fixed point does not. -/
 theorem douglasRachford_abs_shadow :
     douglasRachford (prox absE 2) (prox absE 2) 1 = 1 ∧
     IsMinOn (absE + absE) Set.univ (prox absE 2 1) ∧ ¬ IsMinOn (absE + absE) Set.univ 1 := by
@@ -81,7 +75,6 @@ theorem douglasRachford_abs_shadow :
   simp only [Pi.add_apply, ← EReal.coe_add, EReal.coe_le_coe_iff] at hle
   norm_num at hle
 
-/-- The minimizer at zero lifts to a fixed point for every positive step. -/
 theorem douglasRachford_abs_lift {t : ℝ} (ht : 0 < t) :
     ∃ z, douglasRachford (prox absE t) (prox absE t) z = z ∧ prox absE t z = 0 := by
   have hl := absE_continuous.lowerSemicontinuous

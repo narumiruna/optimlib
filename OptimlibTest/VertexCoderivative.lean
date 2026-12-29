@@ -14,7 +14,6 @@ local notation "Ray" => EuclideanSpace ℝ (Fin 0)
 local notation "R" => WithLp 2 (ℝ × Ray)
 local notation "ray" => (fun a : ℝ => WithLp.toLp 2 (a, (0 : Ray)))
 
-/-- Direct test against the two slopes of the scalar positive part. -/
 theorem regular_vertex_fin_zero (u v : R) :
     u ∈ socProjectionRegularCoderivative 0 v ↔ 0 ≤ u.fst ∧ u.fst ≤ v.fst := by
   have hi (x y : R) : ⟪x, y⟫ = y.fst * x.fst := by
@@ -33,8 +32,6 @@ theorem regular_vertex_fin_zero (u v : R) :
     exact (mul_le_mul_of_nonneg_right (le_max_left _ _) hu).trans
       (mul_le_mul_of_nonneg_left hv (le_max_right _ _))
 
-/-- Independent scalar check via the positive, negative and zero base points,
-without using the vertex union theorem. -/
 theorem limiting_vertex_fin_zero (u v : R) :
     u ∈ socProjectionLimitingCoderivative 0 v ↔
       u = v ∨ u = 0 ∨ 0 ≤ u.fst ∧ u.fst ≤ v.fst := by
@@ -75,7 +72,6 @@ theorem limiting_vertex_fin_zero (u v : R) :
     · exact ⟨_, _, _, tendsto_const_nhds, tendsto_const_nhds, tendsto_const_nhds,
         fun _ => (regular_vertex_fin_zero _ _).mpr h⟩
 
-/-- On the scalar ray, the unit-direction branches disappear from the union. -/
 theorem limiting_vertex_union_fin_zero (a b : ℝ) :
     ray a ∈ socProjectionLimitingCoderivative 0 (ray b) ↔
       a = b ∨ a = 0 ∨ 0 ≤ a ∧ a ≤ b := by
@@ -87,7 +83,6 @@ theorem limiting_vertex_scalar_interval :
     ray 1 ∈ socProjectionLimitingCoderivative 0 (ray 2) := by
   norm_num [limiting_vertex_union_fin_zero]
 
-/-- For a negative argument both endpoints survive but not their midpoint. -/
 theorem limiting_vertex_scalar_not_midpoint {b : ℝ} (hb : b < 0) :
     ray b ∈ socProjectionLimitingCoderivative 0 (ray b) ∧
     ray 0 ∈ socProjectionLimitingCoderivative 0 (ray b) ∧
@@ -98,8 +93,7 @@ theorem limiting_vertex_scalar_not_midpoint {b : ℝ} (hb : b < 0) :
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- The two nontrivial segment interiors from Outrata and Sun, Example 1,
-with the argument scaled by four and the scalar coordinate first. -/
+/-- Outrata and Sun, Example 1. -/
 theorem limiting_vertex_two_segments :
     vec (-1, 3) ∈ socProjectionLimitingCoderivative 0 (vec (0, 4)) ∧
     vec (1, 1) ∈ socProjectionLimitingCoderivative 0 (vec (0, 4)) := by
@@ -114,8 +108,6 @@ theorem limiting_vertex_two_segments :
       norm_num [socFrameMax]
     · norm_num [socFrameMax, WithLp.prod_inner_apply, Real.inner_apply]
 
-/-- The transverse coordinate records the full closed interval of mixed weights.
-The two endpoint operators are distinct here, unlike on a plane. -/
 theorem limiting_vertex_mixed_weights {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     WithLp.toLp 2 (-1, vec (-1, 4 * t)) ∈
       socProjectionLimitingCoderivative 0 (WithLp.toLp 2 (0, vec (-2, 4))) := by
@@ -127,7 +119,6 @@ theorem limiting_vertex_mixed_weights {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
   apply WithLp.ofLp_injective
   norm_num [mul_comm]
 
-/-- A convex hull of the limiting values would incorrectly include this midpoint. -/
 theorem limiting_vertex_not_segment_hull :
     vec (0, 2) ∉ socProjectionLimitingCoderivative 0 (vec (0, 4)) := by
   rw [mem_socProjectionLimitingCoderivative_zero]

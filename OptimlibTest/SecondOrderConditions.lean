@@ -20,8 +20,6 @@ private theorem halfLine_licq : LICQ halfLine halfLineEq 0 := by
   change gradient (id : ℝ → ℝ) 0 ≠ 0
   simp [gradient_eq_deriv']
 
-/-- For `min x²` with `x ≤ 0`, `-1` is critical even though the active constraint
-strictly decreases. Imposing a linearized equality here would discard this direction. -/
 theorem halfLine_zero_multiplier_strict :
     let f := fun x : ℝ => x ^ 2
     KKT f halfLine halfLineEq 0 0 0 ∧ () ∈ activeSet halfLine 0 ∧
@@ -35,7 +33,6 @@ theorem halfLine_zero_multiplier_strict :
     by simp [hf]⟩, rfl, ⟨⟨fun _ _ => hs.le, fun j => j.elim⟩, ?_⟩, hs⟩
   rw [hf, inner_zero_left]
 
-/-- The necessary condition applies to the inward direction at the minimum of `x²`. -/
 theorem halfLine_lagrangianHessian_nonneg :
     0 ≤ lagrangianHessian (fun x : ℝ => x ^ 2) halfLine halfLineEq 0 0 0 (-1) := by
   obtain ⟨hk, _, hd, _⟩ := halfLine_zero_multiplier_strict
@@ -44,8 +41,6 @@ theorem halfLine_lagrangianHessian_nonneg :
   exact halfLine_licq.lagrangianHessian_nonneg hk hm.isLocalMinOn (contDiffAt_id.pow 2)
     (fun _ => contDiffAt_id) (fun j => j.elim) hd
 
-/-- Replacing the objective by `-x` gives multiplier `1`, so the linearized inequality
-is now an equality on the critical cone. -/
 theorem halfLine_positive_multiplier_eq {d : ℝ}
     (hd : d ∈ criticalCone Neg.neg halfLine halfLineEq 0) : d = 0 := by
   have hk : KKT Neg.neg halfLine halfLineEq 0 (fun _ => 1) 0 := by

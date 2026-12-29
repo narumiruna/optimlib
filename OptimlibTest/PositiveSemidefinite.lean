@@ -10,14 +10,12 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- Self-duality includes the zero matrix even when the index type is empty. -/
 theorem psd_zero :
     (0 : SymmetricMatrix (Fin 0)) ∈ ProperCone.innerDual (positiveSemidefiniteCone (Fin 0)) := by
   rw [innerDual_positiveSemidefiniteCone, mem_positiveSemidefiniteCone,
     SymmetricMatrix.toMatrix_zero]
   exact Matrix.PosSemidef.zero
 
-/-- Both off-diagonal entries of this rank-one matrix contribute to the squared norm. -/
 theorem psd_rank_one :
     let v : Fin 2 → ℝ := ![1, -1]
     let x := SymmetricMatrix.ofMatrix _ (Matrix.posSemidef_vecMulVec_self_star v).isHermitian
@@ -26,7 +24,6 @@ theorem psd_rank_one :
   rw [SymmetricMatrix.inner_eq_trace]
   norm_num [Matrix.trace, Matrix.mul_apply, Matrix.vecMulVec_apply, Fin.sum_univ_two]
 
-/-- A positive trace does not compensate for a negative eigenvalue. -/
 theorem psd_negative_eigenvalue :
     let d : Fin 2 → ℝ := ![-1, 2]
     let x := SymmetricMatrix.ofMatrix _ (Matrix.isHermitian_diagonal d)

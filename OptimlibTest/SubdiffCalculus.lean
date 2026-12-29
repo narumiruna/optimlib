@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Strictness of the limiting sum rule and failure without qualification -/
-
 set_option autoImplicit false
 
 open Filter Set
@@ -16,7 +14,6 @@ namespace Optimlib.Examples.SubdiffCalculus
 noncomputable def up (x : ℝ) : EReal := ↑|x|
 noncomputable def down (x : ℝ) : EReal := ↑(-|x|)
 
-/-- A horizontal normal to the epigraph of `|x|` at the origin must vanish. -/
 theorem corner_qualification : horizonSubdiff up 0 ∩ -horizonSubdiff down 0 = {0} := by
   have hc : Convex ℝ (realEpigraph up) := by
     simpa only [up, realEpigraph, mem_univ, true_and, Real.norm_eq_abs, EReal.coe_le_coe_iff]
@@ -37,7 +34,6 @@ theorem corner_qualification : horizonSubdiff up 0 ∩ -horizonSubdiff down 0 = 
     rw [mem_inter_iff, Set.mem_neg, neg_zero]
     exact ⟨hz up (by simp [up]), hz down (by simp [down])⟩
 
-/-- Both functions have limiting slope `1`, for the downward corner by approach from the left. -/
 theorem two_mem_sum : 2 ∈ limitingSubdiff up 0 + limitingSubdiff down 0 := by
   have hu : 1 ∈ regularSubdiff up 0 := by
     refine mem_regularSubdiff_iff_eventually.mpr
@@ -57,7 +53,6 @@ theorem two_mem_sum : 2 ∈ limitingSubdiff up 0 + limitingSubdiff down 0 := by
     abs_of_neg hy, Real.inner_apply]
   linarith [mul_nonneg hε.le (norm_nonneg (y - x))]
 
-/-- The sum is identically zero, hence has only the zero limiting subgradient. -/
 theorem corner_sum_zero : limitingSubdiff (up + down) 0 = {0} := by
   have he : up + down = convexIndicator (univ : Set ℝ) := by
     funext x
@@ -65,7 +60,6 @@ theorem corner_sum_zero : limitingSubdiff (up + down) 0 = {0} := by
       convexIndicator_of_mem (mem_univ x)]
   rw [he, limitingSubdiff_convexIndicator, limitingNormalConeAt_of_mem_interior (by simp)]
 
-/-- The qualified rule can be strict: the separate limiting slopes need not occur together. -/
 theorem corner_sum_strict : limitingSubdiff (up + down) 0 ⊂
     limitingSubdiff up 0 + limitingSubdiff down 0 := by
   have hu : IsProperFunction up := ⟨fun _ => EReal.coe_ne_bot _, 0, EReal.coe_ne_top _⟩
@@ -76,15 +70,11 @@ theorem corner_sum_strict : limitingSubdiff (up + down) 0 ⊂
     (EReal.coe_ne_top _) (EReal.coe_ne_top _) corner_qualification
   exact (ssubset_iff_of_subset h).mpr ⟨2, two_mem_sum, by norm_num [corner_sum_zero]⟩
 
-/-! ## A closed convex epigraph and its tangent axis -/
-
 private abbrev Plane := WithLp 2 (ℝ × ℝ)
 
 def bowl : Set Plane := {p | p.fst ^ 2 ≤ p.snd}
 def axis : Set Plane := {p | p.snd = 0}
 
-/-- A normal to the quadratic epigraph cannot have a positive horizontal component:
-test it at `(t,t²)` and let `t` decrease to zero. -/
 theorem bowl_normal_fst {u : Plane} (hu : u ∈ limitingNormalConeAt bowl 0) : u.fst ≤ 0 := by
   have hc : Convex ℝ bowl := by
     have he : bowl = lpEpigraph (fun x : ℝ => ↑(x ^ 2 : ℝ)) := by
@@ -105,8 +95,6 @@ theorem bowl_normal_fst {u : Plane} (hu : u ∈ limitingNormalConeAt bowl 0) : u
   rw [Real.inner_apply, Real.inner_apply] at h
   exact le_of_mul_le_mul_right (by linarith) (hp n)
 
-/-- The intersection is a singleton, so `(1,0)` is a normal. It cannot split into
-normals of the factors even though both sets are closed. -/
 theorem tangent_axis_failure :
     IsClosed bowl ∧ IsClosed axis ∧
     limitingNormalConeAt bowl 0 ∩ -limitingNormalConeAt axis 0 ≠ {0} ∧
@@ -141,8 +129,6 @@ theorem tangent_axis_failure :
   have hs : u.fst + w.fst = 1 := congrArg WithLp.fst hsum
   linarith [bowl_normal_fst hu]
 
-/-- The same example violates the sum rule for proper lower semicontinuous indicators
-when the horizon qualification is omitted. -/
 theorem indicator_failure :
     let f := convexIndicator bowl
     let g := convexIndicator axis

@@ -28,7 +28,6 @@ theorem partialValue_squareAddExp (x : ℝ) :
   · exact le_optimalValue_iff.mpr fun y _ =>
       EReal.coe_le_coe (le_add_of_nonneg_right (Real.exp_pos y).le)
 
-/-- The real version applies with a different lower bound on each fiber. -/
 theorem convexOn_partialValue_squareAddExp :
     ConvexOn ℝ univ (fun x => (partialValue squareAddExp univ x).toReal) := by
   have hdom : effectiveDomain (partialValue squareAddExp univ) = univ := by
@@ -38,7 +37,6 @@ theorem convexOn_partialValue_squareAddExp :
   exact convexOn_partialValue_toReal convexOn_squareAddExp fun x _ =>
     ⟨x ^ 2, fun y _ => le_add_of_nonneg_right (Real.exp_pos y).le⟩
 
-/-- The epigraph contains its lower edge, but no feasible witness projects to it. -/
 theorem squareAddExp_unattained (x : ℝ) :
     (x, x ^ 2) ∈ realEpigraph (partialValue squareAddExp univ) ∧
       ¬ ∃ y, squareAddExp (x, y) ≤ x ^ 2 := by
@@ -46,7 +44,6 @@ theorem squareAddExp_unattained (x : ℝ) :
   rintro ⟨y, hy⟩
   exact (lt_add_of_pos_right (x ^ 2) (Real.exp_pos y)).not_ge hy
 
-/-- Even a global minimum of the value function need not lift to a joint minimum. -/
 theorem squareAddExp_no_lift :
     IsMinOn (partialValue squareAddExp univ) univ 0 ∧
       ¬ ∃ y, (0, y) ∈ minimizers squareAddExp univ := by
@@ -60,7 +57,6 @@ theorem squareAddExp_no_lift :
     exact (squareAddExp_unattained 0).2 ⟨y, EReal.coe_le_coe_iff.mp
       (h.ge.trans (partialValue_squareAddExp 0).le)⟩
 
-/-- The same linear objective gives both infinite values on different fibers. -/
 theorem linearFiber_extremes :
     let C := Ioi (0 : ℝ) ×ˢ (univ : Set ℝ)
     partialValue Prod.snd C 1 = ⊥ ∧ partialValue Prod.snd C 0 = ⊤ := by
@@ -97,8 +93,6 @@ theorem partialValue_expRegion :
     rintro ⟨y, hy⟩
     exact hx ((Real.exp_pos y).trans_le hy)
 
-/-- Closed convex constraints and a constant objective do not imply a closed
-value epigraph. The zero sublevel omits the limit point `0`. -/
 theorem expRegion_not_lowerSemicontinuous :
     ¬ LowerSemicontinuous (partialValue (fun _ => 0) expRegion) := by
   rw [partialValue_expRegion]

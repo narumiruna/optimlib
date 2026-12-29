@@ -10,7 +10,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- For the constant nonnegative ray the graph has a downward normal at height zero. -/
 theorem coderivative_constant_ray :
     0 ∈ regularCoderivative (fun _ : ℝ => Set.Ici (0 : ℝ)) 2 0 1 := by
   rw [mem_regularCoderivative_iff]
@@ -18,7 +17,6 @@ theorem coderivative_constant_ray :
   change 0 ≤ p.snd at hp
   simpa [WithLp.prod_inner_apply] using hp
 
-/-- A negative height is off the graph, even for the limiting coderivative. -/
 theorem coderivative_constant_ray_off_graph :
     0 ∉ limitingCoderivative (fun _ : ℝ => Set.Ici (0 : ℝ)) 2 (-1) 1 := by
   rw [mem_limitingCoderivative_iff]
@@ -28,7 +26,6 @@ theorem coderivative_constant_ray_off_graph :
 
 local notation "V" => WithLp 2 (ℝ × ℝ)
 
-/-- The coordinate change from a pair to the projection input and output. -/
 noncomputable def graphCoordinates : V ≃L[ℝ] V where
   toFun p := WithLp.toLp 2 (p.fst - p.snd, p.fst)
   invFun p := WithLp.toLp 2 (p.snd, p.snd - p.fst)
@@ -51,7 +48,6 @@ theorem graphCoordinates_adjoint (a b : ℝ) :
   simp [WithLp.prod_inner_apply]
   ring
 
-/-- Both coderivatives give the transpose, with the minus sign on the second component. -/
 theorem coderivative_graphCoordinates (x : V) :
     let F := fun z => ({graphCoordinates z} : Set V)
     let v : V := WithLp.toLp 2 (1, 2)
@@ -63,7 +59,6 @@ theorem coderivative_graphCoordinates (x : V) :
   exact ⟨(regularCoderivative_continuousLinearMap A x _).trans (congrArg _ h),
     (limitingCoderivative_continuousLinearMap A x _).trans (congrArg _ h)⟩
 
-/-- Neither the forward map nor the negative transpose gives the correct coderivative. -/
 theorem coderivative_graphCoordinates_wrong_maps (x : V) :
     let F := fun z => ({graphCoordinates z} : Set V)
     let v : V := WithLp.toLp 2 (1, 2)
@@ -83,8 +78,6 @@ theorem coderivative_graphCoordinates_wrong_maps (x : V) :
     have he := congrArg WithLp.snd (Set.mem_singleton_iff.mp h)
     norm_num at he
 
-/-- The inverse transpose sends the vertical normal of the horizontal axis to a
-normal of the diagonal. -/
 theorem normal_graphCoordinates_inverse_adjoint :
     let S := setValuedGraph fun _ : ℝ => {(0 : ℝ)}
     let n : V := WithLp.toLp 2 (0, 1)
@@ -110,7 +103,6 @@ theorem normal_graphCoordinates_inverse_adjoint :
   rw [regularNormalConeAt_image, limitingNormalConeAt_image]
   exact ⟨h, ⟨n, hr, h⟩, ⟨n, regularNormalConeAt_subset_limitingNormalConeAt S 0 hr, h⟩⟩
 
-/-- Omitting either the inverse or the transpose fails even for the horizontal axis. -/
 theorem normal_graphCoordinates_wrong_maps :
     let S := setValuedGraph fun _ : ℝ => {(0 : ℝ)}
     let n : V := WithLp.toLp 2 (0, 1)

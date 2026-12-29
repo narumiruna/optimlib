@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# P-matrix and linear complementarity checks
-
-These examples separate uniqueness at one right-hand side from the P-matrix property,
-and coordinate positivity from monotonicity in the Euclidean inner product.
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -20,7 +13,6 @@ namespace Optimlib.Examples.LinearComplementarity
 local notation "L" => EuclideanSpace ℝ (Fin 1)
 local notation "P" => EuclideanSpace ℝ (Fin 2)
 
-/-- In dimension zero there are no nonempty principal minors or unit directions. -/
 theorem empty_matrix (M : Matrix (Fin 0) (Fin 0) ℝ) (q : EuclideanSpace ℝ (Fin 0)) :
     IsPMatrix M ∧ M.det = 1 ∧ pMatrixAlpha M = 1 ∧ ∃! x, IsLCPSolution M q x := by
   refine ⟨(isPMatrix_iff M).mpr ?_, Matrix.det_isEmpty, by simp [pMatrixAlpha],
@@ -28,7 +20,6 @@ theorem empty_matrix (M : Matrix (Fin 0) (Fin 0) ℝ) (q : EuclideanSpace ℝ (F
   · exact fun z hz => False.elim (hz (Subsingleton.elim _ _))
   · simp [isLCPSolution_iff]
 
-/-- A genuinely mixed determinant. The empty minor alone contributes `1/3`. -/
 theorem principal_minor_mixture :
     let M : Matrix (Fin 2) (Fin 2) ℝ := !![2, -1; 1, 3]
     let d : Fin 2 → ℝ := ![1 / 2, 1 / 3]
@@ -40,7 +31,6 @@ theorem principal_minor_mixture :
   · rw [← det_diagonal_mix_eq_sum_principal, Matrix.det_fin_two]
     norm_num [M, d, Matrix.diagonal_mul, Matrix.diagonal_apply, Matrix.one_apply]
 
-/-- The scalar sphere minimum recovers the entry, even when it is negative. -/
 theorem scalar_alpha (a : ℝ) : pMatrixAlpha !![a] = a := by
   obtain ⟨z, hz, he⟩ := (isLeast_pMatrixAlpha !![a]).1
   have hsq := PiLp.norm_sq_eq_of_L2 _ z
@@ -50,7 +40,6 @@ theorem scalar_alpha (a : ℝ) : pMatrixAlpha !![a] = a := by
     Matrix.mulVec, dotProduct]
   linear_combination -a * hsq
 
-/-- The only nonempty principal minor of a scalar matrix is the entry. -/
 theorem scalar_p_iff (a : ℝ) : IsPMatrix !![a] ↔ 0 < a := by
   constructor
   · intro h
@@ -62,17 +51,14 @@ theorem scalar_p_iff (a : ℝ) : IsPMatrix !![a] ↔ 0 < a := by
     rw [Subsingleton.elim i 0]
     exact ha
 
-/-- Extrapolating beyond the diagonal interval can destroy nonsingularity. -/
 theorem extrapolation_singular :
     let M : Matrix (Fin 1) (Fin 1) ℝ := !![2]
     let D : Matrix (Fin 1) (Fin 1) ℝ := Matrix.diagonal ![-1]
     IsPMatrix M ∧ D 0 0 < 0 ∧ (1 - D + D * M).det = 0 := by
   norm_num [scalar_p_iff, Matrix.det_fin_one, Matrix.diagonal_mul]
 
-/-- The upper triangular P-matrix in the two-coordinate example. -/
 noncomputable def shear : Matrix (Fin 2) (Fin 2) ℝ := !![1, 3; 0, 1]
 
-/-- Use the second coordinate when possible; otherwise the first is unchanged. -/
 theorem shear_isPMatrix : IsPMatrix shear := by
   rw [isPMatrix_iff]
   intro z hz
@@ -90,7 +76,6 @@ theorem shear_isPMatrix : IsPMatrix shear := by
 theorem shear_all_rhs (q : P) : ∃! x, IsLCPSolution shear q x :=
   (isPMatrix_iff_forall_existsUnique_lcp shear).mp shear_isPMatrix q
 
-/-- Even on the orthant the shear is not monotone, let alone strongly monotone. -/
 theorem shear_not_monotone :
     ¬ ∀ x ∈ nonnegOrthant (Fin 2), ∀ y ∈ nonnegOrthant (Fin 2),
       0 ≤ ⟪shear.toEuclideanLin x - shear.toEuclideanLin y, x - y⟫ := by
@@ -100,7 +85,6 @@ theorem shear_not_monotone :
   norm_num [PiLp.inner_apply, Real.inner_apply, shear, Matrix.toEuclideanLin,
     Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at hn
 
-/-- With `q=(-2,-1)`, the primal point `(0,1)` has slack `(1,0)` and is unique. -/
 theorem shear_unique :
     IsLCPSolution shear !₂[-2, -1] !₂[0, 1] ∧
       ∀ x, IsLCPSolution shear !₂[-2, -1] x → x = !₂[0, 1] := by
@@ -109,15 +93,12 @@ theorem shear_unique :
       Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.forall_fin_two]
   exact ⟨hx, fun _ hy => hy.unique hx shear_isPMatrix⟩
 
-/-- Scalar `M=-1` has no solutions for negative input and only the two endpoint
-candidates for nonnegative input. -/
 theorem negative_scalar_iff (b : ℝ) (x : L) :
     IsLCPSolution !![-1] (!₂[b] : L) x ↔ 0 ≤ b ∧ (x = 0 ∨ x = !₂[b]) := by
   simp only [isLCPSolution_iff, PiLp.ext_iff, Fin.forall_fin_one]
   norm_num [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, mul_eq_zero]
   grind
 
-/-- Uniqueness at `q=0` does not imply the P-matrix property. -/
 theorem negative_scalar_zero_unique :
     ¬ IsPMatrix !![(-1 : ℝ)] ∧ ∃! x, IsLCPSolution !![-1] (0 : L) x := by
   have h0 : (!₂[0] : L) = 0 := PiLp.ext (by simp)
@@ -125,13 +106,11 @@ theorem negative_scalar_zero_unique :
     simpa [h0] using negative_scalar_iff 0 x
   exact ⟨by norm_num [scalar_p_iff], 0, (h 0).mpr rfl, fun x hx => (h x).mp hx⟩
 
-/-- At `q=1` the two solutions are distinct. -/
 theorem negative_scalar_one_two :
     (0 : L) ≠ !₂[1] ∧ ∀ x : L, IsLCPSolution !![-1] (!₂[1] : L) x ↔ x = 0 ∨ x = !₂[1] := by
   refine ⟨by norm_num [PiLp.ext_iff, Fin.forall_fin_one], fun x => ?_⟩
   simpa using negative_scalar_iff 1 x
 
-/-- The sign-failure construction can have both nonzero positive and negative parts. -/
 theorem mixed_sign_witness :
     let M : Matrix (Fin 2) (Fin 2) ℝ := -1
     IsLCPSolution M !₂[2, 3] !₂[2, 0] ∧ IsLCPSolution M !₂[2, 3] !₂[0, 3] := by
@@ -157,7 +136,6 @@ theorem mixed_sign_witness :
   rw [← hq, ← hp, ← hn]
   exact lcp_solutions_of_mul_nonpos h
 
-/-- The coercivity bound also covers a strict negative product, not just LCP solutions. -/
 theorem negative_product_bound :
     let M : Matrix (Fin 1) (Fin 1) ℝ := !![2]
     let x : L := !₂[1]
@@ -169,7 +147,6 @@ theorem negative_product_bound :
     norm_num [M, x, q, isLCPSolution_iff, Fin.forall_fin_one, Matrix.toEuclideanLin,
       Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
 
-/-- The constant `1/α` is attained by two distinct positive scalar solutions. -/
 theorem sensitivity_sharp :
     let M : Matrix (Fin 1) (Fin 1) ℝ := !![2]
     let x : L := !₂[1]

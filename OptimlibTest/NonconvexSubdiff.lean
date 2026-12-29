@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! Tests of regular, limiting and horizon subgradients, including a downward corner. -/
-
 set_option autoImplicit false
 
 open Filter Set
@@ -13,10 +11,8 @@ open scoped Topology RealInnerProductSpace
 
 namespace Optimlib.Examples.NonconvexSubdiff
 
-/-- The minimum of the two lines with slopes `1` and `-1`. -/
 noncomputable def negAbs (x : ℝ) : EReal := ((-|x| : ℝ) : EReal)
 
-/-- At a contact point, a regular subgradient must coincide with the upper line's slope. -/
 theorem slope_of_upper_line {x v c : ℝ} (hc : ∀ y : ℝ, -|y| ≤ c * y) (hx : -|x| = c * x)
     (hv : v ∈ regularSubdiff negAbs x) : v = c := by
   by_contra hne
@@ -47,7 +43,6 @@ theorem slope_left {x v : ℝ} (hx : x ≤ 0) (h : v ∈ regularSubdiff negAbs x
   slope_of_upper_line (fun y => by simpa using neg_le_neg (neg_le_abs y))
     (by rw [abs_of_nonpos hx, neg_neg, one_mul]) h
 
-/-- Both upper lines touch at zero, so no slope satisfies the regular lower estimate. -/
 theorem negAbs_regular_zero : regularSubdiff negAbs 0 = ∅ := by
   refine eq_empty_iff_forall_notMem.mpr fun v h => ?_
   linarith [slope_left le_rfl h, slope_right le_rfl h]
@@ -74,7 +69,6 @@ theorem negAbs_regular_left {x : ℝ} (hx : x < 0) : regularSubdiff negAbs x = {
     abs_of_neg hx, abs_of_neg hy, Real.inner_apply]
   linarith [mul_nonneg hε.le (norm_nonneg (y - x))]
 
-/-- The two one-sided sequences realize exactly the endpoints, not their convex hull. -/
 theorem negAbs_limiting_zero : limitingSubdiff negAbs 0 = {-1, 1} := by
   obtain ⟨t, _, hp, ht⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
   have hc : Continuous negAbs := continuous_coe_real_ereal.comp continuous_id.abs.neg
@@ -98,7 +92,6 @@ theorem negAbs_limiting_zero : limitingSubdiff negAbs 0 = {-1, 1} := by
 theorem negAbs_not_interval : (0 : ℝ) ∈ Icc (-1) 1 ∧ (0 : ℝ) ∉ limitingSubdiff negAbs 0 := by
   norm_num [negAbs_limiting_zero]
 
-/-- Tilting the nonconvex function by the identity translates the regular and limiting sets. -/
 theorem tilted_corner : regularSubdiff (fun y => negAbs y + (y : EReal)) 1 = {0} ∧
     limitingSubdiff (fun y => negAbs y + (y : EReal)) 0 = {0, 2} := by
   rw [regularSubdiff_add_differentiableAt negAbs (g := fun y => y) differentiableAt_id,
@@ -106,7 +99,6 @@ theorem tilted_corner : regularSubdiff (fun y => negAbs y + (y : EReal)) 1 = {0}
     negAbs_regular_right one_pos, negAbs_limiting_zero]
   norm_num [gradient_eq_deriv', image_insert_eq]
 
-/-- Unlike the downward corner, the convex upward corner has the whole interval. -/
 theorem abs_corner :
     regularSubdiff (fun y : ℝ => ↑|y|) 0 = Icc (-1) 1 ∧
     limitingSubdiff (fun y : ℝ => ↑|y|) 0 = Icc (-1) 1 := by
@@ -128,7 +120,6 @@ theorem abs_corner :
     rw [abs_mul]
     exact mul_le_of_le_one_left (abs_nonneg _) (abs_le.mpr h)
 
-/-- An isolated feasible point has horizontal normals that need not support the whole set. -/
 theorem two_point_indicator :
     let f := convexIndicator ({0, 1} : Set ℝ)
     1 ∈ regularSubdiff f 0 ∧ 1 ∈ limitingSubdiff f 0 ∧ 1 ∈ horizonSubdiff f 0 ∧
@@ -152,7 +143,6 @@ theorem two_point_indicator :
   · ext v
     norm_num [mem_horizonSubdiff_iff, convexIndicator]
 
-/-- Local optimality suffices for zero even when another point has a smaller value. -/
 theorem nonglobal_min :
     let f := fun x : ℝ => if x < 1 then ((x ^ 2 : ℝ) : EReal) else -1
     0 ∈ regularSubdiff f 0 ∧ 0 ∈ limitingSubdiff f 0 ∧ ¬ IsMinOn f univ 0 := by
@@ -170,7 +160,6 @@ theorem nonglobal_min :
   norm_num [f] at h'
   exact zero_lt_one.not_ge h'
 
-/-- Negative vertical components can be normalized, but cannot occur above the graph. -/
 theorem scaled_and_slack :
     let f := fun x : ℝ => (x : EReal)
     1 ∈ regularSubdiff f 0 ∧ WithLp.toLp 2 ((2 : ℝ), (-2 : ℝ)) ∉
@@ -191,7 +180,6 @@ theorem scaled_and_slack :
     have hh := eq_of_mem_regularNormalConeAt_lpEpigraph (by norm_num) hs
     norm_num [f] at hh
 
-/-- A spike: the base value is finite but differs from every nearby value. -/
 noncomputable def spike (x : ℝ) : EReal := if x = 0 then 1 else 0
 
 theorem spike_regular_zero : regularSubdiff spike 0 = ∅ := by
@@ -206,7 +194,6 @@ theorem spike_regular_zero : regularSubdiff spike 0 = ∅ := by
     Real.inner_apply, ← EReal.coe_one, ← EReal.coe_add, EReal.coe_nonpos] at hle
   exact hpos.not_ge hle
 
-/-- Without convergence of function values, zero would be a spurious limiting slope. -/
 theorem spike_missing_values :
     (∃ y : ℕ → ℝ, Tendsto y atTop (𝓝 0) ∧ ∀ n, 0 ∈ regularSubdiff spike (y n)) ∧
       limitingSubdiff spike 0 = ∅ := by
@@ -229,7 +216,6 @@ theorem spike_missing_values :
     rw [hy, spike_regular_zero] at h'
     exact notMem_empty _ h'
 
-/-- At value bottom, all real heights lie in the epigraph, but none is a graph height. -/
 theorem bottom_excluded :
     let f := fun _ : ℝ => (⊥ : EReal)
     WithLp.toLp 2 ((0 : ℝ), (0 : ℝ)) ∈ lpEpigraph f ∧

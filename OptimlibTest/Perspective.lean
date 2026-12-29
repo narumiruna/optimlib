@@ -8,7 +8,6 @@ set_option autoImplicit false
 
 namespace Optimlib.Examples
 
-/-- On the positive-scale slice the rotated cone is exactly the perspective epigraph. -/
 theorem perspective_norm_sq_epigraph_iff_soc {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (x : E) {t : ℝ} (ht : 0 < t) (r : ℝ) :
     ((x, t) ∈ perspectiveDomain Set.univ ∧ perspective (fun y : E => ‖y‖ ^ 2) (x, t) ≤ r) ↔
@@ -23,7 +22,6 @@ theorem perspective_norm_sq_epigraph_iff_soc {E : Type*} [NormedAddCommGroup E]
 
 local notation "K" => secondOrderCone (WithLp 2 (ℝ × ℝ))
 
-/-- At `(3, 2)` the epigraph includes height `9/2` but not height `4`. -/
 theorem perspective_soc_threshold :
     WithLp.toLp 2 (9 / 2 + 2, WithLp.toLp 2 (9 / 2 - 2, (6 : ℝ))) ∈ K ∧
       WithLp.toLp 2 (4 + 2, WithLp.toLp 2 (4 - 2, (6 : ℝ))) ∉ K := by
@@ -33,7 +31,6 @@ theorem perspective_soc_threshold :
   norm_num [-mem_secondOrderCone, perspective, Real.norm_eq_abs, smul_eq_mul] at heq hlt ⊢
   exact ⟨heq, hlt⟩
 
-/-- The closed cone allows every nonnegative height at the excluded zero-scale origin. -/
 theorem perspective_zero_scale {r : ℝ} (hr : 0 ≤ r) :
     WithLp.toLp 2 (r, WithLp.toLp 2 (r, (0 : ℝ))) ∈ K ∧
       ((0 : ℝ), 0) ∉ perspectiveDomain Set.univ := by
@@ -41,7 +38,6 @@ theorem perspective_zero_scale {r : ℝ} (hr : 0 ≤ r) :
   simpa only [add_zero, sub_zero, smul_zero] using
     (rotated_norm_sq_iff_mem_secondOrderCone (0 : ℝ) r 0).mp ⟨hr, le_rfl, by simp⟩
 
-/-- The bare quotient inequality can hold at a negative denominator, unlike either model. -/
 theorem perspective_negative_scale :
     ‖(1 : ℝ)‖ ^ 2 / (-1) ≤ 0 ∧ ((1 : ℝ), -1) ∉ perspectiveDomain Set.univ ∧
       WithLp.toLp 2 (-1, WithLp.toLp 2 (1, (2 : ℝ))) ∉ K := by
@@ -49,13 +45,11 @@ theorem perspective_negative_scale :
   norm_num [-mem_secondOrderCone, smul_eq_mul] at h ⊢
   exact h
 
-/-- At scale one both the domain and the objective recover the original problem. -/
 theorem perspective_unit_slice {X : Type*} [AddCommGroup X] [Module ℝ X]
     (S : Set X) (f : X → ℝ) (x : X) :
     ((x, 1) ∈ perspectiveDomain S ↔ x ∈ S) ∧ perspective f (x, 1) = f x := by
   simp
 
-/-- Each endpoint is a valid Jensen inequality even when the two scales differ. -/
 theorem perspective_endpoint_weights :
     let p : ℝ × ℝ := (3, 2)
     let q : ℝ × ℝ := (4, 1)
@@ -66,14 +60,12 @@ theorem perspective_endpoint_weights :
   have h := (convexOn_norm_sq_div ℝ).2 (x := p) (by norm_num [p]) (y := q) (by norm_num [q])
   exact ⟨h le_rfl zero_le_one (zero_add 1), h zero_le_one le_rfl (add_zero 1)⟩
 
-/-- Mixing `(1, 2)` and `(3, 2)` gives the diagonal where relative entropy vanishes. -/
 theorem perspective_log_midpoint : 0 ≤ Real.log 2 + Real.log (2 / 3) := by
   have hm := convexOn_mul_log_div.2 (x := (1, 2)) (by norm_num) (y := (3, 2)) (by norm_num)
   have h := hm (a := 1 / 2) (b := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
   norm_num [smul_eq_mul, ← mul_assoc] at h
   exact h
 
-/-- A positive scale alone does not give membership in the negative log perspective domain. -/
 theorem perspective_log_zero_excluded :
     ((0 : ℝ), 1) ∉ perspectiveDomain (Set.Ioi 0) := by simp
 

@@ -13,7 +13,6 @@ section LimitingCoderivative
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- The two smooth interiors have different singleton values. -/
 theorem soc_limiting_axis (u v : V) :
     (u ∈ socProjectionLimitingCoderivative (vec (1, 0)) v ↔ u = v) ∧
       (u ∈ socProjectionLimitingCoderivative (vec (-1, 0)) v ↔ u = 0) :=
@@ -26,7 +25,6 @@ private theorem mixed_scalar_input (a t : ℝ) :
   norm_num [socProjectionMixedDeriv, socFrameMax]
   ring
 
-/-- At the middle point the singleton is neither zero nor the input. -/
 theorem soc_limiting_mixed :
     socProjectionLimitingCoderivative (vec (0, 1)) (vec (2, 0)) = {vec (1, 1)} := by
   ext u
@@ -50,7 +48,6 @@ theorem soc_limiting_neg_boundary_midpoint :
   norm_num [NormedSpace.normalize, mixed_scalar_input]
   exact midpoint_mem_segment _ _
 
-/-- Convexifying the two smooth limits would incorrectly include their midpoint. -/
 theorem soc_limiting_boundary_no_midpoint :
     let D := socProjectionLimitingCoderivative (vec (1, 1)) (vec (-2, 0))
     D = {vec (-2, 0), vec (-1, -1)} ∧ midpoint ℝ (vec (-2, 0)) (vec (-1, -1)) ∉ D := by
@@ -70,7 +67,6 @@ theorem soc_limiting_neg_boundary_no_midpoint :
   have := congrArg WithLp.fst h
   norm_num at this
 
-/-- At zero pairing the segment collapses, even for a nonzero argument. -/
 theorem soc_limiting_boundary_zero_pairing :
     socProjectionLimitingCoderivative (vec (1, 1)) (vec (1, 1)) = {vec (1, 1)} ∧
       socProjectionLimitingCoderivative (vec (-1, 1)) (vec (1, -1)) = {0} := by

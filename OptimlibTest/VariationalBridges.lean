@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Two variational consequences of convex structure
-
-The mixed-system estimate fixes the target at zero. The subgradient identity uses
-relative interior and is an equality, unlike a general limiting sum rule.
--/
-
 set_option autoImplicit false
 
 open Set Metric Filter Topology
@@ -25,7 +18,6 @@ variable {X κ τ : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 open Mixed
 
-/-- The product uses the max norm, hence the comparison with the sum costs a factor of two. -/
 theorem subregular_mixed [FiniteDimensional ℝ X]
     (B : X →L[ℝ] EuclideanSpace ℝ κ) (A : X →L[ℝ] EuclideanSpace ℝ τ) :
     ∃ K : ℝ, 0 < K ∧ ∀ d b, ∀ x ∈ polyhedron B d A b,
@@ -109,7 +101,6 @@ private theorem convex_sum (hf : IsProperFunction f) (hg : IsProperFunction g)
   rw [show a * r + b * s - (a * u + b * v) = a * (r - u) + b * (s - v) by ring]
   exact hcg (x := (x, r - u)) hu' (y := (y, s - v)) hv' ha hb hab
 
-/-- Closedness is unnecessary for the convex subgradient identification or this sum rule. -/
 theorem limiting_sum [FiniteDimensional ℝ H] (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
     {x : H} (hx : x ∈ effectiveDomain f) (hy : x ∈ effectiveDomain g)
@@ -164,7 +155,6 @@ theorem interval_discontinuous (a b : ℝ) (x : Plane)
   obtain ⟨z, hz⟩ := hu
   exact zero_ne_one (congrArg WithLp.snd hz : (0 : ℝ) = 1)
 
-/-- The segments overlap on the entire image of [-1,1], not only at the origin. -/
 theorem segments :
     let S := interval (-2) 1
     let T := interval (-1) 2

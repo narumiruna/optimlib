@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! The Newton multiplier is the negative of the scaled conic multiplier. -/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -18,8 +16,6 @@ local notation "cost" => (!₂[1, 0] : V)
 local notation "start" => (!₂[1, 2] : V)
 local notation "K" => nonnegOrthant (Fin 2)
 
-/-- The near-center certificate is dual feasible with gap 17/5, not the
-central gap 10/3. Reversing the computed multiplier makes coordinate 1 negative. -/
 theorem near_center_sign :
     let t : ℝ := 3 / 5
     let p := pathPair row cost lpLogBarrier lpBarrierHessian t start

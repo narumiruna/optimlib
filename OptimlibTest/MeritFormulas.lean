@@ -17,7 +17,6 @@ theorem fb_gradient_origin :
     socFBGradX (svec (0, 0)) 0 = 0 ∧ socFBGradY (svec (0, 0)) 0 = 0 :=
   socFBGrad_zero_zero
 
-/-- The two scalar partial derivatives, with the zero value at the origin. -/
 theorem fb_gradient_fin_zero (a b : ℝ) :
     let r := Real.sqrt (a ^ 2 + b ^ 2)
     let φ := r - a - b
@@ -54,7 +53,6 @@ theorem fb_gradient_fin_zero (a b : ℝ) :
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- A point on the vector axis has an interior root equal to the Jordan unit. -/
 theorem fb_gradient_interior :
     socFBGradX (vec (0, 1)) 0 = vec (-2, 2) ∧
     socFBGradY (vec (0, 1)) 0 = vec (-1, 1) := by
@@ -78,7 +76,6 @@ private theorem fb_singular_root : socFBRoot (vec (-1, -1)) 0 = vec (1, 1) := by
   apply WithLp.ofLp_injective
   norm_num [socSquare, socJordanProduct, Real.inner_apply]
 
-/-- The negative boundary ray gives a nonzero singular residual. -/
 theorem fb_gradient_singular :
     socFBGradX (vec (-1, -1)) 0 = vec (-4, -4) ∧
     socFBGradY (vec (-1, -1)) 0 = vec (-2, -2) := by
@@ -92,7 +89,6 @@ theorem fb_gradient_singular :
   rw [hx, hy, socFischerBurmeister_eq, fb_singular_root]
   constructor <;> apply WithLp.ofLp_injective <;> norm_num
 
-/-- The inverse in the interior formula does not exist at this nonzero input. -/
 theorem fb_singular_not_invertible :
     ¬ (socJordanMul (socFBRoot (vec (-1, -1)) 0)).IsInvertible := by
   rw [fb_singular_root]

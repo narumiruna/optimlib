@@ -10,12 +10,10 @@ open Set
 
 namespace Optimlib.Examples.Recession
 
-/-- All directions preserve the whole space, including in dimension zero. -/
 theorem univ_recession (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     recessionCone (univ : Set E) = univ :=
   eq_univ_of_forall fun _ _ _ _ _ => mem_univ _
 
-/-- In dimension zero the full space is bounded and the only direction is zero. -/
 theorem zero_dimension :
     recessionCone (univ : Set (Fin 0 → ℝ)) = {0} ∧
       Bornology.IsBounded (univ : Set (Fin 0 → ℝ)) := by
@@ -25,7 +23,6 @@ theorem zero_dimension :
   exact ⟨h, (isBounded_iff_recessionCone_eq_singleton univ_nonempty isClosed_univ
     convex_univ).mpr h⟩
 
-/-- Testing the endpoint of a translated ray gives the unshifted ray. -/
 theorem ray_recession (a : ℝ) : recessionCone (Ici a) = Ici 0 := by
   ext d
   rw [mem_recessionCone_iff_of_mem isClosed_Ici (convex_Ici a) self_mem_Ici]
@@ -35,7 +32,6 @@ theorem ray_recession (a : ℝ) : recessionCone (Ici a) = Ici 0 := by
   · intro hd t ht
     exact le_add_of_nonneg_right (mul_nonneg ht hd)
 
-/-- The nonzero direction `1` rules out boundedness. -/
 theorem ray_unbounded (a : ℝ) : ¬ Bornology.IsBounded (Ici a) := by
   rw [isBounded_iff_recessionCone_eq_singleton nonempty_Ici isClosed_Ici (convex_Ici a),
     ray_recession]
@@ -44,7 +40,6 @@ theorem ray_unbounded (a : ℝ) : ¬ Bornology.IsBounded (Ici a) := by
   rw [h, mem_singleton_iff] at h1
   exact one_ne_zero h1
 
-/-- The empty set is bounded but every direction passes its vacuous ray test. -/
 theorem empty_counterexample :
     Bornology.IsBounded (∅ : Set ℝ) ∧ recessionCone (∅ : Set ℝ) ≠ {0} := by
   refine ⟨Bornology.isBounded_empty, fun h => ?_⟩
@@ -52,10 +47,8 @@ theorem empty_counterexample :
   rw [h, mem_singleton_iff] at h1
   exact one_ne_zero h1
 
-/-- A convex half-plane with just one point of its boundary retained. -/
 def puncturedBoundary : Set (ℝ × ℝ) := {p | 0 < p.1 ∨ p = 0}
 
-/-- Without closedness a ray at an interior point need not extend from the boundary. -/
 theorem single_ray_counterexample :
     Convex ℝ puncturedBoundary ∧ ¬ IsClosed puncturedBoundary ∧
     (∀ t : ℝ, 0 ≤ t → (1, 0) + t • (0, 1) ∈ puncturedBoundary) ∧
@@ -81,10 +74,8 @@ theorem single_ray_counterexample :
 
 local notation "pr₁" => ContinuousLinearMap.fst ℝ ℝ ℝ
 
-/-- A shifted half-plane with unrestricted vertical coordinates. -/
 def halfPlane : Set (ℝ × ℝ) := Ici 2 ×ˢ univ
 
-/-- Only the horizontal component is sign constrained. -/
 theorem halfPlane_recession : recessionCone halfPlane = Ici 0 ×ˢ univ := by
   ext d
   constructor
@@ -94,7 +85,6 @@ theorem halfPlane_recession : recessionCone halfPlane = Ici 0 ×ˢ univ := by
   · intro hd x hx t ht
     exact ⟨le_trans hx.1 (le_add_of_nonneg_right (mul_nonneg ht hd.1)), mem_univ _⟩
 
-/-- The kernel contains a nonzero recession direction and every such direction reverses. -/
 theorem reversible_kernel :
     (∃ d ∈ recessionCone halfPlane, pr₁ d = 0 ∧ d ≠ 0) ∧
     (∀ d ∈ recessionCone halfPlane, pr₁ d = 0 → -d ∈ recessionCone halfPlane) := by
@@ -104,7 +94,6 @@ theorem reversible_kernel :
   change d.1 = 0 at hd
   exact ⟨show 0 ≤ -d.1 by rw [hd, neg_zero], mem_univ _⟩
 
-/-- Both image theorems apply even though the vertical fibers are unbounded. -/
 theorem halfPlane_image : IsClosed (pr₁ '' halfPlane) ∧
     recessionCone (pr₁ '' halfPlane) = pr₁ '' recessionCone halfPlane ∧
     recessionCone (pr₁ '' halfPlane) = Ici 0 := by
@@ -116,16 +105,13 @@ theorem halfPlane_image : IsClosed (pr₁ '' halfPlane) ∧
   rw [h, halfPlane_recession]
   exact fst_image_prod _ univ_nonempty
 
-/-- The epigraph of the exponential with its coordinates interchanged. -/
 def expRegion : Set (ℝ × ℝ) := {p | Real.exp p.2 ≤ p.1}
 
-/-- The region meets the geometric hypotheses of the image theorem. -/
 theorem expRegion_data : expRegion.Nonempty ∧ IsClosed expRegion ∧ Convex ℝ expRegion := by
   refine ⟨⟨(1, 0), Real.exp_zero.le⟩, isClosed_le continuous_snd.rexp continuous_fst, ?_⟩
   simpa [expRegion] using
     convexOn_exp.convex_epigraph.linear_preimage (LinearEquiv.prodComm ℝ ℝ ℝ).toLinearMap
 
-/-- Exactly the downward vertical ray lies in the kernel and the recession cone. -/
 theorem expRegion_kernel (d : ℝ × ℝ) (hd : pr₁ d = 0) :
     d ∈ recessionCone expRegion ↔ d.2 ≤ 0 := by
   change d.1 = 0 at hd
@@ -140,7 +126,6 @@ theorem expRegion_kernel (d : ℝ × ℝ) (hd : pr₁ d = 0) :
     have hle := add_le_of_nonpos_right (a := p.2) (mul_nonpos_of_nonneg_of_nonpos ht h)
     exact (Real.exp_le_exp.mpr hle).trans hp
 
-/-- The reverse of the direction `(0, -1)` violates the recession test. -/
 theorem expRegion_not_reversible :
     ¬ (∀ d ∈ recessionCone expRegion, pr₁ d = 0 → -d ∈ recessionCone expRegion) := by
   intro h
@@ -149,7 +134,6 @@ theorem expRegion_not_reversible :
     (h _ hd rfl)
   norm_num at hrev
 
-/-- The projection misses the endpoint `0`, despite closedness and convexity upstairs. -/
 theorem expRegion_projection : pr₁ '' expRegion = Ioi 0 ∧ ¬ IsClosed (pr₁ '' expRegion) := by
   have himg : pr₁ '' expRegion = Ioi 0 := by
     ext x
@@ -165,7 +149,6 @@ theorem expRegion_projection : pr₁ '' expRegion = Ioi 0 ∧ ¬ IsClosed (pr₁
   rw [hc.closure_eq] at hzero
   exact lt_irrefl (0 : ℝ) hzero
 
-/-- Closedness of the image alone does not ensure that recession directions lift. -/
 theorem parabola_strict_inclusion :
     let C : Set (ℝ × ℝ) := {p | p.1 ^ 2 ≤ p.2}
     C.Nonempty ∧ IsClosed C ∧ Convex ℝ C ∧ IsClosed (pr₁ '' C) ∧

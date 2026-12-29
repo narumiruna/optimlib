@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Unbounded costs, reduced multipliers and redundant conic equations -/
-
 set_option autoImplicit false
 
 open Set
@@ -16,8 +14,6 @@ namespace Optimlib.Examples.ReducedConic
 local notation "Ray" => ProperCone.nonneg ℝ ℝ
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- Minimize `-x` on the whole ray with the vacuous equation `0x = 0`.
-Relative Slater alone gives neither a finite value nor a reduced dual point. -/
 theorem unbounded_ray :
     let A : ℝ →L[ℝ] ℝ := 0
     let j := (coneSpan Ray).subtypeL
@@ -65,7 +61,6 @@ local notation "T" => conicFeasible (spanCone F) (ContinuousLinearMap.comp A j) 
 local notation "R" => conicDualFeasible (spanCone F) (ContinuousLinearMap.comp A j)
   (ContinuousLinearMap.adjoint j cost)
 
-/-- For `x = (0,2)` in the quadrant, one cut leaves the positive vertical ray. -/
 theorem axis_chain : FacialChain A rhs K [e] F ∧ RelativeSlater F A rhs := by
   have he : e ∈ K := by
     rw [mem_nonnegOrthant]
@@ -87,8 +82,6 @@ theorem axis_chain : FacialChain A rhs K [e] F ∧ RelativeSlater F A rhs := by
   norm_num [PiLp.inner_apply, Fin.sum_univ_two, Real.inner_apply] at hy hz0
   norm_num [PiLp.inner_apply, Fin.sum_univ_two, Real.inner_apply, hy, hz0] at hp
 
-/-- The lifted feasible and optimal sets both contain exactly `(0,2)`. The
-reduced dual attains six without surjectivity of the reduced equations. -/
 theorem axis_reduction :
     j '' T = {rhs} ∧
       j '' minimizers (fun u => ⟪(j).adjoint cost, u⟫) T = {rhs} ∧
@@ -121,8 +114,6 @@ theorem axis_reduction :
     rw [hu, PiLp.inner_apply] at hzero
     norm_num [Fin.sum_univ_two] at hzero
 
-/-- Both `(2,3)` and `(1,3)` maximize the reduced dual. Only the second
-multiplier has nonnegative slack on the original quadrant. -/
 theorem incompatible_maximizer :
     let bad : Plane := !₂[2, 3]
     conicDualFeasible K A cost ⊂ R ∧
@@ -160,15 +151,12 @@ section Redundant
 local notation "B" => ContinuousLinearMap.toSpanSingleton ℝ (!₂[1, 2] : Plane)
 local notation "p" => (!₂[3, 6] : Plane)
 
-/-- The feasible point `3` supplies the proof that `(3,6)` lies in the range. -/
 theorem rhs_mem_range : p ∈ (B).range := by
   apply mem_range_of_conicFeasible (K := Ray) (x := 3)
   refine ⟨?_, ProperCone.mem_nonneg.mpr (by norm_num)⟩
   ext i
   fin_cases i <;> norm_num [ContinuousLinearMap.toSpanSingleton_apply]
 
-/-- The equations `x = 3, 2x = 6` are redundant. The restricted map is onto,
-whereas the original map misses `(0,1)`. -/
 theorem redundant_equations :
     (∀ x, B x = !₂[x, 2 * x]) ∧ ¬ Function.Surjective B ∧
       Function.Surjective (B).rangeRestrict ∧
@@ -193,8 +181,6 @@ theorem redundant_equations :
     · rintro rfl
       exact ⟨by rw [hB]; norm_num, ProperCone.mem_nonneg.mpr (by norm_num)⟩
 
-/-- The range multiplier represented by `(1,2)` gives adjoint `5` and objective
-`15`. It certifies both dual optima without a change of scale. -/
 theorem range_multiplier :
     let z := (B).rangeRestrict 1
     let q : (B).range := ⟨p, rhs_mem_range⟩

@@ -10,14 +10,12 @@ namespace Optimlib.Examples
 
 local notation "V" => EuclideanSpace ℝ (Fin 2)
 
-/-- The zero contribution is continuous even though the logarithm itself is not. -/
 theorem entropy_zero_coordinate :
     (0 : ℝ) * Real.log 0 = 0 ∧ ContinuousAt (fun x : ℝ => x * Real.log x) 0 ∧
       ¬ ContinuousAt Real.log 0 := by
   exact ⟨zero_mul _, Real.continuous_mul_log.continuousAt,
     fun h => Real.continuousAt_log_iff.mp h rfl⟩
 
-/-- A point mass has strictly positive relative entropy against a fair coin. -/
 theorem entropy_point_mass_gap :
     let p : V := !₂[1, 0]
     let q : V := !₂[1 / 2, 1 / 2]
@@ -37,8 +35,6 @@ theorem entropy_point_mass_gap :
     have := congrArg (fun r : V => r 1) he
     norm_num [p, q] at this
 
-/-- Zero features impose no extra constraint. The uniform distribution is the
-unique maximizer of entropy and the minimum of negative entropy is `-log 2`. -/
 theorem maximumEntropy_uniform :
     minimizers negEntropy (probabilitySimplex (Fin 2)) = {(!₂[1 / 2, 1 / 2] : V)} ∧
     optimalValue negEntropy (probabilitySimplex (Fin 2)) = (↑(-Real.log 2) : EReal) := by
@@ -56,7 +52,6 @@ theorem maximumEntropy_uniform :
     hp, hl, inner_zero_left, zero_sub]
   exact ⟨rfl, rfl⟩
 
-/-- Nonzero multiplier and nonuniform probabilities: the mean of `(0,1)` is `2/3`. -/
 theorem maximumEntropy_bernoulli :
     minimizers negEntropy (momentSimplex ![0, 1] (2 / 3 : ℝ)) = {(!₂[1 / 3, 2 / 3] : V)} ∧
     negEntropy (!₂[1 / 3, 2 / 3] : V) = Real.log 2 * (2 / 3) - Real.log 3 := by
@@ -75,7 +70,6 @@ theorem maximumEntropy_bernoulli :
   rw [hp, hl, Real.inner_apply] at h
   exact h
 
-/-- A feasible boundary moment can force a point mass, which no finite softmax gives. -/
 theorem maximumEntropy_boundary :
     momentSimplex ![0, 1] (0 : ℝ) = {(!₂[1, 0] : V)} ∧
       ¬ ∃ x : V, softmax x ∈ momentSimplex ![0, 1] (0 : ℝ) := by

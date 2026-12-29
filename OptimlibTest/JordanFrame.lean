@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Operator identities and nontrivial Peirce subspaces
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace

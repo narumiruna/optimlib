@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # SQP certificates, nonlinear full steps and local convergence -/
-
 set_option autoImplicit false
 
 open Filter Metric Set
@@ -16,8 +14,6 @@ namespace Optimlib.Examples.SequentialQuadratic
 local notation "Plane" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => WithLp.toLp 2 (V := ℝ × ℝ)
 
-/-- Minimize `x₁ + x₂` with `x₁ ≥ 0` and `x₂ = 1`. The active inequality has
-multiplier `1`, the equality has multiplier `-1`, and the model Hessian is zero. -/
 theorem mixed_zero_step :
     let a := vec (-1, 0)
     let b := vec (0, 1)
@@ -49,8 +45,6 @@ private theorem cost_gradient (x : ℝ) : HasGradientAt cost x x := by
   unfold cost
   simpa using ((hasDerivAt_pow 2 x).div_const 2).hasGradientAt'
 
-/-- At the unconstrained minimum of `x²/2`, `B = -1` gives a valid zero-step
-certificate, but displacement `1` strictly improves this concave model. -/
 theorem negative_model :
     let B := -ContinuousLinearMap.id ℝ ℝ
     let a : Empty → ℝ := 0
@@ -83,7 +77,6 @@ private theorem constraint_adjoint (x w : ℝ) :
   rw [ContinuousLinearMap.adjoint_inner_left, constraint_map, Real.inner_apply, Real.inner_apply]
   ring
 
-/-- Stacking the equality as a single row gives the same KKT root `(1,-1/2)`. -/
 theorem stacked_root :
     sqpResidual cost (fun x => WithLp.toLp 2 fun _ : Unit => constraint x)
       (1, WithLp.toLp 2 fun _ : Unit => -1 / 2) = 0 := by
@@ -95,7 +88,6 @@ theorem stacked_root :
   intro j
   norm_num [constraint]
 
-/-- The curvature of `x²/2 + w(x²-1)` is `1 + 2w`, not the objective curvature. -/
 theorem exact_hessian (x w u : ℝ) : sqpHessian cost constraint (x, w) u = (1 + 2 * w) * u := by
   have hg : gradient (sqpLagrangian cost constraint w) = fun t => (1 + 2 * w) * t := by
     funext t
@@ -105,8 +97,6 @@ theorem exact_hessian (x w u : ℝ) : sqpHessian cost constraint (x, w) u = (1 +
   rw [sqpHessian, hg, ((hasDerivAt_id' x).const_mul (1 + 2 * w)).hasFDerivAt.fderiv]
   simp [mul_comm]
 
-/-- The full step from `(2,0)` solves the linearized QP but does not restore
-nonlinear feasibility: the new equality residual is `9/16`. -/
 theorem nonlinear_full_step :
     let z : ℝ × ℝ := (2, 0)
     let y := newtonStep (sqpResidual cost constraint) z
@@ -134,8 +124,6 @@ theorem nonlinear_full_step :
   exact ⟨hstep, by norm_num [z], rfl, by norm_num [z], by norm_num [sqpResidual, constraint],
     by norm_num [constraint]⟩
 
-/-- At zero the same equality has zero derivative and nonzero residual. Its
-linearization is inconsistent, so no SQP update exists. -/
 theorem inconsistent_linearization :
     ¬ Function.Surjective (fderiv ℝ constraint 0) ∧
       ¬ ∃ y, SQPStep cost constraint (0, 0) y := by
@@ -149,8 +137,6 @@ theorem inconsistent_linearization :
     rw [constraint_map] at h
     norm_num [constraint] at h
 
-/-- The Hessian vanishes at the root, but the constraint derivative is bijective.
-The full SQP orbit still converges quadratically for all sufficiently close starts. -/
 theorem nonlinear_root_convergence :
     let p : ℝ × ℝ := (1, -1 / 2)
     sqpHessian cost constraint p = 0 ∧

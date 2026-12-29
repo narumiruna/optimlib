@@ -4,18 +4,10 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Fixed points and compact variational inequalities
-
-These examples check degenerate dimensions, nonuniqueness and the roles of convexity,
-continuity and compactness.
--/
-
 set_option autoImplicit false
 
 namespace Optimlib.Examples.VIExistence
 
-/-- Any permutation of the coordinates preserves some probability vector. -/
 theorem permutation_fixedPoint {d : ℕ} (σ : Equiv.Perm (Fin (d + 1))) :
     ∃ x ∈ probabilitySimplex (Fin (d + 1)), ∀ i, x (σ i) = x i := by
   let f (x : EuclideanSpace ℝ (Fin (d + 1))) := WithLp.toLp 2 (fun i => x (σ i))
@@ -27,7 +19,6 @@ theorem permutation_fixedPoint {d : ℕ} (σ : Equiv.Perm (Fin (d + 1))) :
 
 local notation "Point" => EuclideanSpace ℝ (Fin 0)
 
-/-- In ambient dimension zero, both existence results apply to any map. -/
 theorem zero_dimension (f : Point → Point) :
     (∃ x, f x = x) ∧ ∃ x, IsVISolution Set.univ f x := by
   have hf : ContinuousOn f Set.univ := continuous_of_discreteTopology.continuousOn
@@ -38,8 +29,6 @@ theorem zero_dimension (f : Point → Point) :
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- Reflection swaps the ends of the segment `x₀ + x₁ = 1` in the nonnegative quadrant.
-The ambient two-dimensional theorem recovers its midpoint. -/
 theorem embedded_segment_reflection :
     let f := fun x : Plane => WithLp.toLp 2 (fun _ : Fin 2 => (1 : ℝ)) - x
     ∃ x ∈ probabilitySimplex (Fin 2), f x = x ∧ ∀ i, x i = 1 / 2 := by
@@ -57,7 +46,6 @@ theorem embedded_segment_reflection :
   have he : 1 - x i = x i := congrArg (fun z : Plane => z i) hfix
   linarith
 
-/-- Keeping just the two endpoints destroys the fixed point. -/
 theorem endpoint_swap_no_fixedPoint :
     let C : Set ℝ := {0, 1}
     let f := fun x : ℝ => 1 - x
@@ -71,7 +59,6 @@ theorem endpoint_swap_no_fixedPoint :
     · simp [C, f]
   · simp [C, f]
 
-/-- The decreasing affine field is continuous but has exactly three VI solutions. -/
 theorem interval_three_solutions :
     let C := Set.Icc (0 : ℝ) 1
     let F := fun x : ℝ => 1 / 2 - x
@@ -102,7 +89,6 @@ theorem interval_three_solutions :
       rw [Real.inner_apply]
       exact mul_nonneg_of_nonpos_of_nonpos (by norm_num [F]) (sub_nonpos.mpr hy.2)
 
-/-- At the jump the field takes the right-hand value, so neither half contains a solution. -/
 theorem jump_no_solution :
     let C := Set.Icc (0 : ℝ) 1
     let F := fun x : ℝ => if x < 1 / 2 then (-1 : ℝ) else 1
@@ -120,7 +106,6 @@ theorem jump_no_solution :
   exact ⟨hn, fun hf => hn (exists_isVISolution_compact_convex (Set.nonempty_Icc.mpr zero_le_one)
     isCompact_Icc (convex_Icc _ _) hf)⟩
 
-/-- On the full line even the continuous constant field `1` has no solution. -/
 theorem full_line_no_solution :
     let F := fun _ : ℝ => (1 : ℝ)
     Continuous F ∧ ¬ ∃ x, IsVISolution Set.univ F x := by

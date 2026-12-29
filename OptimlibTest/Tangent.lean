@@ -15,7 +15,6 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 
 local notation "P" => coneProjection (⊤ : ProperCone ℝ H)
 
-/-- Both projection estimates are sharp on the whole space. -/
 theorem projection_estimates_top (x y : H) :
     ‖P x - P y‖ ^ 2 = ⟪x - y, P x - P y⟫ ∧ dist (P x) (P y) = dist x y := by
   have fixed (z : H) : P z = z := by
@@ -28,7 +27,6 @@ theorem projection_estimates_top (x y : H) :
     · simpa using (lipschitzWith_coneProjection (⊤ : ProperCone ℝ H)).dist_le_mul x y
     · rw [fixed, fixed]
 
-/-- Two distinct points on the negative cone have the same projection. -/
 theorem projection_difference_zero :
     coneProjection (secondOrderCone ℝ) (WithLp.toLp 2 (-1, 1)) -
       coneProjection (secondOrderCone ℝ) (WithLp.toLp 2 (-1, -1)) = 0 := by
@@ -100,8 +98,6 @@ theorem tangent_fin_zero (a : ℝ) :
 
 end PositiveSteps
 
--- The spatial component is the Euclidean plane. The two points are reflected
--- boundary points; the direction is transverse to their common spatial axis.
 local notation "Plane" => WithLp 2 (ℝ × ℝ)
 local notation "V" => WithLp 2 (ℝ × Plane)
 local notation "K" => (secondOrderCone Plane : Set V)
@@ -111,7 +107,6 @@ local notation "X" => (WithLp.toLp 2 (1, WithLp.toLp 2 (1, 0)) : V)
 local notation "Y" => (WithLp.toLp 2 (1, WithLp.toLp 2 (-1, 0)) : V)
 local notation "D" => (WithLp.toLp 2 (0, WithLp.toLp 2 (0, 1)) : V)
 
-/-- The direction approaches the negative scalar axis with a transverse perturbation. -/
 theorem hadamard_varying_boundary_out :
     Tendsto (fun h : ℝ => h⁻¹ • (P (X + h • (-socUnit Plane + h • D)) - P X))
       (𝓝[>] 0) (𝓝 ((-1 / 2 : ℝ) • X)) := by
@@ -146,7 +141,6 @@ theorem complementarity_vertex_axes :
   simp only [mem_posTangentConeAt_socComplementaritySet_zero]
   simp [socComplementaritySet, socUnit, WithLp.prod_inner_apply]
 
-/-- The midpoint of the two feasible axial directions is not complementary. -/
 theorem complementarity_tangent_not_convex : ¬ Convex ℝ (posTangentConeAt Ω (0, 0)) := by
   intro h
   obtain ⟨hx, hy, _⟩ := complementarity_vertex_axes
@@ -157,7 +151,6 @@ theorem complementarity_tangent_not_convex : ¬ Convex ℝ (posTangentConeAt Ω 
   norm_num [invOf_eq_inv, real_inner_smul_left, real_inner_smul_right,
     socUnit, WithLp.prod_inner_apply] at horth
 
-/-- A strictly inward move forces the other component to stay zero. -/
 theorem complementarity_boundary_inward :
     (e₀, 0) ∈ posTangentConeAt Ω (X, 0) ∧ (e₀, Y) ∉ posTangentConeAt Ω (X, 0) := by
   have hx : (X).fst = ‖(X).snd‖ := by norm_num [WithLp.prod_norm_eq_of_L2]
@@ -166,7 +159,6 @@ theorem complementarity_boundary_inward :
     mem_posTangentConeAt_soc_boundary hx (by simp)]
   norm_num [socReflect, socUnit, WithLp.prod_inner_apply, WithLp.ext_iff]
 
-/-- A tangential move allows the other component to follow the reflected ray. -/
 theorem complementarity_boundary_ray : (D, Y) ∈ posTangentConeAt Ω (X, 0) := by
   have hx : (X).fst = ‖(X).snd‖ := by norm_num [WithLp.prod_norm_eq_of_L2]
   rw [mem_posTangentConeAt_socComplementaritySet_left hx (by simp)]
@@ -177,7 +169,6 @@ theorem complementarity_boundary_ray : (D, Y) ∈ posTangentConeAt Ω (X, 0) := 
 theorem complementarity_boundary_swap : (Y, D) ∈ posTangentConeAt Ω (0, X) :=
   (mem_posTangentConeAt_socComplementaritySet_swap X 0 D Y).mpr complementarity_boundary_ray
 
-/-- A negative multiple is not on the reflected ray. -/
 theorem complementarity_boundary_negative_ray : (-Y, D) ∉ posTangentConeAt Ω (0, X) := by
   have hx : (X).fst = ‖(X).snd‖ := by norm_num [WithLp.prod_norm_eq_of_L2]
   rw [mem_posTangentConeAt_socComplementaritySet_right hx (by simp)]
@@ -188,7 +179,6 @@ theorem complementarity_boundary_negative_ray : (-Y, D) ∉ posTangentConeAt Ω 
     norm_num [socReflect] at h
     linarith
 
-/-- Both directions are tangential, but their transverse components must be opposite. -/
 theorem complementarity_boundary_uncoupled :
     D ∈ frontier (posTangentConeAt K X) ∧ D ∈ frontier (posTangentConeAt K Y) ∧
       (D, D) ∉ posTangentConeAt Ω (X, Y) := by

@@ -15,8 +15,6 @@ local notation "S" => WithLp 2 (ℝ × Ray)
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- In the scalar case, the two gradients reduce to the ordinary FB merit formulas.
-At the origin, both expressions are zero by the convention for division by zero. -/
 theorem fbMerit_grad_fin_zero (a b : ℝ) :
     let x : S := WithLp.toLp 2 (a, 0)
     let y : S := WithLp.toLp 2 (b, 0)
@@ -60,8 +58,6 @@ theorem fbMerit_deriv_origin :
   intro p
   simp
 
-/-- A nonzero singular root with nonzero residual: the auxiliary equation does
-not need an inverse, even though the derivative here is nonzero. -/
 theorem fbMerit_deriv_singular :
     HasFDerivAt (fun p : V × V => socFBMerit p.1 p.2)
       ((innerSL ℝ (vec (-4, -4))).coprod (innerSL ℝ (vec (-2, -2)))) (vec (-1, -1), 0) := by

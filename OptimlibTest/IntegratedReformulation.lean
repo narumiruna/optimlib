@@ -4,15 +4,12 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! A single nearest-point problem, with a conic lift and a shifted quadratic objective. -/
-
 set_option autoImplicit false
 
 namespace Optimlib.Examples
 
 open Set
 
-/-- The SOC height records distance, not the squared or shifted QP cost. -/
 theorem soc_projection_reformulation {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (K : ProperCone ℝ H) (b : H) :
     let S := (K : Set H)
@@ -40,8 +37,6 @@ theorem soc_projection_reformulation {H : Type*} [NormedAddCommGroup H]
   · rw [show T = _ from socResidualEpigraph_eq I b S, ← minimizers_norm_sub_eq_quadraticObjective]
     exact image_fst_minimizers_epigraph (fun z => ‖z - b‖) S
 
-/-- Both coordinates are active in the cost but only the first is clipped.
-The three optimal values are 3, 9/2, and -2. -/
 theorem soc_projection_scale :
     let b : EuclideanSpace ℝ (Fin 2) := !₂[-3, 2]
     let S := (nonnegOrthant (Fin 2) : Set (EuclideanSpace ℝ (Fin 2)))

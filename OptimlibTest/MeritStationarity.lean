@@ -15,8 +15,7 @@ section MeritStationarity
 local notation "H" => fun i : Fin 2 => EuclideanSpace ℝ (Fin i.val)
 local notation "X" => PiLp 2 (fun i => WithLp 2 (ℝ × H i))
 
-/-- Two equal nonzero constants have positive merit and zero gradient everywhere.
-Their zero derivatives violate (36). -/
+/-- (36). -/
 theorem socFBMerit_stationary_nonzero (c z : X) (hc : c ≠ 0) :
     let F := fun _ : X => c
     gradient (fun w => ∑ i, socFBMerit (F w i) (F w i)) z = 0 ∧
@@ -32,8 +31,6 @@ theorem socFBMerit_stationary_nonzero (c z : X) (hc : c ≠ 0) :
     rw [inner_neg_right, neg_nonneg] at hn
     exact (real_inner_self_pos.mpr hc).not_ge hn
 
-/-- The chain rule takes the adjoint of an arbitrary first map and subtracts the
-second partial gradient for the negative identity. -/
 theorem socFBMerit_gradient_adjoint_sub (A : X →L[ℝ] X) (z : X) :
     gradient (fun w : X => ∑ i, socFBMerit (A w i) ((-w) i)) z =
       A.adjoint (socFBGradXBlocks (A z) (-z)) - socFBGradYBlocks (A z) (-z) := by
@@ -43,8 +40,6 @@ theorem socFBMerit_gradient_adjoint_sub (A : X →L[ℝ] X) (z : X) :
   rw [map_neg, ContinuousLinearMap.adjoint_id] at hg
   exact hg
 
-/-- For equal invertible maps on a scalar block and a planar block, every
-nonzero input admits the inverse-derivative descent direction. -/
 theorem socFBMerit_descent_diagonal (D : X ≃L[ℝ] X) (z : X) (hz : z ≠ 0) :
     ⟪-D.symm (socFBGradXBlocks (D z) (D z)),
       gradient (fun w => ∑ i, socFBMerit (D w i) (D w i)) z⟫ < 0 := by

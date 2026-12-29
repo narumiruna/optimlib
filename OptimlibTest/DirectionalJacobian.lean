@@ -1,9 +1,5 @@
 import Optimlib
 
-/-!
-# Directional selections, sharp remainders and a missing Lipschitz bound
--/
-
 set_option autoImplicit false
 
 noncomputable section
@@ -12,7 +8,6 @@ open Filter Topology
 
 namespace Optimlib.Examples.DirectionalJacobian
 
-/-- The entire horizontal axis is a crease, but the horizontal slope there is one. -/
 def crease (p : ℝ × ℝ) : ℝ := p.1 + |p.2|
 
 theorem crease_lipschitz : LipschitzWith (1 + 1) crease := by
@@ -26,7 +21,6 @@ theorem crease_axis (a : ℝ) (d : ℝ × ℝ) : HasRightDerivative crease (a, 0
     abs_zero, add_zero, zero_add, abs_mul, abs_of_pos ht]
   rw [add_assoc, add_sub_cancel_left, ← mul_add, inv_mul_cancel_left₀ ht.ne']
 
-/-- No linear map works for both vertical directions. -/
 theorem crease_no_common_selection : ¬ ∃ V : (ℝ × ℝ) →L[ℝ] ℝ, ∀ d, V d = crease d := by
   rintro ⟨V, hV⟩
   have h := hV (-(0, 1))
@@ -38,7 +32,6 @@ theorem crease_axis_nondifferentiable (a : ℝ) : ¬ DifferentiableAt ℝ crease
   exact crease_no_common_selection ⟨_, fun d =>
     tendsto_nhds_unique (hasRightDerivative_fderiv h d) (crease_axis a d)⟩
 
-/-- Selection works even on a line with no differentiability points. -/
 theorem crease_horizontal_selection (a : ℝ) : ∃ V ∈ clarkeJacobian crease (a, 0), V (1, 0) = 1 := by
   simpa [crease] using (crease_axis a (1, 0)).exists_mem_clarkeJacobian
     (locallyLipschitzAt_of_lipschitzWith crease_lipschitz _)
@@ -67,7 +60,6 @@ theorem crease_radial (y : ℝ × ℝ) : HasRightDerivative crease y (y - 0) (cr
     simp [crease, smul_eq_mul, abs_mul, abs_of_pos (show 0 < 1 + t by positivity), mul_add]
   rw [h, one_add_mul, add_sub_cancel_left, smul_eq_mul, inv_mul_cancel_left₀ ht.ne']
 
-/-- The directional remainder is exactly zero, even at nearby nonsmooth points. -/
 theorem crease_remainders : SemismoothAt crease 0 ∧ StronglySemismoothAt crease 0 := by
   have hl := locallyLipschitzAt_of_lipschitzWith crease_lipschitz 0
   have hd : ∀ᶠ y in 𝓝 0, RightDifferentiableAt crease y := .of_forall crease_rightDifferentiable
@@ -83,7 +75,6 @@ theorem crease_remainders : SemismoothAt crease 0 ∧ StronglySemismoothAt creas
     rw [hzero, sub_zero, sub_self, norm_zero]
     positivity
 
-/-- The quadratic error is sharp: an order-two test would require a cubic bound. -/
 theorem square_order_sharp : StronglySemismoothAt (fun x : ℝ => x ^ 2) 0 ∧
     ¬ SemismoothOrderAt (fun x : ℝ => x ^ 2) 0 2 := by
   let q (x : ℝ) := x ^ 2
@@ -119,7 +110,6 @@ theorem square_order_sharp : StronglySemismoothAt (fun x : ℝ => x ^ 2) 0 ∧
       rwa [one_mul]
     norm_num at hbad
 
-/-- Without local Lipschitz continuity, a single exceptional line can determine the slope. -/
 def needle (p : ℝ × ℝ) : ℝ := if p.2 = 0 then p.1 else 0
 
 theorem needle_horizontal : HasRightDerivative needle 0 (1, 0) 1 := by
@@ -127,7 +117,6 @@ theorem needle_horizontal : HasRightDerivative needle 0 (1, 0) 1 := by
   filter_upwards [eventually_mem_nhdsWithin] with t (ht : 0 < t)
   simp [needle, smul_eq_mul, ht.ne']
 
-/-- Off the exceptional line the map is locally zero, so its limiting Jacobian is nonempty. -/
 theorem needle_zero_mem : 0 ∈ clarkeJacobian needle 0 := by
   apply bJacobian_subset_clarkeJacobian
   have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
@@ -139,7 +128,6 @@ theorem needle_zero_mem : 0 ∈ clarkeJacobian needle 0 := by
   filter_upwards [(continuous_snd.tendsto ((0 : ℝ), t)).eventually_ne ht.ne'] with z hz
   simp [needle, hz]
 
-/-- At every differentiability point the two oblique secants agree for small positive steps. -/
 theorem needle_action_zero {p : ℝ × ℝ} (hd : DifferentiableAt ℝ needle p) :
     fderiv ℝ needle p (1, 0) = 0 := by
   have hne : ∀ᶠ t : ℝ in 𝓝[>] 0, p.2 + t ≠ 0 := by

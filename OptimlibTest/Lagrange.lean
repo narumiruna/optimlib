@@ -22,7 +22,6 @@ private theorem scalar_dual_iff {y : ℝ} : y ∈ ProperCone.innerDual (K₊ : S
     rw [Real.inner_apply]
     exact mul_nonneg (ProperCone.mem_nonneg.mp hx) hy
 
-/-- `min x` subject to `x ≥ b` has value `b` and optimal multiplier `1`. -/
 theorem lagrange_threshold (b : ℝ) :
     optimalValue id (lagrangeFeasible K₊ (fun x => b - x)) = (b : EReal) ∧
     lagrangeDualFunction id (fun x => b - x) 1 = (b : EReal) ∧
@@ -38,7 +37,6 @@ theorem lagrange_threshold (b : ℝ) :
   exact ⟨le_antisymm hp (hl.trans (hd.trans hw)), le_antisymm (hd.trans (hw.trans hp)) hl,
     le_antisymm (hw.trans hp) (hl.trans hd)⟩
 
-/-- Relaxation by `d` lowers the threshold by `d`, not the other way round. -/
 theorem lagrange_threshold_sensitivity (b d : ℝ) :
     optimalValue id {x | d - (b - x) ∈ K₊} = (↑(b - d) : EReal) := by
   obtain ⟨hp, hd, _⟩ := lagrange_threshold b
@@ -47,7 +45,6 @@ theorem lagrange_threshold_sensitivity (b d : ℝ) :
   refine le_antisymm (optimalValue_le id (x := b - d) ?_) h
   simp
 
-/-- Feasible zero gap certifies both optimality and a saddle point. -/
 theorem lagrange_threshold_certificate (b : ℝ) :
     b ∈ minimizers id (lagrangeFeasible K₊ (fun x => b - x)) ∧
       IsSaddlePointOn univ (ProperCone.innerDual (K₊ : Set ℝ) : Set ℝ)
@@ -59,7 +56,6 @@ theorem lagrange_threshold_certificate (b : ℝ) :
   exact ⟨((primalDualGap_eq_zero_iff_optimal hx hy).mp hz).1,
     (lagrangian_isSaddlePointOn_iff hy).mpr ⟨hx, hz⟩⟩
 
-/-- Even with a finite primal minimum, a dual feasible point can have value `⊥`. -/
 theorem lagrange_unbounded_inner (b : ℝ) :
     lagrangeDualFunction id (fun x => b - x) 0 = ⊥ ∧
       primalDualGap id (fun x => b - x) b 0 = ⊤ := by
@@ -70,7 +66,6 @@ theorem lagrange_unbounded_inner (b : ℝ) :
     exact hr.not_ge (by simpa [lagrangian] using lagrangeDualFunction_le id (fun x => b - x) r 0)
   exact ⟨h, by rw [primalDualGap, h, EReal.coe_sub_bot]⟩
 
-/-- When `x` is unconstrained below, weak duality forces the dual value to `⊥`. -/
 theorem lagrange_unbounded_primal :
     optimalValue id (lagrangeFeasible K₊ (fun _ : ℝ => -1)) = ⊥ ∧
     lagrangeDualValue K₊ id (fun _ : ℝ => -1) = ⊥ := by
@@ -81,7 +76,6 @@ theorem lagrange_unbounded_primal :
     exact hr.not_ge (optimalValue_le id (x := r) (by simp [lagrangeFeasible]))
   exact ⟨hp, eq_bot_iff.mpr ((lagrangeWeakDuality _ _ _).trans hp.le)⟩
 
-/-- The impossible inequality `1 ≤ 0` makes the dual unbounded above. -/
 theorem lagrange_unbounded_dual :
     lagrangeDualValue K₊ (fun _ : ℝ => 0) (fun _ => 1) = ⊤ := by
   apply eq_top_iff.mpr
@@ -92,7 +86,6 @@ theorem lagrange_unbounded_dual :
   refine le_trans ?_ (lagrangeDualFunction_le_dualValue _ _ hy)
   simp [le_lagrangeDualFunction_iff, lagrangian]
 
-/-- Slater gives an attained dual maximum although `exp` has no minimizer. -/
 theorem slater_unattained_primal :
     let g := fun _ : ℝ => (-1 : ℝ)
     minimizers Real.exp (lagrangeFeasible K₊ g) = ∅ ∧ lagrangeDualValue K₊ Real.exp g = 0 ∧
@@ -116,8 +109,6 @@ theorem slater_unattained_primal :
   exact (EReal.coe_pos.mpr (Real.exp_pos x)).ne (hv.symm.trans
     (mem_minimizers_iff_optimalValue.mp hx).2)
 
-/-- Without Slater, `min x` subject to `x² ≤ 0` has equal finite values but
-no dual maximizer. -/
 theorem lagrange_unattained_dual :
     let g := fun x : ℝ => x ^ 2
     optimalValue id (lagrangeFeasible K₊ g) = 0 ∧ lagrangeDualValue K₊ id g = 0 ∧
@@ -148,7 +139,6 @@ theorem lagrange_unattained_dual :
     field_simp
     linarith
 
-/-- A feasible but suboptimal point has a positive gap, not a saddle certificate. -/
 theorem lagrange_positive_gap :
     primalDualGap id (fun x : ℝ => -x) 1 1 = 1 ∧
     ¬ IsSaddlePointOn univ (ProperCone.innerDual (K₊ : Set ℝ) : Set ℝ)
@@ -160,14 +150,12 @@ theorem lagrange_positive_gap :
   exact ⟨h, fun hs => one_ne_zero (h.symm.trans
     ((lagrangian_isSaddlePointOn_iff (scalar_dual_iff.mpr zero_le_one)).mp hs).2)⟩
 
-/-- Zero gap at an infeasible primal point is not an optimality certificate. -/
 theorem lagrange_infeasible_zero_gap :
     primalDualGap (fun _ : ℝ => 0) (fun x => 1 - x) 0 0 = 0 ∧
     (0 : ℝ) ∉ minimizers (fun _ => 0) (lagrangeFeasible K₊ (fun x => 1 - x)) := by
   simp [primalDualGap_eq_zero_iff, lagrangeDualFunction, optimalValue, lagrangian,
     mem_minimizers_iff, lagrangeFeasible]
 
-/-- The infeasible multiplier `-1` gives zero gap at a suboptimal feasible point. -/
 theorem lagrange_invalid_multiplier :
     (-1 : ℝ) ∉ ProperCone.innerDual (K₊ : Set ℝ) ∧
     primalDualGap (fun x : ℝ => x ^ 2) (fun _ : ℝ => (-1 : ℝ)) 1 (-1) = 0 ∧

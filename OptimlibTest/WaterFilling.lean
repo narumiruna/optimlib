@@ -18,8 +18,6 @@ private theorem offsets_pos (i : Fin 3) : 0 < offsets i := by
 private theorem level_two : ∑ i, allocation offsets 2 i = 1 := by
   norm_num [Fin.sum_univ_three, allocation, offsets]
 
-/-- The second channel lies exactly at the threshold. Only the third has
-strictly positive multiplier, even though both receive zero power. -/
 theorem three_channels :
     (∀ w, ∑ i, allocation offsets w i = 1 ↔ w = 2) ∧
       allocation offsets 2 = WithLp.toLp 2 ![1, 0, 0] ∧
@@ -35,8 +33,6 @@ theorem three_channels :
   · norm_num [multiplier, allocation, offsets]
   · rw [minimizers_eq_singleton offsets_pos level_two, he]
 
-/-- Flipping the channel multipliers violates dual feasibility, regardless
-of which equality multiplier one tries. -/
 theorem reversed_sign_fails (ν : EuclideanSpace ℝ Unit) :
     ¬ Mixed.KKT (domain offsets) (objective offsets)
       (Empty.elim : Empty → EuclideanSpace ℝ (Fin 3) → ℝ)
@@ -46,7 +42,6 @@ theorem reversed_sign_fails (ν : EuclideanSpace ℝ Unit) :
   have h : 0 ≤ -multiplier offsets 2 2 := hk.affine_nonneg 2
   exact (three_channels.2.2.2.1).not_ge (neg_nonneg.mp h)
 
-/-- Equal offsets split the budget evenly in the maximization formulation. -/
 theorem two_equal_channels :
     let α := fun _ : Fin 2 => (1 : ℝ)
     (∀ w, ∑ i, allocation α w i = 1 ↔ w = 3 / 2) ∧

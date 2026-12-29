@@ -11,7 +11,6 @@ private theorem convex_abs_real : ConvexOn ℝ Set.univ (fun x : ℝ => |x|) := 
   simp only [smul_eq_mul]
   simpa only [abs_mul, abs_of_nonneg ha, abs_of_nonneg hb] using abs_add_le (a * x) (b * y)
 
-/-- Two subgradients at `1,-1` yield a better average than the last point. -/
 theorem abs_subgradient_average :
     let x : ℕ → ℝ := fun i => (-1) ^ i
     (∀ i < 2, x i ∈ convexSubdiff (fun y : ℝ => ↑|y|) (x i)) ∧
@@ -35,7 +34,6 @@ theorem abs_subgradient_average :
   refine ⟨hg, hs, by simpa only [abs_zero, sub_zero, Nat.cast_ofNat] using hbound, ?_⟩
   norm_num [iterateAverage, Finset.sum_range_succ, x]
 
-/-- For a one-step horizon the bound is attained at the sampled point, not at its successor. -/
 theorem abs_subgradient_rate_one :
     let x : ℕ → ℝ := fun i => if i = 0 then 1 else 0
     |iterateAverage x 1| - |(0 : ℝ)| ≤ 1 * 1 / Real.sqrt 1 ∧

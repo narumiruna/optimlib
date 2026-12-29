@@ -4,15 +4,12 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Infimal convolution: infinite values, exact splits and nonattainment -/
-
 set_option autoImplicit false
 
 open scoped Pointwise
 
 namespace Optimlib.Examples.InfimalConvolution
 
-/-- The split variable is unrestricted, so even proper inputs can give value `⊥`. -/
 theorem linear_zero (x : ℝ) :
     let f : ℝ → EReal := fun y => ↑y
     let g : ℝ → EReal := fun _ => 0
@@ -28,7 +25,6 @@ theorem linear_zero (x : ℝ) :
   · rw [effectiveDomain_infimalConvolution hf hg]
     exact Set.mem_add.mpr ⟨x, EReal.coe_ne_top _, 0, EReal.zero_ne_top, add_zero _⟩
 
-/-- Two singleton domains allow only one total. All other totals have value `⊤`. -/
 theorem incompatible_indicators (a b x : ℝ) (hx : x ≠ a + b) :
     infimalConvolution (convexIndicator {a}) (convexIndicator {b}) x = ⊤ := by
   have ha : IsProperFunction (convexIndicator {a}) := by simp
@@ -39,17 +35,14 @@ theorem incompatible_indicators (a b x : ℝ) (hx : x ≠ a + b) :
     effectiveDomain_convexIndicator, Set.singleton_add_singleton] at hm
   exact hx hm
 
-/-- The same quadratic cost for both terms in the split. -/
 noncomputable def square (x : ℝ) : EReal := ↑(x ^ 2)
 
-/-- The increment from zero already gives strict growth in every nonzero direction. -/
 theorem square_growth (d : ℝ) (hd : d ≠ 0) : 0 < recessionFunction square d := by
   have h : (0 : ℝ) ∈ effectiveDomain square := EReal.coe_ne_top _
   refine lt_of_lt_of_le ?_ (le_iSup₂ (f := fun x (_ : x ∈ effectiveDomain square) =>
     square (x + d) - square x) 0 h)
   simpa [square] using EReal.coe_pos.mpr (sq_pos_of_ne_zero hd)
 
-/-- The recession test guarantees an optimal split at every total. -/
 theorem square_attained (x : ℝ) :
     ∃ y, infimalConvolution square square x = square y + square (x - y) := by
   have hp : IsProperFunction square := ⟨fun _ => EReal.coe_ne_bot _, 0, EReal.coe_ne_top _⟩
@@ -65,7 +58,6 @@ theorem square_attained (x : ℝ) :
   rw [effectiveDomain_infimalConvolution hp hp]
   exact Set.mem_add.mpr ⟨x, EReal.coe_ne_top _, 0, EReal.coe_ne_top _, add_zero _⟩
 
-/-- At total two, the unique minimizing split is `1 + 1` and the value is two. -/
 theorem square_two :
     infimalConvolution square square 2 = (↑(2 : ℝ) : EReal) ∧
       ∀ y, infimalConvolution square square 2 = square y + square (2 - y) ↔ y = 1 := by
@@ -81,10 +73,8 @@ theorem square_two :
   rw [he, square, square, ← EReal.coe_add, EReal.coe_eq_coe_iff]
   exact ⟨fun h => by nlinarith [sq_nonneg (z - 1)], by rintro rfl; norm_num⟩
 
-/-- A positive cost whose values approach zero towards negative infinity. -/
 noncomputable def exponential (x : ℝ) : EReal := ↑(Real.exp x)
 
-/-- Even closed convex inputs can fail the strict growth test along `d = -1`. -/
 theorem exponential_flat_direction :
     let g : ℝ → EReal := fun _ => 0
     IsProperFunction exponential ∧ IsProperFunction g ∧
@@ -106,7 +96,6 @@ theorem exponential_flat_direction :
       recessionFunction_le_coe_iff.mpr fun _ _ => by simp [g]
     simpa using add_le_add h hz
 
-/-- The infimum is zero at every point, but no split realizes it. -/
 theorem exponential_unattained (x : ℝ) :
     infimalConvolution exponential (fun _ => 0) x = 0 ∧
       ¬ ∃ y, infimalConvolution exponential (fun _ => 0) x = exponential y + 0 := by
@@ -122,7 +111,6 @@ theorem exponential_unattained (x : ℝ) :
   rw [he, add_zero] at hy
   exact (EReal.coe_pos.mpr (Real.exp_pos y)).ne hy
 
-/-- Nonattainment prevents closedness of the sum, not the conjugacy identity. -/
 theorem exponential_conjugate :
     ¬ IsClosed (realEpigraph exponential + realEpigraph (fun _ : ℝ => 0)) ∧
     fenchelConjugate (infimalConvolution exponential (fun _ => 0)) =

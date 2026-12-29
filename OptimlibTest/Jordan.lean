@@ -25,7 +25,6 @@ theorem jordan_square_psd (x : S) :
     ⟪jordanProduct x x, 1⟫ = ‖x‖ ^ 2 ∧ (jordanProduct x x = 0 ↔ x = 0) :=
   ⟨jordanProduct_self_inner_one x, (jordanProduct_isJordanProduct _).square_eq_zero_iff x⟩
 
-/-- Orthogonal vector coordinates give a vanishing product, but the square is the unit. -/
 theorem socJordanProduct_not_associative :
     let x : V := WithLp.toLp 2 (0, WithLp.toLp 2 (1, 0))
     let y : V := WithLp.toLp 2 (0, WithLp.toLp 2 (0, 1))
@@ -34,7 +33,6 @@ theorem socJordanProduct_not_associative :
   have := congrArg (fun z : V => z.snd.snd) h
   norm_num [x, y, socJordanProduct, WithLp.prod_inner_apply, Real.inner_apply] at this
 
-/-- Multiplication by the diagonal projection halves the off-diagonal entry each time. -/
 theorem matrixJordanProduct_not_associative :
     let x : S := ofMatrix _ (Matrix.isHermitian_diagonal ![(1 : ℝ), 0])
     let y : S := ofMatrix !![0, 1; 1, 0] (by
@@ -47,7 +45,6 @@ theorem matrixJordanProduct_not_associative :
   norm_num [x, hy, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply, Matrix.vecMul,
     dotProduct] at this
 
-/-- Complementary rank-one matrices need not be diagonal. -/
 theorem psd_rank_one_complementary :
     let u : Fin 2 → ℝ := ![1, 1]
     let v : Fin 2 → ℝ := ![1, -1]

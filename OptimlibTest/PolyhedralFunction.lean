@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Finite affine maxima, conjugate certificates and the graph of `∂|·|`
-
-A bounded domain tests the height-independent rows. Absolute value tests the two
-opposite slopes, their common active point and the failure of graph convexity.
--/
-
 set_option autoImplicit false
 
 open Set
@@ -21,11 +14,9 @@ local notation "absE" => (fun x : ℝ => Real.toEReal |x|)
 local notation "interval" => Icc (-1 : ℝ) 1
 local notation "Plane" => WithLp 2 (ℝ × ℝ)
 
-/-- Absolute value is finite at every point, in particular at zero. -/
 theorem abs_proper : IsProperFunction absE :=
   ⟨fun _ => EReal.coe_ne_bot _, 0, EReal.coe_ne_top _⟩
 
-/-- Construct an epigraph from two different affine intercepts on a proper subdomain. -/
 theorem restricted_max :
     let f := fun x : ℝ => if x ∈ interval then (↑(max (x + 1) (-x + 2)) : EReal) else ⊤
     IsProperFunction f ∧ IsPolyhedralFunction f ∧ effectiveDomain f = interval ∧
@@ -53,8 +44,6 @@ theorem restricted_max :
     rfl
   · exact fun _ hx => ite_eq_right hx
 
-/-- Extract both slopes from a finite representation. At an active point `x`,
-the bounds at `0` and `2x` force the intercept of the active row to vanish. -/
 theorem abs_opposite_rows :
     ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (a : ι → ℝ →L[ℝ] ℝ) (b : ι → ℝ),
       (∀ x : ℝ, |x| = ⨆ i, a i x + b i) ∧
@@ -81,7 +70,6 @@ theorem abs_opposite_rows :
   rw [map_neg, abs_neg, abs_one] at hj
   exact ⟨ι, hι, hn, a, b, repr, i, j, by rintro rfl; linarith, hi, hbi, by linarith, hbj⟩
 
-/-- Without a lower epigraph row the value may be `⊥`, not a finite maximum. -/
 theorem no_lower_row :
     let f : ℝ → EReal := fun _ => ⊥
     IsPolyhedralFunction f ∧ ¬ IsProperFunction f ∧
@@ -96,7 +84,6 @@ theorem no_lower_row :
   · rintro ⟨ι, _, _, a, b, h⟩
     exact EReal.coe_ne_bot _ h.symm
 
-/-- An inconsistent domain also gives a polyhedral epigraph but no proper function. -/
 theorem empty_domain :
     let f := convexIndicator (∅ : Set ℝ)
     IsPolyhedralFunction f ∧ effectiveDomain f = ∅ ∧ ¬ IsProperFunction f := by
@@ -106,7 +93,6 @@ theorem empty_domain :
   ext
   norm_num
 
-/-- Conjugation in both directions, including the endpoints and an exterior slope. -/
 theorem abs_conjugate_pair :
     fenchelConjugate absE = convexIndicator interval ∧
     fenchelConjugate (convexIndicator interval) = absE ∧
@@ -120,8 +106,6 @@ theorem abs_conjugate_pair :
     isPolyhedralFunction_convexIndicator_Icc_neg_one_one.fenchelConjugate h, ?_⟩
   norm_num [fenchelConjugate_abs, convexIndicator]
 
-/-- A multiplier certifies slope one with zero cost. No multiplier certifies
-slope two, even if the cost is unrestricted. -/
 theorem abs_multipliers :
     ∃ (ι : Type) (_ : Fintype ι) (B : Plane →L[ℝ] EuclideanSpace ℝ ι) (d : EuclideanSpace ℝ ι),
       (∀ p : Plane, p.ofLp ∈ realEpigraph absE ↔ B p ≤ d) ∧
@@ -137,7 +121,6 @@ theorem abs_multipliers :
     have h := (dual 2 (inner ℝ μ d)).mpr ⟨μ, hμ, ha, le_rfl⟩
     norm_num [fenchelConjugate_abs, convexIndicator] at h
 
-/-- The slopes at zero fill the interval between the two one-sided slopes. -/
 theorem abs_subdiff_cases (x u : ℝ) :
     u ∈ convexSubdiff absE x ↔
       (x ≤ 0 ∧ u = -1) ∨ (x = 0 ∧ u ∈ interval) ∨ (0 ≤ x ∧ u = 1) := by
@@ -154,7 +137,6 @@ theorem abs_subdiff_cases (x u : ℝ) :
     have hr : u ≠ 1 := by rintro rfl; norm_num at hu
     simp [hu, hl, hr, -mem_Icc, -EReal.coe_mul]
 
-/-- All three pieces are closed polyhedra; neighboring pieces share an endpoint. -/
 theorem abs_graph_three_pieces :
     let left := {p : Plane | p.fst ≤ 0 ∧ p.snd = -1}
     let middle := {p : Plane | p.fst = 0 ∧ p.snd ∈ interval}
@@ -172,7 +154,6 @@ theorem abs_graph_three_pieces :
   ext p
   exact and_congr neg_nonpos.symm Iff.rfl
 
-/-- The graph contains `(0,0)` and `(2,1)`, but excludes their midpoint `(1,1/2)`. -/
 theorem abs_graph_midpoint :
     let G := setValuedGraph (convexSubdiff absE)
     let p : Plane := WithLp.toLp 2 (0, 0)
@@ -186,7 +167,6 @@ theorem abs_graph_midpoint :
   rw [hm]
   norm_num [p, q, G, abs_subdiff_cases]
 
-/-- The union theorem cannot be strengthened to polyhedrality of the whole graph. -/
 theorem abs_graph_not_polyhedral :
     let G := setValuedGraph (convexSubdiff absE)
     IsFiniteUnionOfPolyhedra G ∧ ¬ Convex ℝ G ∧ ¬ IsPolyhedralSet G := by

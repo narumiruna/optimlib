@@ -10,20 +10,17 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- A zero radius retains precisely the nominal inequality. -/
 theorem robustBall_zeroRadius {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (a x : H) (b : ℝ) :
     WithLp.toLp 2 (b - ⟪a, x⟫, (0 : ℝ) • x) ∈ secondOrderCone H ↔ ⟪a, x⟫ ≤ b := by
   rw [← robustClosedBall_iff_soc a x b le_rfl, robustClosedBall_iff a x b le_rfl]
   simp
 
-/-- A zero direction attains the maximum at the center even for positive radius. -/
 theorem robustBall_zeroDirection (a : ℝ) :
     a ∈ Metric.closedBall a 3 ∧ supportFunction (Metric.closedBall a 3) 0 = 0 := by
   rw [supportFunction_closedBall _ _ (by norm_num)]
   norm_num
 
-/-- For `a(u) = 1 - 2u` on the unit ball the largest coefficient is 3, not 1. -/
 theorem robustAffineBall_scaled (b : ℝ) :
     (∀ u ∈ Metric.closedBall (0 : ℝ) 1, 2 * (1 - 2 * u) ≤ b) ↔ 6 ≤ b := by
   let A := (-2 : ℝ) • ContinuousLinearMap.id ℝ ℝ
@@ -41,7 +38,6 @@ theorem robustAffineBall_scaled (b : ℝ) :
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- For `(u,v) ↦ (v,0)`, using the map instead of its adjoint would accept bound zero. -/
 theorem robustAffineBall_adjointDirection :
     let x : Plane := !₂[1, 0]
     let P : Plane →L[ℝ] Plane := (EuclideanSpace.proj 1).smulRight x
@@ -63,19 +59,16 @@ theorem robustAffineBall_adjointDirection :
   · simp [P, x]
   · simpa [Metric.mem_closedBall, hn] using robustAffineBall_iff_soc 0 P x b zero_le_one
 
-/-- A zero perturbation map leaves the nominal coefficient unchanged. -/
 theorem robustAffineBall_zeroMap (a x b : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     (∀ u ∈ Metric.closedBall 0 r, ⟪a + (0 : Plane →L[ℝ] ℝ) u, x⟫ ≤ b) ↔ ⟪a, x⟫ ≤ b := by
   rw [robustAffineBall_iff _ _ _ _ hr]
   simp
 
-/-- A zero radius also recovers the nominal row, even for a rectangular map. -/
 theorem robustAffineBall_zeroRadius (P : Plane →L[ℝ] ℝ) (a x b : ℝ) :
     (∀ u ∈ Metric.closedBall 0 0, ⟪a + P u, x⟫ ≤ b) ↔ ⟪a, x⟫ ≤ b := by
   rw [robustAffineBall_iff_soc _ _ _ _ le_rfl]
   simp
 
-/-- With a negative radius the ball is empty but the SOC constraint can fail. -/
 theorem robustAffineBall_negativeRadius :
     let P := ContinuousLinearMap.id ℝ ℝ
     (∀ u ∈ Metric.closedBall 0 (-1), ⟪0 + P u, (1 : ℝ)⟫ ≤ -2) ∧
@@ -86,7 +79,6 @@ theorem robustAffineBall_negativeRadius :
     simp
   · norm_num [P]
 
-/-- The perturbation `(3,4)` uses the entire radius 5 and attains the bound 28. -/
 theorem robustBall_worstDirection :
     let a : Plane := !₂[1, 0]
     let x : Plane := !₂[3, 4]
@@ -105,7 +97,6 @@ theorem robustBall_worstDirection :
   · rw [supportFunction_closedBall _ _ (by norm_num), hx]
     norm_num [a, x, PiLp.inner_apply, Fin.sum_univ_two, Real.inner_apply]
 
-/-- Minimizing `-x` under `z*x ≤ 4` for every `z ∈ [0,2]` gives value `-2` in both models. -/
 theorem robustBall_socp_value :
     let a := fun _ : Unit => (1 : ℝ)
     let r := fun _ : Unit => (1 : ℝ)
@@ -129,7 +120,6 @@ theorem robustBall_socp_value :
       linarith
   simpa using (mem_minimizers_iff_optimalValue.mp h).2
 
-/-- Both samples lie inside the ball and pass, but the omitted coefficient 1 fails. -/
 theorem robustBall_sampleFeasible_notRobust :
     ({-1, 0} : Set ℝ) ⊆ Metric.closedBall 0 1 ∧
     (∀ z ∈ ({-1, 0} : Set ℝ), ⟪z, (1 : ℝ)⟫ ≤ 0) ∧
@@ -142,7 +132,6 @@ theorem robustBox_zeroWidths (a x : Plane) (b : ℝ) :
   rw [robustBox_iff _ _ _ (by simp)]
   simp
 
-/-- The lower and upper endpoints are both needed for a mixed-sign direction. -/
 theorem robustBox_worstDirection :
     let a : Plane := !₂[1, 2]
     let r : Plane := !₂[2, 1]
@@ -157,7 +146,6 @@ theorem robustBox_worstDirection :
   · rw [supportFunction_coefficientBox _ _ hr]
     norm_num [a, r, x, PiLp.inner_apply, Real.inner_apply, Fin.sum_univ_two]
 
-/-- No choice of LP auxiliaries can reduce the tight bound 11 to 10. -/
 theorem robustBox_lp_threshold :
     let a := fun _ : Unit => (!₂[1, 2] : Plane)
     let r := fun _ : Unit => (!₂[2, 1] : Plane)
@@ -172,7 +160,6 @@ theorem robustBox_lp_threshold :
   rw [h, h]
   norm_num
 
-/-- The corner giving the largest row value also certifies the lifted LP optimum. -/
 theorem robustBox_lp_value :
     let a := fun _ : Unit => (!₂[1, 2] : Plane)
     let r := fun _ : Unit => (!₂[2, 1] : Plane)

@@ -22,7 +22,6 @@ private noncomputable def fracInterval : LinearFractional ℝ Bool Empty where
   e := LinearMap.id
   f := 1
 
-/-- Minimize `1 / (x + 1)` on `[0,2]`. The normalized rows force `z ≥ 1/3`. -/
 theorem fractional_interval :
     fracInterval.feasible = Icc 0 2 ∧
     ((2 / 3, 1 / 3) : ℝ × ℝ) ∈ minimizers fracInterval.scaledObjective
@@ -59,7 +58,6 @@ private noncomputable def fracEquality : LinearFractional ℝ Empty Unit where
   e := LinearMap.id
   f := 3
 
-/-- A nonzero equality right side scales along with both affine constants. -/
 theorem fractional_affine_equality :
     fracEquality.feasible = {2} ∧
     fracEquality.lift 2 = (2 / 5, 1 / 5) ∧
@@ -87,8 +85,6 @@ private noncomputable def fracNoRows : LinearFractional ℝ Empty Empty where
   e := LinearMap.id
   f := 0
 
-/-- With no rows, `-1 / x` still excludes `x = 0`, despite totalized division.
-The nonnegative-scale LP has the same infinite infimum as the original problem. -/
 theorem fractional_zero_denominator :
     fracNoRows.objective 0 = 0 ∧ fracNoRows.feasible = Ioi 0 ∧
     (0 : ℝ) ∉ fracNoRows.feasible ∧
@@ -118,8 +114,6 @@ private noncomputable def fracRay : LinearFractional ℝ Unit Empty where
   e := LinearMap.id
   f := 1
 
-/-- The infimum of `1 / (x + 1)` on the nonnegative ray is not attained. The LP
-attains zero, but dividing its optimizer by zero does not preserve the objective. -/
 theorem fractional_zero_scale :
     fracRay.feasible = Ici 0 ∧
     fracRay.scaledFeasible = {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 = 1} ∧
@@ -160,8 +154,6 @@ private noncomputable def fracImpossible : LinearFractional ℝ Unit Empty where
   e := LinearMap.id
   f := 0
 
-/-- For `1 / x` with the impossible row `0 ≤ -1`, scale zero erases the
-contradiction. The original feasibility hypothesis cannot be removed. -/
 theorem fractional_infeasible :
     fracImpossible.feasible = ∅ ∧ fracImpossible.positiveFeasible = ∅ ∧
     (1, 0) ∈ fracImpossible.scaledFeasible ∧

@@ -10,7 +10,6 @@ namespace Optimlib.Examples
 
 open GlobalSearch
 
-/-- Sampling only the midpoint of `[-1,1]` still bounds the minimum of `-x`. -/
 theorem globalSearch_singleton_net :
     let f := fun x : ℝ => -x
     let S := Set.Icc (-1 : ℝ) 1
@@ -26,8 +25,6 @@ theorem globalSearch_singleton_net :
   obtain ⟨hl, hu⟩ := h.optimalValue_bounds hf hz
   exact ⟨z, hz, by simpa using hl, hu, by simpa using h.gap hf hz hp⟩
 
-/-- Four subdivisions per coordinate in a square give sixteen distinct samples.
-The closed cells cover even the unsampled upper corner. -/
 theorem globalSearch_square_grid :
     (grid (Fin 2) 0 1 4).ncard = 16 ∧
     IsFeasibleNet (box (Fin 2) 0 1) (grid (Fin 2) 0 1 4) (1 / 4) ∧
@@ -39,8 +36,6 @@ theorem globalSearch_square_grid :
   · rw [iUnion_cell _ zero_le_one (by decide)]
     exact ⟨fun _ => zero_le_one, le_rfl⟩
 
-/-- The Lipschitz bound is sharp. The best corner passes the gap test, but the
-upper face improves its value by exactly the allowed tolerance. -/
 theorem globalSearch_tolerance_not_exact :
     let f := fun x : Fin 2 → ℝ => -x 0
     let S := box (Fin 2) 0 1
@@ -69,8 +64,6 @@ theorem globalSearch_tolerance_not_exact :
   · have h := hm.2 hp
     norm_num [f, z, corner, spacing] at h
 
-/-- The cubic `t²(1-t)` has a stationary local minimum at zero, but takes value
-`-4` at `2`. Global search at tolerance one eventually certifies a better point. -/
 theorem globalSearch_stationary_not_global :
     let f := fun x : Fin 1 → ℝ => (x 0) ^ 2 * (1 - x 0)
     let S := box (Fin 1) (-1) 2
