@@ -9,6 +9,17 @@ optimlib/
 ├── Optimlib.lean                                       # Public entry point
 ├── Optimlib/                                           # Reusable results by mathematical concept
 │   ├── Problem/
+│   │   ├── IntegralPolyhedron.lean                     # Integer embeddings and the hull condition
+│   │   ├── HoffmanKruskal.lean                         # Integrality for every integer right-hand side
+│   │   ├── IntegerHull.lean                            # Recession bounds and integral linear optima
+│   │   ├── IntegerHullSlack.lean                       # Standard form and the sign of the dual multipliers
+│   │   ├── IntegerAttainment.lean                      # Bounded remainders and integer optima
+│   │   ├── Incidence.lean                              # Directed edges, balance and total unimodularity
+│   │   ├── IntegralFlow.lean                           # Minimum cost under integer capacities
+│   │   ├── Assignment.lean                             # Allowed edges and perfect matchings
+│   │   ├── CuttingPlane.lean                           # Valid rounding and relaxation bounds
+│   │   ├── ParametricQuadratic.lean                    # Quadratic minimization above a moving bound
+│   │   ├── ExactPenalty.lean                           # Optimal faces, penalty thresholds and repair
 │   │   ├── Basic.lean                                  # Feasible minimizers and extended optimal values
 │   │   ├── Reformulation.lean                          # Feasible images, cost transforms and epigraphs
 │   │   ├── LinearFractional.lean                       # Positive and zero scales in affine LPs
@@ -28,6 +39,22 @@ optimlib/
 │   │   ├── QuadraticControl.lean                       # Optimal control and Tikhonov regularization
 │   │   └── NearestPoint.lean                           # Squared distance, variational inequality and cone projection
 │   ├── Convex/
+│   │   ├── PolyhedralVertex.lean                       # Active kernels and nonsingular submatrices
+│   │   ├── HomogeneousPolyhedron.lean                  # Generator lifts and slices at heights zero and one
+│   │   ├── MinkowskiWeyl.lean                          # Finite polyhedral representations
+│   │   ├── PolyhedralSlice.lean                        # Lineality and vertices of an orthogonal slice
+│   │   ├── Bregman.lean                                # Three-point estimate and Euclidean specialization
+│   │   ├── RelativeInterior.lean                       # Images and intersections of relative interiors
+│   │   ├── SubdiffRelative.lean                        # Relative-interior sum and linear chain rules
+│   │   ├── ConjugateClosed.lean                        # Closed conjugates and subgradient inversion
+│   │   ├── Recession.lean                              # Recession directions, rays and boundedness
+│   │   ├── ClosedLinearImage.lean                      # Kernel directions and closed images
+│   │   ├── RecessionFunction.lean                      # Support formula, bounded levels and attainment
+│   │   ├── InfimalConvolution.lean                     # Decompositions, conjugates and exactness
+│   │   ├── Polyhedron.lean                             # Finite half-space systems and recessions
+│   │   ├── PolyhedralImage.lean                        # Elimination of coordinates and linear images
+│   │   ├── PolyhedralFunction.lean                     # Affine maxima and polyhedral conjugates
+│   │   ├── PolyhedralGraph.lean                        # Subgradient graphs as finite unions
 │   │   ├── Minimizers.lean                             # Convex solution sets, uniqueness and local minima
 │   │   ├── PointwiseSup.lean                           # Convex epigraphs of pointwise suprema
 │   │   ├── PartialMinimization.lean                    # Fiber infima, domains and attainment
@@ -39,7 +66,32 @@ optimlib/
 │   │   ├── Biconjugate.lean                            # Closed epigraphs and Fenchel–Moreau
 │   │   └── SubdiffSum.lean                             # Subdifferential sum rule
 │   ├── Analysis/
+│   │   ├── TotallyUnimodular.lean                      # Signed rows, minors and integer solutions
+│   │   ├── GeneralizedJacobian.lean                    # Derivative limits and their convex hull
+│   │   ├── Semismooth.lean                             # Uniform remainders and directional limits
+│   │   ├── DirectionalJacobian.lean                    # Clarke selections along a direction
+│   │   ├── SemismoothCalculus.lean                     # Linear combinations and smooth inner maps
+│   │   ├── Kuhn.lean                                   # Ordered grid cells and their facets
+│   │   ├── KuhnChain.lean                              # Representation by permutation walks
+│   │   ├── KuhnAdjacency.lean                          # Incident cells and boundary openings
+│   │   ├── KuhnCounting.lean                           # Parity from counting marked facets
+│   │   ├── Sperner.lean                                # Fully labelled simplices and a shrinking cluster
+│   │   ├── Brouwer.lean                                # Fixed points on compact convex sets
+│   │   ├── Averaged.lean                               # Averaged and firm maps, residual bounds and limits
+│   │   ├── OnePointExtension.lean                      # Same-constant extension in a Hilbert space
 │   │   ├── Descent.lean                                # First-order bounds and the descent lemma
+│   │   ├── Jordan/
+│   │   │   ├── Operators.lean                          # Multiplication maps and the cyclic commutator
+│   │   │   ├── Peirce.lean                             # Weights, projections and product rules
+│   │   │   ├── SpectralIdempotents.lean                # Orthogonal systems and their spectral sums
+│   │   │   ├── SpectralPowers.lean                     # Powers and the associative cyclic subspace
+│   │   │   ├── Spectral.lean                           # Spectral decomposition without primitivity
+│   │   │   ├── Primitive.lean                          # Splitting idempotents
+│   │   │   ├── Frame.lean                              # Primitive frames and the Peirce one-space
+│   │   │   ├── JointPeirce.lean                        # Joint decomposition and multiplication weights
+│   │   │   ├── Quadratic.lean                          # Quadratic representation and polarization
+│   │   │   ├── Fundamental.lean                        # Joint eigenvalues, inverse and fundamental formula
+│   │   │   └── Trace.lean                              # Frame multiplicity, trace, determinant and rank
 │   │   ├── Jordan.lean                                 # Inner-product identities for Jordan squares
 │   │   ├── QuadraticObjective.lean                     # Symmetric Hessian and affine gradient
 │   │   ├── QuadraticModel.lean                         # Line expansions and quadratic forms
@@ -57,6 +109,8 @@ optimlib/
 │   │   ├── PenaltyScale.lean                           # Smoothing thresholds and power rates
 │   │   └── TangentRetraction.lean                      # Tangency via fixed points of a retraction
 │   ├── Duality/
+│   │   ├── FacialReduction.lean                        # Certificates, termination and relative Slater
+│   │   ├── ReducedConic.lean                           # Primal images and reduced dual attainment
 │   │   ├── Lagrange.lean                               # Gap, saddle and sensitivity certificates
 │   │   ├── Slater.lean                                 # Conic inequalities and strict feasibility
 │   │   ├── AffineBound.lean                            # Affine Farkas and relative domain separation
@@ -66,6 +120,25 @@ optimlib/
 │   │   ├── Conic.lean                                  # Conic duality and attainment under strict feasibility
 │   │   └── Minimax.lean                                # Finite games on probability simplices
 │   ├── Variational/
+│   │   ├── SetLimit.lean                               # Sequential inner and outer set limits
+│   │   ├── GraphLimit.lean                             # Graph convergence, inversion and semicontinuity
+│   │   ├── NormalLimit.lean                            # Local truncation and closed limiting normals
+│   │   ├── EpiConvergence.lean                         # Epigraph limits and recovery sequences
+│   │   ├── EpiMinimizers.lean                          # Values and approximate minimizers under epi limits
+│   │   ├── NonconvexSubdiff.lean                       # Regular, limiting and horizon subgradients
+│   │   ├── NormalIntersection.lean                     # Qualified limiting normals to an intersection
+│   │   ├── SubdiffCalculus.lean                        # Qualified inclusion for sums
+│   │   ├── MetricRegularity.lean                       # Regularity, subregularity and inverse stability
+│   │   ├── AubinNormal.lean                            # Normal bounds and the coderivative norm
+│   │   ├── AubinCriterion.lean                         # Aubin criterion and exact modulus
+│   │   ├── SecondSubderivative.lean                    # Second difference quotients and epi recovery
+│   │   ├── NaturalResidual.lean                        # Projection and cone residuals for VIs
+│   │   ├── StrongVI.lean                               # Projection contraction and two-sided error bounds
+│   │   ├── VIExistence.lean                            # Existence on compact convex sets
+│   │   ├── MaximalMonotone.lean                        # Minty correspondence and maximal subdifferentials
+│   │   ├── CyclicMonotone.lean                         # Closed chains and the Rockafellar potential
+│   │   ├── MaximalCyclic.lean                          # Maximal cyclic monotonicity and convex subgradients
+│   │   ├── Hoffman.lean                                # Uniform mixed linear error and sensitivity bounds
 │   │   ├── NormalCone.lean                             # Regular, limiting and Clarke geometry
 │   │   ├── TangentAddition.lean                        # Adding a moving-base direction to a tangent
 │   │   ├── PreimageBound.lean                          # Local error bound from moving-base tangents
@@ -75,8 +148,15 @@ optimlib/
 │   │   ├── Monotone.lean                               # Resolvents and Douglas–Rachford fixed points
 │   │   └── Inequality.lean                             # VI and fixed points of projected steps
 │   ├── Complementarity/
+│   │   ├── SemismoothResidualFamily.lean               # Linear models for composed residuals
+│   │   ├── SemismoothResidual.lean                     # Natural residuals and local Newton convergence
+│   │   ├── PMatrix.lean                                # Principal minors and positive coordinate products
+│   │   ├── Linear.lean                                 # Linear complementarity and sensitivity
+│   │   ├── LCPExistence.lean                           # P-matrix solvability via a bounded VI
+│   │   ├── LCPResidual.lean                            # Global and compatible-cell error bounds
 │   │   └── Problem.lean                                # Cone complementarity and constrained optimization
 │   ├── Optimality/
+│   │   ├── SemismoothKKT.lean                          # Block linearizations for cone KKT systems
 │   │   ├── ConstraintQualification.lean                # Linearization, LICQ, MFCQ and feasible directions
 │   │   ├── FirstOrder.lean                             # KKT existence and uniqueness
 │   │   ├── DomainKKT.lean                              # Mixed constraints and domain normals
@@ -87,6 +167,26 @@ optimlib/
 │   │   ├── QuadraticGrowth.lean                        # Growth and strict local optimality
 │   │   └── Convex.lean                                 # Convex certificates and Slater necessity
 │   ├── Algorithm/
+│   │   ├── FirmJacobian.lean                           # Bounds for derivatives and generalized Jacobians
+│   │   ├── SemismoothNewtonFamily.lean                 # Uniform inverse bounds and local rates
+│   │   ├── SemismoothNewton.lean                       # Bouligand and Clarke matrix selections
+│   │   ├── Wolfe.lean                                  # Strong Wolfe steps and the Zoutendijk estimate
+│   │   ├── QuasiNewton.lean                            # BFGS, inverse DFP and guarded SR1
+│   │   ├── TrustRegion.lean                            # Cauchy decrease and acceptance
+│   │   ├── LinearCG.lean                               # Conjugate directions and finite termination
+│   │   ├── InexactNewton.lean                          # Forcing errors and local rates
+│   │   ├── WorkingSetRows.lean                         # Adjoints and independence of gradient rows
+│   │   ├── ActiveSetQP.lean                            # Blocking steps and deletion of constraints
+│   │   ├── QuadraticPenalty.lean                       # Exact solves and feasible cluster points
+│   │   ├── AugmentedLagrangian.lean                    # Equality multipliers and residuals
+│   │   ├── SequentialQuadratic.lean                    # Zero-step certificates and Newton equivalence
+│   │   ├── Extragradient.lean                          # Two projections and last-iterate convergence
+│   │   ├── MirrorProx.lean                             # Bregman steps and the averaged weak VI gap
+│   │   ├── EntropyMirrorProx.lean                      # Entropy geometry on one and two simplices
+│   │   ├── MoreauEnvelope.lean                         # Moreau identity, gradient and distance
+│   │   ├── DouglasRachford.lean                        # Orbit, shadow and inclusion limits
+│   │   ├── ADMMSplitting.lean                          # Dual orbit and primal image convergence
+│   │   ├── HalfspaceCorrection.lean                    # Most violated rows and geometric distance bounds
 │   │   ├── ProjectedGradient.lean                      # Projection steps and convex gap
 │   │   ├── GradientDescent.lean                        # Stationarity and strong-convexity rates
 │   │   ├── Subgradient.lean                            # Horizon-dependent bounds for averaged points
@@ -99,6 +199,10 @@ optimlib/
 │   │   ├── DampedNewton.lean                           # Step decrease and prefix bounds
 │   │   ├── LineSearch.lean                             # Armijo backtracking
 │   │   ├── InteriorPoint/
+│   │   │   ├── JordanOrthantBarrier.lean               # Coordinate logarithms and inverse squares
+│   │   │   ├── JordanSOCBarrier.lean                   # Trace factor and the scalar ray
+│   │   │   ├── JordanPSDBarrier.lean                   # Spectral inverse and matrix congruence
+│   │   │   ├── JordanBarrier.lean                      # Barrier degree from a spectral gradient
 │   │   │   ├── LinearProgram.lean                      # Log barrier and Newton direction
 │   │   │   ├── ShortStep.lean                          # Feasible iterates and geometric gap
 │   │   │   ├── ConicBarrier.lean                       # Dual certificates from Newton directions
@@ -119,17 +223,41 @@ optimlib/
 │   │   ├── PenaltyStep.lean                            # Residual, stopping and subproblem index
 │   │   └── ADMM.lean                                   # Two-block objective and feasibility bounds
 │   └── Cone/
+│       ├── Polyhedral.lean                             # Dual generation and integer ray generators
+│       ├── Face.lean                                   # Minimal, exposed and support faces in their spans
 │       ├── Projection.lean                             # Projection, dual complementarity and nonexpansiveness
 │       ├── Moreau.lean                                 # Polar cone, Moreau decomposition and orthant
 │       ├── Product.lean                                # Finite Euclidean products of cones
 │       ├── Farkas.lean                                 # Closed finitely generated cones and certificates
+│       ├── Symmetric/
+│       │   ├── Squares.lean                            # Self-dual cone of squares and spectral positivity
+│       │   ├── Projection.lean                         # Spectral truncation and complementarity
+│       │   ├── Homogeneity.lean                        # Quadratic maps between interior points
+│       │   ├── Faces.lean                              # Exposed faces indexed by idempotents
+│       │   ├── JordanOrthant.lean                      # Coordinate product and basis frame
+│       │   ├── JordanSOC.lean                          # Lorentz frames and scalar normalization
+│       │   ├── JordanPSDFrame.lean                     # Rank-one projectors and matrix spectral maps
+│       │   ├── JordanPSD.lean                          # Matrix trace, determinant and positive part
+│       │   └── Models.lean                             # Complementary positive and negative spectral parts
 │       ├── PositiveSemidefinite/
+│       │   ├── AbsFrame.lean                           # Matrix absolute value in orthogonal coordinates
+│       │   ├── AbsDerivative.lean                      # Spectral differences and the kernel block
+│       │   ├── ProjectionRemainder.lean                # Uniform quadratic error at nonsingular endpoints
+│       │   ├── ProjectionSemismooth.lean               # PSD projection and fixed-frame Clarke entries
+│       │   ├── FaceMap.lean                            # Rectangular lifting and compression
+│       │   ├── Face.lean                               # PSD faces, supports and positive definiteness
 │       │   ├── Basic.lean                              # Real symmetric matrices, trace pairing and self-duality
 │       │   ├── Spectral.lean                           # Projection and the unique PSD square root
 │       │   ├── MatrixFractional.lean                   # PSD block representation and convexity
 │       │   ├── ConicProgram.lean                       # Trace gaps and SDP certificates
 │       │   └── Jordan.lean                             # Symmetrized product and trace complementarity
 │       └── SecondOrder/
+│           ├── SpectralSemismoothGeometry.lean         # Frames and scalar slices
+│           ├── SpectralSemismoothEstimate.lean         # Remainder bound in rotating frames
+│           ├── SpectralSemismooth.lean                 # Scalar to SOC transfer and order cap
+│           ├── ProjectionSemismooth.lean               # Quadratic estimate for the SOC projection
+│           ├── ProjectionJacobianDeriv.lean            # Classical derivatives in the open regions
+│           ├── ProjectionJacobian.lean                 # Bouligand and Clarke cases at all points
 │           ├── Basic.lean                              # SOC definition, membership, closedness and convexity
 │           ├── SelfDuality.lean                        # SOC self-duality
 │           ├── Complementarity.lean                    # Complementary pairs, reflection and projection test
@@ -178,6 +306,88 @@ optimlib/
 │           ├── PowerPenalty.lean                       # Spectral smoothing and power inequalities
 │           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
+│   ├── TotallyUnimodular.lean                          # Signed rows and non-unit minors
+│   ├── PolyhedralVertex.lean                           # Duplicate rows and a tight nonvertex
+│   ├── PolyhedralCone.lean                             # Balancing a cut and an irrational line
+│   ├── MinkowskiWeyl.lean                              # Empty point sets, intervals and recession directions
+│   ├── PolyhedralSlice.lean                            # A strip with no extreme points
+│   ├── HoffmanKruskal.lean                             # Unbounded sets and the all-right-hand-sides condition
+│   ├── IntegerHull.lean                                # Linear minima and fractional optimizers
+│   ├── IntegerAttainment.lean                          # Attainment with a positive relaxation gap
+│   ├── IntegralFlow.lean                               # Loops, parallel edges and insufficient capacity
+│   ├── CuttingPlane.lean                               # One strict improvement and one constant bound
+│   ├── JordanFrame.lean                                # Peirce products and the fundamental formula
+│   ├── JordanSpectral.lean                             # Repeated coefficients and incomplete systems
+│   ├── JointPeirce.lean                                # Diagonal and transverse spaces
+│   ├── JordanTrace.lean                                # Frame multiplicity and scaled inner products
+│   ├── SymmetricCone.lean                              # Spectral projection and feasibility
+│   ├── Homogeneity.lean                                # Interior transport and a boundary obstruction
+│   ├── SymmetricFaces.lean                             # Support idempotents and the empty face
+│   ├── JordanOrthant.lean                              # Coordinate inversion and zero degree
+│   ├── JordanSOC.lean                                  # Scalar and nonscalar barrier normalizations
+│   ├── JordanPSD.lean                                  # Rotated frames and singular determinants
+│   ├── SymmetricModels.lean                            # Three spectral tests and two semismooth maps
+│   ├── IntegratedAssignmentBound.lean                  # Integral optimum and exact assignment distance
+│   ├── IntegratedJordanFace.lean                       # Compression, Peirce spaces and projection
+│   ├── Assignment.lean                                 # Forbidden edges and integral assignment costs
+│   ├── GeneralizedJacobian.lean                        # Linear maps and a cusp with empty Jacobian
+│   ├── Semismooth.lean                                 # Cancellation and fractional order
+│   ├── DirectionalJacobian.lean                        # Directional selection on a crease
+│   ├── SemismoothNewton.lean                           # Bouligand versus Clarke regularity
+│   ├── SpectralSemismooth.lean                         # Repeated eigenvalues and the order cap
+│   ├── SOCSemismooth.lean                              # Mixed directions and the vertex
+│   ├── AbsDerivative.lean                              # Kernel compression and rotated frames
+│   ├── PSDSemismooth.lean                              # Crossing eigenvalues and the singular endpoint
+│   ├── SemismoothResidual.lean                         # Two cones and a failed chain equality
+│   ├── SemismoothKKT.lean                              # Regular and singular boundary systems
+│   ├── FacialReduction.lean                            # Zero faces and redundant equations
+│   ├── PSDFace.lean                                    # Two necessary cuts and tilted supports
+│   ├── ReducedConic.lean                               # Strict dual inclusion and rank loss
+│   ├── ReducedSDPPath.lean                             # Starting decrement and lifted feasibility
+│   ├── Wolfe.lean                                      # Curvature failure and vanishing angles
+│   ├── QuasiNewton.lean                                # Secant equations and indefinite SR1 updates
+│   ├── TrustRegion.lean                                # Model acceptance and nonpositive curvature
+│   ├── LinearCG.lean                                   # Two-step solve and zero denominator
+│   ├── InexactNewton.lean                              # Exact steps and fixed forcing
+│   ├── ActiveSetQP.lean                                # Blocking, zero steps and negative multipliers
+│   ├── QuadraticPenalty.lean                           # Feasibility versus finite penalties
+│   ├── AugmentedLagrangian.lean                        # Multiplier signs and nonunique primal solutions
+│   ├── SequentialQuadratic.lean                        # Equality linearization and indefinite models
+│   ├── IntegratedSplittingVI.lean                      # One SOC optimum via splitting, VI and Newton
+│   ├── SetLimit.lean                                   # Alternating, vertical and escaping graphs
+│   ├── NormalLimit.lean                                # Truncation boundaries and missing endpoints
+│   ├── EpiConvergence.lean                             # Moving indicators and escaping minimizers
+│   ├── NonconvexSubdiff.lean                           # Discontinuous values and nonconvex slopes
+│   ├── SubdiffCalculus.lean                            # Strict inclusion and a tangent intersection
+│   ├── MetricRegularity.lean                           # Sharp moduli and the locally closed graph condition
+│   ├── SecondSubderivative.lean                        # Critical directions and moving recovery paths
+│   ├── VariationalBridges.lean                         # Hoffman and relative-interior specializations
+│   ├── VIResidual.lean                                 # Feasible starts, sharp bounds and a flat field
+│   ├── Sperner.lean                                    # Grid endpoints, adjacency and parity
+│   ├── VIExistence.lean                                # Fixed points, compactness and continuity
+│   ├── LinearComplementarity.lean                      # P-matrix tests and the nonmonotone shear
+│   ├── LCPResidual.lean                                # Feasibility and incompatible cells
+│   ├── Extragradient.lean                              # Rotation and critical step size
+│   ├── MirrorProx.lean                                 # Predictor averages and the step threshold
+│   ├── EntropyMirrorProx.lean                          # Positive centers and boundary comparisons
+│   ├── IntegratedParametricVI.lean                     # Solution stability versus convergence of VI iterates
+│   ├── Averaged.lean                                   # Relaxation, reflection and translation
+│   ├── OnePointExtension.lean                          # Finite data and a punctured Hilbert space
+│   ├── MaximalMonotone.lean                            # Empty graphs, Minty inverse and zero step
+│   ├── CyclicMonotone.lean                             # Rotation, empty graph and multivalued potentials
+│   ├── Hoffman.lean                                    # Active rows, nonunit constants and inconsistency
+│   ├── SubdiffRelative.lean                            # Transverse axes and chain rule failure
+│   ├── Recession.lean                                  # Reversible directions and nonclosed projection
+│   ├── RecessionFunction.lean                          # Translated ray and empty sublevels
+│   ├── InfimalConvolution.lean                         # Exact squares and unattained exponential
+│   ├── Polyhedron.lean                                 # Elimination, empty and one-sided systems
+│   ├── PolyhedralFunction.lean                         # Absolute value and nonconvex subgradient graph
+│   ├── MoreauEnvelope.lean                             # Reciprocal scale, Huber function and open ray
+│   ├── DouglasRachford.lean                            # Unbounded drift on parallel lines
+│   ├── ADMMSplitting.lean                              # Initial multiplier and noninjective primal block
+│   ├── HalfspaceCorrection.lean                        # Tied rows and a stalled selection
+│   ├── ExactPenalty.lean                               # Threshold cases and nonattainment
+│   ├── IntegratedRelativeSplitting.lean                # Relative sum rule and splitting on axes
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
 │   ├── Reformulation.lean                              # Cost jumps, unattained values and slack heights
 │   ├── LinearFractional.lean                           # Zero scale, nonattainment and infeasibility
@@ -294,10 +504,21 @@ optimlib/
 │   ├── ProjectionSecondDerivative.lean                 # Parabolic limits and thresholds
 │   └── SecondOrderTangent.lean                         # Curvature and second-order cases
 ├── docs/
+│   ├── optimization-foundations.md                     # Source results, assumptions and counterexamples
 │   ├── boyd-vandenberghe-2004.md                       # Book sections, assumptions and replay commands
 │   └── theorem-index.md                                # Results, assumptions, boundary cases and replay commands
 ├── Wanted/                                             # Open research goals stated with def_wanted and proof_wanted
 └── Examples/
+    ├── Schrijver1986.lean                              # An assignment with and without a perfect matching
+    ├── FarautKoranyi1994.lean                          # Two nearest points with different cost scales
+    ├── SunSun2002.lean                                 # A trace SDP and local KKT convergence
+    ├── DrusvyatskiyWolkowicz2017.lean                  # Nonattainment before facial reduction
+    ├── NocedalWright2006.lean                          # CG and BFGS on the same quadratic
+    ├── RockafellarWets1998.lean                        # Epi limits and exact sensitivity of a moving ray
+    ├── Nemirovski2004.lean                             # Entropy Mirror-Prox on a two-by-two game
+    ├── BauschkeCombettes2017.lean                      # A splitting limit distinct from its shadow
+    ├── Hoffman1952.lean                                # Linear measurements and coefficient dependence
+    ├── Rockafellar1970.lean                            # Interval distance from infimal convolution
     ├── ChenYeZhangZhou2019.lean                        # Tangents, second-order optimality and Example 5.1
     ├── BoydVandenberghe2004.lean                       # Convex optimization models and certificates
     └── NguyenAlcantaraHaoChen2025.lean                 # Spectral identities and exact penalty solutions
