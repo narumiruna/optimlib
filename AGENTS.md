@@ -236,9 +236,7 @@ optimlib/
 │   └── SecondOrderTangent.lean                         # Curvature and second-order cases
 ├── docs/
 │   └── theorem-index.md                                # Results, assumptions, boundary cases and replay commands
-├── Wanted/
-│   └── Cone/
-│       └── SecondOrder.lean                            # Research goals stated with def_wanted and proof_wanted
+├── Wanted/                                             # Open research goals stated with def_wanted and proof_wanted
 └── Examples/
     ├── ChenYeZhangZhou2019.lean                        # Tangents, second-order optimality and Example 5.1
     └── NguyenAlcantaraHaoChen2025.lean                 # Spectral identities and exact penalty solutions

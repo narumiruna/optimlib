@@ -713,5 +713,6 @@ lake build Wanted
   fails the coupling equation.
 - The tests and paper examples use only `import Optimlib`. To check one file
   after `lake build`, run `lake env lean OptimlibTest/SecondOrderTangent.lean`.
-- `Wanted/` checks the statements of research goals, not their proofs.
-  Neither the library nor the examples import these declarations.
+- Reserve `Wanted/` for open research goals. `lake build Wanted` checks their
+  statements, not their proofs. Neither the library nor the examples import
+  these declarations.
