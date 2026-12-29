@@ -66,7 +66,9 @@ $\Phi_i=\lVert y_i-p.y\rVert^2/\rho^2+\lVert Bz_i-Bp.z\rVert^2$.
 [Step.potential_le_of_step](../Optimlib/Algorithm/ADMMRate.lean) compares
 any two steps, even without a saddle. Applied to successive steps it makes
 $E_i=\lVert r_i\rVert^2+\lVert d_i\rVert^2$ nonincreasing, not necessarily
-each term. `IsOrbit.jointResidualSq_le` and the two residual bounds give,
+each term. Unlike the best-step result `IsOrbit.exists_residual_sq_le`,
+`IsOrbit.jointResidualSq_le`, `IsOrbit.residual_sq_le` and
+`IsOrbit.dualResidual_sq_le` bound the same output. They give,
 for every $k\ge1$,
 
 $$
@@ -93,6 +95,39 @@ not a supremum over multipliers. The bounds are:
 [Consensus](../OptimlibTest/ADMMSplitting.lean) gives $(0,3/4)$ at $N=2$.
 [ADMMErgodic](../OptimlibTest/ADMMErgodic.lean) gives $\bar F-F^*=-1$ but
 zero gap at $N=1$. Compare [He and Yuan, ergodic rates](https://doi.org/10.1137/110836936).
+
+**Joint limit.** With an exact orbit and a saddle, `IsOrbit.tendsto_objective`
+gives convergence of the objective even when the blocks oscillate. With
+inner products on both blocks, [IsOrbit.isSaddle_of_tendsto_subseq](../Optimlib/Algorithm/ADMMConvergence.lean)
+uses one strictly increasing subsequence for all three components. Every
+such limit is a saddle, even on the boundary of the effective domain.
+If both maps are injective, `IsOrbit.tendsto_saddle_of_injective` gives
+convergence of the entire triple to **one** saddle, not necessarily $p$.
+The [zero-map orbit](../OptimlibTest/ADMMSplitting.lean) alternates between
+$(1,1,0)$ and $(-1,-1,0)$, two saddles, without converging.
+
+**Geometric dual rate.** [LinearRateData](../Optimlib/Algorithm/ADMMLinearRate.lean)
+adds these assumptions: $f$ has full domain, is $\mu$-strongly convex and
+differentiable with $L$-Lipschitz gradient, and
+$\lVert A^*v\rVert\ge\alpha\lVert v\rVert$ for all $v$, with $\mu,L,\alpha>0$.
+No smoothness of $g$ or injectivity of $B$ is required. The gradient of
+`dualF` is $b-A\nabla f^*(-A^*y)$, with strong monotonicity modulus
+$m=\alpha^2/L$ and Lipschitz bound $M=\max(m,\lVert A\rVert^2/\mu)$.
+Reflect the prox of `dualG` first, then that of `dualF`. The second
+reflection contracts by $c=\sqrt{1-4\rho m/(1+\rho M)^2}$, so
+`LinearRateData.contractingWith_dualDR` gives $q=(1+c)/2<1$.
+For $w_i=y_i-\rho Bz_i$ and $w_*=p.y-\rho Bp.z$,
+`IsOrbit.dual_linear_rate` gives
+
+$$
+\lVert y_{k+1}-p.y\rVert\le\lVert w_{k+1}-w_*\rVert
+\le q^k\lVert w_1-w_*\rVert,\qquad k\ge0.
+$$
+
+The [quadratic consensus test](../OptimlibTest/ADMMSplitting.lean) gives
+$q=1/2$ for $\mu=L=\rho=2$, $\alpha=1$. The bound starts at $w_1$, not
+$w_0$, and is not a primal rate. Compare the reflection argument in
+[Giselsson and Boyd](https://web.stanford.edu/~boyd/papers/metric_select_DR_ADMM.html).
 
 Replay the ADMM tests and inspect their axiom lists:
 
@@ -144,7 +179,20 @@ Add zero-cost `w=Dx`. Ordinary ADMM updates `(z,w)` before `x`.
 identifies `(yₖ−σAxₖ,−σDxₖ)` with the lifted dual point at **step k+1**,
 after `k` Douglas–Rachford iterations from step one.
 [LiftedADMM](../OptimlibTest/LiftedADMM.lean) shows why starting earlier or
-omitting nonzero `D` can fail. The `D=0` boundary check is algebraic.
+omitting nonzero `D` can fail.
+
+**Step-size boundary.** For $h=0$, $\tau,\sigma>0$ and
+$\tau\sigma\lVert A\rVert^2\le1$, [LinearizedADMM.lift_isSaddle_iff](../Optimlib/Algorithm/LiftedADMMConvergence.lean)
+identifies lifted saddles with $((Ax,Dx),x,(y,0))$ for Fenchel saddles
+$(x,y)$. The lifted maps are injective because the first is $-I$ and
+$\lVert Ax\rVert^2+\lVert Dx\rVert^2=(\tau\sigma)^{-1}\lVert x\rVert^2$.
+Given a Fenchel saddle, `LinearizedADMM.IsOrbit.tendsto` gives
+$(X_n,Z_n,U_n)\to(x,Ax,y)$ and $P.\mathrm{dual}(X_n,U_n)\to y$ for
+some Fenchel saddle $(x,y)$. With $Y_0=P.\mathrm{dual}(X_0,U_0)$,
+`LinearizedADMM.tendsto_primalDualOrbit` gives convergence of PDHG
+to a Fenchel saddle. This does not identify $U_n$ with $Y_n$ step by step.
+The [boundary test](../OptimlibTest/LiftedADMM.lean) uses
+$\tau=1/2$, $\sigma=2$, $A=I$, $D=0$: the factor itself need not be injective.
 
 [FenchelCertificate](../Examples/FenchelCertificate.lean) checks a common full gap,
 not common iterates, for dual gradient and PDHG on `‖x−b‖²/2+λ‖Ax‖₁`, `λ>0`.

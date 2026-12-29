@@ -306,7 +306,10 @@ block updates exist. Zero primal and dual residuals certify a saddle point.
 For an exact orbit and a saddle point, the **last** squared primal residual
 at step $k+1$ is at most $\Phi_0/k$ for $k\ge1$. The **average** of outputs
 $1$ through $N$ has absolute objective error and feasibility error of order
-$1/N$.
+$1/N$. With injective block maps the three components converge to a common
+saddle point. A separate geometric bound for the multiplier and dual state
+requires a smooth, strongly convex first objective with full domain and a
+positive lower bound on $\lVert A^*v\rVert$ for unit vectors $v$.
 
 ## Newton steps and line search
 

@@ -232,6 +232,7 @@ public import Optimlib.Algorithm.PrimalDualErgodic
 public import Optimlib.Algorithm.AcceleratedPDHG
 public import Optimlib.Algorithm.PrimalDualADMM
 public import Optimlib.Algorithm.LiftedADMM
+public import Optimlib.Algorithm.LiftedADMMConvergence
 public import Optimlib.Algorithm.FrankWolfe
 public import Optimlib.Algorithm.FrankWolfeVariants
 public import Optimlib.Algorithm.FrankWolfeGeometry
@@ -290,6 +291,8 @@ public import Optimlib.Algorithm.ADMMErgodic
 public import Optimlib.Algorithm.MoreauEnvelope
 public import Optimlib.Algorithm.DouglasRachford
 public import Optimlib.Algorithm.ADMMSplitting
+public import Optimlib.Algorithm.ADMMConvergence
+public import Optimlib.Algorithm.ADMMLinearRate
 public import Optimlib.Algorithm.Extragradient
 public import Optimlib.Algorithm.MirrorProx
 public import Optimlib.Algorithm.MirrorDescent
