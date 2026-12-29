@@ -36,6 +36,14 @@ lake exe cache get Optimlib
 lake build
 ```
 
+To check all examples after the build, run:
+
+```sh
+for file in Examples/*.lean; do lake env lean "$file" || exit 1; done
+```
+
+`lake build Wanted` checks the statements of open research goals, not their proofs.
+
 ## Minimizers and optimal values
 
 [`minimizers f S`](Optimlib/Problem/Basic.lean) contains the feasible points
@@ -638,102 +646,3 @@ to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 | [Outrata and Sun (2008), Lemma 2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=5) | [`hasDerivWithinAt_socProjection` and `tendsto_socProjection_slope`](Optimlib/Cone/SecondOrder/ProjectionDerivative.lean) give the right derivative and its difference quotient limit, with the scalar coordinate first. |
 
 Theorem 5.4 and Proposition 5.5 concern a single SOC complementarity pair.
-
-## Verification
-
-`lake build` builds the public entry point `Optimlib.lean`. Use `public import`
-there to export modules from `Optimlib/`. Run the other checks separately:
-
-```sh
-lake test
-for file in Examples/*.lean; do lake env lean "$file" || exit 1; done
-lake build Wanted
-```
-
-- `OptimlibTest/Problem.lean` checks feasibility, attainment and examples with
-  empty, unbounded and compact feasible sets.
-- `OptimlibTest/NearestPoint.lean` checks the SOC example and shows why convexity
-  and the positive dual matter.
-- `OptimlibTest/ConvexMinimizers.lean`, `Conjugate.lean`, `Biconjugate.lean`
-  and `SubdiffSum.lean` check convexity, attainment, subgradients, closedness
-  and what can fail without a continuity qualification.
-- `OptimlibTest/Descent.lean`, `QuadraticModel.lean` and `Convergence.lean`
-  check coefficients, matrix symmetry, finite-step bounds and limits.
-- `OptimlibTest/Lagrange.lean`, `Fenchel.lean` and `Minimax.lean` check
-  nonattainment, sensitivity signs, infeasible certificates and matching pennies.
-- `OptimlibTest/NormalCone.lean` and `Coderivative.lean` check the union of the
-  coordinate axes, orthants, projection signs and a nonsymmetric graph transform.
-- `OptimlibTest/FirstOrder.lean`, `ConvexKKT.lean` and `VariationalInequality.lean`
-  check constraint qualifications, multiplier signs, zero steps, product
-  complementarity and optimization over a nonconvex feasible set.
-- `OptimlibTest/ProjectedGradient.lean`, `GradientDescent.lean` and `Subgradient.lean`
-  check a one-step SOC projection, the index range, a stationary nonminimum,
-  critical-step oscillation and the difference between averages and last iterates.
-- `OptimlibTest/Proximal.lean`, `ProximalGradient.lean`, `AcceleratedGradient.lean`,
-  `Monotone.lean` and `ADMM.lean` check Lasso, a nonmonotone objective, reflections,
-  multiplier scaling and an unattained block minimum.
-- `OptimlibTest/Newton.lean` and `LineSearch.lean` check multiple roots,
-  backtracking and the failure of a full step on an indefinite quadratic.
-- `OptimlibTest/SecondOrderConditions.lean` and `QuadraticGrowth.lean` check
-  critical directions, a cubic stationary point and a strict quartic minimum.
-- `OptimlibTest/LinearProgram.lean`, `QuadraticProgram.lean` and `ConicProgram.lean`
-  check feasibility, attainment, singularity and certificate signs.
-- `OptimlibTest/SecondOrderProgram.lean` and `SemidefiniteProgram.lean` check
-  norm and trace optima, products and invalid slacks.
-- `OptimlibTest/InteriorPoint.lean` checks a two-variable short step and its
-  hypotheses. `SecondOrderBarrier.lean` and `SemidefiniteBarrier.lean` check
-  domains, directional derivatives and positive central gaps.
-- `OptimlibTest/TangentProduct.lean`, `ComplementarityRegularTangent.lean` and
-  `ComplementarityLineality.lean` check common steps, moving base points
-  and translation of the coupled accelerations.
-- `OptimlibTest/RegularCoderivative.lean`, `LimitingCoderivative.lean` and
-  `VertexCoderivative.lean` check scalar and vector cases, including
-  excluded midpoints. `ComplementarityNormal.lean` and
-  `ComplementarityLimitingNormal.lean` check signs and strict inclusions.
-- `OptimlibTest/StochasticSubgradient.lean`, `Robust.lean`, `IntegerProgram.lean`,
-  `GlobalSearch.lean`, `Pareto.lean` and `QuadraticControl.lean` check all six
-  applications and their assumption boundaries.
-- `OptimlibTest/PreimageBound.lean`, `PreimageTangent.lean`, `Preimage.lean` and
-  `NormalMultiplier.lean` check the range, lifting and multiplier hypotheses.
-  `SecondSupport.lean`, `SecondSupportBoth.lean` and `SecondSupportBoundary.lean`
-  check orthogonality, curvature and mixed terms.
-- `OptimlibTest/Merit.lean`, `JordanInequality.lean` and the `Merit*.lean`
-  tests cover scalar formulas, singularities, nonunique auxiliary solutions,
-  gradient continuity and stationary points with nonzero residuals.
-- `OptimlibTest/Smoothing.lean`, `UniformBlock.lean`, `PowerPenalty.lean`,
-  `PenaltyScale.lean` and `PowerPenaltyBound.lean` check hypotheses and
-  estimates. `PenaltyUpdate.lean` and `PenaltyStep.lean` check the parameter
-  branches, the index of the solve and the stopping rule.
-- [IntegratedProjection](OptimlibTest/IntegratedProjection.lean) proves that
-  projecting $(3,-2,5)$ onto the orthant, verifying a quadratic program
-  certificate and taking a unit projected step all give $(3,0,5)$.
-  A second cone tests the sign of the residual without self-duality.
-- [IntegratedConic](OptimlibTest/IntegratedConic.lean) proves optimality for
-  a second-order cone program and a semidefinite program with the same
-  certificate theorem. Both have value $-3$.
-- [IntegratedComplementarity](OptimlibTest/IntegratedComplementarity.lean)
-  proves that for $x \mapsto x-z$ the projection of $z$ is the unique merit
-  zero. A separate estimate bounds the distance to this projection for exact
-  penalty solves with coupled parameters.
-- `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
-  the product norm and the zero-dimensional vector part.
-- `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`
-  check polar signs, block projections and both alternatives, including why a
-  non-strict separating inequality would be insufficient.
-- `OptimlibTest/PositiveSemidefinite.lean`, `PSDSpectral.lean` and `Jordan.lean`
-  check eigenvalue signs, repeated roots, projection of a nondiagonal matrix,
-  nonassociativity and complementary rank-one matrices.
-- `OptimlibTest/SecondOrder.lean` checks spectral values, both projections,
-  Fischer–Burmeister signs and one-sided derivatives, including tangent directions.
-- `OptimlibTest/Tangent.lean` checks the projection bounds, varying directions,
-  positive steps and the nonconvex tangent cone at the origin.
-- `OptimlibTest/ProjectionSecondDerivative.lean` checks the limits in all six
-  regions, including boundary thresholds and varying accelerations.
-- `OptimlibTest/SecondOrderTangent.lean` checks curvature and all six geometric
-  cases. One counterexample satisfies both individual curvature equalities but
-  fails the coupling equation.
-- The tests and paper examples use only `import Optimlib`. To check one file
-  after `lake build`, run `lake env lean OptimlibTest/SecondOrderTangent.lean`.
-- Reserve `Wanted/` for open research goals. `lake build Wanted` checks their
-  statements, not their proofs. Neither the library nor the examples import
-  these declarations.

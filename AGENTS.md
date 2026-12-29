@@ -14,4 +14,8 @@
 - `Wanted/` — Open research goals stated with `def_wanted` and `proof_wanted`.
 - `docs/` — [Theorem index](docs/theorem-index.md), assumptions, source references and replay commands.
 
-See [Verification](README.md#verification) for build and test commands.
+## Verification
+
+- `lake --wfail build` — Build the library and fail on warnings.
+- `lake lint` — Run the built-in linters.
+- `lake test` — Run the public API tests.

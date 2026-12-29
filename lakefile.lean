@@ -6,6 +6,7 @@ require "leanprover-community" / "mathlib" @ git "master"
 
 package optimlib where
   testDriver := "OptimlibTest"
+  builtinLint := true
   requiresModuleSystem := true
 
 @[default_target]
