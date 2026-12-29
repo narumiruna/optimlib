@@ -7,7 +7,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Module.Normalize
-public import Optimlib.Convex.Conjugate
+public import Optimlib.Convex.SupportFunction
 public import Optimlib.Problem.Basic
 
 @[expose] public section
@@ -26,10 +26,6 @@ def robustFeasible (U : I → Set H) (b : I → ℝ) : Set H :=
 section Support
 
 variable {U : Set H} {x : H} {b : ℝ}
-
-theorem supportFunction_le_coe_iff :
-    supportFunction U x ≤ (b : EReal) ↔ ∀ a ∈ U, ⟪a, x⟫ ≤ b := by
-  simp only [supportFunction, iSup₂_le_iff, EReal.coe_le_coe_iff, real_inner_comm x]
 
 theorem mem_robustFeasible_iff {S : I → Set H} {d : I → ℝ} :
     x ∈ robustFeasible S d ↔ ∀ i, supportFunction (S i) x ≤ (d i : EReal) :=

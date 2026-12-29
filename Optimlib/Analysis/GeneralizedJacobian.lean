@@ -5,9 +5,7 @@ Released under the MIT license as described in the file LICENSE.
 module
 
 public import Mathlib.Analysis.Calculus.Rademacher
-public import Mathlib.Analysis.Convex.Caratheodory
-public import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
-public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Optimlib.Convex.CompactHull
 public import Optimlib.Variational.GraphLimit
 
 @[expose] public section
@@ -139,44 +137,8 @@ theorem isCompact_bJacobian (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
 theorem mem_clarkeJacobian_iff : V ∈ clarkeJacobian f x ↔
     ∃ (w : Fin (Module.finrank ℝ (E →L[ℝ] F) + 1) → ℝ)
       (z : Fin (Module.finrank ℝ (E →L[ℝ] F) + 1) → E →L[ℝ] F),
-      (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧ (∀ i, z i ∈ bJacobian f x) ∧ ∑ i, w i • z i = V := by
-  constructor
-  · intro hV
-    obtain ⟨z₀, hz₀⟩ := convexHull_nonempty_iff.mp (show (convexHull ℝ (bJacobian f x)).Nonempty
-      from ⟨V, hV⟩)
-    obtain ⟨ι, _, z, w, hz, hi, hw, hw1, hsum⟩ := eq_pos_convex_span_of_mem_convexHull hV
-    let J := Fin (Module.finrank ℝ (E →L[ℝ] F) + 1)
-    obtain ⟨e⟩ : Nonempty (ι ↪ J) := Function.Embedding.nonempty_of_card_le (by
-      rw [Fintype.card_fin]
-      exact hi.card_le_finrank_succ.trans (Nat.add_le_add_right (Submodule.finrank_le _) 1))
-    let W : J → ℝ := Function.extend e w 0
-    let Z : J → E →L[ℝ] F := Function.extend e z (fun _ => z₀)
-    have hW (i : ι) : W (e i) = w i := e.injective.extend_apply _ _ _
-    have hZ (i : ι) : Z (e i) = z i := e.injective.extend_apply _ _ _
-    have h0 (j : J) (hj : j ∉ range e) : W j = 0 := Function.extend_apply' _ _ _ hj
-    refine ⟨W, Z, ?_, ?_, ?_, ?_⟩
-    · intro j
-      by_cases hj : j ∈ range e
-      · obtain ⟨i, rfl⟩ := hj
-        exact (hW i).symm ▸ (hw i).le
-      · exact le_of_eq (h0 j hj).symm
-    · exact (Fintype.sum_of_injective e e.injective w W h0 fun i => (hW i).symm).symm.trans hw1
-    · intro j
-      by_cases hj : j ∈ range e
-      · obtain ⟨i, rfl⟩ := hj
-        rw [hZ]
-        exact hz (mem_range_self i)
-      · rw [show Z j = z₀ from Function.extend_apply' _ _ _ hj]
-        exact hz₀
-    · refine Eq.trans (Fintype.sum_of_injective e e.injective (fun i => w i • z i)
-        (fun j => W j • Z j) ?_ ?_).symm hsum
-      · intro j hj
-        rw [h0 j hj, zero_smul]
-      · intro i
-        rw [hW, hZ]
-  · rintro ⟨w, z, hw, hw1, hz, rfl⟩
-    exact (convex_clarkeJacobian f x).sum_mem (fun i _ => hw i) hw1
-      fun i _ => bJacobian_subset_clarkeJacobian f x (hz i)
+      (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧ (∀ i, z i ∈ bJacobian f x) ∧ ∑ i, w i • z i = V :=
+  mem_convexHull_iff_finrank
 
 theorem mem_clarkeJacobian_of_tendsto (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x)
     {u : ℕ → E} {W : ℕ → E →L[ℝ] F} (hu : Tendsto u atTop (𝓝 x))

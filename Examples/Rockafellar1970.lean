@@ -123,6 +123,38 @@ theorem h_polyhedral : IsPolyhedralFunction h := by
   rw [IsPolyhedralFunction, exact_split.2.1, ← Set.add_image_prod]
   exact (hf.prod hg).image L
 
+theorem h_subdiff_one_via_max : convexSubdiff h 1 = Set.Icc 0 1 := by
+  have ha : ConvexOn ℝ Set.univ (fun x : ℝ => |x| - 1) :=
+    (convexOn_norm convex_univ).sub (concaveOn_const 1 convex_univ)
+  have hz : ConvexOn ℝ Set.univ (fun _ : ℝ => (0 : ℝ)) := convexOn_const _ convex_univ
+  have hd : HasDerivAt (fun x : ℝ => |x| - 1) 1 1 := by
+    apply ((hasDerivAt_id' (1 : ℝ)).sub_const 1).congr_of_eventuallyEq
+    filter_upwards [lt_mem_nhds zero_lt_one] with x hx
+    simp [abs_of_pos hx]
+  rw [show h = (fun y : ℝ => ↑(max 0 (|y| - 1))) from funext h_eq, convexSubdiff_max hz ha]
+  rw [ite_eq_right (by norm_num), ite_eq_right (by norm_num),
+    (hasGradientAt_iff_convexSubdiff_coe_eq_singleton ha).mp hd.hasGradientAt',
+    (hasGradientAt_iff_convexSubdiff_coe_eq_singleton hz).mp (hasGradientAt_const 1 0),
+    Set.singleton_union, convexHull_pair, segment_eq_Icc zero_le_one]
+
+theorem h_directionalDeriv_one (d : ℝ) : convexDirectionalDeriv h 1 d = ↑(max 0 d) := by
+  have hi : (1 : ℝ) ∈ interior (effectiveDomain h) := by
+    simp [show h = (fun y : ℝ => ↑(max 0 (|y| - 1))) from funext h_eq]
+  rw [convexDirectionalDeriv_eq_supportFunction exact_split.1
+    (IsPolyhedralSet.convex h_polyhedral) hi, h_subdiff_one_via_max]
+  apply le_antisymm
+  · apply supportFunction_le_coe_iff.mpr
+    rintro u ⟨hu, hu'⟩
+    rw [Real.inner_apply]
+    rcases le_total d 0 with hd | hd
+    · exact (mul_nonpos_of_nonneg_of_nonpos hu hd).trans (le_max_left _ _)
+    · exact (mul_le_of_le_one_left hd hu').trans (le_max_right _ _)
+  · rcases le_total d 0 with hd | hd
+    · simpa [max_eq_left hd] using
+        inner_le_supportFunction (Set.left_mem_Icc.mpr (zero_le_one : (0 : ℝ) ≤ 1)) d
+    · simpa [max_eq_right hd, Real.inner_apply] using
+        inner_le_supportFunction (Set.right_mem_Icc.mpr (zero_le_one : (0 : ℝ) ≤ 1)) d
+
 theorem h_subdiff_graph : IsFiniteUnionOfPolyhedra (setValuedGraph (convexSubdiff h)) :=
   h_polyhedral.convexSubdiff_graph exact_split.1
 
@@ -146,5 +178,7 @@ end Optimlib.Examples.Rockafellar1970
 #print axioms Optimlib.Examples.Rockafellar1970.h_conjugate
 #print axioms Optimlib.Examples.Rockafellar1970.h_subdiff_one
 #print axioms Optimlib.Examples.Rockafellar1970.h_polyhedral
+#print axioms Optimlib.Examples.Rockafellar1970.h_subdiff_one_via_max
+#print axioms Optimlib.Examples.Rockafellar1970.h_directionalDeriv_one
 #print axioms Optimlib.Examples.Rockafellar1970.h_subdiff_graph
 #print axioms Optimlib.Examples.Rockafellar1970.h_maximal

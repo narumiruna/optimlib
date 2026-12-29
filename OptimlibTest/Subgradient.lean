@@ -67,7 +67,30 @@ theorem subgradient_zero_bound (a : ℝ) (N : ℕ) (hn : 0 < N) :
     (g := fun _ => 0) (by simp) (fun _ _ => by simp [f, mem_convexSubdiff_coe_iff])
     (fun _ _ => by simp) (fun _ _ => by simp)
 
+theorem abs_lipschitz_orbit (N : ℕ) (hN : 0 < N) :
+    ∃ x g : ℕ → ℝ, x 0 = 2 ∧
+      (∀ i, g i ∈ convexSubdiff (fun y : ℝ => ↑|y|) (x i) ∧
+        |g i| ≤ 1 ∧ x (i + 1) = x i - 2 / Real.sqrt N * g i) ∧
+      |iterateAverage x N| ≤ 2 / Real.sqrt N := by
+  simpa [Real.norm_eq_abs] using exists_subgradient_average_rate_of_lipschitzWith
+    (a := 2) (p := 0) (R := 2) convex_abs_real LipschitzWith.id.norm hN (by norm_num)
+
+theorem lipschitz_zero_steps (N : ℕ) (hN : 0 < N) (a : ℝ) :
+    (∃ x : ℕ → ℝ, x 0 = a ∧ (∀ i, x (i+1) = x i) ∧ |iterateAverage x N| ≤ |a|) ∧
+    (∃ x : ℕ → ℝ, x 0 = a ∧ ∀ i, x (i+1) = x i) := by
+  obtain ⟨x, _, hx, hs, hb⟩ := exists_subgradient_average_rate_of_lipschitzWith
+    (a := a) (p := a) (R := 0) convex_abs_real LipschitzWith.id.norm hN (by simp)
+  obtain ⟨y, _, hy, ht, _⟩ := exists_subgradient_average_rate_of_lipschitzWith
+    (a := a) (p := 0) (R := ‖a‖) (convexOn_const (3 : ℝ) convex_univ)
+    (LipschitzWith.const _) hN (by simp)
+  exact ⟨⟨x, hx, fun i => by simpa using (hs i).2.2, by simpa [sub_nonpos] using hb⟩,
+    ⟨y, hy, fun i => by simpa using (ht i).2.2⟩⟩
+
 end Optimlib.Examples
+
+#print axioms Optimlib.exists_subgradient_average_rate_of_lipschitzWith
+#print axioms Optimlib.Examples.abs_lipschitz_orbit
+#print axioms Optimlib.Examples.lipschitz_zero_steps
 
 #print axioms Optimlib.mem_convexSubdiff_coe_iff
 #print axioms Optimlib.exists_subgradient_orbit

@@ -73,8 +73,7 @@ theorem affine_growth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ 
       ((continuous_const.inner continuous_id).add continuous_const)).lowerSemicontinuous
   have h : recessionFunction f = fun d => (⟪u, d⟫ : EReal) := by
     funext d
-    simp [f, recessionFunction, mem_effectiveDomain, inner_add_right, ← EReal.coe_sub,
-      -EReal.coe_add]
+    simp [f, recessionFunction, inner_add_right, ← EReal.coe_sub, -EReal.coe_add]
   refine ⟨h, (recessionFunction_eq_supportFunction hf hc hl).symm.trans h, ?_⟩
   rw [← realEpigraph_recessionFunction hf hc hl, h]
   ext p
