@@ -73,6 +73,56 @@ theorem admm_consensus_convergence :
       (by norm_num : (0 : ℝ) < 1) (by norm_num [h₀, ADMMProblem.potential, admmConsensus])
     simpa [ADMMProblem.residual, admmConsensus, sub_eq_add_neg] using h
 
+theorem admm_consensus_unique :
+    admmConsensus.Solvable ∧ ∀ s, ∃! t, admmConsensus.Step s t :=
+  ⟨admmConsensus.solvable_of_injective (fun _ _ h => h) neg_injective,
+    admmConsensus.existsUnique_step_of_injective (fun _ _ h => h) neg_injective⟩
+
+theorem admm_consensus_kkt :
+    let p : ADMMState ℝ ℝ ℝ := ⟨0, 0, 0⟩
+    admmConsensus.Step p p ∧ admmConsensus.residual p = 0 ∧
+      admmConsensus.dualResidual p p = 0 ∧ admmConsensus.IsSaddle p := by
+  intro p
+  have hs := ADMMProblem.step_self_iff.mpr admm_consensus_saddle
+  have hk := ADMMProblem.isSaddle_iff_kkt.mp (ADMMProblem.step_self_iff.mp hs)
+  have hr := (ADMMProblem.isSaddle_iff_kkt.mpr hk).feasible
+  have hd : admmConsensus.dualResidual p p = 0 := by simp [ADMMProblem.dualResidual]
+  exact ⟨hs, hr, hd, hs.isSaddle_of_residuals_eq_zero hr hd⟩
+
+theorem admm_primal_residual_insufficient :
+    let s : ADMMState ℝ ℝ ℝ := ⟨0, 3, 2⟩
+    let t : ADMMState ℝ ℝ ℝ := ⟨1, 1, 2⟩
+    admmConsensus.Step s t ∧ admmConsensus.residual t = 0 ∧
+      admmConsensus.dualResidual s t = 4 ∧ ¬ admmConsensus.IsSaddle t := by
+  intro s t
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · convert admm_consensus_step s using 1
+    norm_num [s, t]
+  · norm_num [t, ADMMProblem.residual, admmConsensus]
+  · rw [ADMMProblem.dualResidual,
+      show admmConsensus.A.toContinuousLinearMap = ContinuousLinearMap.id ℝ ℝ by rfl,
+      ContinuousLinearMap.adjoint_id]
+    norm_num [s, t, admmConsensus]
+  · intro h
+    have hval := h.lower ⟨0, 0, 0⟩ admm_consensus_saddle.x_mem admm_consensus_saddle.z_mem
+    norm_num [admm_consensus_saddle.feasible, t, ADMMProblem.value, admmConsensus,
+      -EReal.coe_pow, ADMMProblem.residual] at hval
+
+theorem admm_consensus_residual_bounds {u : ℕ → ADMMState ℝ ℝ ℝ}
+    (hu : admmConsensus.IsOrbit u) (h₀ : u 0 = ⟨0, 2, 4⟩) {k : ℕ} (hk : 0 < k) :
+    ‖admmConsensus.residual (u (k + 1))‖ ^ 2 ≤ 8 / k ∧
+      ‖admmConsensus.dualResidual (u k) (u (k + 1))‖ ^ 2 ≤ 32 / k ∧
+      Tendsto (fun n => admmConsensus.dualResidual (u n) (u (n + 1))) atTop (𝓝 0) := by
+  have hφ : admmConsensus.potential ⟨0, 0, 0⟩ (u 0) = 8 := by
+    norm_num [h₀, ADMMProblem.potential, admmConsensus]
+  refine ⟨by simpa only [hφ] using hu.residual_sq_le admm_consensus_saddle hk, ?_,
+    hu.tendsto_dualResidual admm_consensus_saddle⟩
+  have h := hu.dualResidual_sq_le admm_consensus_saddle hk
+  rw [hφ, show admmConsensus.A.toContinuousLinearMap = ContinuousLinearMap.id ℝ ℝ by rfl,
+    ContinuousLinearMap.adjoint_id, ContinuousLinearMap.norm_id, show admmConsensus.ρ = 2 by rfl] at h
+  norm_num at h ⊢
+  exact h
+
 private def expEpigraph : Set (ℝ × ℝ) := {p | Real.exp p.1 ≤ p.2}
 
 private theorem admm_indicator_epi :
@@ -178,3 +228,16 @@ end Optimlib.Examples
 #print axioms Optimlib.Examples.admm_escape_saddle
 #print axioms Optimlib.Examples.admm_escape_no_minimum
 #print axioms Optimlib.Examples.admm_escape_no_step
+#print axioms Optimlib.ADMMProblem.step_self_iff
+#print axioms Optimlib.ADMMProblem.IsOrbit.residual_sq_le
+#print axioms Optimlib.ADMMProblem.dualResidual
+#print axioms Optimlib.ADMMProblem.Step.x_subgradient
+#print axioms Optimlib.ADMMProblem.IsOrbit.dualResidual_sq_le
+#print axioms Optimlib.ADMMProblem.IsOrbit.tendsto_dualResidual
+#print axioms Optimlib.ADMMProblem.isSaddle_iff_kkt
+#print axioms Optimlib.ADMMProblem.Step.z_subgradient
+#print axioms Optimlib.ADMMProblem.Step.isSaddle_of_residuals_eq_zero
+#print axioms Optimlib.Examples.admm_consensus_unique
+#print axioms Optimlib.Examples.admm_consensus_kkt
+#print axioms Optimlib.Examples.admm_primal_residual_insufficient
+#print axioms Optimlib.Examples.admm_consensus_residual_bounds

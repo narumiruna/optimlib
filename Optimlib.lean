@@ -283,6 +283,10 @@ public import Optimlib.Variational.AubinNormal
 public import Optimlib.Variational.AubinCriterion
 public import Optimlib.Variational.SecondSubderivative
 public import Optimlib.Algorithm.ADMM
+public import Optimlib.Algorithm.ADMMRate
+public import Optimlib.Algorithm.ADMMOptimality
+public import Optimlib.Algorithm.ADMMSolvability
+public import Optimlib.Algorithm.ADMMErgodic
 public import Optimlib.Algorithm.MoreauEnvelope
 public import Optimlib.Algorithm.DouglasRachford
 public import Optimlib.Algorithm.ADMMSplitting

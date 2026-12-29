@@ -300,12 +300,13 @@ iterate or for the full Fenchel gap.
 A fixed point gives a solution after applying the first resolvent. For two
 convex objectives the converse uses the subdifferential sum rule qualification.
 
-[Two-block ADMM](Optimlib/Algorithm/ADMM.lean) minimizes each block in order
-under $Ax+Bz=b$, then adds the new residual times the positive penalty to the
-multiplier. With a saddle point and solvable updates, the residual tends to
-zero and the objective tends to the optimum. For $k>0$ some index from $2$
-through $k+1$ has squared residual at most the initial potential divided by $k$.
-This does not assert convergence of the primal variables or cover three blocks.
+[Two-block ADMM](docs/optimization-foundations.md#two-block-admm) minimizes
+$f(x)+g(z)$ subject to $Ax+Bz=b$. A recession condition guarantees that both
+block updates exist. Zero primal and dual residuals certify a saddle point.
+For an exact orbit and a saddle point, the **last** squared primal residual
+at step $k+1$ is at most $\Phi_0/k$ for $k\ge1$. The **average** of outputs
+$1$ through $N$ has absolute objective error and feasibility error of order
+$1/N$.
 
 ## Newton steps and line search
 

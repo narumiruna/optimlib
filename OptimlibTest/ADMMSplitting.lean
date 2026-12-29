@@ -180,6 +180,35 @@ theorem oscillating_primal :
       by simp [flat, ADMMProblem.residual, u]⟩
   · simp [flat, ADMMProblem.residual]
 
+theorem first_two_jointResidualSq :
+    P₂.jointResidualSq ⟨0, 2, 4⟩ ⟨0, 1, 2⟩ = 2 ∧
+      P₂.jointResidualSq ⟨0, 1, 2⟩ ⟨0, 1 / 2, 1⟩ = 1 / 2 := by
+  rw [← first_two_steps.1.potential_eq_jointResidualSq,
+    ← first_two_steps.2.1.potential_eq_jointResidualSq]
+  norm_num [ADMMProblem.potential, P₂, consensus]
+
+theorem consensus_last_step_and_average :
+    ∃ u, P₂.IsOrbit u ∧ u 0 = ⟨0, 2, 4⟩ ∧
+      P₂.jointResidualSq (u 1) (u 2) ≤ 2 ∧
+      (∀ k > 0, P₂.jointResidualSq (u k) (u (k + 1)) ≤ 2 / k ∧ (2 : ℝ) / k ≤ 8 / k) ∧
+      Summable (fun k => P₂.jointResidualSq (u k) (u (k + 1))) ∧
+      Tendsto (fun k => k * P₂.jointResidualSq (u k) (u (k + 1))) atTop (𝓝 0) ∧
+      (ADMMState.average u 2).x = 0 ∧ (ADMMState.average u 2).z = 3 / 4 := by
+  obtain ⟨u, h₀, hu, _⟩ := consensus_convergence
+  have hp : P₂.IsSaddle ⟨0, 0, 0⟩ := consensus_saddle
+  have uniq := P₂.existsUnique_step_of_injective (fun _ _ h => h) neg_injective
+  have h₁ : u 1 = ⟨0, 1, 2⟩ := (uniq (u 0)).unique (hu 0) (h₀.symm ▸ first_two_steps.1)
+  have h₂ : u 2 = ⟨0, 1 / 2, 1⟩ := (uniq (u 1)).unique (hu 1) (h₁.symm ▸ first_two_steps.2.1)
+  have hφ₀ : P₂.potential ⟨0, 0, 0⟩ (u 0) = 8 := by
+    norm_num [h₀, ADMMProblem.potential, P₂, consensus]
+  have hφ₁ : P₂.potential ⟨0, 0, 0⟩ (u 1) = 2 := by
+    norm_num [h₁, ADMMProblem.potential, P₂, consensus]
+  refine ⟨u, hu, h₀, ?_, fun k hk => ?_, hu.summable_jointResidualSq hp,
+    hu.tendsto_mul_jointResidualSq hp, ?_⟩
+  · simpa only [hφ₁, Nat.cast_one, div_one] using (hu.jointResidualSq_le hp (k := 1) one_pos).1
+  · simpa only [hφ₀, hφ₁] using hu.jointResidualSq_le hp hk
+  · norm_num [ADMMState.average, iterateAverage, Finset.sum_range_succ, h₁, h₂]
+
 end Optimlib.Examples.ADMMSplitting
 
 #print axioms Optimlib.admmDualBlock
@@ -220,3 +249,12 @@ end Optimlib.Examples.ADMMSplitting
 #print axioms Optimlib.Examples.ADMMSplitting.initial_failure
 #print axioms Optimlib.Examples.ADMMSplitting.flat
 #print axioms Optimlib.Examples.ADMMSplitting.oscillating_primal
+#print axioms Optimlib.ADMMProblem.Step.potential_le_of_step
+#print axioms Optimlib.ADMMProblem.jointResidualSq
+#print axioms Optimlib.ADMMProblem.Step.potential_eq_jointResidualSq
+#print axioms Optimlib.ADMMProblem.IsOrbit.antitone_jointResidualSq
+#print axioms Optimlib.ADMMProblem.IsOrbit.jointResidualSq_le
+#print axioms Optimlib.ADMMProblem.IsOrbit.summable_jointResidualSq
+#print axioms Optimlib.ADMMProblem.IsOrbit.tendsto_mul_jointResidualSq
+#print axioms Optimlib.Examples.ADMMSplitting.first_two_jointResidualSq
+#print axioms Optimlib.Examples.ADMMSplitting.consensus_last_step_and_average
