@@ -20,25 +20,6 @@ namespace Optimlib
 
 open Real
 
-private theorem hasDerivAt_mul_log_sub_half_sq {x : ℝ} (hx : 0 < x) :
-    HasDerivAt (fun s => s * log s - s ^ 2 / 2) (log x + 1 - x) x := by
-  have h : HasDerivAt (fun s => s ^ 2 / 2) x x := by
-    simpa using ((hasDerivAt_id' x).fun_pow 2).div_const 2
-  exact (hasDerivAt_mul_log hx.ne').fun_sub h
-
-theorem convexOn_mul_log_sub_half_sq :
-    ConvexOn ℝ (Set.Icc (0 : ℝ) 1) (fun s => s * log s - s ^ 2 / 2) := by
-  refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Icc _ _)
-    (f' := fun s => log s + 1 - s) (f'' := fun s => s⁻¹ - 1)
-    (continuous_mul_log.sub ((continuous_id.pow 2).div_const 2)).continuousOn ?_ ?_ ?_
-  · rw [interior_Icc]
-    exact fun _ hx => (hasDerivAt_mul_log_sub_half_sq hx.1).hasDerivWithinAt
-  · rw [interior_Icc]
-    exact fun x hx => (((hasDerivAt_log hx.1.ne').add_const 1).fun_sub
-      (hasDerivAt_id' x)).hasDerivWithinAt
-  · rw [interior_Icc]
-    exact fun _ hx => sub_nonneg.mpr ((one_le_inv₀ hx.1).mpr hx.2.le)
-
 private theorem mul_log_support {u x : ℝ} (hu : u ∈ Set.Icc (0 : ℝ) 1)
     (hx : x ∈ Set.Icc (0 : ℝ) 1) (hpos : 0 < x) :
     (u - x) ^ 2 / 2 ≤ u * log u - x * log x - (log x + 1) * (u - x) := by
@@ -84,16 +65,13 @@ theorem bregman_negEntropy (hu : u ∈ probabilitySimplex ι) (hx : x ∈ positi
       rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hu.2, hx.1.2, sub_self, sub_zero]
       rfl
 
-private theorem simplex_coord (hu : u ∈ probabilitySimplex ι) (i : ι) : u i ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨hu.1 i, (Finset.single_le_sum (fun j _ => hu.1 j) (Finset.mem_univ i)).trans_eq hu.2⟩
-
 theorem half_norm_sub_sq_le_relativeEntropy (hu : u ∈ probabilitySimplex ι)
     (hx : x ∈ positiveSimplex ι) : ‖u - x‖ ^ 2 / 2 ≤ relativeEntropy u x := by
   rw [← bregman_negEntropy hu hx, PiLp.norm_sq_eq_of_L2, Finset.sum_div]
   simp only [bregman, negEntropy, negEntropyGrad, PiLp.inner_apply, Real.inner_apply,
     PiLp.sub_apply, Real.norm_eq_abs, sq_abs, ← Finset.sum_sub_distrib]
-  exact Finset.sum_le_sum fun i _ => mul_log_support (simplex_coord hu i)
-    (simplex_coord hx.1 i) (hx.2 i)
+  exact Finset.sum_le_sum fun i _ => mul_log_support (probabilitySimplex_apply_mem_Icc hu i)
+    (probabilitySimplex_apply_mem_Icc hx.1 i) (hx.2 i)
 
 theorem isBregmanOn_negEntropy (ι : Type*) [Fintype ι] :
     IsBregmanOn (probabilitySimplex ι) (positiveSimplex ι) negEntropy negEntropyGrad 1 := by
@@ -130,7 +108,8 @@ theorem isBregmanProx_entropyProx (ι : Type*) [Fintype ι] [Nonempty ι] :
 theorem relativeEntropy_softmax_zero_le [Nonempty ι] (hu : u ∈ probabilitySimplex ι) :
     relativeEntropy u (softmax 0) ≤ log (Fintype.card ι) := by
   have h : negEntropy u ≤ 0 := Finset.sum_nonpos fun i _ =>
-    mul_nonpos_of_nonneg_of_nonpos (hu.1 i) (log_nonpos (hu.1 i) (simplex_coord hu i).2)
+    mul_nonpos_of_nonneg_of_nonpos (hu.1 i)
+      (log_nonpos (hu.1 i) (probabilitySimplex_apply_mem_Icc hu i).2)
   rw [relativeEntropy_softmax _ hu, inner_zero_left, zero_sub, sub_neg_eq_add]
   simpa [logSumExp] using add_le_of_nonpos_right (a := log (Fintype.card ι)) h
 

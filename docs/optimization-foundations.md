@@ -42,6 +42,14 @@ including the distinction between relative and ordinary interior, the
 subdifferential rules for maxima and suprema, and the duality between
 strong convexity and smoothness.
 
+For [inexact proximal steps](convex-analysis.md#inexact-steps-and-exact-subgradients),
+the bound is on the average of the **outputs**. For nonsmooth
+[mirror descent](convex-analysis.md#mirror-descent), it is on the average
+of the **input points**. For [accelerated smoothing](convex-analysis.md#smoothing-a-maximum),
+the last-iterate bound uses a minimizer of the smoothed problem.
+See [marginal values and sensitivity](convex-analysis.md#marginal-values-and-sensitivity)
+for the sign of a multiplier under a change in the right-hand side.
+
 [Rockafellar, *Convex Analysis* (1970)](https://press.princeton.edu/books/ebook/9781400873173/convex-analysis-pdf)
 uses extended values. `effectiveDomain` excludes `⊤`; properness also rules out
 `⊥` and requires a nonempty domain. The recession cone of the empty set is the

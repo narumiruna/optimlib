@@ -6,6 +6,15 @@ subgradient, use the **ordinary interior**. To run the subgradient method,
 a global Lipschitz constant supplies a uniform bound. The examples below
 show why these three statements have different hypotheses.
 
+For algorithms and applications, start with a question:
+
+- [Can I stop with this primal–dual pair?](#fenchel-stopping-certificates)
+- [How accurate must a proximal step be?](#inexact-steps-and-exact-subgradients)
+- [How many steps does smoothing require?](#smoothing-a-maximum)
+- [When does a Bregman projection or mirror step exist?](#legendre-functions-and-bregman-projections)
+- [What does a multiplier say about the value?](#marginal-values-and-sensitivity)
+- [What converges when minimizers are not unique?](#error-bounds-and-linear-convergence)
+
 ## How to use this guide
 
 Use `import Optimlib` and `open Optimlib`. Names are relative to that namespace
@@ -162,3 +171,278 @@ Use `lake test` for all public tests. It does not run the separate examples.
 | --- | --- | --- |
 | [Affine minorants](../Optimlib/Convex/ClosedConvexEnvelope.lean) · New | For proper f, `biconjugate_eq_iSup_affine_minorants` expresses `f**` as the pointwise supremum of continuous affine minorants. If one exists, `isGreatest_biconjugate` gives the greatest closed convex minorant, which is proper. Biconjugation is monotone and, under these hypotheses, idempotent. | [ClosedConvexEnvelope](../OptimlibTest/ClosedConvexEnvelope.lean): −x² has no affine minorant and `f** = ⊥`. Strict order need not survive biconjugation. |
 | [Epigraph](../Optimlib/Convex/ClosedConvexEnvelope.lean) · New; [Biconjugate](../Optimlib/Convex/Biconjugate.lean) · Existing | For proper f with a continuous affine minorant, `realEpigraph_biconjugate` identifies the real epigraph of `f**` with the closed convex hull of the real epigraph of f. For proper closed convex f, `fenchelMoreau` recovers f. | [ClosedConvexEnvelope](../OptimlibTest/ClosedConvexEnvelope.lean), [Biconjugate](../OptimlibTest/Biconjugate.lean): the indicators of {−1,1} and (−1,1) both yield the indicator of [−1,1]. The first needs convexification, the second closure. |
+
+## Fenchel stopping certificates
+
+For proper f and g, let `P(x) = f(x) + g(Ax)` and
+`D(y) = −f*(−A*y) − g*(y)`. The [Fenchel gap](../Optimlib/Duality/FenchelGap.lean)
+`fenchelGap f g A x y` is Δ = P(x) − D(y), not the Lagrange gap.
+A certificate uses only x, y and the problem data. Neither an optimal
+value nor strong duality is required to **check** it.
+
+| Question | Guarantee | Replay and limit |
+| --- | --- | --- |
+| How accurate are the candidates? | `primal_sub_iInf_le_fenchelGap` and `iSup_sub_dual_le_fenchelGap` bound P(x) − inf P and sup D − D(y) by Δ. By `fenchelGap_le_iff`, Δ ≤ ε iff P(x) ≤ D(y) + ε. | [FenchelGap](../OptimlibTest/FenchelGap.lean): infeasibility on either side gives ⊤, not a finite stopping bound. |
+| Which condition is inexact? | `fenchelGap_eq_add` splits Δ into two nonnegative `fenchelYoungGap` terms. By `fenchelGap_le_iff_exists_epsilonSubdiff`, Δ ≤ ε iff −A*y ∈ ∂δf(x) and y ∈ ∂ηg(Ax) for some δ, η ≥ 0 **with δ + η = ε**. `fenchelGap_eq_zero_iff` recovers exact KKT. | [FenchelGap](../OptimlibTest/FenchelGap.lean): negative slopes, one zero error and two positive errors. Allowing ε twice would only give 2ε. |
+| Does a certificate exist? | Assume convexity, finite inf P and a ∈ ri dom f with Aa ∈ ri dom g. `exists_fenchelDual_eq_of_ri` gives dual attainment. `primal_le_iInf_add_iff_exists_fenchelGap_le` makes the certificate necessary as well as sufficient for ε-optimality. | [Fenchel](../OptimlibTest/Fenchel.lean) and [ConjugateSum](../OptimlibTest/ConjugateSum.lean): primal and dual nonattainment are different failures. |
+| How far is x from a minimizer p? | If P is proper and μ-strongly convex, μ > 0, `quadratic_le_fenchelGap` gives μ‖x − p‖²/2 ≤ Δ. `norm_sub_le_of_fenchelGap_le` gives ‖x − p‖ ≤ √(2ε/μ) when Δ ≤ ε. | [FenchelGap](../OptimlibTest/FenchelGap.lean): the bound is sharp. A constant function gives zero gap arbitrarily far from a chosen minimizer. |
+
+For `P(x) = ‖x − b‖²/2 + λ‖Ax‖₁`, λ > 0, first check ‖y‖∞ ≤ λ.
+Then Δ is `P(x) + ‖A*y‖²/2 − ⟪A*y,b⟫`. In one dimension with b = 2,
+λ = 1 and A the identity, y = 1 gives Δ = 1/2 at x = 0 and Δ = 0 at
+x = 1. The [worked example](../Examples/FenchelCertificate.lean) uses
+`dual_feasible_iff`, `gap_eq` and `certificate` to prove the bounds and
+checks why y = 2 cannot certify a finite error.
+
+```sh
+lake env lean Examples/FenchelCertificate.lean
+```
+
+## Inexact steps and exact subgradients
+
+An [inexact proximal step](../Optimlib/Algorithm/InexactProximal.lean)
+`IsInexactProxStep g t a b ε` means (a − b)/t ∈ ∂εg(b). Use t > 0.
+Even for g = 0, a small error in the proximal subproblem's objective
+does not imply this condition: the condition requires b = a.
+
+- With proper g and finite g(p), `IsInexactProxStep.gap_le` bounds g(b) − g(p)
+  by `(‖a − p‖² − ‖b − p‖² − ‖a − b‖²)/(2t) + ε`.
+  For closed convex g, `isInexactProxStep_zero_iff` recovers the exact
+  prox, and `IsInexactProxStep.norm_sub_prox_sq_le` bounds the squared
+  distance to that prox by tε.
+- For proper convex g, fixed t and N > 0, `inexactProximal_average_le`
+  bounds the value gap to p at the **average of x₁ through x_N** by
+  `‖x₀ − p‖²/(2tN) + (∑ᵢ εᵢ)/N`, summing over 0 ≤ i < N.
+  [InexactProximal](../OptimlibTest/InexactProximal.lean) checks one step,
+  zero and constant errors, and a failure at the last iterate. The exact
+  `proximalPoint_gap_le` is a separate last-iterate guarantee.
+
+For proper closed convex f, start with u ∈ ∂εf(x).
+[Subgradient approximation](../Optimlib/Convex/SubdiffApproximation.lean)
+uses `prox_correction_of_mem_epsilonSubdiff`: at y = prox f t (x + tu),
+the slope v = u + (x − y)/t is exact and ‖x − y‖² ≤ tε.
+In the Brøndsted–Rockafellar theorem
+`exists_mem_convexSubdiff_of_mem_epsilonSubdiff`, any radius r > 0
+gives ‖y − x‖ ≤ r and ‖v − u‖ ≤ ε/r. Use t = r²/ε for ε > 0;
+at ε = 0 the original pair suffices.
+
+`closure_domain_convexSubdiff` equates the closures of dom ∂f and dom f.
+`exists_mem_convexSubdiff_of_epsilon_min` gives a nearby slope of norm
+at most ε/r. [SubdiffApproximation](../OptimlibTest/SubdiffApproximation.lean)
+checks unequal radii, −√x at zero (the point must move) and exp (there
+need not be a minimizer). See Brøndsted and Rockafellar, *On the
+Subdifferentiability of Convex Functions*.
+
+## Smoothing a maximum
+
+[Nesterov smoothing](../Optimlib/Convex/NesterovSmoothing.lean) replaces
+`F(x) = ψ*(Ax)` by `Fτ(x) = ψτ*(Ax)`, where `regularizedPenalty`
+sets ψτ = ψ + τd. Use τ > 0. `IsSmoothingData` requires proper closed
+convex ψ with compact domain Q and a continuous, σ-strongly convex d
+on Q with σ > 0 and 0 ≤ d ≤ B.
+
+- `IsSmoothingData.sandwich` gives Fτ ≤ F ≤ Fτ + τB.
+  Both objectives are finite and convex. The penalty ψτ is τσ-strongly
+  convex. Its unique maximizing argument at Ax is `u = ∇ψτ*(Ax)`.
+  `IsStronglyConvex.hasGradientAt_conjugateObjective` gives ∇Fτ(x) = `A*u`.
+  `IsStronglyConvex.lipschitzWith_gradient_conjugateObjective` gives the
+  gradient Lipschitz constant Lτ = ‖A‖²/(τσ). Neither result requires
+  joint continuity of a family of branches.
+  [NesterovSmoothing](../OptimlibTest/NesterovSmoothing.lean) compares
+  with Danskin, checks a nonsymmetric map and gives an unbounded bias
+  when ψ(u) = d(u) = u²/2 on the whole line.
+- [Entropy](../Optimlib/Convex/EntropySmoothing.lean): for the indicator of
+  the probability simplex with n ≥ 1, `isSmoothingData_shiftedNegEntropy`
+  uses d(p) = ∑ pᵢ log pᵢ + log n, σ = 1 and B = log n.
+  `supportFunction_probabilitySimplex` gives the maximum coordinate.
+  `fenchelConjugate_regularized_simplex` gives τ log(∑ exp(xᵢ/τ)) − τ log n.
+  `hasGradientAt_entropySmoothing` gives softmax(x/τ).
+  [EntropySmoothing](../OptimlibTest/EntropySmoothing.lean) checks a tie,
+  zero probability, n = 1 and one entropy mirror step from uniform
+  weights with slope **−x** and step 1/τ. The opposite sign can fail.
+- [Huber](../Optimlib/Convex/Huber.lean): on [−1,1] use d(u) = u²/2.
+  `fenchelConjugate_regularized_interval` gives `huber τ x`, equal to
+  x²/(2τ) for ∣x∣ ≤ τ and ∣x∣ − τ/2 otherwise. `hasGradientAt_huber`
+  clips x/τ to [−1,1]. [MoreauEnvelope](../OptimlibTest/MoreauEnvelope.lean)
+  checks the same value and gradient from the prox of absolute value.
+  The bias bound τ/2 is attained at both thresholds.
+
+For [accelerated smoothing](../Optimlib/Algorithm/AcceleratedSmoothing.lean),
+assume Lτ > 0 and a **smoothed** minimizer pτ with ‖x₀ − pτ‖ ≤ R.
+Use `acceleratedExtrapolate` and step 1/Lτ. For N > 0,
+`IsSmoothingData.acceleratedSmoothing_gap_le` gives
+
+`F(x_N) − inf F ≤ 2LτR²/(N+1)² + τB`.
+
+With ε, B > 0, `IsSmoothingData.acceleratedSmoothing_gap_le_epsilon`
+takes τ = ε/(2B) and N + 1 ≥ √(4LτR²/ε).
+`IsSmoothingData.acceleratedSmoothing_uniform_rate` gives an O(1/ε)
+iteration bound when R is uniform in τ. For B = 0 use any positive τ;
+for A = 0 the objective is constant and no step is needed.
+[AcceleratedSmoothing](../OptimlibTest/AcceleratedSmoothing.lean) shows
+that an original minimizer need not minimize Fτ. See Nesterov,
+*Smooth Minimization of Non-smooth Functions*.
+
+## Legendre functions and Bregman projections
+
+For proper closed convex h, let U = int dom h. The
+[Legendre criteria](../Optimlib/Convex/Legendre.lean) use ordinary
+interior. See Rockafellar, *Convex Analysis*, §26.
+
+- `IsEssentiallySmooth` requires nonempty U, differentiability on U and
+  gradient norms tending to infinity along interior sequences approaching
+  a domain boundary point. By `isEssentiallySmooth_iff_subsingleton`, this
+  is equivalent to ∂h being at most single-valued everywhere. Then dom ∂h = U.
+- `IsEssentiallyStrictlyConvex` requires strict convexity on every convex
+  subset of dom ∂h. By `isEssentiallyStrictlyConvex_iff`, distinct points
+  cannot share a subgradient. Conjugacy interchanges the two conditions.
+- `IsLegendre` requires both. `IsLegendre.fenchelConjugate` and
+  `IsLegendre.gradient_conjugate_gradient` give continuous inverse
+  gradients between U and `int dom h*`. In [Legendre](../OptimlibTest/Legendre.lean)
+  the gradient of exp has image (0,∞), with inverse log, even though
+  its conjugate is finite at zero. The open-ray indicator shows why
+  closedness matters for the smoothness criterion.
+
+Use `D(y,x) = h(y) − h(x) − ⟪∇h(x),y − x⟫` with y in dom h and
+center x in U. The [projection results](../Optimlib/Convex/BregmanProjection.lean)
+use `bregman_nonneg_of_mem_convexSubdiff` for nonnegativity. For Legendre h,
+`IsLegendre.bregman_eq_zero_iff` gives equality only if y = x.
+For x,y ∈ U, `IsLegendre.bregman_eq_conjugate` gives
+`D_h(y,x) = D_{h*}(∇h(x),∇h(y))`. Note the reversed arguments.
+
+For closed convex C meeting U, `IsLegendre.exists_bregmanProjection`
+gives a unique minimizer p of D(·,x) on C ∩ dom h. It lies in C ∩ U.
+There, `IsLegendre.mem_bregmanMinimizers_iff` tests
+⟪∇h(p) − ∇h(x),z − p⟫ ≥ 0 for all z ∈ C. For z ∈ C ∩ dom h,
+`IsLegendre.bregman_pythagorean` gives D(z,p) + D(p,x) ≤ D(z,x).
+[BregmanProjection](../OptimlibTest/BregmanProjection.lean) compares
+Euclidean projection and asymmetric entropy. For h(s) = s log s extended
+to zero and C = {0}, C misses U and the only possible projection is on
+the boundary.
+
+### Mirror descent
+
+[Mirror descent](../Optimlib/Algorithm/MirrorDescent.lean) evaluates one
+slope per step, not two as in Mirror-Prox. Legendre geometry alone does
+not guarantee a step for every linear perturbation. On the probability
+simplex, `positiveSimplex` supplies relative centers; the simplex has
+empty ambient interior.
+
+- **Nonsmooth average.** Assume `IsBregmanOn C U h g σ`,
+  `IsBregmanProx C U g P`, convex f on C, x₀ ∈ U and p ∈ C.
+  For supporting slopes wᵢ on C with ‖wᵢ‖ ≤ G, take
+  `xᵢ₊₁ = P(xᵢ,t wᵢ)` with t > 0. For N > 0,
+  `mirrorDescent_average_le` bounds the gap at the average of
+  **x₀ through x_{N−1}** by D(p,x₀)/(tN) + tG²/(2σ).
+- **Relative smoothness.** On an open convex set with differentiable f
+  and h, [relative convexity](../Optimlib/Convex/RelativeSmoothness.lean)
+  uses `convexOn_sub_iff_relativeSmooth` for the equivalence between
+  convexity of Lh − f and D_f ≤ L D_h. `convexOn_sub_iff_relativeStrongConvex`
+  does the same for f − μh and μ D_h ≤ D_f. `HasRelativeBoundsOn` uses convex h, L > 0,
+  0 ≤ μ ≤ L and both bounds from centers in U to **all** of C.
+  Interior bounds alone need not cover boundary comparators. With
+  f = h = −log on (0,∞), relative smoothness holds without a globally
+  Lipschitz gradient. See [RelativeSmoothness](../OptimlibTest/RelativeSmoothness.lean)
+  and Lu, Freund and Nesterov, *Relatively Smooth Convex Optimization*.
+- **Last iterate.** Start in U and assume `IsBregmanStep` with ∇f(x)/L.
+  `relativeGradient_step_le` gives f(x⁺) − f(p) ≤ (L − μ)D(p,x) − L D(p,x⁺).
+  `relativeGradient_gap_le` bounds f(x_N) − f(p) by L D(p,x₀)/N.
+  For μ > 0 and optimal p, `relativeGradient_bregman_le_geometric`
+  contracts **D(p,x)** by 1 − μ/L, not necessarily the norm or value
+  gap. [MirrorDescent](../OptimlibTest/MirrorDescent.lean) checks μ = L,
+  a boundary comparator, entropy and Euclidean steps, and a missing step
+  for exp.
+
+## Marginal values and sensitivity
+
+For F on `WithLp 2 (H × K)`, the [marginal](../Optimlib/Convex/Marginal.lean)
+is m(b) = infₓ F(b,x). `marginal_add_convexIndicator` recovers
+`partialValue`. Convexity passes to m and `fenchelConjugate_marginal`
+gives `m*(y) = F*(y,0)`. An empty feasible section gives ⊤ and an
+unbounded-below section gives ⊥. By `isProperFunction_marginal_iff`,
+properness requires a point below ⊤ and a real lower bound on each
+section; properness of F alone does not suffice.
+
+- At a finite attained value, `mem_convexSubdiff_marginal_iff` gives
+  y ∈ ∂m(b) iff (y,0) ∈ ∂F(b,x). Without attainment,
+  `mem_epsilonSubdiff_of_mem_marginal` lifts y ∈ ∂εm(b) to
+  (y,0) ∈ ∂_{ε+δ}F(b,x) if F(b,x) ≤ m(b) + δ.
+- For proper convex m at b ∈ int dom m, `hasGradientAt_marginal`
+  uses an attaining x whose fixed branch F(·,x) is finite near b and
+  differentiable at b. Its gradient is ∇m(b). There is no derivative
+  assumption on an optimizer map. [Marginal](../OptimlibTest/Marginal.lean)
+  covers tied optimizers, a nonsmooth branch and b² + exp x, whose
+  finite infimum is not attained.
+
+For proper f,g, the [perturbation](../Optimlib/Duality/Perturbation.lean)
+`perturbationValue` is V(b) = infₓ [f(x) + g(Ax + b)].
+`fenchelConjugate_perturbationValue` gives `V*(y) = f*(−A*y) + g*(y)`.
+At finite V(b), `mem_convexSubdiff_perturbationValue_iff` tests
+D(y) + ⟪y,b⟫ = V(b). At b = 0, the relative-interior conditions for
+[Fenchel certificates](#fenchel-stopping-certificates) give a multiplier
+without primal attainment. If V is proper convex and 0 ∈ int dom V,
+`convexDirectionalDeriv_perturbationValue_zero` evaluates the support
+of the optimal multipliers. `differentiableAt_perturbationValue_zero_iff`
+requires a **unique** such multiplier.
+
+For a closed convex cone K and b − Ax ∈ K, use g = δ_{−K} and perturb
+by **−b**. At finite value, `neg_mem_convexSubdiff_conicRhsValue_iff`
+identifies the subgradient **−y** with a dual-cone multiplier y that
+attains the value. [Perturbation](../OptimlibTest/Perturbation.lean)
+checks the sign for minimizing (x − 1)²/2 under x ≤ b: at b = 0 the
+multiplier is 1 but the derivative is −1. For V(b) = ∣b∣, both 1 and −1
+are optimal multipliers at zero, but V is not differentiable there.
+
+## Error bounds and linear convergence
+
+Let S be the **nonempty** set of global minimizers, m the minimum,
+r = dist(x,S), p a nearest minimizer, and δ = f(x) − m. The
+[global conditions](../Optimlib/Convex/ErrorBound.lean) use positive
+moduli. The three conditions that use distance require a nonempty
+solution set explicitly. The PL inequality itself uses no projection.
+
+| Condition | Inequality | Implication for differentiable convex f |
+| --- | --- | --- |
+| `HasSolutionQuadraticGrowth` | αr²/2 ≤ δ | `HasSolutionQuadraticGrowth.restrictedSecant` gives β = α/2. |
+| `HasRestrictedSecant` | βr² ≤ ⟪∇f(x),x − p⟫ | `HasRestrictedSecant.gradientErrorBound` gives κ = 1/β. |
+| `HasGradientErrorBound` | r ≤ κ‖∇f(x)‖ | `HasGradientErrorBound.pl` gives μ = 1/(2κ). |
+| `HasPL` (Polyak–Łojasiewicz) | 2μδ ≤ ‖∇f(x)‖² | For L-Lipschitz gradients and μ ≤ L, `HasPL.solutionQuadraticGrowth` gives α = L(1 − √(1 − μ/L))². |
+
+With a globally L-Lipschitz gradient and 0 < μ ≤ L,
+[PL gradient descent](../Optimlib/Algorithm/PLGradientDescent.lean)
+uses step 1/L. `gradientDescent_gap_le_geometric_of_pl` gives
+δ(x_k) ≤ (1 − μ/L)ᵏ δ(x₀) **without convexity**.
+With an attained minimum, `gradientDescent_exists_tendsto_of_pl`
+gives convergence to some solution, not to an arbitrary chosen one.
+For smooth convex f, L > 0 and an attained minimum,
+`solution_error_bounds_tfae` equates existence of positive moduli,
+not their best values. See Karimi, Nutini and Schmidt on the
+Polyak–Łojasiewicz condition.
+
+[ErrorBound](../OptimlibTest/ErrorBound.lean) checks all four conditions
+for f(x₁,x₂) = x₁²/2, which is not strongly convex. With A(x) = x₁
+and y = 0, its Fenchel gap is exactly r²/2. The same file tests x⁴
+near zero and excludes exp, which has no minimizer. [PLGradientDescent](../OptimlibTest/PLGradientDescent.lean)
+checks one-step convergence when μ = L, a constant objective, and
+failure of PL at a nonoptimal stationary point.
+
+### Local growth for extended values
+
+For proper closed convex f at a minimizer p,
+[local quadratic growth](../Optimlib/Variational/SubdiffErrorBound.lean)
+`HasLocalQuadraticGrowth` uses the distance to the whole solution set.
+`exists_hasLocalQuadraticGrowth_iff_metricSubregularAt` equates existence
+of a positive growth modulus with metric subregularity of ∂f at (p,0).
+Growth α gives κ = 2/α. Conversely, subregularity κ gives α = 1/(2κ).
+The subgradient residual uses `Metric.infEDist`, so an empty subdifferential
+does not count as zero. A singleton solution set gives the pointwise
+`HasQuadraticGrowthOn` conclusion on dom f.
+
+For an ε-minimizer in the growth neighborhood,
+`HasLocalQuadraticGrowth.infDist_le_of_approxMin` gives r ≤ √(2ε/α).
+With subregularity, `MetricSubregularAt.infDist_le_of_approxMin` gives
+r ≤ λ + κε/λ for λ > 0 when dist(x,p) + λ is less than the neighborhood
+radius. This keeps the [corrected point](#inexact-steps-and-exact-subgradients)
+inside it too. [SubdiffErrorBound](../OptimlibTest/SubdiffErrorBound.lean)
+checks a line indicator and absolute value: growth near zero need not
+extend to the whole line.

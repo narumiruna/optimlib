@@ -165,6 +165,22 @@ theorem abs_smoothing {t : ℝ} (ht : 0 < t) :
   exact ⟨fun h => abs_nonpos_iff.mp (by simpa only [abs_zero] using h 0),
     by rintro rfl y; simpa only [abs_zero] using abs_nonneg y⟩
 
+theorem huber_eq_moreau {t : ℝ} (ht : 0 < t) (x : ℝ) :
+    fenchelConjugate (regularizedPenalty (convexIndicator (Icc (-1 : ℝ) 1))
+      (fun u => u ^ 2 / 2) t) x = (moreauEnvelope absCost t x : EReal) ∧
+    gradient (huber t) x = gradient (moreauEnvelope absCost t) x := by
+  rw [fenchelConjugate_regularized_interval ht, abs_envelope ht, (hasGradientAt_huber ht x).gradient,
+    (abs_gradient ht x).gradient]
+  exact ⟨rfl, rfl⟩
+
+theorem huber_sharp {t : ℝ} (ht : 0 < t) :
+    |t| - huber t t = t / 2 ∧ |-t| - huber t (-t) = t / 2 ∧
+    gradient (huber t) (-t) = -1 ∧ gradient (huber t) t = 1 ∧ huber t 0 = 0 := by
+  rw [(hasGradientAt_huber ht _).gradient, (hasGradientAt_huber ht _).gradient]
+  simp [huber, abs_of_pos ht, show ¬ t < -t by linarith, ht.ne', ht.le]
+  field_simp
+  norm_num
+
 theorem half_line_distance :
     let e := moreauEnvelope (convexIndicator (Ici (1 : ℝ))) 2
     e (-3) = 4 ∧ e 3 = 0 := by
@@ -229,6 +245,13 @@ end Optimlib.Examples.MoreauEnvelope
 #print axioms Optimlib.Examples.MoreauEnvelope.abs_gradient
 #print axioms Optimlib.Examples.MoreauEnvelope.abs_gradient_thresholds
 #print axioms Optimlib.Examples.MoreauEnvelope.abs_smoothing
+#print axioms Optimlib.huber
+#print axioms Optimlib.isSmoothingData_huber
+#print axioms Optimlib.fenchelConjugate_regularized_interval
+#print axioms Optimlib.hasGradientAt_huber
+#print axioms Optimlib.huber_bounds
+#print axioms Optimlib.Examples.MoreauEnvelope.huber_eq_moreau
+#print axioms Optimlib.Examples.MoreauEnvelope.huber_sharp
 #print axioms Optimlib.Examples.MoreauEnvelope.half_line_distance
 #print axioms Optimlib.Examples.MoreauEnvelope.zero_step_changes_minimizers
 #print axioms Optimlib.Examples.MoreauEnvelope.empty_domain
