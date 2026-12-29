@@ -93,6 +93,22 @@ theorem robustClosedBall_iff (a x : H) (b : ℝ) (hr : 0 ≤ r) :
     (∀ z ∈ Metric.closedBall a r, ⟪z, x⟫ ≤ b) ↔ ⟪a, x⟫ + r * ‖x‖ ≤ b := by
   rw [← supportFunction_le_coe_iff, supportFunction_closedBall a x hr, EReal.coe_le_coe_iff]
 
+variable [CompleteSpace H]
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+
+/-- An affine perturbation only contributes through the adjoint, even for singular maps. -/
+theorem robustAffineBall_iff (a : H) (A : E →L[ℝ] H) (x : H) (b : ℝ) (hr : 0 ≤ r) :
+    (∀ u ∈ Metric.closedBall 0 r, ⟪a + A u, x⟫ ≤ b) ↔ ⟪a, x⟫ + r * ‖A.adjoint x‖ ≤ b := by
+  rw [robustAffine_iff_supportFunction_le, supportFunction_closedBall _ _ hr,
+    inner_zero_left, zero_add, EReal.coe_le_coe_iff, le_sub_iff_add_le']
+
+/-- Containment of an affine image of a ball in a half-space with normal `a`. -/
+theorem affineBall_subset_halfspace_iff (d : H) (B : E →L[ℝ] H) (a : H) (b : ℝ) (hr : 0 ≤ r) :
+    (fun u => d + B u) '' Metric.closedBall 0 r ⊆ {y | ⟪a, y⟫ ≤ b} ↔
+      ⟪a, d⟫ + r * ‖B.adjoint a‖ ≤ b := by
+  rw [Set.subset_def, Set.forall_mem_image]
+  simpa only [Set.mem_ofPred_eq, real_inner_comm a] using robustAffineBall_iff d B a b hr
+
 end Ball
 
 section Box

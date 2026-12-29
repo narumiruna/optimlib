@@ -10,6 +10,14 @@ optimlib/
 ├── Optimlib/                                           # Reusable results by mathematical concept
 │   ├── Problem/
 │   │   ├── Basic.lean                                  # Feasible minimizers and extended optimal values
+│   │   ├── Reformulation.lean                          # Feasible images, cost transforms and epigraphs
+│   │   ├── LinearFractional.lean                       # Positive and zero scales in affine LPs
+│   │   ├── NormApproximation.lean                      # Residuals, nearest points and regularization
+│   │   ├── ChebyshevCenter.lean                        # Inscribed balls and radius attainment
+│   │   ├── Ellipsoid.lean                              # Volume and containment of ellipsoids
+│   │   ├── GeometricProgram.lean                       # Positive variables and logarithmic objectives
+│   │   ├── MaximumEntropy.lean                         # Optimal distributions with prescribed moments
+│   │   ├── WaterFilling.lean                           # Log utility and the unique water level
 │   │   ├── Existence.lean                              # Attainment from compact sublevels and coercivity
 │   │   ├── LinearProgram.lean                          # Orthant specialization, LP certificates and attainment
 │   │   ├── QuadraticProgram.lean                       # Convex QPs and affine constraints
@@ -21,6 +29,12 @@ optimlib/
 │   │   └── NearestPoint.lean                           # Squared distance, variational inequality and cone projection
 │   ├── Convex/
 │   │   ├── Minimizers.lean                             # Convex solution sets, uniqueness and local minima
+│   │   ├── PointwiseSup.lean                           # Convex epigraphs of pointwise suprema
+│   │   ├── PartialMinimization.lean                    # Fiber infima, domains and attainment
+│   │   ├── Perspective.lean                            # Homogeneous lifts on positive scales
+│   │   ├── Entropy.lean                                # Probability simplex, entropy and Gibbs inequality
+│   │   ├── LogSumExp.lean                              # Softmax and both entropy conjugates
+│   │   ├── LogDet.lean                                 # Convex negative log determinant
 │   │   ├── Conjugate.lean                              # Proper functions, subdifferentials and conjugates
 │   │   ├── Biconjugate.lean                            # Closed epigraphs and Fenchel–Moreau
 │   │   └── SubdiffSum.lean                             # Subdifferential sum rule
@@ -29,6 +43,9 @@ optimlib/
 │   │   ├── Jordan.lean                                 # Inner-product identities for Jordan squares
 │   │   ├── QuadraticObjective.lean                     # Symmetric Hessian and affine gradient
 │   │   ├── QuadraticModel.lean                         # Line expansions and quadratic forms
+│   │   ├── QuadraticRange.lean                         # Joint range of two homogeneous quadratic forms
+│   │   ├── LocalHessian.lean                           # Local norms and third derivative tests
+│   │   ├── SelfConcordance.lean                        # Hessian comparison and gradient error
 │   │   ├── Convergence.lean                            # Iteration estimates and convergence criteria
 │   │   ├── RightExpansion.lean                         # Parabolic expansion rules and radial coefficients
 │   │   ├── TangentSet.lean                             # Positive steps and inner and outer tangent sets
@@ -42,6 +59,9 @@ optimlib/
 │   ├── Duality/
 │   │   ├── Lagrange.lean                               # Gap, saddle and sensitivity certificates
 │   │   ├── Slater.lean                                 # Conic inequalities and strict feasibility
+│   │   ├── AffineBound.lean                            # Affine Farkas and relative domain separation
+│   │   ├── AffineSlater.lean                           # Mixed Slater multipliers and sensitivity
+│   │   ├── SProcedure.lean                             # A single quadratic constraint and PSD certificates
 │   │   ├── Fenchel.lean                                # Fenchel–Rockafellar dual attainment
 │   │   ├── Conic.lean                                  # Conic duality and attainment under strict feasibility
 │   │   └── Minimax.lean                                # Finite games on probability simplices
@@ -59,6 +79,7 @@ optimlib/
 │   ├── Optimality/
 │   │   ├── ConstraintQualification.lean                # Linearization, LICQ, MFCQ and feasible directions
 │   │   ├── FirstOrder.lean                             # KKT existence and uniqueness
+│   │   ├── DomainKKT.lean                              # Mixed constraints and domain normals
 │   │   ├── CriticalCone.lean                           # Critical directions and Lagrangian Hessian
 │   │   ├── SecondOrder.lean                            # Necessary curvature under LICQ
 │   │   ├── NormalMultiplier.lean                       # Three normal multiplier sets
@@ -73,10 +94,19 @@ optimlib/
 │   │   ├── ProximalGradient.lean                       # Forward–backward and proximal point
 │   │   ├── AcceleratedGradient.lean                    # Accelerated potential and gap
 │   │   ├── Newton.lean                                 # Local convergence and quadratic objectives
+│   │   ├── EqualityConstrainedNewton.lean              # Block systems and local convergence
+│   │   ├── SelfConcordantNewton.lean                   # Full steps and decrement estimates
+│   │   ├── DampedNewton.lean                           # Step decrease and prefix bounds
 │   │   ├── LineSearch.lean                             # Armijo backtracking
 │   │   ├── InteriorPoint/
 │   │   │   ├── LinearProgram.lean                      # Log barrier and Newton direction
 │   │   │   ├── ShortStep.lean                          # Feasible iterates and geometric gap
+│   │   │   ├── ConicBarrier.lean                       # Dual certificates from Newton directions
+│   │   │   ├── PathFollowing.lean                      # One correction per weight and iteration bounds
+│   │   │   ├── OrthantBarrier.lean                     # Orthant barrier and LP centers
+│   │   │   ├── LorentzBarrier.lean                     # Single Lorentz block and SOC centers
+│   │   │   ├── LogDetDerivative.lean                   # Gradient and Hessian on positive definite inputs
+│   │   │   ├── LogDetBarrier.lean                      # PSD barrier and trace certificates
 │   │   │   ├── SecondOrder.lean                        # Lorentz determinant and block centrality
 │   │   │   └── Semidefinite.lean                       # Positive definiteness and log determinant
 │   │   ├── StochasticSubgradient.lean                  # Expected gap of the average iterate
@@ -96,6 +126,7 @@ optimlib/
 │       ├── PositiveSemidefinite/
 │       │   ├── Basic.lean                              # Real symmetric matrices, trace pairing and self-duality
 │       │   ├── Spectral.lean                           # Projection and the unique PSD square root
+│       │   ├── MatrixFractional.lean                   # PSD block representation and convexity
 │       │   ├── ConicProgram.lean                       # Trace gaps and SDP certificates
 │       │   └── Jordan.lean                             # Symmetrized product and trace complementarity
 │       └── SecondOrder/
@@ -109,6 +140,7 @@ optimlib/
 │           ├── FischerBurmeister.lean                  # Jordan square root and complementarity test
 │           ├── Robust.lean                             # Ball uncertainty as second-order cone constraints
 │           ├── ConicProgram.lean                       # SOCP certificates and quadratic reformulations
+│           ├── NormApproximation.lean                  # Residual norm epigraph as an SOC
 │           ├── NearestPoint.lean                       # Fischer–Burmeister test for a nearest point
 │           ├── ProjectionDerivative.lean # First right derivative and Hadamard limit
 │           ├── ProjectionSecondFormula.lean            # Second derivative by region
@@ -147,6 +179,31 @@ optimlib/
 │           └── ComplementaritySecondOrderTangent.lean  # All six second-order cases
 ├── OptimlibTest/
 │   ├── Problem.lean                                    # Feasibility, attainment and unboundedness
+│   ├── Reformulation.lean                              # Cost jumps, unattained values and slack heights
+│   ├── LinearFractional.lean                           # Zero scale, nonattainment and infeasibility
+│   ├── ConvexCalculus.lean                             # Affine suprema and nonconvex infima
+│   ├── PartialMinimization.lean                        # Unattained fibers and nonclosed projections
+│   ├── Perspective.lean                                # Positive scales and the closed cone boundary
+│   ├── NormApproximation.lean                          # Residuals, regularization and objective scales
+│   ├── ChebyshevCenter.lean                            # Radius limits and dimension zero
+│   ├── Entropy.lean                                    # Moment constraints and simplex boundaries
+│   ├── LogSumExp.lean                                  # Finite attainment and infinite conjugates
+│   ├── GeometricProgram.lean                           # Log values and positive domains
+│   ├── AffineSlater.lean                               # Relative interior and perturbation signs
+│   ├── DomainKKT.lean                                  # Domain normals and multiplier failures
+│   ├── WaterFilling.lean                               # Thresholds and multiplier signs
+│   ├── MatrixFractional.lean                           # Schur complements and singular inputs
+│   ├── LogDet.lean                                     # Repeated eigenvalues and noncommuting matrices
+│   ├── Ellipsoid.lean                                  # Interval models and vanishing volume
+│   ├── SProcedure.lean                                 # Strict feasibility and quadratic bounds
+│   ├── EqualityConstrainedNewton.lean                  # Singular kernels and equality repair
+│   ├── SelfConcordance.lean                            # Local norms and independent domain conditions
+│   ├── SelfConcordantNewton.lean                       # Full and damped steps on a slice
+│   ├── ConicBarrier.lean                               # Near-center dual signs and gap
+│   ├── PathFollowing.lean                              # Parameter update and tolerance boundaries
+│   ├── OrthantBarrier.lean                             # LP decrement and iteration bounds
+│   ├── LorentzBarrier.lean                             # Lorentz path and scalar ray
+│   ├── LogDetBarrier.lean                              # Off-diagonal steps and singular matrices
 │   ├── NearestPoint.lean                               # Projection tests and counterexamples
 │   ├── ConvexMinimizers.lean                           # Convexity and attainment
 │   ├── Descent.lean                                    # Sharp constants and critical step sizes
@@ -221,6 +278,8 @@ optimlib/
 │   ├── PenaltyUpdate.lean                              # Both parameter paths and the threshold
 │   ├── PenaltyStep.lean                                # Current-equation solves and stopping
 │   ├── IntegratedProjection.lean                       # Nearest-point QP, KKT and projected steps
+│   ├── IntegratedReformulation.lean                    # SOC height, projection and shifted QP
+│   ├── IntegratedBarrier.lean                          # Newton solve, weak duality and tolerance
 │   ├── IntegratedConic.lean                            # Shared SOCP and SDP optimality certificate
 │   ├── IntegratedComplementarity.lean                  # Projection, zero merit and conditional penalty bound
 │   ├── Cone.lean                                       # Boundary cases and counterexamples
@@ -235,10 +294,12 @@ optimlib/
 │   ├── ProjectionSecondDerivative.lean                 # Parabolic limits and thresholds
 │   └── SecondOrderTangent.lean                         # Curvature and second-order cases
 ├── docs/
+│   ├── boyd-vandenberghe-2004.md                       # Book sections, assumptions and replay commands
 │   └── theorem-index.md                                # Results, assumptions, boundary cases and replay commands
 ├── Wanted/                                             # Open research goals stated with def_wanted and proof_wanted
 └── Examples/
     ├── ChenYeZhangZhou2019.lean                        # Tangents, second-order optimality and Example 5.1
+    ├── BoydVandenberghe2004.lean                       # Convex optimization models and certificates
     └── NguyenAlcantaraHaoChen2025.lean                 # Spectral identities and exact penalty solutions
 ```
 

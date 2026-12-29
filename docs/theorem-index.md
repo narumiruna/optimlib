@@ -33,6 +33,12 @@ The polar used for outward normals has the opposite sign. The Karush–Kuhn–Tu
 PSD means positive semidefinite. ADMM is the alternating direction method
 of multipliers.
 
+For a model-by-model route through *Convex Optimization*, see the
+[Boyd and Vandenberghe index](boyd-vandenberghe-2004.md). It lists source
+sections, hypotheses, counterexamples and individual test commands.
+Replay the [worked examples](../Examples/BoydVandenberghe2004.lean) with
+`lake env lean Examples/BoydVandenberghe2004.lean`.
+
 ## Foundations
 
 | Problem | Main conditions | Theorem | Example | Boundary or counterexample | Check |

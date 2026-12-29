@@ -588,6 +588,13 @@ Thus no infinite run meets both requirements of this convergence theorem.
 This does not rule out convergence by another argument or give a guarantee
 for numerical Newton steps.
 
+## Textbook examples
+
+The [Boyd and Vandenberghe guide](docs/boyd-vandenberghe-2004.md) connects
+selected models from *Convex Optimization* to the public theorems,
+[worked examples](Examples/BoydVandenberghe2004.lean) and boundary tests.
+It distinguishes preservation of feasibility, optimal values and minimizers.
+
 ## Paper index
 
 The [2019 example](Examples/ChenYeZhangZhou2019.lean) specializes the library results
@@ -626,6 +633,7 @@ there to export modules from `Optimlib/`. Run the other checks separately:
 lake test
 lake env lean Examples/ChenYeZhangZhou2019.lean
 lake env lean Examples/NguyenAlcantaraHaoChen2025.lean
+lake env lean Examples/BoydVandenberghe2004.lean
 lake build Wanted
 ```
 
