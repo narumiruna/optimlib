@@ -1,9 +1,13 @@
 # optimlib
 
-A Lean 4 library for optimization theory built on Mathlib. It relates feasible
-minimizers to optimal values, variational inequalities and cone projections.
-For a second-order cone, it also characterizes complementary pairs and their
-feasible directions and accelerations.
+A Lean 4 library for optimization theory built on Mathlib. Use it to prove
+that a solution exists, certify a candidate or bound an algorithm's error.
+The library covers convex analysis, duality, constrained optimality, conic
+programs, iterative methods and applications. It also formalizes the geometry
+of second-order cone complementarity problems.
+
+Use the [theorem index](docs/theorem-index.md) to find results by problem,
+check their assumptions and run the linked examples and counterexamples.
 
 ## Build
 
@@ -85,6 +89,186 @@ In finite-dimensional real inner product spaces:
   Fejér monotonicity gives convergence if a subsequence converges to a solution;
   monotonicity alone does not suffice.
 
+## Duality and sensitivity
+
+For the constraint $-g(x)\in K$, the multiplier belongs to the positive dual
+$K^*$ and [the Lagrangian](Optimlib/Duality/Lagrange.lean) is
+$f(x)+\langle g(x),y\rangle$. A feasible pair with zero gap certifies optimality.
+Relaxing the constraint to $b-g(x)\in K$ gives the lower bound
+$p(b)\ge p(0)-\langle b,y\rangle$ for an optimal multiplier at zero with
+no duality gap.
+
+- [Slater's condition](Optimlib/Duality/Slater.lean) gives equal values and a
+  **dual** maximizer for a convex objective, cone-convex constraints, a strictly
+  feasible point and a finite primal value. It need not give a primal minimizer.
+- [Fenchel–Rockafellar](Optimlib/Duality/Fenchel.lean) uses the dual objective
+  $-f^*(-A^*y)-g^*(y)$ for $f+g\circ A$. For proper convex functions in
+  finite dimensions, assume a finite infimum and continuity of $g$ at $Ax$
+  for some $x$ where both terms are finite.
+- [Finite zero-sum games](Optimlib/Duality/Minimax.lean) have a mixed saddle
+  point for nonempty action sets. The probability simplices are compact and
+  convex, and the continuous payoff is convex in the minimizing strategy and
+  concave in the maximizing strategy. Pure strategies need not suffice.
+
+## Normals and coderivatives
+
+[Regular, limiting and Clarke normal cones](Optimlib/Variational/NormalCone.lean)
+can differ. At a feasible point in finite dimensions the regular normal is
+the polar of the positive tangent cone. On a [convex set](Optimlib/Variational/ConvexNormal.lean)
+all three normals equal the indicator subdifferential: $v$ is normal at $x$
+if $\langle v,z-x\rangle\le 0$ for every feasible $z$. In particular, for the
+projection $p$ of $z$, the outward normal is $z-p$.
+
+Both [coderivatives](Optimlib/Variational/Coderivative.lean) test whether
+$(u,-v)$ is a graph normal in the Euclidean product norm. For a linear map
+the output is the singleton containing its adjoint applied to $v$. Under a
+linear change of coordinates, normals transform by the inverse adjoint.
+
+## Constrained optimality
+
+In `Optimlib.NLP`, minimize $f(x)$ subject to $g_i(x)\le0$ and $h_j(x)=0$.
+The [KKT conditions](Optimlib/Optimality/ConstraintQualification.lean) require
+feasibility, nonnegative inequality multipliers, complementary slackness and
+stationarity. Equality multipliers have no sign restriction.
+
+- For differentiable objectives and inequalities and continuously differentiable
+  equalities at a local minimizer, the Mangasarian–Fromovitz constraint
+  qualification (MFCQ) makes the tangent and linearized cones equal and
+  [guarantees KKT multipliers](Optimlib/Optimality/FirstOrder.lean).
+  Linear independence of the active gradients (LICQ) also gives uniqueness.
+- For [convex differentiable objectives and inequalities with affine equalities](Optimlib/Optimality/Convex.lean),
+  a KKT certificate gives global optimality. Strict feasibility relative to the
+  equalities gives the converse, even if the equality gradients are dependent.
+  Stationarity alone is not a minimum test for a nonconvex objective.
+
+A [variational inequality](Optimlib/Variational/Inequality.lean) on a nonempty
+closed convex set asks for a feasible $x$ with
+$\langle F(x),z-x\rangle\ge0$ for all feasible $z$. Equivalently,
+$x=P(x-tF(x))$ for any fixed **positive** $t$. On a cone this becomes
+[complementarity](Optimlib/Complementarity/Problem.lean) of $x$ and $F(x)$
+with the positive dual. This covers the nonnegative orthant and products of
+second-order cones. Optimizing an objective over complementary pairs is a
+different problem: the feasible set can be nonconvex and changing the
+objective can change the solution set.
+
+For twice continuously differentiable data, a local minimizer under LICQ
+has a [positive semidefinite Lagrangian Hessian](Optimlib/Optimality/SecondOrder.lean)
+on the [critical cone](Optimlib/Optimality/CriticalCone.lean). Active
+inequalities with zero multiplier need not hold as equalities in a critical
+direction. Conversely, at a KKT point, strict positivity on every nonzero
+critical direction implies [quadratic growth](Optimlib/Optimality/QuadraticGrowth.lean)
+and strict local optimality without another constraint qualification.
+
+## Linear, quadratic and conic programs
+
+For $Ax=b$, $x\in K$, the dual slack is $s=c-A^*y$. If $s$ belongs to
+the positive dual, the [objective gap](Optimlib/Problem/ConicProgram.lean)
+is $\langle s,x\rangle$. Zero gap certifies both optimizers.
+
+- In a [linear program](Optimlib/Problem/LinearProgram.lean), feasibility
+  and a lower bound suffice for both optima to be attained with equal values.
+- For a [convex quadratic program](Optimlib/Problem/QuadraticProgram.lean)
+  with symmetric positive semidefinite Hessian and affine constraints,
+  `QPCertificate.mem_minimizers` proves global optimality, not uniqueness.
+- In finite dimensions, [conic strong duality](Optimlib/Duality/Conic.lean)
+  gives attainment on the opposite side: strict primal feasibility and finite
+  primal value give a dual optimizer, and vice versa.
+- [Second-order cone programs](Optimlib/Cone/SecondOrder/ConicProgram.lean)
+  include product cones, the norm epigraph and rotated quadratic constraints.
+  For [semidefinite programs](Optimlib/Cone/PositiveSemidefinite/ConicProgram.lean)
+  the gap is $\operatorname{tr}(XS)$. With both sides feasible, it vanishes
+  exactly when $XS=0$.
+
+## First-order methods
+
+The iteration theorems concern exact arithmetic. For a differentiable objective
+with $L$-Lipschitz gradient, take a step of length $1/L$, with $L>0$.
+
+| Assumptions | Guarantee |
+|---|---|
+| [Convex, closed convex feasible set, feasible start and minimizer](Optimlib/Algorithm/ProjectedGradient.lean) | The projected iterates remain feasible. The objective gap at step $k>0$ is at most $L\lVert x_0-x^*\rVert^2/(2k)$. |
+| [Unconstrained, strongly convex](Optimlib/Algorithm/GradientDescent.lean), $0<m\le L$ | The objective gap contracts by a factor $1-m/L$ per step. With a minimizer, the iterates converge to it. |
+| Unconstrained, lower bound $b$, possibly nonconvex | The minimum squared gradient norm over the first $k>0$ points is at most $2L(f(x_0)-b)/k$. A stationary point need not minimize the objective. |
+
+For a nonsmooth convex objective, [`subgradient_average_rate`](Optimlib/Algorithm/Subgradient.lean)
+bounds the objective gap at the **average of the first $N$ sampled points** by
+$RG/\sqrt{N}$. Here $R$ bounds the initial distance to a solution and $G$ bounds
+the sampled subgradient norms. For positive bounds use the step $R/(G\sqrt{N})$;
+for a zero bound the stationary update suffices. The average need not be the last iterate.
+
+## Composite objectives and splitting
+
+For proper lower semicontinuous convex $g$ on a finite-dimensional real
+inner product space and $t>0$, [the proximal map](Optimlib/Algorithm/Proximal.lean)
+uniquely minimizes $g(z)+\lVert z-x\rVert^2/(2t)$. It is firmly nonexpansive.
+Indicators recover projection, and absolute value gives soft thresholding.
+
+Let $f$ be convex with $L$-Lipschitz gradient and $p$ minimize $f+g$.
+For $t>0$, $Lt\le1$ and $k\ge1$:
+
+- [Forward–backward](Optimlib/Algorithm/ProximalGradient.lean) applies the prox
+  of $g$ after a gradient step for $f$. The gap at $x_k$ is bounded by
+  $\lVert x_0-p\rVert^2/(2tk)$. Setting $f=0$ gives the proximal point method.
+- [Acceleration](Optimlib/Algorithm/AcceleratedGradient.lean) starts at $x_0$
+  without extrapolation, then uses momentum $(k-1)/(k+2)$ for the next step.
+  The bound becomes $2\lVert x_0-p\rVert^2/(t(k+1)^2)$. The potential decreases;
+  the objective need not. Setting $g=0$ gives the smooth method.
+
+[Douglas–Rachford](Optimlib/Variational/Monotone.lean) uses reflected resolvents.
+A fixed point gives a solution after applying the first resolvent. For two
+convex objectives the converse uses the subdifferential sum rule qualification.
+
+[Two-block ADMM](Optimlib/Algorithm/ADMM.lean) minimizes each block in order
+under $Ax+Bz=b$, then adds the new residual times the positive penalty to the
+multiplier. With a saddle point and solvable updates, the residual tends to
+zero and the objective tends to the optimum. For $k>0$ some index from $2$
+through $k+1$ has squared residual at most the initial potential divided by $k$.
+This does not assert convergence of the primal variables or cover three blocks.
+
+## Newton steps and line search
+
+- [Newton's method](Optimlib/Algorithm/Newton.lean) converges locally with a
+  quadratic error bound near a nonsingular root when the derivative is
+  Lipschitz nearby. A full step solves a positive definite
+  [quadratic](Optimlib/Analysis/QuadraticObjective.lean) in finite dimensions.
+- [Armijo backtracking](Optimlib/Algorithm/LineSearch.lean) terminates on a
+  descent direction. For a lower-bounded objective with Lipschitz gradient,
+  uniform angle and relative direction-length bounds imply vanishing gradient
+  norms. At a stationary point with continuous, uniformly positive Hessian,
+  sufficiently nearby Newton steps pass the unit-step test for $0<c<1/2$.
+
+## Interior-point methods
+
+The [linear program barrier](Optimlib/Algorithm/InteriorPoint/LinearProgram.lean)
+is the negative sum of coordinate logarithms on the positive orthant.
+With $n>0$ variables, centrality $x_i s_i=\mu>0$ implies a gap of $n\mu$.
+The [short-step method](Optimlib/Algorithm/InteriorPoint/ShortStep.lean)
+starts from a strictly feasible primal-dual point with average complementarity
+$\mu$ and $\sum_i |x_i s_i-\mu|\le\mu/4$. For surjective $A$, the Newton
+system has a unique solution and the full update preserves this neighborhood.
+After $k$ steps the gap is $q^k n\mu$ for $q=1-1/(8n)$.
+`LPNeighborhood.gap_le_epsilon` gives a logarithmic iteration threshold
+for each positive tolerance. This assumes an initial point in the neighborhood.
+
+The [SOC barrier](Optimlib/Algorithm/InteriorPoint/SecondOrder.lean) uses the
+negative logarithm of the Lorentz determinant on the positive sheet. The
+[SDP barrier](Optimlib/Algorithm/InteriorPoint/Semidefinite.lean) uses the
+negative log determinant on positive definite matrices. Setting the dual
+slack to $-\mu$ times the barrier gradient gives gaps of $2\mu$ per SOC block
+and $n\mu$ for an $n$-by-$n$ matrix. These are centrality identities, not
+iteration bounds for SOCP or SDP.
+
+## Applications
+
+| Problem | Verified guarantee | Boundary |
+| --- | --- | --- |
+| [Stochastic subgradients](Optimlib/Algorithm/StochasticSubgradient.lean) | On a convex problem, projected steps with conditionally unbiased samples and a conditional second-moment bound $G^2$ give an expected average-iterate gap at most $RG/\sqrt{N}$ for the specified horizon and step. $R$ bounds the initial distance. | [Uniform finite sampling](Optimlib/Analysis/FiniteSampling.lean) uses the history before each draw. No almost-sure convergence claim. |
+| [Robust affine constraints](Optimlib/Problem/Robust.lean) | Nonnegative radii give an exact [SOC formulation for balls](Optimlib/Cone/SecondOrder/Robust.lean) and an LP lifting for boxes. Both preserve attainable objectives and the extended optimum. | Finitely many sample tests alone do not certify a ball. |
+| [Integer optimization](Optimlib/Problem/IntegerProgram.lean) | Relaxations and feasible incumbents bound the optimum. [Branch and bound](Optimlib/Algorithm/BranchAndBound.lean) returns a minimizer or proves infeasibility on a finite covered tree with valid bounds. | Node visits are bounded by the tree size. Comparisons are exact, not executable floating-point operations. |
+| [Lipschitz global search](Optimlib/Algorithm/GlobalSearch.lean) | A feasible $\delta$-net bounds the gap by $L\delta$. In a nondegenerate cube with the maximum norm, $n$ subdivisions per axis give $n^d$ distinct corners sampled in dimension $d$. | Dyadic refinement terminates at any positive tolerance with a certified cell bound, not necessarily an exact minimizer. |
+| [Vector objectives](Optimlib/Problem/Pareto.lean) | Positive weights imply Pareto optimality; nonnegative nonzero weights imply weak Pareto optimality. A convex upper image gives the converse for weak optimality. | A point of a nonconvex upper image can be efficient without any supporting weights. |
+| [Quadratic tracking](Optimlib/Problem/QuadraticControl.lean) | For a bounded linear state map between real Hilbert spaces and $r>0$, elimination gives a unique regularized solution. [Gradient descent](Optimlib/Algorithm/QuadraticControl.lean) at step $1/(\lVert A\rVert^2+r)$ converges in norm with a geometric objective bound. | The state map is an input. This does not prove well-posedness for a general PDE. |
+
 ## Nearest points and cone projections
 
 In a real Hilbert space, a nonempty closed convex set has a unique minimizer of
@@ -160,6 +344,34 @@ for a continuous linear map from a finite Euclidean space to a real Hilbert spac
 For example, $x_1+x_2=-1$ has no nonnegative solution: take $y=1$ in the
 second system. The proof uses closedness of the image of a finitely generated
 cone. An arbitrary closed cone, such as a PSD cone, need not have a closed image.
+
+## Positive semidefinite matrices
+
+[`SymmetricMatrix ι`](Optimlib/Cone/PositiveSemidefinite/Basic.lean) bundles a
+real symmetric matrix. For finite indices its inner product is the trace of the
+matrix product and its norm is the Frobenius norm. In **this space** the positive
+semidefinite (PSD) cone is self-dual. No norm is installed on all matrices.
+
+- [Projection](Optimlib/Cone/PositiveSemidefinite/Spectral.lean) keeps the
+  eigenvectors and replaces each eigenvalue by its positive part. A PSD input
+  also has a unique PSD square root.
+- For PSD matrices $A$ and $B$, [trace complementarity](Optimlib/Cone/PositiveSemidefinite/Jordan.lean)
+  is equivalent to $AB=0$, and also to $(AB+BA)/2=0$.
+- The [shared Jordan laws](Optimlib/Analysis/Jordan.lean) show that pairing a
+  Jordan square with the unit gives the squared norm for both PSD and SOC
+  products. Neither example requires associativity.
+
+```lean
+import Optimlib
+
+open Optimlib
+
+example {ι : Type*} [Fintype ι] {x : SymmetricMatrix ι}
+    (hx : x ∈ positiveSemidefiniteCone ι) :
+    ∃! y : SymmetricMatrix ι, y ∈ positiveSemidefiniteCone ι ∧
+      y.toMatrix * y.toMatrix = x.toMatrix :=
+  SymmetricMatrix.existsUnique_sqrt hx
+```
 
 ## SOC spectral calculus
 
@@ -241,6 +453,141 @@ $\Omega$ at each order. The outer pair type `V × V` uses the maximum norm.
 Convergence in this norm and in the Euclidean product norm both mean convergence
 of each component, so the tangent sets agree even though distances can differ.
 
+For a [finite product of SOC complementarity sets](Optimlib/Cone/SecondOrder/ComplementarityTangentProduct.lean),
+both orders split by block. Inner and outer tangent sets agree for each
+block, so one step sequence works for all of them. Arbitrary products of
+sets need not have this property.
+
+For a single pair, [the regular (Clarke) tangent](Optimlib/Cone/SecondOrder/ComplementarityRegularTangent.lean)
+is the largest subspace whose addition preserves the tangent cone. Adding
+it also preserves the [second-order tangent set](Optimlib/Cone/SecondOrder/ComplementarityTangentAddition.lean)
+in each tangent direction, including when the two accelerations are coupled.
+
+## SOC projection coderivatives and normals
+
+The [graph change of coordinates](Optimlib/Cone/SecondOrder/ProjectionGraph.lean)
+takes $(x,y)$ to $(x-y,x)$ and its adjoint takes $(a,b)$ to $(a+b,-a)$.
+Thus $u$ belongs to the coderivative at $x-y$ applied to $v$ exactly when
+$(u-v,-u)$ is normal to the complementary pairs at $(x,y)$. This holds
+separately for regular and limiting normals. The pair space uses the
+Euclidean product inner product.
+
+In finite dimensions, the coderivative is the adjoint derivative in
+smooth regions. At a nonzero boundary the limiting set can be a segment
+or just its two endpoints. At zero it is a union, not a convex hull.
+[Regular and Clarke normals](Optimlib/Cone/SecondOrder/ComplementarityNormal.lean)
+come from the polar of the tangent and the orthogonal complement of its
+largest translation subspace, respectively. [Limiting normals](Optimlib/Cone/SecondOrder/ComplementarityLimitingNormal.lean)
+come from the limiting coderivative. All six cases include the ray
+(total dimension one): there is no spatial unit vector, so only the
+axis and vertex formulas can apply.
+
+## SOC complementarity constraints
+
+For $F(x)\in\Omega$ at a local minimum with $C^2$ data, condition (32)
+requires the derivative range plus the largest tangent translation
+subspace to fill the target. [`socMPCC_secondOrder`](Optimlib/Cone/SecondOrder/Optimality.lean)
+proves that the regular, limiting and Clarke multiplier sets are the
+same singleton. In each critical direction, the Lagrangian Hessian
+bounds the support of the actual second-order tangent set from above.
+This is a **necessary** condition, not a sufficient one.
+
+The proof replaces the external steps in [Chen et al., Theorem 5.4](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=19)
+with the following Lean results. Reference numbers in this table are the paper’s.
+
+| Step in the paper | Lean argument |
+| --- | --- |
+| Polarity [18, Corollary 11.25] and (33)–(34) | [`exists_unique_normalMultiplier`](Optimlib/Optimality/NormalMultiplier.lean) proves uniqueness by testing the derivative range and the tangent subspace. |
+| Regularity and normal chain rule [12, Theorem 4] | [`exists_preimage_error_bound`](Optimlib/Variational/PreimageBound.lean) proves a local distance estimate directly. Lifting first-order directions then gives multiplier existence without assuming a normal chain rule. |
+| Tangent chain rule [18, Proposition 13.13] | [`mem_posTangentConeAt_preimage_of_bound` and `mem_secondOrderTangentSet_preimage_of_bound`](Optimlib/Variational/PreimageTangent.lean) lift directions and accelerations. `fderiv_eq_zero_of_lifted_tangent` identifies the critical directions at the minimum. |
+| Auxiliary problem (35) and duality (36), using [2] and [4] | [`secondOrder_preimage`](Optimlib/Optimality/Preimage.lean) removes a translation direction, applies `isLocalMinOn_secondOrder_nonneg` to each lifted acceleration, then takes the supremum. No convexification or duality-gap assumption is needed. |
+
+## Fischer–Burmeister merit
+
+The [merit](Optimlib/Cone/SecondOrder/Merit.lean) is half the squared norm of
+the Fischer–Burmeister residual. Its zero set is exactly the complementary
+pairs. For finitely many blocks the sum is nonnegative. If a zero exists,
+the global minimizers are exactly the zeros; otherwise even a constant
+positive merit can have minimizers.
+
+In finite dimensions the merit is [continuously differentiable](Optimlib/Cone/SecondOrder/MeritGradient.lean),
+even though the residual need not be differentiable at zero. For
+$z=\sqrt{x^2+y^2}$ and residual $\varphi=z-x-y$, take any solution of
+$z\circ h=\varphi$. The partial gradients are $x\circ h-\varphi$ and
+$y\circ h-\varphi$. [A bounded solution exists](Optimlib/Cone/SecondOrder/MeritAuxiliary.lean);
+the two products are unique even when $h$ is not.
+
+For differentiable maps $F,G$ with derivatives $A,B$ at the point,
+[`ColumnMonotoneAdjoints`](Optimlib/Cone/SecondOrder/MeritStationarity.lean)
+requires $A^*u-B^*v=0$ to imply $\langle u,v\rangle\ge 0$.
+Under this condition, stationarity of the sum is equivalent to zero merit.
+If $B$ is invertible and the gradient is nonzero, $-B^{-1}g_x$ is a strict
+descent direction, where $g_x$ collects the first partial gradients. This
+does not prove convergence of a solver.
+
+## Smoothing power penalty
+
+[Equation (10)](Optimlib/Algorithm/PowerPenalty.lean) requires an **exact**
+solution of $F(x)=\alpha\Phi^-(\mu,x)^\sigma$, with positive parameters.
+The [spectral power](Optimlib/Cone/SecondOrder/PowerPenalty.lean) is applied
+to each scalar smoothing value. Three distinctions matter when using
+[Nguyen et al. (2025)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf):
+
+1. [Assumption 2.1(b)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) asks for a decreasing derivative.
+   [`IsNegSmoothing.not_antitone_deriv`](Optimlib/Analysis/Smoothing.lean)
+   shows that even a nonincreasing derivative contradicts (a): it would
+   force a concave limit. The proof on [p. 46](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=8) uses
+   nonincreasing **values**. The estimates below state that condition
+   explicitly. The square-root smoothing satisfies it. The paper says
+   that Assumption 2.1 is not required for $\sigma\ge 1$ on p. 42;
+   the bounds here use the value condition for all $\sigma>0$.
+   [`LinearExample.escaping_unbounded`](Examples/NguyenAlcantaraHaoChen2025.lean)
+   shows why pointwise smoothing alone is not enough. At $\sigma=\alpha=1$,
+   a positive smooth family admits exact solutions $1/\mu$ for every $\mu>0$.
+   They escape every fixed bound as $\mu$ decreases to zero.
+2. [Definition 3.1](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=6) fixes one block for all pairs.
+   [`UniformFixedBlockP`](Optimlib/Analysis/UniformBlock.lean) is impossible
+   for two or more nontrivial blocks: vary a different block. A fixed
+   witness implies `UniformBlockP`, which allows a different witness for
+   each pair. The estimates work for both quantifier orders.
+3. [`exists_powerPenalty_rate`](Optimlib/Algorithm/PenaltyRate.lean)
+   assumes finite dimensions, continuous $F$, a solution $p$, the smoothing
+   conditions above and a uniform block inequality with $\rho>0$, $\xi>1$.
+   Continuity of $F$ suffices here, whereas the [paper's introduction](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=2)
+   assumes continuously differentiable blocks.
+   For fixed $\sigma>0$ one constant $C>0$ works for every $\alpha>0$:
+   $\lVert p-x\rVert\le C/\alpha^{1/(\xi\sigma)}$ when
+   $0<\mu\le\delta(\alpha)$. Only the threshold may depend on
+   $\alpha$. The two limits separately do not ensure this error bound.
+
+In the same module, `exists_powerPenalty_block_bounds` proves both
+[estimates in (15)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=10).
+One constant bounds the smoothed and actual negative parts in every block
+at rate $1/\alpha^{1/\sigma}$. It does not depend on either parameter.
+
+[Algorithm 1](Optimlib/Algorithm/PenaltyStep.lean) stops when the maximum
+block projection residual is strictly below tolerance. The residual uses
+block $i$ of $F(x)$, including for coupled maps. The next point solves
+the equation at the **current** parameters, not the updated ones.
+
+For arbitrary sequences of exact solves,
+`exists_powerPenalty_convergence` gives a positive threshold function $\delta$.
+If $\alpha_k\to+\infty$ and eventually
+$0<\mu_k\le\min(\delta(\alpha_k),1/\alpha_k)$, then $\mu_k\to0$ and the
+solutions converge to $p$.
+
+[Algorithm 1 on p. 51](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=13)
+restricts both the initial smoothing $\mu_0$ and the reset threshold $\tau$
+to $(0,1)$. The update classification allows any $\mu_0>0$ and any real $\tau$.
+For $\alpha_0>0$, $c_1>1$ and $0<c_2<1$,
+[`IsPenaltyUpdate.eventually_le_threshold_iff`](Optimlib/Algorithm/PenaltyUpdate.lean)
+shows that the capped threshold holds eventually **exactly when** resets
+are finite. Then the penalty becomes constant. Infinitely many resets
+make the penalty diverge but prevent smoothing from tending to zero.
+Thus no infinite run meets both requirements of this convergence theorem.
+This does not rule out convergence by another argument or give a guarantee
+for numerical Newton steps.
+
 ## Paper index
 
 The [2019 example](Examples/ChenYeZhangZhou2019.lean) specializes the library results
@@ -253,13 +600,22 @@ to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 | [Chen et al. (2019), Lemma 3.3 and Theorem 3.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=7) | [Curvature of the cone and its negative](Optimlib/Cone/SecondOrder/SecondOrderTangent.lean) and [`tendsto_socProjection_second_hadamard`](Optimlib/Cone/SecondOrder/ProjectionSecondDerivative.lean). |
 | [Chen et al. (2019), equations (3)–(4), Proposition 4.1 and Lemma 4.2](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=10) | [First-order cases](Optimlib/Cone/SecondOrder/ComplementarityTangent.lean) and [second-order projection test](Optimlib/Cone/SecondOrder/SecondTangentCriterion.lean). The paper example gives `mem_tangent_iff` and `mem_secondOrderTangent_iff`. |
 | [Chen et al. (2019), Theorems 4.3 and 4.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=12) | `inner_eq_outer` and `secondOrder_cases` specialize the inner/outer equalities and the [six geometric cases](Optimlib/Cone/SecondOrder/ComplementaritySecondOrderTangent.lean), including the three alternatives on each single boundary. |
+| [Chen et al. (2019), Corollary 4.4](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=12) | `product_tangents` specializes the blockwise formulas and inner/outer equalities. |
+| [Chen et al. (2019), Proposition 5.1, Corollary 5.2 and Proposition 5.3](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=18) | `regular_tangent` gives the greatest translation subspace and `add_regular_tangent` gives both set equalities. |
+| [Chen et al. (2019), Theorem 5.4 and Proposition 5.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=19) | `socMPCC_secondOrder` and [support at zero or in the interior](Optimlib/Cone/SecondOrder/SecondSupport.lean), [on one boundary](Optimlib/Cone/SecondOrder/SecondSupportBoundary.lean) and [with both factors nonzero](Optimlib/Cone/SecondOrder/SecondSupportBoth.lean). |
+| [Chen et al. (2019), Example 5.1](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=24) | [`Example51.corrected_eq`](Examples/ChenYeZhangZhou2019.lean): on $(t,0,t,t)$ for $t\ge 0$ the Hessian term is zero, the support is $-t^2$, and the difference is $t^2$. |
+| [Chen and Tseng (2005), Propositions 1–2](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=9) | [Explicit gradient branches](Optimlib/Cone/SecondOrder/MeritFormulas.lean), [derivative](Optimlib/Cone/SecondOrder/MeritDerivative.lean) and `contDiff_socFBMerit`. |
+| [Chen and Tseng (2005), Lemma 6 and Proposition 3](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=19) | [Gradient pairing](Optimlib/Cone/SecondOrder/MeritPairing.lean), `gradient_sum_socFBMerit_eq_zero_iff` and `inner_gradient_sum_socFBMerit_neg` under (36). |
+| [Outrata and Sun (2008), Theorems 1–2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=6) | [Regular coderivatives](Optimlib/Cone/SecondOrder/RegularCoderivative.lean) and limiting sets. Lean puts the scalar first, rather than last. The spatial unit-vector formulas require total dimension at least two. |
+| [Outrata and Sun (2008), Theorems 3–4](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=9) | [Nonzero boundary alternatives](Optimlib/Cone/SecondOrder/LimitingCoderivative.lean) and the [exact union at zero](Optimlib/Cone/SecondOrder/VertexCoderivative.lean). The ray is also checked directly against the positive part. |
 | [Nguyen, Alcantara, Hao and Chen (2025), §2.1, Proposition 2.1(c)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=4) | [`Optimlib.mem_secondOrderCone_iff_inner_nonneg`](Optimlib/Cone/SecondOrder/SelfDuality.lean) proves pointwise self-duality. `Optimlib.innerDual_secondOrderCone` gives the cone equality for complete spaces. |
 | [Nguyen et al. (2025), §2.1, equations (4)–(5)](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=3) | [`spectral_decomposition` and `projection_parts`](Examples/NguyenAlcantaraHaoChen2025.lean) specialize `soc_spectral_decomposition`, `coneProjection_secondOrderCone_eq_socPosPart` and `coneProjection_secondOrderCone_neg_eq_socNegPart` to one finite-dimensional block. |
+| [Nguyen et al. (2025), Proposition 3.4 and Theorem 3.5](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=10) | [`exists_powerPenalty_block_bounds`](Optimlib/Algorithm/PenaltyRate.lean) proves (15). [`LinearExample.exactPoint_rate`, `convergent_solves` and `uncoupled_solves`](Examples/NguyenAlcantaraHaoChen2025.lean) show the threshold, convergence and a sequence with residual one. |
+| [Nguyen et al. (2025), Algorithm 1](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=13) | `LinearExample.first_step` uses (19)–(21). `not_tendsto_both_of_forall_isPenaltyStep` distinguishes infinite runs from sequences chosen for (16). |
 | [Chen and Tseng (2005), equations (10)–(11)](https://math.ntnu.edu.tw/~jschen/Papers/socmerit-MP.pdf#page=4) | [`socFischerBurmeister_eq_zero_iff`](Optimlib/Cone/SecondOrder/FischerBurmeister.lean) characterizes complementarity. `socFischerBurmeister_eq_zero_iff_projection` gives the projection test in complete spaces. |
 | [Outrata and Sun (2008), Lemma 2](https://defengwebsite.github.io/files/CoderivativeOfTheProjectSOC.pdf#page=5) | [`hasDerivWithinAt_socProjection` and `tendsto_socProjection_slope`](Optimlib/Cone/SecondOrder/ProjectionDerivative.lean) give the right derivative and its difference quotient limit, with the scalar coordinate first. |
 
-These results are for one SOC. They do not cover products of complementarity sets,
-normal cones, coderivatives, the optimality conditions in §5 or smoothing methods.
+Theorem 5.4 and Proposition 5.5 concern a single SOC complementarity pair.
 
 ## Verification
 
@@ -282,11 +638,70 @@ lake build Wanted
   and what can fail without a continuity qualification.
 - `OptimlibTest/Descent.lean`, `QuadraticModel.lean` and `Convergence.lean`
   check coefficients, matrix symmetry, finite-step bounds and limits.
+- `OptimlibTest/Lagrange.lean`, `Fenchel.lean` and `Minimax.lean` check
+  nonattainment, sensitivity signs, infeasible certificates and matching pennies.
+- `OptimlibTest/NormalCone.lean` and `Coderivative.lean` check the union of the
+  coordinate axes, orthants, projection signs and a nonsymmetric graph transform.
+- `OptimlibTest/FirstOrder.lean`, `ConvexKKT.lean` and `VariationalInequality.lean`
+  check constraint qualifications, multiplier signs, zero steps, product
+  complementarity and optimization over a nonconvex feasible set.
+- `OptimlibTest/ProjectedGradient.lean`, `GradientDescent.lean` and `Subgradient.lean`
+  check a one-step SOC projection, the index range, a stationary nonminimum,
+  critical-step oscillation and the difference between averages and last iterates.
+- `OptimlibTest/Proximal.lean`, `ProximalGradient.lean`, `AcceleratedGradient.lean`,
+  `Monotone.lean` and `ADMM.lean` check Lasso, a nonmonotone objective, reflections,
+  multiplier scaling and an unattained block minimum.
+- `OptimlibTest/Newton.lean` and `LineSearch.lean` check multiple roots,
+  backtracking and the failure of a full step on an indefinite quadratic.
+- `OptimlibTest/SecondOrderConditions.lean` and `QuadraticGrowth.lean` check
+  critical directions, a cubic stationary point and a strict quartic minimum.
+- `OptimlibTest/LinearProgram.lean`, `QuadraticProgram.lean` and `ConicProgram.lean`
+  check feasibility, attainment, singularity and certificate signs.
+- `OptimlibTest/SecondOrderProgram.lean` and `SemidefiniteProgram.lean` check
+  norm and trace optima, products and invalid slacks.
+- `OptimlibTest/InteriorPoint.lean` checks a two-variable short step and its
+  hypotheses. `SecondOrderBarrier.lean` and `SemidefiniteBarrier.lean` check
+  domains, directional derivatives and positive central gaps.
+- `OptimlibTest/TangentProduct.lean`, `ComplementarityRegularTangent.lean` and
+  `ComplementarityLineality.lean` check common steps, moving base points
+  and translation of the coupled accelerations.
+- `OptimlibTest/RegularCoderivative.lean`, `LimitingCoderivative.lean` and
+  `VertexCoderivative.lean` check scalar and vector cases, including
+  excluded midpoints. `ComplementarityNormal.lean` and
+  `ComplementarityLimitingNormal.lean` check signs and strict inclusions.
+- `OptimlibTest/StochasticSubgradient.lean`, `Robust.lean`, `IntegerProgram.lean`,
+  `GlobalSearch.lean`, `Pareto.lean` and `QuadraticControl.lean` check all six
+  applications and their assumption boundaries.
+- `OptimlibTest/PreimageBound.lean`, `PreimageTangent.lean`, `Preimage.lean` and
+  `NormalMultiplier.lean` check the range, lifting and multiplier hypotheses.
+  `SecondSupport.lean`, `SecondSupportBoth.lean` and `SecondSupportBoundary.lean`
+  check orthogonality, curvature and mixed terms.
+- `OptimlibTest/Merit.lean`, `JordanInequality.lean` and the `Merit*.lean`
+  tests cover scalar formulas, singularities, nonunique auxiliary solutions,
+  gradient continuity and stationary points with nonzero residuals.
+- `OptimlibTest/Smoothing.lean`, `UniformBlock.lean`, `PowerPenalty.lean`,
+  `PenaltyScale.lean` and `PowerPenaltyBound.lean` check hypotheses and
+  estimates. `PenaltyUpdate.lean` and `PenaltyStep.lean` check the parameter
+  branches, the index of the solve and the stopping rule.
+- [IntegratedProjection](OptimlibTest/IntegratedProjection.lean) proves that
+  projecting $(3,-2,5)$ onto the orthant, verifying a quadratic program
+  certificate and taking a unit projected step all give $(3,0,5)$.
+  A second cone tests the sign of the residual without self-duality.
+- [IntegratedConic](OptimlibTest/IntegratedConic.lean) proves optimality for
+  a second-order cone program and a semidefinite program with the same
+  certificate theorem. Both have value $-3$.
+- [IntegratedComplementarity](OptimlibTest/IntegratedComplementarity.lean)
+  proves that for $x \mapsto x-z$ the projection of $z$ is the unique merit
+  zero. A separate estimate bounds the distance to this projection for exact
+  penalty solves with coupled parameters.
 - `OptimlibTest/Cone.lean` checks a non-self-dual cone, SOC boundary cases,
   the product norm and the zero-dimensional vector part.
 - `OptimlibTest/Moreau.lean`, `OptimlibTest/Product.lean` and `OptimlibTest/Farkas.lean`
   check polar signs, block projections and both alternatives, including why a
   non-strict separating inequality would be insufficient.
+- `OptimlibTest/PositiveSemidefinite.lean`, `PSDSpectral.lean` and `Jordan.lean`
+  check eigenvalue signs, repeated roots, projection of a nondiagonal matrix,
+  nonassociativity and complementary rank-one matrices.
 - `OptimlibTest/SecondOrder.lean` checks spectral values, both projections,
   Fischer–Burmeister signs and one-sided derivatives, including tangent directions.
 - `OptimlibTest/Tangent.lean` checks the projection bounds, varying directions,
