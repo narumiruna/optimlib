@@ -421,10 +421,12 @@ Polyak–Łojasiewicz condition.
 
 [ErrorBound](../OptimlibTest/ErrorBound.lean) checks all four conditions
 for f(x₁,x₂) = x₁²/2, which is not strongly convex. With A(x) = x₁
-and y = 0, its Fenchel gap is exactly r²/2. The same file tests x⁴
-near zero and excludes exp, which has no minimizer. [PLGradientDescent](../OptimlibTest/PLGradientDescent.lean)
-checks one-step convergence when μ = L, a constant objective, and
-failure of PL at a nonoptimal stationary point.
+and y = 0, its Fenchel gap is exactly r²/2. In the same file,
+`rankOne_descent` checks one-step convergence with μ = L = 1. Other
+tests cover x⁴ near zero and exp, which has no minimizer.
+[PLGradientDescent](../OptimlibTest/PLGradientDescent.lean) checks
+the rate for μ = 1 and L = 2, a constant objective, and failure of
+PL at a nonoptimal stationary point.
 
 ### Local growth for extended values
 
