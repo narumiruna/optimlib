@@ -1,0 +1,21 @@
+# Run `prek install` once per clone to enable the pre-commit hook.
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "lake-build"
+name = "Build Optimlib and fail on warnings"
+entry = "lake --wfail build"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "lake-lint"
+name = "Lint Optimlib"
+entry = "lake lint"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
