@@ -8,11 +8,7 @@ public import Optimlib.Cone.SecondOrder.MeritDerivative
 public import Optimlib.Cone.SecondOrder.Tangent
 
 /-!
-# Explicit gradients of the Fischer–Burmeister merit
-
-These are the origin, interior and singular cases of Chen and Tseng (2005),
-Proposition 1(b). At the singular boundary the reflected root annihilates both
-arguments, so no inverse is needed.
+Chen and Tseng (2005), Proposition 1(b).
 -/
 
 public section
@@ -30,7 +26,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 local notation "V" => WithLp 2 (ℝ × E)
 local notation "K" => (secondOrderCone E : Set V)
 
-/-- Inside the cone, squaring preserves and reflects strict feasibility. -/
 theorem socSquare_mem_interior_iff_of_mem {z : V} (hz : z ∈ secondOrderCone E) :
     socSquare z ∈ interior K ↔ z ∈ interior K := by
   rw [mem_secondOrderCone] at hz
@@ -46,8 +41,6 @@ theorem socSquare_mem_interior_iff_of_mem {z : V} (hz : z ∈ secondOrderCone E)
   · intro h
     nlinarith [sq_pos_of_pos (sub_pos.mpr h)]
 
-/-- Multiplication by an interior point has trivial kernel: otherwise a nonzero
-Jordan square would be complementary to an interior point. -/
 theorem socJordanMul_isInvertible_of_mem_interior [FiniteDimensional ℝ E] {z : V}
     (hz : z ∈ interior K) : (socJordanMul z).IsInvertible := by
   have hi : Function.Injective (socJordanMul z) := by
@@ -101,8 +94,6 @@ private theorem smul_of_socReflect_mul_eq_zero {z v : V} (hp : 0 < z.fst)
   refine ⟨WithLp.ofLp_injective 2 (Prod.ext (div_mul_cancel₀ v.fst hp.ne').symm hs), ?_⟩
   rw [hs, norm_smul, Real.norm_eq_abs, abs_div, abs_of_pos hp, ← hb, div_mul_cancel₀ _ hp.ne']
 
-/-- At a nonzero singular point both arguments are multiples of the cone square root.
-The common denominator is positive. -/
 theorem socFBRoot_of_notMem_interior {x y : V} (hne : (x, y) ≠ (0, 0))
     (h : socSquare x + socSquare y ∉ interior K) :
     0 < x.fst ^ 2 + y.fst ^ 2 ∧
@@ -113,7 +104,7 @@ theorem socFBRoot_of_notMem_interior {x y : V} (hne : (x, y) ≠ (0, 0))
   rw [← socSquare_socFBRoot, socSquare_mem_interior_iff_of_mem hz,
     mem_interior_secondOrderCone, not_lt] at h
   have hb := h.antisymm ((mem_secondOrderCone _).mp hz)
-  -- The reflected root lies in the kernel of both multiplications by Lemma 5.
+  -- Lemma 5.
   have hxy := socJordanProduct_norm_sq_add_le hz (socSquare_socFBRoot x y)
     (socReflect (socFBRoot x y))
   rw [socJordanProduct_socReflect_eq_zero hb, norm_zero, zero_pow (by decide)] at hxy
@@ -132,15 +123,13 @@ theorem socFBRoot_of_notMem_interior {x y : V} (hne : (x, y) ≠ (0, 0))
 
 variable [FiniteDimensional ℝ E]
 
-/-- Both partial gradients vanish at the origin. -/
 theorem socFBGrad_zero_zero : socFBGradX (0 : V) 0 = 0 ∧ socFBGradY (0 : V) 0 = 0 := by
   have hφ : socFischerBurmeister (0 : V) 0 = 0 :=
     (socFischerBurmeister_eq_zero_iff _ _).mpr
       ⟨zero_mem _, zero_mem _, inner_zero_left _⟩
   simp [socFBGradX, socFBGradY, hφ, socJordanProduct_comm (0 : V), ← socJordanMul_apply]
 
-/-- Chen and Tseng (2005), equation (21): the interior formula uses the inverse
-of Jordan multiplication by the cone square root. -/
+/-- Chen and Tseng (2005), equation (21). -/
 theorem socFBGrad_of_mem_interior {x y : V} (h : socSquare x + socSquare y ∈ interior K) :
     socFBGradX x y =
       socJordanMul x ((socJordanMul (socFBRoot x y)).inverse (socFischerBurmeister x y)) -
@@ -155,8 +144,7 @@ theorem socFBGrad_of_mem_interior {x y : V} (h : socSquare x + socSquare y ∈ i
   rw [he]
   exact ⟨rfl, rfl⟩
 
-/-- Chen and Tseng (2005), equations (22)–(23): on the nonzero singular boundary,
-the gradients are scalar multiples of the residual. -/
+/-- Chen and Tseng (2005), equations (22)–(23). -/
 theorem socFBGrad_of_notMem_interior {x y : V} (hne : (x, y) ≠ (0, 0))
     (h : socSquare x + socSquare y ∉ interior K) :
     socFBGradX x y =

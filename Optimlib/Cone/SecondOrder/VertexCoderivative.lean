@@ -6,15 +6,6 @@ module
 
 public import Optimlib.Cone.SecondOrder.RegularCoderivative
 
-/-!
-# Limiting coderivative of the second-order cone projection at the vertex
-
-The six regular regimes give a finite union of closed sets of pairs of covectors.
-Projecting out the unit direction and the weight preserves closedness by compactness.
-Conversely each pair is realized along a ray, or by approaching a mixed weight
-from the open interval. No unit vector is needed when the cone is a ray.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -37,7 +28,6 @@ private theorem isClosed_exists_mem {Y : Type*} [TopologicalSpace Y] {s : Set Y}
     hp.preimage (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))
   simpa [Set.image, Prod.exists, Subtype.exists] using isClosedMap_fst_of_compactSpace _ hi
 
-/-- The scalar coordinate of a frame element recovers the ray coefficient. -/
 private theorem isClosed_frame_test {d c y : X → V}
     (hd : Continuous d) (hc : Continuous c) (hy : Continuous y)
     (hf : ∀ x, (c x).fst = 1 / 2) :
@@ -129,7 +119,6 @@ private theorem limiting_zero_of_ray (z : V) {u v : V}
     tendsto_const_nhds, fun n => h _ (hr n)⟩
   simpa using hr0.smul_const z
 
-/-- Approach even the endpoint weights through inputs with opposite spectral signs. -/
 private theorem limiting_zero_mixed {w : E} (hw : ‖w‖ = 1) {t : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) (v : V) :
     socProjectionMixedDeriv w t v ∈ socProjectionLimitingCoderivative 0 v := by
@@ -164,9 +153,7 @@ private theorem limiting_zero_mixed {w : E} (hw : ‖w‖ = 1) {t : ℝ}
     rw [eq_div_iff (mul_pos zero_lt_two (hr n)).ne']
     ring
 
-/-- Outrata and Sun (2008), Theorem 4, with the two segments written as the
-ray conditions of (2.10). This is an exact union, not its convex hull.
-The first, second and mixed cases give the limiting Jacobians applied to `v`. -/
+/-- Outrata and Sun (2008), Theorem 4, (2.10). -/
 theorem mem_socProjectionLimitingCoderivative_zero (u v : V) :
     u ∈ socProjectionLimitingCoderivative 0 v ↔
       u = v ∨ u = 0 ∨

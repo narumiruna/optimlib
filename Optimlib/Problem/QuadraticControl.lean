@@ -12,15 +12,6 @@ import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 import Optimlib.Analysis.QuadraticObjective
 
-/-!
-# Quadratic tracking and Tikhonov regularization
-
-The bounded linear map `A` takes a control to its state. We assume this map is given;
-we do not prove well-posedness of any underlying state equation. Eliminating the state
-leaves a regularized least-squares problem. For positive control cost, Lax–Milgram
-solves the normal equation without any finite-dimensionality assumption.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -32,16 +23,13 @@ namespace Optimlib
 
 variable {U Y : Type*} [NormedAddCommGroup U] [NormedAddCommGroup Y]
 
-/-- Tracking cost of a pair `(control, state)` with target `b` and control weight `r`. -/
 noncomputable def quadraticTracking (b : Y) (r : ℝ) (p : U × Y) : ℝ :=
   halfSquaredDist b p.2 + r / 2 * ‖p.1‖ ^ 2
 
 variable [InnerProductSpace ℝ U] [InnerProductSpace ℝ Y] (A : U →L[ℝ] Y) (b : Y) (r : ℝ)
 
-/-- Reduced objective `‖A u - b‖² / 2 + r ‖u‖² / 2`. -/
 noncomputable def tikhonov (u : U) : ℝ := quadraticTracking b r (u, A u)
 
-/-- Eliminating the state preserves optimal controls in both directions. -/
 theorem mem_minimizers_quadraticTracking_iff (u : U) (y : Y) :
     (u, y) ∈ minimizers (quadraticTracking b r) {p : U × Y | p.2 = A p.1} ↔
       y = A u ∧ u ∈ minimizers (tikhonov A b r) univ := by
@@ -53,7 +41,6 @@ theorem mem_minimizers_quadraticTracking_iff (u : U) (y : Y) :
     rintro ⟨v, z⟩ (rfl : z = A v)
     exact h (mem_univ v)
 
-/-- The original solution set is the graph of the state map over the reduced solutions. -/
 theorem minimizers_quadraticTracking :
     minimizers (quadraticTracking b r) {p : U × Y | p.2 = A p.1} =
       (fun u => (u, A u)) '' minimizers (tikhonov A b r) univ := by
@@ -66,7 +53,6 @@ theorem minimizers_quadraticTracking :
     cases e
     exact ⟨rfl, h⟩
 
-/-- The tracking term is convex, so the control weight is a strong convexity modulus. -/
 theorem strongConvexOn_tikhonov : StrongConvexOn univ r (tikhonov A b r) := by
   rw [strongConvexOn_iff_convex]
   have hc := ((convexOn_dist b convex_univ).pow (fun _ _ => dist_nonneg) 2).comp_linearMap
@@ -84,7 +70,6 @@ private theorem tikhonovNormal_inner (u v : U) :
   simp [tikhonovNormal, inner_add_left, real_inner_smul_left,
     ContinuousLinearMap.adjoint_inner_left]
 
-/-- The gradient is the residual of the adjoint normal equation. -/
 theorem hasGradientAt_tikhonov (u : U) :
     HasGradientAt (tikhonov A b r) (A.adjoint (A u) + r • u - A.adjoint b) u := by
   have hs (v w : U) : ⟪tikhonovNormal A r v, w⟫ = ⟪v, tikhonovNormal A r w⟫ := by
@@ -102,7 +87,6 @@ theorem hasGradientAt_tikhonov (u : U) :
 
 variable {r}
 
-/-- A global Lipschitz constant for the gradient, also valid on the trivial space. -/
 theorem lipschitzWith_gradient_tikhonov (hr : 0 ≤ r) :
     LipschitzWith ⟨‖A‖ ^ 2 + r, by positivity⟩ (gradient (tikhonov A b r)) := by
   refine LipschitzWith.of_dist_le_mul fun u v => ?_
@@ -116,7 +100,6 @@ theorem lipschitzWith_gradient_tikhonov (hr : 0 ≤ r) :
       (A.adjoint ∘L A).le_opNorm (u - v)
   · rw [norm_smul, Real.norm_of_nonneg hr]
 
-/-- For nonnegative weight the adjoint normal equation is necessary and sufficient. -/
 theorem mem_minimizers_tikhonov_iff (hr : 0 ≤ r) (u : U) :
     u ∈ minimizers (tikhonov A b r) univ ↔ A.adjoint (A u) + r • u = A.adjoint b := by
   have hg := hasGradientAt_tikhonov A b r u
@@ -131,7 +114,6 @@ theorem mem_minimizers_tikhonov_iff (hr : 0 ≤ r) (u : U) :
     rw [h, inner_zero_left, add_zero] at hl
     exact (le_add_of_nonneg_right (by positivity)).trans hl
 
-/-- The coercive normal equation has a unique solution in a real Hilbert space. -/
 theorem existsUnique_tikhonov (hr : 0 < r) : ∃! u, u ∈ minimizers (tikhonov A b r) univ := by
   let B := (innerSL ℝ).comp (tikhonovNormal A r)
   have hc : IsCoercive B := by
@@ -146,7 +128,6 @@ theorem existsUnique_tikhonov (hr : 0 < r) : ∃! u, u ∈ minimizers (tikhonov 
     ← hc.unique_continuousLinearEquivOfBilin (v := u) (f := tikhonovNormal A r u) fun _ => rfl]
   rfl
 
-/-- The positive weight also determines a unique optimal control-state pair. -/
 theorem existsUnique_quadraticTracking (hr : 0 < r) :
     ∃! p, p ∈ minimizers (quadraticTracking b r) {p : U × Y | p.2 = A p.1} := by
   obtain ⟨u, hu, huniq⟩ := existsUnique_tikhonov A b hr
@@ -155,7 +136,6 @@ theorem existsUnique_quadraticTracking (hr : 0 < r) :
   rintro _ ⟨v, hv, rfl⟩
   rw [huniq v hv]
 
-/-- For the identity map regularization shrinks the target by `1 / (1 + r)`. -/
 theorem minimizers_tikhonov_id (hr : 0 ≤ r) :
     minimizers (tikhonov (ContinuousLinearMap.id ℝ Y) b r) univ = {(1 + r)⁻¹ • b} := by
   ext u
@@ -163,13 +143,11 @@ theorem minimizers_tikhonov_id (hr : 0 ≤ r) :
     ContinuousLinearMap.id_apply, mem_singleton_iff,
     eq_inv_smul_iff₀ (show 1 + r ≠ 0 by positivity), add_smul, one_smul]
 
-/-- With no penalty and a zero state map every control is optimal. -/
 theorem minimizers_tikhonov_zero :
     minimizers (tikhonov (0 : U →L[ℝ] Y) b 0) univ = univ := by
   ext u
   simp [mem_minimizers_tikhonov_iff _ _ le_rfl]
 
-/-- Uniqueness can fail at zero weight even when the state equation has a unique state. -/
 theorem not_existsUnique_tikhonov_zero [Nontrivial U] :
     ¬ ∃! u, u ∈ minimizers (tikhonov (0 : U →L[ℝ] Y) b 0) univ := by
   rw [minimizers_tikhonov_zero]

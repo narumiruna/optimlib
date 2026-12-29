@@ -9,11 +9,7 @@ public import Optimlib.Cone.SecondOrder.Spectral
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
-# Spectral power penalty on one second-order cone
-
-We prove the pointwise limit and cone membership for (9) of Nguyen, Alcantara,
-Hao and Chen (2025, p. 43). The pairing bound uses antitone *values* of the
-smoothing, as in the argument on p. 46, not an antitone derivative.
+Nguyen, Alcantara, Hao and Chen (2025), p. 43, (9); p. 46.
 -/
 
 @[expose] public section
@@ -32,17 +28,14 @@ variable {φ : ℝ → ℝ → ℝ} {μ σ : ℝ}
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Apply the real power of a smoothed negative part to both spectral values. -/
 def socPowerPenalty (φ : ℝ → ℝ → ℝ) (μ σ : ℝ) (x : V) : V :=
   socSpectralMap (fun t => φ μ t ^ σ) x
 
-/-- On the scalar axis no choice of unit vector in `E` is needed. -/
 theorem socPowerPenalty_of_snd_eq_zero (φ : ℝ → ℝ → ℝ) (μ σ : ℝ) (x : V)
     (hx : x.snd = 0) :
     socPowerPenalty φ μ σ x = WithLp.toLp 2 (φ μ x.fst ^ σ, (0 : E)) :=
   socSpectralMap_of_snd_eq_zero (fun t => φ μ t ^ σ) x hx
 
-/-- Pointwise convergence to the spectral power of the negative part. -/
 theorem tendsto_socPowerPenalty (hφ : IsNegSmoothing φ) (hσ : 0 < σ) (x : V) :
     Tendsto (fun μ => socPowerPenalty φ μ σ x) (𝓝[>] 0)
       (𝓝 (socSpectralMap (fun t => max (-t) 0 ^ σ) x)) := by
@@ -50,13 +43,11 @@ theorem tendsto_socPowerPenalty (hφ : IsNegSmoothing φ) (hσ : 0 < σ) (x : V)
   exact ((h (socLambdaMin x)).smul_const (socFrameMin (NormedSpace.normalize x.snd))).add
     ((h (socLambdaMax x)).smul_const (socFrameMax (NormedSpace.normalize x.snd)))
 
-/-- Positivity of the smoothing gives cone membership for any real exponent. -/
 theorem socPowerPenalty_mem (hφ : IsNegSmoothing φ) (hμ : 0 < μ) (σ : ℝ) (x : V) :
     socPowerPenalty φ μ σ x ∈ secondOrderCone E :=
   socSpectralMap_mem_secondOrderCone (fun t => φ μ t ^ σ) x
     (Real.rpow_nonneg (hφ.positive μ hμ _).le σ) (Real.rpow_nonneg (hφ.positive μ hμ _).le σ)
 
-/-- The squared norm is the mean square of the two powered values. -/
 theorem norm_socPowerPenalty_sq (φ : ℝ → ℝ → ℝ) (μ σ : ℝ) (x : V) :
     ‖socPowerPenalty φ μ σ x‖ ^ 2 =
       ((φ μ (socLambdaMin x) ^ σ) ^ 2 + (φ μ (socLambdaMax x) ^ σ) ^ 2) / 2 := by
@@ -66,7 +57,6 @@ theorem norm_socPowerPenalty_sq (φ : ℝ → ℝ → ℝ) (μ σ : ℝ) (x : V)
     socFrame_linear_combination]
   rfl
 
-/-- The first coordinate controls the weight of the smaller spectral value. -/
 theorem socPowerPenalty_min_le (hφ : IsNegSmoothing φ) (hμ : 0 < μ) (σ : ℝ) (x : V) :
     φ μ (socLambdaMin x) ^ σ ≤ 2 * ‖socPowerPenalty φ μ σ x‖ := by
   have h : (socPowerPenalty φ μ σ x).fst ≤ ‖socPowerPenalty φ μ σ x‖ :=
@@ -76,7 +66,6 @@ theorem socPowerPenalty_min_le (hφ : IsNegSmoothing φ) (hμ : 0 < μ) (σ : �
     mul_div_cancel₀ _ two_ne_zero]
   exact le_add_of_nonneg_right (Real.rpow_nonneg (hφ.positive μ hμ _).le σ)
 
-/-- The pairing with the input is the mean of the two scalar pairings. -/
 theorem inner_socPowerPenalty (φ : ℝ → ℝ → ℝ) (μ σ : ℝ) (x : V) :
     ⟪x, socPowerPenalty φ μ σ x⟫ =
       (socLambdaMin x * φ μ (socLambdaMin x) ^ σ +
@@ -99,8 +88,6 @@ private theorem mean_abs_socLambda_le_norm (x : V) :
   nlinarith only [sq_nonneg (|x.fst - ‖x.snd‖| - |x.fst + ‖x.snd‖|),
     sq_abs (x.fst - ‖x.snd‖), sq_abs (x.fst + ‖x.snd‖)]
 
-/-- Antitone values bound the positive contributions. Negative spectral values
-contribute nonpositive terms, irrespective of the size of the smoothing there. -/
 theorem inner_socPowerPenalty_le (hφ : IsNegSmoothing φ) (ha : Antitone (φ μ))
     (hμ : 0 < μ) (hσ : 0 < σ) (x : V) :
     ⟪x, socPowerPenalty φ μ σ x⟫ ≤ ‖x‖ * (φ μ 0 ^ σ) := by

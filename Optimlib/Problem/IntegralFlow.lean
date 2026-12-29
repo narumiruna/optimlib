@@ -7,14 +7,6 @@ module
 public import Optimlib.Problem.Incidence
 public import Optimlib.Problem.IntegerHull
 
-/-!
-# Minimum-cost integral flows
-
-The capacitated net-inflow system has an integral feasible polyhedron.
-Consequently real feasibility suffices for an integer optimum for any real
-linear objective. Feasibility itself implies nonnegative capacities.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,8 +20,6 @@ open Matrix IntegerPolyhedron
 variable {V E : Type*} [DecidableEq V] [Fintype E] (tail head : E → V)
   (d : V → ℤ) (u : E → ℤ)
 
-/-- Stack the two signs of the balance constraint above the capacity rows.
-Nonnegativity is part of `P`. -/
 theorem flowFeasible_eq_P [DecidableEq E] :
     flowFeasible tail head d u =
       P (((incidence tail head).fromRows (-incidence tail head)).fromRows 1)
@@ -58,8 +48,6 @@ theorem isCompact_flowFeasible : IsCompact (flowFeasible tail head d u) := by
   exact (hc.image (PiLp.continuous_toLp 2 (fun _ : E => ℝ))).of_isClosed_subset hs
     fun x hx => ⟨x.ofLp, ⟨hx.2.1, hx.2.2⟩, rfl⟩
 
-/-- Real feasibility implies integer attainment, without any integrality
-assumption on the cost. -/
 theorem exists_integral_flow_minimizer (c : EuclideanSpace ℝ E)
     (hne : (flowFeasible tail head d u).Nonempty) :
     ∃ z ∈ Z (flowFeasible tail head d u),

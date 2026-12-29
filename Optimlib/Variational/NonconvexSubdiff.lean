@@ -9,14 +9,6 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Optimlib.Convex.Biconjugate
 public import Optimlib.Variational.NormalLimit
 
-/-!
-# Epigraph normals and nonconvex subgradients
-
-Subgradients are defined only at finite values. A regular normal with negative last coordinate
-lies over the graph, so normalizing it gives a regular subgradient. Taking limits requires
-convergence of the function values as well as the points and subgradients.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,14 +18,12 @@ open scoped Topology RealInnerProductSpace
 
 namespace Optimlib
 
-/-- The real epigraph with the product inner product, in point-height order. -/
 def lpEpigraph {E : Type*} (f : E → EReal) : Set (WithLp 2 (E × ℝ)) :=
   WithLp.ofLp ⁻¹' realEpigraph f
 
 @[simp] theorem mem_lpEpigraph {E : Type*} {f : E → EReal} {x : E} {r : ℝ} :
     WithLp.toLp 2 (x, r) ∈ lpEpigraph f ↔ f x ≤ (r : EReal) := Iff.rfl
 
-/-- Lower semicontinuity makes the lifted epigraph closed. -/
 theorem isClosed_lpEpigraph {E : Type*} [TopologicalSpace E] {f : E → EReal}
     (hf : LowerSemicontinuous f) : IsClosed (lpEpigraph f) :=
   (lowerSemicontinuous_iff_isClosed_realEpigraph.mp hf).preimage
@@ -42,17 +32,14 @@ theorem isClosed_lpEpigraph {E : Type*} [TopologicalSpace E] {f : E → EReal}
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {f : H → EReal} {x v : H} {a r : ℝ}
 
-/-- Fréchet subgradients are regular epigraph normals with last coordinate `-1`. -/
 def regularSubdiff (f : H → EReal) (x : H) : Set H :=
   {v | f x ≠ ⊤ ∧ f x ≠ ⊥ ∧ WithLp.toLp 2 (v, (-1 : ℝ)) ∈
     regularNormalConeAt (lpEpigraph f) (WithLp.toLp 2 (x, (f x).toReal))}
 
-/-- Limiting subgradients use limiting epigraph normals with last coordinate `-1`. -/
 def limitingSubdiff (f : H → EReal) (x : H) : Set H :=
   {v | f x ≠ ⊤ ∧ f x ≠ ⊥ ∧ WithLp.toLp 2 (v, (-1 : ℝ)) ∈
     limitingNormalConeAt (lpEpigraph f) (WithLp.toLp 2 (x, (f x).toReal))}
 
-/-- Horizon subgradients are the horizontal limiting epigraph normals. -/
 def horizonSubdiff (f : H → EReal) (x : H) : Set H :=
   {v | f x ≠ ⊤ ∧ f x ≠ ⊥ ∧ WithLp.toLp 2 (v, (0 : ℝ)) ∈
     limitingNormalConeAt (lpEpigraph f) (WithLp.toLp 2 (x, (f x).toReal))}
@@ -69,13 +56,10 @@ theorem mem_horizonSubdiff_iff : v ∈ horizonSubdiff f x ↔
     f x ≠ ⊤ ∧ f x ≠ ⊥ ∧ WithLp.toLp 2 (v, (0 : ℝ)) ∈
       limitingNormalConeAt (lpEpigraph f) (WithLp.toLp 2 (x, (f x).toReal)) := Iff.rfl
 
-/-- A regular subgradient is also limiting, by the constant sequence. -/
 theorem regularSubdiff_subset_limitingSubdiff (f : H → EReal) (x : H) :
     regularSubdiff f x ⊆ limitingSubdiff f x := fun _ h =>
   ⟨h.1, h.2.1, regularNormalConeAt_subset_limitingNormalConeAt _ _ h.2.2⟩
 
-/-- A strictly negative last coordinate rules out slack in the epigraph height: otherwise
-small downward steps would contradict the regular normal estimate. -/
 theorem eq_of_mem_regularNormalConeAt_lpEpigraph (ha : a < 0)
     (h : WithLp.toLp 2 (v, a) ∈ regularNormalConeAt (lpEpigraph f) (WithLp.toLp 2 (x, r))) :
     f x = (r : EReal) := by
@@ -98,7 +82,6 @@ theorem eq_of_mem_regularNormalConeAt_lpEpigraph (ha : a < 0)
   rw [inner_zero_right, Real.inner_apply] at hb
   nlinarith [mul_neg_of_neg_of_pos ha htpos]
 
-/-- Normalize the last coordinate of a regular epigraph normal to `-1`. -/
 theorem mem_regularSubdiff_of_mem_regularNormalConeAt_lpEpigraph (ha : a < 0)
     (h : WithLp.toLp 2 (v, a) ∈ regularNormalConeAt (lpEpigraph f) (WithLp.toLp 2 (x, r))) :
     (-a)⁻¹ • v ∈ regularSubdiff f x := by
@@ -110,8 +93,6 @@ theorem mem_regularSubdiff_of_mem_regularNormalConeAt_lpEpigraph (ha : a < 0)
     show (-a)⁻¹ * a = -1 by rw [inv_neg, neg_mul, inv_mul_cancel₀ ha.ne]] at hs
   exact hs
 
-/-- The limiting subdifferential is closed under convergence of points, values and slopes
-when the limiting value is finite. -/
 theorem mem_limitingSubdiff_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {y w : ι → H}
     (ht : f x ≠ ⊤) (hb : f x ≠ ⊥) (hy : Tendsto y l (𝓝 x))
     (hf : Tendsto (f ∘ y) l (𝓝 (f x))) (hw : Tendsto w l (𝓝 v))
@@ -123,8 +104,6 @@ theorem mem_limitingSubdiff_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {y
   exact ⟨ht, hb, mem_limitingNormalConeAt_of_tendsto
     (mem_lpEpigraph.mpr (EReal.coe_toReal ht hb).ge) hp hu (h.mono fun _ hi => hi.2.2)⟩
 
-/-- Limiting subgradients are precisely limits of regular ones along sequences recovering
-both the point and its function value. No semicontinuity is needed. -/
 theorem mem_limitingSubdiff_iff_exists_tendsto : v ∈ limitingSubdiff f x ↔
     f x ≠ ⊤ ∧ f x ≠ ⊥ ∧ ∃ y w : ℕ → H, Tendsto y atTop (𝓝 x) ∧
       Tendsto (f ∘ y) atTop (𝓝 (f x)) ∧ Tendsto w atTop (𝓝 v) ∧
@@ -164,7 +143,6 @@ private theorem inner_epigraph (v x : H) (r : ℝ) (p : WithLp 2 (H × ℝ)) :
   change ⟪v, p.fst - x⟫ + ⟪(-1 : ℝ), p.snd - r⟫ = _
   rw [Real.inner_apply, neg_one_mul, ← sub_eq_add_neg]
 
-/-- A test height given by an affine function minus a norm has a linear displacement bound. -/
 private theorem norm_test_height_le (v d : H) {ε : ℝ} (hε : 0 < ε) :
     ‖WithLp.toLp 2 (d, ⟪v, d⟫ - ε * ‖d‖)‖ ≤ (1 + ‖v‖ + ε) * ‖d‖ := by
   let t := ⟪v, d⟫ - ε * ‖d‖
@@ -209,8 +187,6 @@ private theorem eventually_lower_bound (hv : v ∈ regularSubdiff f x) {ε : ℝ
     simp [hr] at hbad
   linarith [mul_pos hε (norm_sub_pos_iff.mpr hne)]
 
-/-- The Fréchet condition in the original space: an affine lower bound up to an arbitrarily
-small multiple of the displacement, on a neighborhood that may depend on the error. -/
 theorem mem_regularSubdiff_iff_eventually : v ∈ regularSubdiff f x ↔
     f x ≠ ⊤ ∧ f x ≠ ⊥ ∧ ∀ ε : ℝ, 0 < ε → ∀ᶠ y in 𝓝 x,
       f x + ((⟪v, y - x⟫ - ε * ‖y - x‖ : ℝ) : EReal) ≤ f y := by
@@ -228,7 +204,6 @@ theorem mem_regularSubdiff_iff_eventually : v ∈ regularSubdiff f x ↔
   have hfst : ‖p.fst - x‖ ≤ ‖p - q‖ := WithLp.norm_fst_le H (p - q)
   exact le_trans (by linarith : _ ≤ ε * ‖p.fst - x‖) (mul_le_mul_of_nonneg_left hfst hε.le)
 
-/-- A finite local minimum admits zero as a regular subgradient. -/
 theorem zero_mem_regularSubdiff_of_isLocalMin (ht : f x ≠ ⊤) (hb : f x ≠ ⊥)
     (h : IsLocalMin f x) : 0 ∈ regularSubdiff f x := by
   refine mem_regularSubdiff_iff_eventually.mpr ⟨ht, hb, fun ε hε => ?_⟩
@@ -237,7 +212,6 @@ theorem zero_mem_regularSubdiff_of_isLocalMin (ht : f x ≠ ⊤) (hb : f x ≠ �
   exact le_trans (add_le_of_nonpos_right (EReal.coe_nonpos.mpr
     (sub_nonpos.mpr (mul_nonneg hε.le (norm_nonneg _))))) hy
 
-/-- A finite local minimum admits zero as a limiting subgradient. -/
 theorem zero_mem_limitingSubdiff_of_isLocalMin (ht : f x ≠ ⊤) (hb : f x ≠ ⊥)
     (h : IsLocalMin f x) : 0 ∈ limitingSubdiff f x :=
   regularSubdiff_subset_limitingSubdiff _ _ (zero_mem_regularSubdiff_of_isLocalMin ht hb h)
@@ -250,7 +224,6 @@ private theorem mem_lpEpigraph_indicator_iff {E : Type*} {S : Set E} {x : E} :
     WithLp.toLp 2 (x, r) ∈ lpEpigraph (convexIndicator S) ↔ x ∈ S ∧ 0 ≤ r := by
   by_cases hx : x ∈ S <;> simp [hx]
 
-/-- Horizontal tests at fixed height discard the last component of an indicator normal. -/
 private theorem fst_mem_regularNormalConeAt {p u : WithLp 2 (H × ℝ)}
     (hu : u ∈ regularNormalConeAt (lpEpigraph (convexIndicator S)) p) :
     u.fst ∈ regularNormalConeAt S p.fst := by
@@ -302,7 +275,6 @@ private theorem mem_limitingNormalConeAt_indicator_iff (ha : a ≤ 0) :
       ((WithLp.prod_continuous_toLp 2 H ℝ).tendsto _).comp (hw.prodMk_nhds tendsto_const_nhds),
       fun n => lift_regularNormalConeAt ha (h n)⟩
 
-/-- An arbitrary set's indicator recovers its regular normal cone, even off the set. -/
 theorem regularSubdiff_convexIndicator (S : Set H) (x : H) :
     regularSubdiff (convexIndicator S) x = regularNormalConeAt S x := by
   ext v
@@ -310,7 +282,6 @@ theorem regularSubdiff_convexIndicator (S : Set H) (x : H) :
   rw [mem_regularSubdiff_iff, convexIndicator_of_mem hv.1, EReal.toReal_zero]
   exact ⟨EReal.zero_ne_top, EReal.zero_ne_bot, lift_regularNormalConeAt (by norm_num) hv⟩
 
-/-- An arbitrary set's indicator recovers its limiting normal cone. -/
 theorem limitingSubdiff_convexIndicator (S : Set H) (x : H) :
     limitingSubdiff (convexIndicator S) x = limitingNormalConeAt S x := by
   ext v
@@ -319,7 +290,6 @@ theorem limitingSubdiff_convexIndicator (S : Set H) (x : H) :
       mem_limitingNormalConeAt_indicator_iff (by norm_num : (-1 : ℝ) ≤ 0)]
   · simp [mem_limitingSubdiff_iff, mem_limitingNormalConeAt_iff, hx]
 
-/-- The horizon subdifferential of an indicator is also the limiting normal cone. -/
 theorem horizonSubdiff_convexIndicator (S : Set H) (x : H) :
     horizonSubdiff (convexIndicator S) x = limitingNormalConeAt S x := by
   ext v
@@ -329,11 +299,9 @@ theorem horizonSubdiff_convexIndicator (S : Set H) (x : H) :
 
 end Indicators
 
-/-- Convexity transports from the ordinary product to the inner-product epigraph. -/
 theorem convex_lpEpigraph (hc : Convex ℝ (realEpigraph f)) : Convex ℝ (lpEpigraph f) :=
   fun p hp q hq _ _ ha hb hab => hc (x := p.ofLp) hp (y := q.ofLp) hq ha hb hab
 
-/-- For a proper function with convex epigraph, the regular condition is global support. -/
 theorem regularSubdiff_eq_convexSubdiff (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (x : H) : regularSubdiff f x = convexSubdiff f x := by
   ext v
@@ -359,7 +327,6 @@ theorem regularSubdiff_eq_convexSubdiff (hf : IsProperFunction f)
     rw [inner_epigraph]
     linarith
 
-/-- No closedness assumption is needed for the convex limiting formula. -/
 theorem limitingSubdiff_eq_convexSubdiff (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (x : H) : limitingSubdiff f x = convexSubdiff f x := by
   rw [← regularSubdiff_eq_convexSubdiff hf hc]
@@ -409,7 +376,6 @@ private theorem add_neg_coe_cancel {E : Type*} (f : E → EReal) (g : E → ℝ)
   funext y
   rw [Pi.neg_apply, add_assoc, ← EReal.coe_add, add_neg_cancel, EReal.coe_zero, add_zero]
 
-/-- A differentiable real-valued perturbation translates the regular subdifferential. -/
 theorem regularSubdiff_add_differentiableAt (f : H → EReal) (hg : DifferentiableAt ℝ g x) :
     regularSubdiff (fun y => f y + (g y : EReal)) x =
       (fun v => v + gradient g x) '' regularSubdiff f x := by
@@ -422,8 +388,6 @@ theorem regularSubdiff_add_differentiableAt (f : H → EReal) (hg : Differentiab
   · rintro ⟨w, hw, rfl⟩
     exact add_gradient_mem_regularSubdiff hw hg
 
-/-- A real-valued perturbation of class C¹ at the point translates the limiting
-subdifferential. Continuity of the gradient is used along the approximating points. -/
 theorem limitingSubdiff_add_contDiffAt (f : H → EReal) (hg : ContDiffAt ℝ 1 g x) :
     limitingSubdiff (fun y => f y + (g y : EReal)) x =
       (fun v => v + gradient g x) '' limitingSubdiff f x := by

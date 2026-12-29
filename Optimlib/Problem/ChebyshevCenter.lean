@@ -6,14 +6,6 @@ module
 
 public import Optimlib.Problem.Robust
 
-/-!
-# Largest balls in an intersection of half-spaces
-
-Minimizing the negative radius gives an LP for finitely many rows in finite dimension.
-The equivalence itself needs neither finiteness assumption. A bounded nonempty intersection
-in a nontrivial finite-dimensional space admits a largest ball, possibly of radius zero.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,15 +16,12 @@ namespace Optimlib
 
 variable {I H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- The row normals need not have unit norm or even be nonzero. -/
 def halfspaceIntersection (a : I → H) (b : I → ℝ) : Set H :=
   {x | ∀ i, ⟪a i, x⟫ ≤ b i}
 
-/-- Feasible center-radius pairs, excluding negative radii even when `S` is empty. -/
 def inscribedBallFeasible (S : Set H) : Set (H × ℝ) :=
   {p | 0 ≤ p.2 ∧ Metric.closedBall p.1 p.2 ⊆ S}
 
-/-- Linear inequalities in the center and radius. -/
 def chebyshevLinearFeasible (a : I → H) (b : I → ℝ) : Set (H × ℝ) :=
   {p | 0 ≤ p.2 ∧ ∀ i, ⟪a i, p.1⟫ + p.2 * ‖a i‖ ≤ b i}
 
@@ -64,8 +53,6 @@ theorem chebyshevCenter_minimizers :
 
 variable [Nontrivial H] [FiniteDimensional ℝ H]
 
-/-- The center lies in the intersection, and two antipodal points bound twice the radius
-by its diameter. Nontriviality is needed for the diameter formula. -/
 theorem isCompact_inscribedBallFeasible_halfspaceIntersection
     (hb : Bornology.IsBounded (halfspaceIntersection a b)) :
     IsCompact (inscribedBallFeasible (halfspaceIntersection a b)) := by
@@ -83,7 +70,6 @@ theorem isCompact_inscribedBallFeasible_halfspaceIntersection
     rw [Metric.diam_closedBall_eq c hr] at hdiam
     exact (le_div_iff₀' (by norm_num : (0 : ℝ) < 2)).mpr hdiam
 
-/-- A largest inscribed ball exists without strict feasibility or uniqueness of the center. -/
 theorem exists_chebyshevCenter (hne : (halfspaceIntersection a b).Nonempty)
     (hb : Bornology.IsBounded (halfspaceIntersection a b)) :
     (minimizers (fun p => -p.2) (inscribedBallFeasible (halfspaceIntersection a b))).Nonempty := by

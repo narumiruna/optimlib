@@ -7,14 +7,6 @@ module
 public import Optimlib.Convex.PolyhedralFunction
 public import Optimlib.Variational.Coderivative
 
-/-!
-# The graph of a polyhedral subdifferential
-
-Choose a set of epigraph rows on which to impose equality, and set all other
-multipliers to zero. Each choice gives a polyhedron after projection. The union
-is the whole subgradient graph, which need not be convex.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -23,15 +15,12 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib
 
-/-- A finite union of polyhedra need not itself be a polyhedral set. -/
 def IsFiniteUnionOfPolyhedra {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S : Set E) : Prop :=
   ∃ (ι : Type) (_ : Fintype ι) (C : ι → Set E), (∀ i, IsPolyhedralSet (C i)) ∧ S = ⋃ i, C i
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {f : H → EReal}
 
-/-- An upper bound at each of the two arguments certifies Fenchel equality if
-the bounds sum to the pairing. This avoids any choice of an infinite height. -/
 private theorem mem_convexSubdiff_iff_exists_bound (hf : IsProperFunction f) (x u : H) :
     u ∈ convexSubdiff f x ↔
       ∃ t : ℝ, f x ≤ ↑t ∧ fenchelConjugate f u ≤ ↑(⟪u, x⟫ - t) := by
@@ -48,9 +37,6 @@ private theorem mem_convexSubdiff_iff_exists_bound (hf : IsProperFunction f) (x 
 
 variable [FiniteDimensional ℝ H]
 
-/-- At a feasible epigraph point the dual bound can be tight only if each
-positive multiplier is attached to a tight row. Conversely these row conditions
-make the dual bound exact. -/
 private theorem dual_bound_iff_active {ι : Type*} [Fintype ι]
     {B : WithLp 2 (H × ℝ) →L[ℝ] EuclideanSpace ℝ ι} {d μ : EuclideanSpace ℝ ι}
     {p : WithLp 2 (H × ℝ)} {u : H} (hp : B p ≤ d) (hμ : 0 ≤ μ)
@@ -68,8 +54,6 @@ private theorem dual_bound_iff_active {ι : Type*} [Fintype ι]
     ← le_antisymm_iff, Finset.sum_eq_zero_iff_of_nonneg hnn]
   simp only [Finset.mem_univ, forall_true_left, mul_eq_zero, sub_eq_zero]
 
-/-- The subgradient graph of a proper polyhedral function is a finite union of
-polyhedra. The pieces may overlap: a tight row can have a zero multiplier. -/
 theorem IsPolyhedralFunction.convexSubdiff_graph (hp : IsPolyhedralFunction f)
     (hf : IsProperFunction f) : IsFiniteUnionOfPolyhedra (setValuedGraph (convexSubdiff f)) := by
   classical

@@ -7,14 +7,6 @@ module
 public import Optimlib.Analysis.KuhnCounting
 public import Optimlib.Convex.Entropy
 
-/-!
-# Sperner parity and small fully labeled simplices
-
-A marked boundary facet has its last barycentric coordinate zero. Removing the last
-ordered coordinate identifies these facets with the fully colored cells one dimension
-lower. Together with the incidence count, this gives odd parity in every dimension.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,7 +21,6 @@ namespace Kuhn
 
 open scoped Classical
 
-/-- Include a grid in the last facet of the next dimension by appending `m`. -/
 def lift (m : ℕ) (x : Vertex d) : Vertex (d + 1) := Fin.snoc x (m : ℤ)
 
 @[simp] theorem lift_castSucc (m : ℕ) (x : Vertex d) (i : Fin (d + 1)) :
@@ -93,8 +84,6 @@ theorem piece_lift_iff {s : Finset (Vertex d)} : Piece m (s.image (lift m)) ↔ 
 
 variable {color : Coloring (d + 1)}
 
-/-- Restrict the labels to the last facet. The default is used only off the grid
-for a Sperner labeling. -/
 def lower (m : ℕ) (color : Coloring (d + 1)) : Coloring d := fun x =>
   if h : color (lift m x) ≠ Fin.last (d + 1) then (color (lift m x)).castPred h else 0
 
@@ -112,7 +101,6 @@ theorem Sperner.lower (hc : Sperner m color) : Sperner m (Kuhn.lower m color) :=
   rw [← gap_lift hx.1, hc.lower_color hx]
   exact hc _ (valid_lift_iff.mpr hx)
 
-/-- Only the last boundary facet can contain all the first `d + 1` colors. -/
 theorem Sperner.last_of_markedBoundary (hc : Sperner m color) {s}
     (hs : s ∈ markedBoundary m color) : ∀ y ∈ s, y (Fin.last (d + 1)) = m := by
   obtain ⟨hm, i, hi⟩ := mem_filter.mp hs
@@ -153,7 +141,6 @@ private theorem lift_mem_iff (hc : Sperner m color) (s : Finset (Vertex d)) :
   obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
   rw [gap_last, lift_last, lift_zero, ((mem_pieces.mp h.1).1.valid _ hx).1, zero_add, sub_self]
 
-/-- The boundary contribution is exactly the image of the lower-dimensional count. -/
 theorem Sperner.markedBoundary_eq (hc : Sperner m color) :
     markedBoundary m color = (fullCells m (Kuhn.lower m color)).image (Finset.image (lift m)) := by
   ext s
@@ -180,7 +167,6 @@ theorem Sperner.card_markedBoundary (hc : Sperner m color) :
     (markedBoundary m color).card = (fullCells m (Kuhn.lower m color)).card := by
   rw [hc.markedBoundary_eq, card_image_of_injective _ (image_injective (lift_injective m))]
 
-/-- In dimension zero the sole vertex forms the sole fully labeled cell. -/
 theorem fullCells_zero (m : ℕ) (color : Coloring 0) :
     fullCells m color = {{(0 : Vertex 0)}} := by
   ext s
@@ -200,7 +186,6 @@ theorem fullCells_zero (m : ℕ) (color : Coloring 0) :
     · rw [image_singleton]
       exact eq_univ_of_card _ (by rw [card_singleton, Fintype.card_fin])
 
-/-- **Sperner parity** on the ordered Kuhn grid, in every dimension. -/
 theorem odd_fullCells (hm : 0 < m) {label : Coloring d} (hc : Sperner m label) :
     Odd (fullCells m label).card := by
   induction d with
@@ -209,7 +194,6 @@ theorem odd_fullCells (hm : 0 < m) {label : Coloring d} (hc : Sperner m label) :
     rw [Nat.odd_iff, fullCells_mod_two (Nat.succ_pos _) hm, hc.card_markedBoundary]
     exact Nat.odd_iff.mp (ih hc.lower)
 
-/-- Normalize the adjacent differences to a probability vector. -/
 noncomputable def barycentric (m : ℕ) (x : Vertex d) : EuclideanSpace ℝ (Fin (d + 1)) :=
   WithLp.toLp 2 fun i => (gap m x i : ℝ) / m
 
@@ -220,7 +204,6 @@ theorem Valid.barycentric_mem (hm : 0 < m) {x : Vertex d} (hx : Valid m x) :
   simp only [barycentric, PiLp.toLp_apply, ← sum_div, ← Int.cast_sum, sum_gap, Int.cast_natCast,
     div_self hp.ne']
 
-/-- Mesh size in each barycentric coordinate. -/
 theorem Near.barycentric_sub_le {p q : Vertex d} (h : Near p q) (m : ℕ) (i) :
     |barycentric m p i - barycentric m q i| ≤ 1 / (m : ℝ) := by
   have h0 : 0 ≤ (m : ℝ) := Nat.cast_nonneg _
@@ -233,8 +216,6 @@ theorem Near.barycentric_sub_le {p q : Vertex d} (h : Near p q) (m : ℕ) (i) :
 
 end Kuhn
 
-/-- Pick one nearby vertex of each color in the probability simplex. The labeling is
-arbitrary apart from the requirement that the selected coordinate be positive. -/
 theorem exists_sperner_cluster (hm : 0 < m)
     (color : EuclideanSpace ℝ (Fin (d + 1)) → Fin (d + 1))
     (hcolor : ∀ x ∈ probabilitySimplex (Fin (d + 1)), 0 < x (color x)) :

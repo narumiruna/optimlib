@@ -8,15 +8,6 @@ public import Optimlib.Analysis.Jordan.Quadratic
 public import Optimlib.Analysis.Jordan.JointPeirce
 import Mathlib.Tactic.Module
 
-/-!
-# The fundamental formula for a Euclidean Jordan algebra
-
-A Peirce component has two indices counted with multiplicity. In a nonzero
-matrix coefficient of the polarized representation, the two input index
-pairs and the two output pairs have the same multiplicities. Consequently
-the products agree even if some spectral values vanish or are negative.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -50,7 +41,6 @@ theorem SpectralIdempotents.quadraticRepresentation_jointPeirce (hc : h.Spectral
     h.smul_right]
   module
 
-/-- The inverse relation on a complete system only needs nonzero spectral values. -/
 theorem SpectralIdempotents.quadraticRepresentation_mul (hc : h.SpectralIdempotents c)
     {a b : ι → ℝ} (hab : ∀ i, a i * b i = 1) :
     h.quadraticRepresentation (∑ i, a i • c i) *
@@ -65,7 +55,6 @@ theorem SpectralIdempotents.quadraticRepresentation_mul (hc : h.SpectralIdempote
       show b i * b j * (a i * a j) = a i * b i * (a j * b j) by ring, hab, hab]
     simp
 
-/-- The spectral reciprocal gives a two-sided inverse. -/
 theorem quadraticRepresentation_inverse [FiniteDimensional ℝ E]
     (hc : h.SpectralIdempotents c) {a : ι → ℝ} {x : E}
     (hx : x = ∑ i, a i • c i) (ha : ∀ i, a i ≠ 0) :
@@ -148,7 +137,6 @@ private theorem polar_transport (hc : h.SpectralIdempotents c) (a : ι → ℝ)
           · simp [hn]
           rw [coeff_eq a hu hv hw hz hn]
 
-/-- Fundamental formula, including singular and indefinite arguments. -/
 theorem fundamental_formula [FiniteDimensional ℝ E] (h : IsJordanProduct prod e) (x y : E) :
     h.quadraticRepresentation (h.quadraticRepresentation x y) =
       h.quadraticRepresentation x * h.quadraticRepresentation y * h.quadraticRepresentation x := by

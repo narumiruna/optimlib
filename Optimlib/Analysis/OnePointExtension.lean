@@ -8,15 +8,6 @@ public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.Normed.Module.WeakDual
 
-/-!
-# One-point extension in a real Hilbert space
-
-For finitely many constraints, maximize a quadratic function on the convex hull of the
-lifted image points. The weighted variance identity bounds the maximum, and the slopes
-towards the vertices give the individual ball constraints. For arbitrary families, use
-the Riesz isometry and weak-star compactness of dual balls.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,8 +19,6 @@ namespace Optimlib
 
 variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Compare the maximum with points a fraction `t` of the way towards a vertex.
-Cancel the positive factor `t` and take the right limit at zero. -/
 private theorem vertex_bound (r b : H) (c d : ℝ)
     (hmax : ∀ t ∈ Set.Ioc (0 : ℝ) 1,
       (1 - t) * c + t * (‖b‖ ^ 2 - d ^ 2) - ‖(1 - t) • r + t • b‖ ^ 2 ≤ c - ‖r‖ ^ 2) :
@@ -46,7 +35,6 @@ private theorem vertex_bound (r b : H) (c d : ℝ)
   rw [norm_sub_sq_real]
   linarith only [hm]
 
-/-- The weighted mean squared distance between two samples is twice the variance. -/
 private theorem weighted_pairwise_sq (s : Finset ι) (w : ι → ℝ) (hw : ∑ i ∈ s, w i = 1)
     (p : ι → H) :
     (∑ i ∈ s, w i * ∑ j ∈ s, w j * ‖p i - p j‖ ^ 2) =
@@ -63,7 +51,6 @@ private theorem weighted_pairwise_sq (s : Finset ι) (w : ι → ℝ) (hw : ∑ 
   simp_rw [real_inner_smul_left]
   ring
 
-/-- A maximizer on the lifted convex hull projects to a common point of the balls. -/
 private theorem finite_extension_point [Finite ι] [Nonempty ι] (a b : ι → H)
     (hab : ∀ i j, ‖b i - b j‖ ≤ ‖a i - a j‖) (z : H) :
     ∃ r : H, ∀ i, ‖r - b i‖ ≤ ‖z - a i‖ := by
@@ -74,7 +61,6 @@ private theorem finite_extension_point [Finite ι] [Nonempty ι] (a b : ι → H
     fun_prop
   obtain ⟨q, hq, hm⟩ := ((Set.finite_range p).isCompact_convexHull ℝ).exists_isMaxOn
     ((Set.range_nonempty p).mono (subset_convexHull ℝ _)) hc.continuousOn
-  -- Pairwise contraction bounds the variance of the images by that of the inputs.
   have hF : F q ≤ 0 := by
     rw [convexHull_range_eq_exists_affineCombination] at hq
     obtain ⟨s, w, hw, hsum, rfl⟩ := hq
@@ -98,8 +84,6 @@ private theorem finite_extension_point [Finite ι] [Nonempty ι] (a b : ι → H
   exact hm (convex_convexHull ℝ _ hq (subset_convexHull ℝ _ (Set.mem_range_self i))
     (sub_nonneg.mpr ht.2) ht.1.le (sub_add_cancel _ _))
 
-/-- A nonexpansive assignment `a i ↦ b i` extends to a new input `z` with the same
-Lipschitz constant. The index type may be empty, infinite, or contain repeated inputs. -/
 theorem exists_lipschitz_extension_point [CompleteSpace H] (a b : ι → H)
     (hab : ∀ i j, ‖b i - b j‖ ≤ ‖a i - a j‖) (z : H) :
     ∃ r : H, ∀ i, ‖r - b i‖ ≤ ‖z - a i‖ := by
@@ -107,7 +91,6 @@ theorem exists_lipschitz_extension_point [CompleteSpace H] (a b : ι → H)
   obtain h | h := isEmpty_or_nonempty ι
   · exact ⟨0, fun i => isEmptyElim i⟩
   obtain ⟨i₀⟩ := h
-  -- In the weak dual, each constraint is closed and any one of them is compact.
   let D := InnerProductSpace.toDual ℝ H
   let B := fun i => WeakDual.toStrongDual ⁻¹' Metric.closedBall (D (b i)) ‖z - a i‖
   have hB (r : H) (i : ι) :

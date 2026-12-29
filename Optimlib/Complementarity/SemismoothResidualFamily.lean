@@ -9,14 +9,6 @@ public import Optimlib.Analysis.SemismoothCalculus
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
-/-!
-# Newton families for an affine term minus a composite
-
-This form covers both a natural residual and a system with additional affine equations.
-The matrices used for the iteration need not belong to the Jacobian of the residual.
-We prove semismoothness of the map separately from the family estimates.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,12 +21,10 @@ namespace Optimlib
 variable {D H : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup H] [NormedSpace ℝ H]
 
-/-- An affine system with a correction `P (g x)` inserted by `B`. -/
 noncomputable def affineResidual (L : D →L[ℝ] D) (c : D) (B : H →L[ℝ] D)
     (P : H → H) (g : D → H) (x : D) : D :=
   L x + c - B (P (g x))
 
-/-- Use an outer linearization `V` at the current input and the derivative of `g`. -/
 noncomputable def affineResidualFamily (L : D →L[ℝ] D) (B : H →L[ℝ] D)
     (J : H → Set (H →L[ℝ] H)) (g : D → H) (x : D) : Set (D →L[ℝ] D) :=
   (fun V : H →L[ℝ] H => L - B.comp (V.comp (fderiv ℝ g x))) '' J (g x)
@@ -55,7 +45,6 @@ private theorem affineResidual_bound (L : D →L[ℝ] D) (c : D) (B : H →L[ℝ
   rw [map_sub L, map_sub B, map_sub B]
   abel
 
-/-- Uniform first-order estimate for every choice from the outer subfamily `J`. -/
 theorem SemismoothAt.affineResidual_remainder (hP : SemismoothAt P (g p))
     (hg : ContDiffAt ℝ 1 g p) (hs : ∀ z, J z ⊆ clarkeJacobian P z)
     (L : D →L[ℝ] D) (c : D) (B : H →L[ℝ] D) :
@@ -72,7 +61,6 @@ theorem SemismoothAt.affineResidual_remainder (hP : SemismoothAt P (g p))
   exact mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right (lt_add_one _).le hδ.le).trans_eq
     (mul_div_cancel₀ _ (by positivity))) (norm_nonneg _)
 
-/-- Uniform quadratic estimate when the derivative of `g` is locally Lipschitz. -/
 theorem StronglySemismoothAt.affineResidual_remainder (hP : StronglySemismoothAt P (g p))
     (hg : ContDiffAt ℝ 1 g p) (hl : LocallyLipschitzAt (fderiv ℝ g) p)
     (hs : ∀ z, J z ⊆ clarkeJacobian P z) (L : D →L[ℝ] D) (c : D) (B : H →L[ℝ] D) :
@@ -89,7 +77,6 @@ theorem StronglySemismoothAt.affineResidual_remainder (hP : StronglySemismoothAt
 
 variable [FiniteDimensional ℝ H]
 
-/-- Nonemptiness, boundedness and closed graph pass to the residual family. -/
 theorem IsNewtonFamilyAt.affineResidualFamily (hJ : IsNewtonFamilyAt J (g p))
     (hg : ContDiffAt ℝ 1 g p) (L : D →L[ℝ] D) (B : H →L[ℝ] D) :
     IsNewtonFamilyAt (affineResidualFamily L B J g) p := by
@@ -101,7 +88,6 @@ theorem IsNewtonFamilyAt.affineResidualFamily (hJ : IsNewtonFamilyAt J (g p))
 
 variable [FiniteDimensional ℝ D]
 
-/-- Semismoothness for the actual Clarke Jacobian of the entire residual. -/
 theorem SemismoothAt.affineResidual (hP : SemismoothAt P (g p)) (hg : ContDiffAt ℝ 1 g p)
     (L : D →L[ℝ] D) (c : D) (B : H →L[ℝ] D) : SemismoothAt (affineResidual L c B P g) p := by
   have h : ContDiffAt ℝ 1 (fun x => L x + c) p := L.contDiff.contDiffAt.add contDiffAt_const
@@ -110,7 +96,6 @@ theorem SemismoothAt.affineResidual (hP : SemismoothAt P (g p)) (hg : ContDiffAt
   exact (semismoothAt_of_contDiffAt h).linearCombination (hP.comp_contDiffAt hg)
     (ContinuousLinearMap.id ℝ D) (-B)
 
-/-- Strong semismoothness for the actual Clarke Jacobian of the entire residual. -/
 theorem StronglySemismoothAt.affineResidual (hP : StronglySemismoothAt P (g p))
     (hg : ContDiffAt ℝ 1 g p) (hl : LocallyLipschitzAt (fderiv ℝ g) p)
     (L : D →L[ℝ] D) (c : D) (B : H →L[ℝ] D) :
@@ -126,7 +111,6 @@ theorem StronglySemismoothAt.affineResidual (hP : StronglySemismoothAt P (g p))
   simp only [sub_eq_add_neg]
   exact ha.linearCombination (hP.comp_contDiffAt hg hl) (ContinuousLinearMap.id ℝ D) (-B)
 
-/-- Superlinear Newton convergence under regularity only for the chosen outer family. -/
 theorem affineResidual_newton_local (hp : affineResidual L c B P g p = 0)
     (hP : SemismoothAt P (g p)) (hg : ContDiffAt ℝ 1 g p)
     (hJ : IsNewtonFamilyAt J (g p)) (hs : ∀ z, J z ⊆ clarkeJacobian P z)
@@ -137,7 +121,6 @@ theorem affineResidual_newton_local (hp : affineResidual L c B P g p = 0)
   rintro _ ⟨V, hV, rfl⟩
   exact hi V hV
 
-/-- Quadratic Newton convergence with the same admissible choices. -/
 theorem affineResidual_newton_local_quadratic (hp : affineResidual L c B P g p = 0)
     (hP : StronglySemismoothAt P (g p)) (hg : ContDiffAt ℝ 1 g p)
     (hl : LocallyLipschitzAt (fderiv ℝ g) p) (hJ : IsNewtonFamilyAt J (g p))

@@ -7,13 +7,6 @@ module
 public import Optimlib.Convex.Entropy
 public import Optimlib.Convex.PointwiseSup
 
-/-!
-# Log-sum-exp and softmax
-
-Relative entropy gives the exact gap in the affine supremum formula. The reverse
-conjugate is finite on the whole simplex, but has an optimizer only at positive weights.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,10 +19,8 @@ open Real
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Logarithm of the sum of coordinate exponentials. -/
 noncomputable def logSumExp (x : EuclideanSpace ℝ ι) : ℝ := log (∑ i, exp (x i))
 
-/-- Normalized coordinate exponentials. -/
 noncomputable def softmax (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i => exp (x i) / ∑ j, exp (x j)
 
@@ -56,7 +47,6 @@ theorem log_softmax (i : ι) : log (softmax x i) = x i - logSumExp x := by
   simp only [softmax, WithLp.ofLp_toLp, log_div (exp_ne_zero _) (sum_exp_pos x).ne', log_exp,
     logSumExp]
 
-/-- The affine lower bound has a relative entropy gap, also for zero weights. -/
 theorem relativeEntropy_softmax (hp : p ∈ probabilitySimplex ι) :
     relativeEntropy p (softmax x) = logSumExp x - (⟪x, p⟫ - negEntropy p) := by
   calc
@@ -82,7 +72,6 @@ theorem inner_sub_negEntropy_eq_logSumExp_iff (hp : p ∈ probabilitySimplex ι)
   rw [eq_comm, ← sub_eq_zero, ← relativeEntropy_softmax x hp]
   exact relativeEntropy_eq_zero_iff hp (softmax_mem_probabilitySimplex x) (softmax_pos x)
 
-/-- The conjugate of the extended negative entropy is log-sum-exp. -/
 theorem fenchelConjugate_simplexNegEntropy :
     fenchelConjugate (simplexNegEntropy (ι := ι)) = fun y => (logSumExp y : EReal) := by
   funext y
@@ -98,7 +87,6 @@ theorem fenchelConjugate_simplexNegEntropy :
       (inner_sub_negEntropy_eq_logSumExp_iff y hp).mpr rfl] at h
     exact h
 
-/-- Log-sum-exp is a supremum of affine functions indexed by the simplex. -/
 theorem convexOn_logSumExp : ConvexOn ℝ Set.univ (logSumExp (ι := ι)) := by
   refine convexOn_of_iSup_eq_coe
     (f := fun (p : probabilitySimplex ι) y => ⟪y, p.val⟫ - negEntropy p.val)
@@ -113,7 +101,6 @@ theorem convexOn_logSumExp : ConvexOn ℝ Set.univ (logSumExp (ι := ι)) := by
     exact le_iSup_of_le ⟨softmax y, hp⟩
       (EReal.coe_le_coe ((inner_sub_negEntropy_eq_logSumExp_iff y hp).mpr rfl).ge)
 
-/-- Fenchel–Moreau recovers the extended objective, including the boundary. -/
 theorem fenchelConjugate_logSumExp :
     fenchelConjugate (fun y : EuclideanSpace ℝ ι => (logSumExp y : EReal)) = simplexNegEntropy := by
   rw [← fenchelConjugate_simplexNegEntropy]
@@ -124,7 +111,6 @@ theorem fenchelConjugate_logSumExp_of_notMem (hp : p ∉ probabilitySimplex ι) 
     fenchelConjugate (fun y => (logSumExp y : EReal)) p = ⊤ := by
   rw [fenchelConjugate_logSumExp, simplexNegEntropy_of_notMem hp]
 
-/-- Finite logits attain the reverse supremum exactly for strictly positive weights. -/
 theorem fenchelConjugate_logSumExp_attained_iff (hp : p ∈ probabilitySimplex ι) :
     (∃ y, (⟪p, y⟫ : EReal) - (logSumExp y : EReal) =
       fenchelConjugate (fun z => (logSumExp z : EReal)) p) ↔ ∀ i, 0 < p i := by

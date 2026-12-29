@@ -6,14 +6,6 @@ module
 
 public import Optimlib.Convex.Recession
 
-/-!
-# Closed linear images of convex sets
-
-When the kernel recession directions are reversible, a complementary subspace
-preserves the image and removes all nonzero kernel recession directions. On
-this slice, bounded closed convex regions in the image have compact lifts.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,7 +18,6 @@ namespace Optimlib
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {C : Set E}
 
-/-- A linear map sends any recession direction to a recession direction of the image. -/
 theorem image_recessionCone_subset (L : E →L[ℝ] F) (C : Set E) :
     L '' recessionCone C ⊆ recessionCone (L '' C) := by
   rintro _ ⟨d, hd, rfl⟩ _ ⟨x, hx, rfl⟩ t ht
@@ -34,7 +25,6 @@ theorem image_recessionCone_subset (L : E →L[ℝ] F) (C : Set E) :
 
 variable [FiniteDimensional ℝ E]
 
-/-- Translate each point along the reversible kernel directions to a linear complement. -/
 private theorem exists_recessionCone_slice (L : E →L[ℝ] F)
     (hne : C.Nonempty) (hc : IsClosed C) (hv : Convex ℝ C)
     (hker : ∀ d ∈ recessionCone C, L d = 0 → -d ∈ recessionCone C) :
@@ -73,7 +63,6 @@ private theorem exists_recessionCone_slice (L : E →L[ℝ] F)
   obtain ⟨x, hx⟩ := hD
   simpa using M.sub_mem (hd x hx 1 zero_le_one).2 hx.2
 
-/-- An unbounded lift of a bounded region would give a nonzero kernel direction. -/
 private theorem isCompact_lift (L : E →L[ℝ] F) (hc : IsClosed C) (hv : Convex ℝ C)
     (hker : ∀ d ∈ recessionCone C, L d = 0 → d = 0) {B : Set F}
     (hb : IsClosed B) (hvb : Convex ℝ B) (hbb : Bornology.IsBounded B) :
@@ -96,8 +85,6 @@ private theorem isCompact_lift (L : E →L[ℝ] F) (hc : IsClosed C) (hv : Conve
     exact (hd x hx t ht).2
   rwa [recessionCone_eq_singleton_of_isBounded ⟨_, hxB⟩ hbb, mem_singleton_iff] at hdB
 
-/-- A closed convex set has closed linear image if its recession directions in
-the kernel of the map are closed under negation. -/
 theorem isClosed_linear_image_of_recessionCone (L : E →L[ℝ] F)
     (hne : C.Nonempty) (hc : IsClosed C) (hv : Convex ℝ C)
     (hker : ∀ d ∈ recessionCone C, L d = 0 → -d ∈ recessionCone C) : IsClosed (L '' C) := by
@@ -112,8 +99,6 @@ theorem isClosed_linear_image_of_recessionCone (L : E →L[ℝ] F)
   exact (hlocal.mem_of_tendsto hy ((Eventually.of_forall hu).and
     (hy.eventually_mem (Metric.closedBall_mem_nhds y zero_lt_one)))).1
 
-/-- Under the same kernel condition, every recession direction of the image lifts
-to a recession direction of the original closed convex set. -/
 theorem recessionCone_linear_image (L : E →L[ℝ] F)
     (hne : C.Nonempty) (hc : IsClosed C) (hv : Convex ℝ C)
     (hker : ∀ d ∈ recessionCone C, L d = 0 → -d ∈ recessionCone C) :
@@ -125,8 +110,6 @@ theorem recessionCone_linear_image (L : E →L[ℝ] F)
   obtain ⟨x, hx⟩ := hD
   choose u hu hLu using fun n : ℕ =>
     hd (L x) (mem_image_of_mem L hx) ((n : ℝ) + 1) (by positivity)
-  -- Rescale the lifted ray about `x`. The rescaled points all belong to one
-  -- compact fiber, so the original lifts grow at most linearly in `n + 1`.
   let a (n : ℕ) := ((n : ℝ) + 1)⁻¹
   let z (n : ℕ) := (1 - a n) • x + a n • u n
   have ha (n : ℕ) : 0 ≤ a n := by unfold a; positivity

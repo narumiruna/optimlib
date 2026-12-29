@@ -18,12 +18,9 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] {f : H → EReal} {t : ℝ}
 
-/-- The objective for the proximal step of length `t` from `x`. -/
 noncomputable def proxObjective (f : H → EReal) (t : ℝ) (x y : H) : EReal :=
   f y + ↑(t⁻¹ * halfSquaredDist x y)
 
-/-- The proximal map selects a minimizer. Its specification requires `0 < t` and
-hypotheses ensuring existence and uniqueness. -/
 noncomputable def prox (f : H → EReal) (t : ℝ) (x : H) : H :=
   Classical.epsilon fun p => IsMinOn (proxObjective f t x) Set.univ p
 
@@ -43,8 +40,6 @@ private theorem halfSquaredDist_segment (x p y : H) (a : ℝ) :
     Real.norm_eq_abs, sq_abs, ← neg_sub p x, inner_neg_left]
   ring
 
-/-- Compare the minimizer with points approaching it along a segment of the epigraph.
-After division by the segment parameter the quadratic error tends to zero. -/
 private theorem prox_subgradient_of_isMinOn (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) {x p : H}
     (hp : IsMinOn (proxObjective f t x) Set.univ p) :
@@ -76,7 +71,6 @@ private theorem prox_subgradient_of_isMinOn (hf : IsProperFunction f)
   apply le_of_mul_le_mul_left _ ha.1
   linarith only [h]
 
-/-- Proximal optimality is exactly the subgradient condition at the candidate point. -/
 theorem isMinOn_proxObjective_iff (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (ht : 0 < t) (x p : H) : IsMinOn (proxObjective f t x) Set.univ p ↔
       t⁻¹ • (x - p) ∈ convexSubdiff f p := by
@@ -117,8 +111,6 @@ private theorem lowerSemicontinuous_proxObjective (hl : LowerSemicontinuous f) (
 
 variable [FiniteDimensional ℝ H]
 
-/-- Completing the square in an affine minorant plus the quadratic penalty bounds a
-finite sublevel set by a ball centered at `x - t • u`. -/
 private theorem exists_isMinOn_proxObjective (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     ∃ p, IsMinOn (proxObjective f t x) Set.univ p := by
@@ -152,8 +144,6 @@ private theorem exists_isMinOn_proxObjective (hf : IsProperFunction f)
   · exact hmin hy
   · exact le_trans hp hy
 
-/-- A proper lower semicontinuous convex function in finite dimensions has a unique
-proximal point at every positive step length. -/
 theorem existsUnique_prox (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     ∃! p, IsMinOn (proxObjective f t x) Set.univ p := by
@@ -179,7 +169,6 @@ theorem prox_mem_convexSubdiff (hf : IsProperFunction f) (hc : Convex ℝ (realE
     t⁻¹ • (x - prox f t x) ∈ convexSubdiff f (prox f t x) :=
   (prox_eq_iff hf hc hl ht x _).mp rfl
 
-/-- The proximal map is firmly nonexpansive. -/
 theorem prox_norm_sub_sq_le_inner (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (x y : H) :
     ‖prox f t x - prox f t y‖ ^ 2 ≤ ⟪x - y, prox f t x - prox f t y⟫ :=
@@ -190,7 +179,6 @@ section Indicator
 
 variable {E : Type*} [NormedAddCommGroup E] {S : Set E}
 
-/-- For an indicator, the proximal objective restricts distance minimization to `S`. -/
 theorem isMinOn_proxObjective_convexIndicator_iff (hne : S.Nonempty) (ht : 0 < t) (x p : E) :
     IsMinOn (proxObjective (convexIndicator S) t x) Set.univ p ↔
       p ∈ minimizers (halfSquaredDist x) S := by
@@ -215,8 +203,6 @@ theorem isMinOn_proxObjective_convexIndicator_iff (hne : S.Nonempty) (ht : 0 < t
     EReal.top_add_of_ne_bot (EReal.coe_ne_bot _), convexIndicator_of_mem hy, zero_add] at h
   exact EReal.coe_ne_top _ (top_le_iff.mp h)
 
-/-- In a real Hilbert space the proximal map of a closed convex set's indicator
-is its metric projection, independently of the positive step length. -/
 theorem prox_convexIndicator_eq_iff [InnerProductSpace ℝ E] [CompleteSpace E]
     (hne : S.Nonempty) (hcl : IsClosed S) (hc : Convex ℝ S) (ht : 0 < t) (x p : E) :
     prox (convexIndicator S) t x = p ↔ p ∈ minimizers (halfSquaredDist x) S := by
@@ -227,11 +213,9 @@ theorem prox_convexIndicator_eq_iff [InnerProductSpace ℝ E] [CompleteSpace E]
 
 end Indicator
 
-/-- Soft thresholding moves `x` towards zero by `t`, stopping at zero. -/
 noncomputable def softThreshold (t x : ℝ) : ℝ :=
   if x < -t then x + t else if t < x then x - t else 0
 
-/-- The proximal map of the absolute value is soft thresholding. -/
 theorem prox_abs (ht : 0 < t) (x : ℝ) :
     prox (fun y : ℝ => (↑|y| : EReal)) t x = softThreshold t x := by
   have hf : IsProperFunction (fun y : ℝ => (↑|y| : EReal)) :=

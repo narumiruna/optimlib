@@ -6,13 +6,6 @@ module
 
 public import Optimlib.Variational.NaturalResidual
 
-/-!
-# Projected steps for a strongly monotone Lipschitz field
-
-The contraction acts on the constraint set, not on the ambient space. As a result,
-both the geometric bound and the residual estimate require a feasible input.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -57,7 +50,6 @@ theorem viStep_sub_le (hm : IsStronglyMonotoneOn C F μ) (hl : LipschitzOnWith L
   linarith only [mul_le_mul_of_nonneg_left (hm x hx y hy) ht.le,
     mul_le_mul_of_nonneg_left h (sq_nonneg t)]
 
-/-- Existence and convergence, including the case of a zero contraction factor. -/
 theorem exists_viStep_tendsto (hm : IsStronglyMonotoneOn C F μ) (hl : LipschitzOnWith L F C)
     (hμ : 0 < μ) (hL : μ ≤ L) (ht : 0 < t) (hstep : t < 2 * μ / (L : ℝ) ^ 2) :
     ∃ p, IsVISolution C F p ∧ (∀ y, IsVISolution C F y → y = p) ∧ ∀ x ∈ C,
@@ -91,7 +83,6 @@ theorem exists_viStep_tendsto (hm : IsStronglyMonotoneOn C F μ) (hl : Lipschitz
     exact (continuous_subtypeVal.tendsto p).comp ht'
 
 include hne hcl hc in
-/-- Enlarge a Lipschitz bound if necessary. In particular `C` may be a singleton. -/
 theorem existsUnique_viSolution_of_stronglyMonotone (hm : IsStronglyMonotoneOn C F μ)
     (hl : LipschitzOnWith L F C) (hμ : 0 < μ) : ∃! p, IsVISolution C F p := by
   let M : ℝ≥0 := max L ⟨μ, hμ.le⟩

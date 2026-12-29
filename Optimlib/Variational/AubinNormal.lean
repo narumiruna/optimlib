@@ -7,14 +7,6 @@ module
 public import Optimlib.Variational.MetricRegularity
 public import Optimlib.Variational.NormalLimit
 
-/-!
-# Graph normal estimates for the Aubin property
-
-A local Lipschitz bound controls every limiting normal, even without closedness.
-Conversely, compactness gives a uniform strict bound on nearby normals from any
-strict upper bound on the coderivative norm at the base point.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,12 +20,10 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 variable {F : X → Set Y} {x u : X} {y v : Y} {L K : ℝ}
 
-/-- The outer norm of the limiting coderivative, including horizontal normals. -/
 noncomputable def limitingCoderivativeNorm (F : X → Set Y) (x : X) (y : Y) : ℝ≥0∞ :=
   ⨆ v : Y, ⨆ _ : ‖v‖ ≤ 1, ⨆ u ∈ limitingCoderivative F x y v, ENNReal.ofReal ‖u‖
 
 omit [InnerProductSpace ℝ X] [InnerProductSpace ℝ Y] in
-/-- Bound the product distance by the sum of the two component distances. -/
 theorem prodL2_dist_le (p q : WithLp 2 (X × Y)) :
     dist p q ≤ dist p.fst q.fst + dist p.snd q.snd := by
   rw [WithLp.prod_dist_eq_of_L2, Real.sqrt_le_iff]
@@ -41,7 +31,6 @@ theorem prodL2_dist_le (p q : WithLp 2 (X × Y)) :
   have h : 0 ≤ dist p.fst q.fst * dist p.snd q.snd := by positivity
   nlinarith
 
-/-- Test a regular normal by moving in the direction of its input component. -/
 private theorem norm_le_of_regularNormal {p w : WithLp 2 (X × Y)}
     (hw : w ∈ regularNormalConeAt (setValuedGraph F) p) (hL : 0 ≤ L)
     (ha : ∀ᶠ a in 𝓝 p.fst, ∃ b ∈ F a, dist p.snd b ≤ L * dist p.fst a) :
@@ -83,8 +72,6 @@ private theorem norm_le_of_regularNormal {p w : WithLp 2 (X × Y)}
   apply le_of_mul_le_mul_left _ ht
   linarith [mul_le_mul_of_nonneg_left hbd (norm_nonneg w.snd)]
 
-/-- The necessary normal estimate allows `L = 0` and `v = 0` and does not require a
-locally closed graph. -/
 theorem AubinWithAt.norm_le_of_mem_limitingCoderivative (h : AubinWithAt F x y L)
     (hu : u ∈ limitingCoderivative F x y v) : ‖u‖ ≤ L * ‖v‖ := by
   obtain ⟨_, hL, r, hr, ha⟩ := h
@@ -99,7 +86,6 @@ theorem AubinWithAt.norm_le_of_mem_limitingCoderivative (h : AubinWithAt F x y L
   filter_upwards [isOpen_ball.mem_nhds hx] with a ha'
   exact ha _ a _ hx ha' hy (hreg n).1
 
-/-- An Aubin map has no nonzero horizontal limiting normal. -/
 theorem AubinAt.limitingCoderivative_zero (h : AubinAt F x y) :
     limitingCoderivative F x y 0 = {0} := by
   obtain ⟨L, h⟩ := h
@@ -114,7 +100,6 @@ theorem AubinAt.limitingCoderivative_zero (h : AubinAt F x y) :
     exact regularNormalConeAt_subset_limitingNormalConeAt _ _
       (zero_mem_regularNormalConeAt_iff.mpr h.1)
 
-/-- Necessity gives one side of the modulus formula even without local closedness. -/
 theorem limitingCoderivativeNorm_le_aubinModulus :
     limitingCoderivativeNorm F x y ≤ aubinModulus F x y := by
   refine le_iInf₂ fun L h => iSup₂_le fun v hv => iSup₂_le fun u hu => ?_
@@ -123,7 +108,6 @@ theorem limitingCoderivativeNorm_le_aubinModulus :
 
 variable [FiniteDimensional ℝ X]
 
-/-- Unbounded input covectors over the unit ball would yield a unit horizontal normal. -/
 theorem limitingCoderivativeNorm_lt_top_of_zero (hz : limitingCoderivative F x y 0 = {0}) :
     limitingCoderivativeNorm F x y < ∞ := by
   by_contra! hinf
@@ -160,8 +144,6 @@ theorem limitingCoderivativeNorm_lt_top_of_zero (hz : limitingCoderivative F x y
 
 variable [FiniteDimensional ℝ Y]
 
-/-- Every strict upper bound at the reference point bounds the ratios of all nearby
-nonzero limiting normals strictly. Normalize a violating normal to input norm `K`. -/
 theorem eventually_norm_lt_of_limitingCoderivativeNorm_lt (hy : y ∈ F x)
     (hK : limitingCoderivativeNorm F x y < ENNReal.ofReal K) :
     ∀ᶠ p in 𝓝 (WithLp.toLp 2 (x, y)), ∀ w ∈ limitingNormalConeAt (setValuedGraph F) p,

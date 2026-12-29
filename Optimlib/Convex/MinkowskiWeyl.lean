@@ -7,13 +7,6 @@ module
 public import Optimlib.Cone.Polyhedral
 public import Optimlib.Convex.HomogeneousPolyhedron
 
-/-!
-# Minkowski–Weyl representation of polyhedra
-
-A finite half-space system is the height-one slice of a homogeneous system. Normalize
-generators at positive height to get points, keeping the generators at zero as directions.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -22,8 +15,6 @@ open scoped Pointwise
 
 namespace Optimlib
 
-/-- Rescale only the generators of positive height. A cone in the height-zero
-hyperplane needs no point generators. -/
 private theorem exists_liftedGenerators {E : Type*} [AddCommGroup E] [Module ℝ E]
     {S : Set (E × ℝ)} (hS : S.Finite) (hn : ∀ p ∈ S, 0 ≤ p.2) :
     ∃ V R : Set E, V.Finite ∧ R.Finite ∧
@@ -53,8 +44,6 @@ private theorem exists_liftedGenerators {E : Type*} [AddCommGroup E] [Module ℝ
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {P : Set E}
 
-/-- Minkowski–Weyl: a polyhedron is exactly a finite convex hull plus a finitely
-generated cone. The point set may be empty and the cone may contain lines. -/
 theorem minkowskiWeyl : IsPolyhedralSet P ↔
     ∃ V R : Set E, V.Finite ∧ R.Finite ∧ P = convexHull ℝ V + (PointedCone.hull ℝ R : Set E) := by
   constructor
@@ -75,7 +64,6 @@ theorem minkowskiWeyl : IsPolyhedralSet P ↔
   · rintro ⟨V, R, hV, hR, rfl⟩
     exact IsPolyhedralSet.convexHull_add_pointedCone_hull hV hR
 
-/-- A nonempty polyhedron is the sum of a finite convex hull and its recession cone. -/
 theorem IsPolyhedralSet.exists_finite_convexHull_add_recessionCone
     (hP : IsPolyhedralSet P) (hne : P.Nonempty) :
     ∃ V : Set E, V.Finite ∧ P = convexHull ℝ V + recessionCone P := by

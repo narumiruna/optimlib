@@ -7,15 +7,6 @@ module
 public import Optimlib.Cone.SecondOrder.ComplementarityRegularTangent
 public import Optimlib.Cone.SecondOrder.ProjectionGraph
 
-/-!
-# Regular and Clarke normals to the SOC complementarity set
-
-Transport tangents from the ordinary product to the Hilbert product. Regular normals
-are polar to the full tangent cone, while Clarke normals annihilate its lineality.
-The formulas hold in every finite spatial dimension. In dimension zero only the
-interior axes and the vertex occur.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -41,7 +32,6 @@ theorem mem_posTangentConeAt_socComplementarityPairs_iff {x y : V} (hxy : (x, y)
   rw [← him]
   exact mem_posTangentConeAt_image_iff e hxy (d, w)
 
-/-- Reindex both the moving base points and the perturbed directions. -/
 theorem mem_clarkeTangentConeAt_socComplementarityPairs_iff (x y d w : V) :
     pair (d, w) ∈ clarkeTangentConeAt Ω₂ (pair (x, y)) ↔
       (d, w) ∈ clarkeTangentConeAt Ω (x, y) := by
@@ -79,7 +69,6 @@ private theorem clarke_of_regular {x y a b : V}
 
 variable [FiniteDimensional ℝ E]
 
-/-- Polar test using the original first-order tangent, without a coderivative. -/
 theorem mem_regularNormalConeAt_socComplementarityPairs_iff {x y : V} (hxy : (x, y) ∈ Ω)
     (a b : V) :
     pair (a, b) ∈ regularNormalConeAt Ω₂ (pair (x, y)) ↔
@@ -94,14 +83,12 @@ theorem mem_regularNormalConeAt_socComplementarityPairs_iff {x y : V} (hxy : (x,
     rw [pair_inner]
     exact hn d w ((mem_posTangentConeAt_socComplementarityPairs_iff hxy d w).mp ht)
 
-/-- The graph-normal convention sends a normal `(a,b)` to input `-b-a` and output `-b`. -/
 theorem mem_regularNormalConeAt_socComplementarityPairs_iff_coderivative {x y : V}
     (hxy : (x, y) ∈ Ω) (a b : V) :
     pair (a, b) ∈ regularNormalConeAt Ω₂ (pair (x, y)) ↔
       -b ∈ socProjectionRegularCoderivative (x - y) (-b - a) := by
   rw [mem_socProjectionRegularCoderivative_iff_normal hxy, sub_sub_cancel, neg_neg]
 
-/-- The Clarke polar inequalities in opposite directions are equivalent to orthogonality. -/
 theorem mem_clarkeNormalConeAt_socComplementarityPairs_iff {x y : V} (hxy : (x, y) ∈ Ω)
     (a b : V) :
     pair (a, b) ∈ clarkeNormalConeAt Ω₂ (pair (x, y)) ↔
@@ -144,7 +131,6 @@ theorem mem_clarkeNormalConeAt_socComplementarityPairs_swap {x y : V} (hxy : (x,
   simp only [mem_socTangentLineality_swap x y, add_comm (⟪b, _⟫)]
   exact forall_comm
 
-/-- On an interior axis the normal has only the other component. -/
 theorem mem_clarkeNormalConeAt_socComplementarityPairs_interior_left {x : V}
     (hx : ‖x.snd‖ < x.fst) (a b : V) :
     pair (a, b) ∈ clarkeNormalConeAt Ω₂ (pair (x, 0)) ↔ a = 0 := by
@@ -172,7 +158,6 @@ theorem mem_regularNormalConeAt_socComplementarityPairs_interior_right {y : V}
   rw [mem_regularNormalConeAt_socComplementarityPairs_swap (complementary_zero hy.le),
     mem_regularNormalConeAt_socComplementarityPairs_interior_left hy]
 
-/-- At the vertex the lineality space is zero, so every pair is a Clarke normal. -/
 theorem mem_clarkeNormalConeAt_socComplementarityPairs_zero (a b : V) :
     pair (a, b) ∈ clarkeNormalConeAt Ω₂ (pair (0, 0)) := by
   rw [mem_clarkeNormalConeAt_socComplementarityPairs_iff (complementary_zero (by simp))]
@@ -180,7 +165,6 @@ theorem mem_clarkeNormalConeAt_socComplementarityPairs_zero (a b : V) :
   obtain ⟨rfl, rfl⟩ := (mem_socTangentLineality_zero d w).mp h
   simp
 
-/-- The two axes determine the polar at the vertex by SOC self-duality. -/
 theorem mem_regularNormalConeAt_socComplementarityPairs_zero (a b : V) :
     pair (a, b) ∈ regularNormalConeAt Ω₂ (pair (0, 0)) ↔
       -a ∈ secondOrderCone E ∧ -b ∈ secondOrderCone E := by
@@ -197,7 +181,6 @@ theorem mem_regularNormalConeAt_socComplementarityPairs_zero (a b : V) :
   · rintro ⟨ha, hb⟩ d w hd
     exact add_nonpos (ha d hd.1) (hb w hd.2.1)
 
-/-- On a single boundary the first component is any multiple of the reflection. -/
 theorem mem_clarkeNormalConeAt_socComplementarityPairs_left {x : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (a b : V) :
     pair (a, b) ∈ clarkeNormalConeAt Ω₂ (pair (x, 0)) ↔
@@ -214,8 +197,6 @@ theorem mem_clarkeNormalConeAt_socComplementarityPairs_right {y : V}
   rw [mem_clarkeNormalConeAt_socComplementarityPairs_swap (complementary_zero hy.ge),
     mem_clarkeNormalConeAt_socComplementarityPairs_left hy hp]
 
-/-- The inward direction fixes the sign of the multiplier. The reflected-ray
-branch gives a separate inequality on the other normal component. -/
 theorem mem_regularNormalConeAt_socComplementarityPairs_left {x : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (a b : V) :
     pair (a, b) ∈ regularNormalConeAt Ω₂ (pair (x, 0)) ↔
@@ -251,7 +232,6 @@ theorem mem_regularNormalConeAt_socComplementarityPairs_right {y : V}
   rw [mem_regularNormalConeAt_socComplementarityPairs_swap (complementary_zero hy.ge),
     mem_regularNormalConeAt_socComplementarityPairs_left hy hp]
 
-/-- At two nonzero points the normal annihilates all coupled tangent directions. -/
 theorem mem_clarkeNormalConeAt_socComplementarityPairs_both {x y : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst) (a b : V) :
     pair (a, b) ∈ clarkeNormalConeAt Ω₂ (pair (x, y)) ↔
@@ -260,7 +240,6 @@ theorem mem_clarkeNormalConeAt_socComplementarityPairs_both {x y : V} (hxy : (x,
   rw [mem_clarkeNormalConeAt_socComplementarityPairs_iff hxy]
   simp only [mem_socTangentLineality_both hxy hx hy, and_imp]
 
-/-- Here the entire tangent cone is a subspace, so the same equations suffice. -/
 theorem mem_regularNormalConeAt_socComplementarityPairs_both {x y : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst) (a b : V) :
     pair (a, b) ∈ regularNormalConeAt Ω₂ (pair (x, y)) ↔

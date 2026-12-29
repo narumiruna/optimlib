@@ -8,15 +8,6 @@ public import Optimlib.Problem.IntegralPolyhedron
 public import Optimlib.Analysis.TotallyUnimodular
 import Mathlib.Analysis.Convex.KreinMilman
 
-/-!
-# The Hoffman–Kruskal theorem
-
-Total unimodularity is equivalent to integrality of the nonnegative inequality
-system for every integer right-hand side. Coordinate boxes handle unbounded
-systems. Conversely, extending a solution of a square subsystem by zeros gives
-a vertex after shifting the solution by an integer vector.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,8 +18,6 @@ open Matrix IntegerPolyhedron
 
 variable {m n : Type*} [Fintype n]
 
-/-- A bounded polyhedron is integral exactly when every vertex is integral.
-Finiteness of the vertex set removes the closure from Krein–Milman. -/
 theorem IsPolyhedralSet.integral_iff_extremePoints_subset {S : Set (EuclideanSpace ℝ n)}
     (hS : IsPolyhedralSet S) (hb : Bornology.IsBounded S) :
     Integral S ↔ S.extremePoints ℝ ⊆ Set.range ι := by
@@ -45,8 +34,6 @@ variable [Fintype m] {A : Matrix m n ℤ}
 
 namespace IntegerPolyhedron
 
-/-- A vertex solves a nonsingular block of tight rows of `[A; -I]`. For a TU
-matrix this block has determinant `±1`, so the vertex has integer coordinates. -/
 theorem extremePoints_subset_of_tu (hA : A.IsTotallyUnimodular) (b : m → ℤ) :
     (P A b).extremePoints ℝ ⊆ Set.range ι := by
   classical
@@ -62,7 +49,6 @@ theorem extremePoints_subset_of_tu (hA : A.IsTotallyUnimodular) (b : m → ℤ) 
   | neg_one => exact Or.inr rfl
   | one => exact Or.inl rfl
 
-/-- Adding arbitrary integer lower and upper bounds preserves integrality for TU data. -/
 theorem integral_inter_Icc_of_tu (hA : A.IsTotallyUnimodular) (b : m → ℤ) (l u : n → ℤ) :
     Integral (P A b ∩ Set.Icc (ι l) (ι u)) := by
   classical
@@ -86,8 +72,6 @@ theorem integral_inter_Icc_of_tu (hA : A.IsTotallyUnimodular) (b : m → ℤ) (l
   rw [← hbox, (isPolyhedralSet_P M d).integral_iff_extremePoints_subset hb]
   exact extremePoints_subset_of_tu (tu_fromRows_neg_one hA.fromRows_one) d
 
-/-- A feasible point belongs to the convex hull of integer points already inside
-its floor-to-ceiling box. No global bound on the polyhedron is needed. -/
 theorem integral_of_tu (hA : A.IsTotallyUnimodular) (b : m → ℤ) : Integral (P A b) := by
   rw [Integral, image_ι_Z]
   refine Set.Subset.antisymm ?_ (convexHull_min Set.inter_subset_left (isPolyhedralSet_P A b).convex)
@@ -101,7 +85,6 @@ theorem integral_of_tu (hA : A.IsTotallyUnimodular) (b : m → ℤ) : Integral (
   rw [h] at hx'
   exact convexHull_mono (Set.inter_subset_inter_left _ Set.inter_subset_left) hx'
 
-/-- In a nonnegative system the active kernel also fixes every zero coordinate. -/
 theorem mem_extremePoints_P_iff {b : m → ℤ} {x : EuclideanSpace ℝ n} (hx : x ∈ P A b) :
     x ∈ (P A b).extremePoints ℝ ↔
       ∀ v : n → ℝ, (∀ i, (A.map (Int.castRingHom ℝ) *ᵥ x.ofLp) i = integerPoint b i →
@@ -124,8 +107,6 @@ private theorem submatrix_mulVec_of_support (M : Matrix m n ℝ) (r : k → m)
 
 variable [DecidableEq k]
 
-/-- Extend a nonnegative solution on a nonsingular square block by zeros. If its
-selected row values are integers, some integer right-hand side makes it a vertex. -/
 theorem exists_extremePoint_of_submatrix (r : k → m) (hc : Function.Injective c)
     (hd : (A.submatrix r c).det ≠ 0) {u : k → ℝ} (hu : 0 ≤ u)
     (hi : (A.submatrix r c).map (Int.castRingHom ℝ) *ᵥ u ∈ Set.range integerPoint) :
@@ -166,8 +147,6 @@ theorem exists_extremePoint_of_submatrix (r : k → m) (hc : Function.Injective 
     exact congrFun hvc i
   · exact hv0 j hj
 
--- Subtracting integer parts makes the solution nonnegative while preserving
--- integrality of the selected row values. The embedding lemma now applies.
 private theorem integral_submatrix_solution
     (h : ∀ b : m → ℤ, (P A b).extremePoints ℝ ⊆ Set.range ι)
     (r : k → m) (hc : Function.Injective c) (hd : (A.submatrix r c).det ≠ 0)
@@ -191,8 +170,6 @@ private theorem integral_submatrix_solution
 
 end IntegerPolyhedron
 
-/-- Vertex form of Hoffman–Kruskal. The universal quantifier over all integer
-right-hand sides tests every column of the inverse of every nonsingular minor. -/
 theorem hoffmanKruskal_extremePoints (A : Matrix m n ℤ) :
     A.IsTotallyUnimodular ↔ ∀ b : m → ℤ, (P A b).extremePoints ℝ ⊆ Set.range ι := by
   refine ⟨extremePoints_subset_of_tu, ?_⟩
@@ -212,8 +189,6 @@ theorem hoffmanKruskal_extremePoints (A : Matrix m n ℤ) :
   · exact ⟨1, SignType.coe_one.trans hpos.symm⟩
   · exact ⟨-1, SignType.coe_neg_one.trans hneg.symm⟩
 
-/-- Hoffman–Kruskal: an integer matrix is totally unimodular iff every integer
-right-hand side defines an integral nonnegative system, including empty or unbounded ones. -/
 theorem hoffmanKruskal (A : Matrix m n ℤ) :
     A.IsTotallyUnimodular ↔ ∀ b : m → ℤ, Integral (P A b) :=
   ⟨integral_of_tu, fun h => (hoffmanKruskal_extremePoints A).mpr fun b =>

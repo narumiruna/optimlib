@@ -6,15 +6,6 @@ module
 
 public import Optimlib.Analysis.KuhnChain
 
-/-!
-# Adjacency in the ordered Kuhn grid
-
-In cyclic coordinates a facet misses one rank. The surrounding increment sets differ
-by a pair of steps. There are just two orders for the pair. Swapping a step with the
-origin moves it from one end of the ordinary walk to the other. An order fails exactly
-when it would cross the boundary of the ordered simplex.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,11 +17,9 @@ open Finset
 variable {d m : ℕ} {p q : Vertex d} {s c : Finset (Vertex d)}
   {A : Finset (Fin (d + 1))} {i j : Fin (d + 1)}
 
-/-- The cells incident to a face. -/
 noncomputable def incident (m : ℕ) (s : Finset (Vertex d)) :=
   (cells d m).filter fun c => s ⊆ c
 
-/-- A two-step gap in a chain, including the wrap from the last vertex to the first. -/
 structure Opening (s : Finset (Vertex d)) (p : Vertex d) (A : Finset (Fin (d + 1)))
     (i j : Fin (d + 1)) : Prop where
   ne : i ≠ j
@@ -45,7 +34,6 @@ theorem Opening.swap (h : Opening s p A i j) : Opening s p A j i := by
   · rw [insert_comm]; exact h.upper
   · rw [insert_comm]; exact h.separated
 
-/-- Every facet has a unique missing rank, bracketed by a two-step gap. -/
 theorem exists_opening (hs : s ∈ facets d m) (hp : p ∈ s) :
     ∃ A i j, Opening s p A i j := by
   obtain ⟨h, hc⟩ := mem_pieces.mp hs
@@ -94,7 +82,6 @@ theorem exists_opening (hs : s ∈ facets d m) (hp : p ∈ s) :
     · change rank p b = k + 1 at hU
       exact h.chart_subset hp hb hx (by omega)
 
-/-- A single ordinary coordinate increment between two ordered vertices. -/
 def Increment (x : Vertex d) (i : Fin (d + 1)) (y : Vertex d) : Prop :=
   ∀ k, y k = x k + if k = i then 1 else 0
 
@@ -122,9 +109,6 @@ private theorem ends (h : Opening s p A i j) (hs : Piece m s) (hp : p ∈ s) :
     · rw [← he, hs.recover hp hx]
       exact hx
 
-/-- Deleting an interior vertex leaves a choice between the orders `i,j` and
-`j,i` of the adjacent increments. The two intermediate points are exactly the
-candidates in `Opening.mem_incident_iff`, before testing legality. -/
 theorem swap_interior (h : Opening s p A i j) (hs : Piece m s) (hp : p ∈ s)
     (hi : i ≠ 0) (hj : j ≠ 0) :
     ∃ x ∈ s, ∃ y ∈ s,
@@ -136,9 +120,6 @@ theorem swap_interior (h : Opening s p A i j) (hs : Piece m s) (hp : p ∈ s)
     exact increment_insert p hj (by simp [h.ne.symm, h.right])
   · exact increment_insert p hi (by simp [h.ne, h.left])
 
-/-- When a step crosses the origin, it moves from the beginning to the end of
-the walk. One candidate precedes the least remaining point by a `j`-step; the
-other follows the greatest remaining point by that same step. -/
 theorem rotate_endpoint (h : Opening s p A 0 j) (hs : Piece m s) (hp : p ∈ s) :
     ∃ x ∈ s, ∃ y ∈ s, (∀ q ∈ s, x ≤ q ∧ q ≤ y) ∧
       Increment (step p (insert 0 A)) j x ∧ Increment y j (step p (insert j A)) := by
@@ -250,8 +231,6 @@ private theorem missing_step (h : Opening s p A i j) (hp : p ∈ s) (hc : c ∈ 
   · exact .inl he'.symm
   · exact .inr he'.symm
 
-/-- Exactly the two possible intermediate vertices, tested for legality. In cyclic
-coordinates this covers both adjacent transpositions and endpoint rotations. -/
 theorem mem_incident_iff (h : Opening s p A i j) (hs : s ∈ facets d m) (hp : p ∈ s) :
     c ∈ incident m s ↔
       (Allowed m p (insert i A) ∧ c = insert (step p (insert i A)) s) ∨
@@ -362,8 +341,6 @@ private theorem singleton (h : Opening s p A i j) (hs : s ∈ facets d m) (hp : 
 
 end Opening
 
-/-- A positive-scale facet belongs to one cell exactly on the boundary, and to two
-cells otherwise. The positive-dimension hypothesis excludes the empty face. -/
 theorem card_incident (hd : 0 < d) (hm : 0 < m) (hs : s ∈ facets d m) :
     (Boundary m s ∧ (incident m s).card = 1) ∨
     (¬ Boundary m s ∧ (incident m s).card = 2) := by

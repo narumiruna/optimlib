@@ -8,10 +8,7 @@ public import Optimlib.Cone.SecondOrder.SecondSupport
 public import Optimlib.Optimality.Preimage
 
 /-!
-# Second-order necessary conditions for SOC complementarity constraints
-
-Chen, Ye, Zhang and Zhou (2019), Theorem 5.4. The nondegeneracy condition
-uses the translation subspace, not the linear span of the tangent cone.
+Chen, Ye, Zhang and Zhou (2019), Theorem 5.4.
 -/
 
 @[expose] public section
@@ -38,7 +35,7 @@ theorem isClosed_socComplementarityPairs [CompleteSpace E] : IsClosed (socComple
   rw [he]
   exact isClosed_eq (hP.comp (hf.sub hs)) hf
 
-/-- Equation (32): the linearized range plus the lineality space fills the codomain. -/
+/-- Equation (32). -/
 def socNondegenerate (F : X → W) (x : X) : Prop :=
   ∀ z : W, ∃ d : X, ∃ l : W, l.ofLp ∈ socTangentLineality (F x).fst (F x).snd ∧
     z = fderiv ℝ F x d + l
@@ -46,8 +43,6 @@ def socNondegenerate (F : X → W) (x : X) : Prop :=
 variable [FiniteDimensional ℝ X] [FiniteDimensional ℝ E]
   {f : X → ℝ} {F : X → WithLp 2 (WithLp 2 (ℝ × E) × WithLp 2 (ℝ × E))} {x : X}
 
-/-- All three multiplier sets are the same singleton. For every critical direction,
-the Lagrangian Hessian bounds the support of the second-order tangent set. -/
 theorem socMPCC_secondOrder (hx : F x ∈ Ω) (hf : ContDiffAt ℝ 2 f x)
     (hF : ContDiffAt ℝ 2 F x) (hmin : IsLocalMinOn f (F ⁻¹' Ω) x)
     (hnd : socNondegenerate F x) :

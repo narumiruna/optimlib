@@ -8,11 +8,7 @@ public import Optimlib.Cone.SecondOrder.Tangent
 import Mathlib.Tactic.Module
 
 /-!
-# Tangent cones to the second-order cone complementarity set
-
-The six cases of Chen, Ye, Zhang and Zhou (2019), Lemma 4.2. At a pair of nonzero
-boundary points, the scalar and vector coordinates of the projection derivative
-encode tangency to both boundaries and a coupling between the two directions.
+Chen, Ye, Zhang and Zhou (2019), Lemma 4.2.
 -/
 
 @[expose] public section
@@ -36,14 +32,10 @@ private theorem swap_tangent {x y d w : V} (h : (d, w) ∈ posTangentConeAt Ω (
     (continuous_swap.tendsto _).comp hu, ?_, (continuous_swap.tendsto _).comp hcu⟩
   exact hmem.mono fun k hk => (mem_socComplementaritySet_swap (x + (u k).1) (y + (u k).2)).mpr hk
 
-/-- Swapping both the point and the direction preserves tangency. -/
 theorem mem_posTangentConeAt_socComplementaritySet_swap (x y d w : V) :
     (w, d) ∈ posTangentConeAt Ω (y, x) ↔ (d, w) ∈ posTangentConeAt Ω (x, y) :=
   ⟨swap_tangent, swap_tangent⟩
 
--- In the mixed region, take the inner product of the vector equation with the
--- unit normal to isolate its radial part. Clearing the remaining denominator
--- gives the coupling equation.
 private theorem mixed_frame_iff {n : E} (hn : ‖n‖ = 1) {a b : ℝ} (hab : 0 < a + b)
     (d w : V) :
     ((d - w).fst + ⟪n, (d - w).snd⟫) • socFrameMax n +
@@ -83,8 +75,6 @@ private theorem coupling_iff {x : V} {n : E} (hx : 0 < x.fst) (hxn : x.snd = x.f
     rw [div_mul_cancel₀ _ hx.ne']
     exact ⟨rfl, he⟩
 
--- On the positive boundary, the derivative can add only a nonnegative
--- multiple of the smaller frame element. A nonzero correction forces tangency.
 private theorem boundary_frame_iff {n : E} (hn : ‖n‖ = 1) (d w : V) :
     d - w + max (⟪n, (d - w).snd⟫ - (d - w).fst) 0 • socFrameMin n = d ↔
       (⟪n, d.snd⟫ ≤ d.fst ∧ w = 0) ∨
@@ -110,7 +100,6 @@ private theorem boundary_frame_iff {n : E} (hn : ‖n‖ = 1) (d w : V) :
     · rw [sub_zero, max_eq_right (show f d ≤ 0 from sub_nonpos.mpr hd), zero_smul, add_zero]
     · rw [hf, show f d = 0 from sub_eq_zero.mpr hd, zero_add, max_eq_left hc, sub_add_cancel]
 
-/-- The smaller frame element at a nonzero boundary point generates the reflected ray. -/
 private theorem socFrameMin_ray_iff {x : V} (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (w : V) :
     (∃ c : ℝ, 0 ≤ c ∧ w = c • socFrameMin (normalize x.snd)) ↔
       ∃ c : ℝ, 0 ≤ c ∧ w = c • socReflect x := by
@@ -129,7 +118,6 @@ private theorem socFrameMin_ray_iff {x : V} (hx : x.fst = ‖x.snd‖) (hp : 0 <
 
 variable [CompleteSpace E]
 
-/-- With the first point in the open cone, the second direction must vanish. -/
 theorem mem_posTangentConeAt_socComplementaritySet_interior_left {x : V}
     (hx : ‖x.snd‖ < x.fst) (d w : V) :
     (d, w) ∈ posTangentConeAt Ω (x, 0) ↔ w = 0 := by
@@ -138,14 +126,12 @@ theorem mem_posTangentConeAt_socComplementaritySet_interior_left {x : V}
   rw [mem_posTangentConeAt_socComplementaritySet_iff h, sub_zero,
     socProjectionDirectionalDeriv, ite_eq_left hx, sub_eq_self]
 
-/-- With the second point in the open cone, the first direction must vanish. -/
 theorem mem_posTangentConeAt_socComplementaritySet_interior_right {y : V}
     (hy : ‖y.snd‖ < y.fst) (d w : V) :
     (d, w) ∈ posTangentConeAt Ω (0, y) ↔ d = 0 := by
   rw [mem_posTangentConeAt_socComplementaritySet_swap y 0 w d,
     mem_posTangentConeAt_socComplementaritySet_interior_left hy]
 
-/-- The complementarity set is its own tangent cone at the vertex. -/
 theorem mem_posTangentConeAt_socComplementaritySet_zero (d w : V) :
     (d, w) ∈ posTangentConeAt Ω (0, 0) ↔ (d, w) ∈ Ω := by
   have h : (0, 0) ∈ Ω :=
@@ -154,8 +140,6 @@ theorem mem_posTangentConeAt_socComplementaritySet_zero (d w : V) :
     mem_socComplementaritySet_iff, coneProjection_secondOrderCone_eq_socPosPart]
   simp [socProjectionDirectionalDeriv]
 
-/-- At two nonzero complementary points, the directions must be tangent to their
-respective boundaries and their vector components must satisfy a coupling condition. -/
 theorem mem_posTangentConeAt_socComplementaritySet_both {x y : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst) (d w : V) :
     (d, w) ∈ posTangentConeAt Ω (x, y) ↔
@@ -189,8 +173,6 @@ theorem mem_posTangentConeAt_socComplementaritySet_both {x y : V} (hxy : (x, y) 
     ite_eq_right hab.ne', ite_eq_right hh.ne, ite_eq_right hl.ne', hscale,
     mixed_frame_iff hn hab, hd, hw, coupling_iff hx hxn]
 
-/-- At a nonzero boundary point paired with zero, either the second direction
-vanishes or it lies on the reflected ray and the first direction is tangential. -/
 theorem mem_posTangentConeAt_socComplementaritySet_left {x : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (d w : V) :
     (d, w) ∈ posTangentConeAt Ω (x, 0) ↔
@@ -208,7 +190,6 @@ theorem mem_posTangentConeAt_socComplementaritySet_left {x : V}
     mul_nonneg_iff_of_pos_left hp, sub_nonneg, mul_eq_zero_iff_left hp.ne', sub_eq_zero,
     eq_comm (a := d.fst), socFrameMin_ray_iff hx hp]
 
-/-- The reflected-ray alternative with the first point at zero. -/
 theorem mem_posTangentConeAt_socComplementaritySet_right {y : V}
     (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst) (d w : V) :
     (d, w) ∈ posTangentConeAt Ω (0, y) ↔

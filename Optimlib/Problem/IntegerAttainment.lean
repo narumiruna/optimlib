@@ -6,14 +6,6 @@ module
 
 public import Optimlib.Convex.MinkowskiWeyl
 
-/-!
-# Attainment of linear costs on integer points
-
-Split each recession coefficient into its integer and fractional parts. The
-fractional parts leave only finitely many feasible integer representatives.
-A lower bound on the integer costs rules out improvement along integer rays.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -44,7 +36,6 @@ private theorem finite_Z_of_isCompact {S : Set (EuclideanSpace ℝ n)} (hc : IsC
       ⟨Int.ceil_le.mpr (hl hk), Int.le_floor.mpr (hu hk)⟩
   exact (Set.Finite.pi' hbox).subset fun z hz i => ⟨ι z, hz, rfl⟩
 
-/-- A compact subset of the cone suffices after removing an integer direction. -/
 private theorem exists_compact_remainders {R : Set (n → ℤ)} (hR : R.Finite)
     {C : Set (EuclideanSpace ℝ n)} (hC : C = (PointedCone.hull ℝ (ι '' R) : Set _)) :
     ∃ K : Set (EuclideanSpace ℝ n), IsCompact K ∧ K ⊆ C ∧
@@ -79,7 +70,6 @@ private theorem exists_compact_remainders {R : Set (n → ℤ)} (hR : R.Finite)
 
 variable [Fintype m] {A : Matrix m n ℤ} {b : m → ℤ}
 
-/-- The recession directions of a nonempty relaxation satisfy the homogeneous system. -/
 theorem IntegerPolyhedron.recessionCone_P (hne : (P A b).Nonempty) :
     recessionCone (P A b) = P A 0 := by
   classical
@@ -95,8 +85,6 @@ theorem IntegerPolyhedron.recessionCone_P (hne : (P A b).Nonempty) :
   rw [h b] at hne ⊢
   rw [Mixed.recessionCone_polyhedron hne, h 0, hz]
 
-/-- The feasible integer vectors are finitely many translates of the integer
-recession directions. The representatives do not depend on the cost. -/
 theorem IntegerPolyhedron.exists_finset_add_recessionCone (A : Matrix m n ℤ) (b : m → ℤ) :
     ∃ T : Finset (n → ℤ), Z (P A b) = (T : Set (n → ℤ)) + Z (recessionCone (P A b)) := by
   rcases (P A b).eq_empty_or_nonempty with h | hne
@@ -125,8 +113,6 @@ theorem IntegerPolyhedron.exists_finset_add_recessionCone (A : Matrix m n ℤ) (
     rw [← add_assoc, hyx]
     exact (map_add ιHom y w).symm
 
-/-- Any real linear cost bounded below on the nonempty integer feasible set attains
-its minimum there. Neither total unimodularity nor boundedness of the set is required. -/
 theorem integer_minimizers_nonempty_of_bddBelow {c : EuclideanSpace ℝ n}
     (hne : (Z (P A b)).Nonempty) (hb : BddBelow ((fun z => ⟪c, ι z⟫) '' Z (P A b))) :
     (minimizers (fun z => ⟪c, ι z⟫) (Z (P A b))).Nonempty := by

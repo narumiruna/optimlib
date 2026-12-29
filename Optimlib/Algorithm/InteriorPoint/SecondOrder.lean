@@ -9,14 +9,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Optimlib.Cone.SecondOrder.ConicProgram
 public import Optimlib.Cone.SecondOrder.Tangent
 
-/-!
-# Logarithmic barriers for second-order cone programs
-
-On the positive sheet of the Lorentz determinant the barrier is `-log (t² - ‖u‖²)`.
-At a strictly feasible point the centrality equation sets the dual slack to
-`-μ` times the barrier gradient. Each block then contributes `2μ` to the duality gap.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -38,10 +30,8 @@ local notation "V" => WithLp 2 (ℝ × E)
 local notation "K" => (secondOrderCone E : Set V)
 variable {x : WithLp 2 (ℝ × E)}
 
-/-- The Lorentz determinant in scalar-first coordinates. -/
 def socDet (x : V) : ℝ := x.fst ^ 2 - ‖x.snd‖ ^ 2
 
-/-- The positive sheet. A positive determinant alone also admits the opposite cone. -/
 def socLogBarrierDomain (E : Type*) [NormedAddCommGroup E] : Set (WithLp 2 (ℝ × E)) :=
   {x | 0 < x.fst ∧ 0 < socDet x}
 
@@ -61,10 +51,8 @@ theorem socDet_pos (hx : x ∈ interior K) : 0 < socDet x := by
   rw [← socLogBarrierDomain_eq_interior] at hx
   exact hx.2
 
-/-- The real-valued formula for the log barrier, used on `socLogBarrierDomain E`. -/
 def socLogBarrier (x : V) : ℝ := -Real.log (socDet x)
 
-/-- The vector representing the directional derivative on the open cone. -/
 def socLogBarrierGradient (x : V) : V := (-(2 / socDet x)) • socReflect x
 
 theorem hasDerivAt_socDet (x d : V) :
@@ -74,7 +62,6 @@ theorem hasDerivAt_socDet (x d : V) :
   rw [socReflect_inner, mul_sub, ← mul_assoc]
   simpa [socDet] using ht.fun_sub hu
 
-/-- Differentiate along any direction, including at points on the scalar axis. -/
 theorem hasDerivAt_socLogBarrier (hx : x ∈ interior K) (d : V) :
     HasDerivAt (fun t : ℝ => socLogBarrier (x + t • d)) ⟪socLogBarrierGradient x, d⟫ 0 := by
   have h := (hasDerivAt_socDet x d).log (by simpa using (socDet_pos hx).ne')
@@ -82,7 +69,6 @@ theorem hasDerivAt_socLogBarrier (hx : x ∈ interior K) (d : V) :
   simp only [zero_smul, add_zero, socLogBarrierGradient, real_inner_smul_left]
   ring
 
-/-- The central slack lies strictly inside the dual cone. -/
 theorem neg_smul_socLogBarrierGradient_mem_interior (hx : x ∈ interior K) (hμ : 0 < μ) :
     (-μ) • socLogBarrierGradient x ∈ interior K := by
   have hr := mul_pos hμ (div_pos zero_lt_two (socDet_pos hx))
@@ -99,7 +85,6 @@ theorem inner_socLogBarrierGradient_self (hx : x ∈ interior K) :
 
 variable [CompleteSpace E] {A : WithLp 2 (ℝ × E) →L[ℝ] Y} {c : WithLp 2 (ℝ × E)}
 
-/-- A strictly feasible central point gives a dual feasible multiplier and gap `2μ`. -/
 theorem socp_dualFeasible_gap_of_central (hμ : 0 < μ) (hAx : A x = b) (hx : x ∈ interior K)
     (hc : c - A.adjoint y = (-μ) • socLogBarrierGradient x) :
     y ∈ conicDualFeasible (secondOrderCone E) A c ∧ ⟪c, x⟫ - ⟪b, y⟫ = 2 * μ := by
@@ -118,7 +103,6 @@ local notation "V" => PiLp 2 (fun i => WithLp 2 (ℝ × E i))
 local notation "K" => productCone (fun i => secondOrderCone (E i))
 variable {x : PiLp 2 (fun i => WithLp 2 (ℝ × E i))}
 
-/-- Strict feasibility in a finite product is strict feasibility in each block. -/
 theorem mem_interior_socBlocks :
     x ∈ interior (K : Set V) ↔ ∀ i, x i ∈ interior (secondOrderCone (E i) : Set _) := by
   let e := PiLp.homeomorph 2 (fun i => WithLp 2 (ℝ × E i))
@@ -131,7 +115,6 @@ theorem mem_interior_socBlocks :
     Set.mem_univ_pi]
   rfl
 
-/-- The directional derivative of the sum of the block barriers. -/
 theorem hasDerivAt_socBlocksLogBarrier (hx : x ∈ interior (K : Set V)) (d : V) :
     HasDerivAt (fun t : ℝ => ∑ i, socLogBarrier ((x + t • d) i))
       (∑ i, ⟪socLogBarrierGradient (x i), d i⟫) 0 := by
@@ -141,8 +124,6 @@ theorem hasDerivAt_socBlocksLogBarrier (hx : x ∈ interior (K : Set V)) (d : V)
 variable [∀ i, CompleteSpace (E i)] {A : PiLp 2 (fun i => WithLp 2 (ℝ × E i)) →L[ℝ] Y}
   {c : PiLp 2 (fun i => WithLp 2 (ℝ × E i))}
 
-/-- The equality map may couple the blocks. A common positive parameter gives
-a gap of `2μ` per block, independently of the vector dimensions. -/
 theorem socpBlocks_dualFeasible_gap_of_central (hμ : 0 < μ) (hAx : A x = b)
     (hx : x ∈ interior (K : Set V))
     (hc : ∀ i, (c - A.adjoint y) i = (-μ) • socLogBarrierGradient (x i)) :

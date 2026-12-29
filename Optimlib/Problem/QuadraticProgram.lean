@@ -8,14 +8,6 @@ public import Optimlib.Analysis.QuadraticObjective
 public import Optimlib.Optimality.Convex
 public import Optimlib.Problem.NearestPoint
 
-/-!
-# Convex quadratic programs
-
-Minimize `⟪Q x, x⟫ / 2 - ⟪c, x⟫` subject to `⟪a i, x⟫ ≤ b i` and `⟪d j, x⟫ = e j`.
-The certificate uses only these data, a candidate and its multipliers. For a symmetric
-positive semidefinite Hessian it proves global optimality, even when the Hessian is singular.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,7 +20,6 @@ namespace Optimlib
 variable {H ι κ : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {Q : H →L[ℝ] H}
 
-/-- Nonnegativity of the quadratic form suffices for convexity, even without symmetry. -/
 theorem convexOn_quadraticObjective (hpos : ∀ u, 0 ≤ ⟪Q u, u⟫) (c : H) :
     ConvexOn ℝ univ (quadraticObjective Q c) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
@@ -39,8 +30,6 @@ theorem convexOn_quadraticObjective (hpos : ∀ u, 0 ≤ ⟪Q u, u⟫) (c : H) :
     real_inner_smul_left, real_inner_smul_right, smul_eq_mul]
   linarith only [h]
 
-/-- With the identity Hessian the objective differs from half the squared distance
-by a constant, so the nearest points are precisely the QP minimizers. -/
 theorem minimizers_quadraticObjective_id (z : H) (S : Set H) :
     minimizers (quadraticObjective (.id ℝ H) z) S = minimizers (halfSquaredDist z) S := by
   have heq (x : H) : halfSquaredDist z x = quadraticObjective (.id ℝ H) z x + ‖z‖ ^ 2 / 2 := by
@@ -50,7 +39,6 @@ theorem minimizers_quadraticObjective_id (z : H) (S : Set H) :
   ext x
   simp only [mem_minimizers_iff, isMinOn_iff, heq, add_le_add_iff_right]
 
-/-- Feasible points for affine inequalities and equalities given by rows and right sides. -/
 def qpFeasible (a : ι → H) (b : ι → ℝ) (d : κ → H) (e : κ → ℝ) : Set H :=
   NLP.feasibleSet (fun i y => ⟪a i, y⟫ - b i) (fun j y => ⟪d j, y⟫ - e j)
 
@@ -62,7 +50,6 @@ theorem mem_qpFeasible_iff :
 
 variable [Fintype ι] [Fintype κ]
 
-/-- A quadratic program certificate. Only the inequality multipliers have a sign constraint. -/
 structure QPCertificate (Q : H →L[ℝ] H) (c : H) (a : ι → H) (b : ι → ℝ)
     (d : κ → H) (e : κ → ℝ) (x : H) (μ : ι → ℝ) (ν : κ → ℝ) : Prop where
   feasible : x ∈ qpFeasible a b d e
@@ -77,7 +64,6 @@ private theorem hasGradientAt_inner_sub_const (a : H) (b : ℝ) (x : H) :
   rw [hasGradientAt_iff_hasFDerivAt]
   exact (innerSL ℝ a).hasFDerivAt.sub_const b
 
-/-- For a symmetric Hessian, the data certificate gives the nonlinear program's KKT conditions. -/
 theorem QPCertificate.kkt (hc : QPCertificate Q c a b d e x μ ν)
     (hs : ∀ u v, ⟪Q u, v⟫ = ⟪u, Q v⟫) :
     NLP.KKT (quadraticObjective Q c) (fun i y => ⟪a i, y⟫ - b i)
@@ -87,8 +73,6 @@ theorem QPCertificate.kkt (hc : QPCertificate Q c a b d e x μ ν)
     (hasGradientAt_inner_sub_const _ _ x).gradient]
   exact hc.stationarity
 
-/-- A certificate for a convex quadratic program proves global optimality.
-No constraint qualification or strict positivity is required. -/
 theorem QPCertificate.mem_minimizers (hc : QPCertificate Q c a b d e x μ ν)
     (hs : ∀ u v, ⟪Q u, v⟫ = ⟪u, Q v⟫) (hpos : ∀ u, 0 ≤ ⟪Q u, u⟫) :
     x ∈ minimizers (quadraticObjective Q c) (qpFeasible a b d e) := by

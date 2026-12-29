@@ -6,15 +6,6 @@ module
 
 public import Optimlib.Cone.SecondOrder.Merit
 
-/-!
-# Displacement of the Fischer–Burmeister square root
-
-For `‖w‖ ≤ 1`, evaluate a Jordan square against `(1, w)`. The result is the squared
-norm of a linear image. Its square root therefore admits a uniform displacement
-bound, even at a zero eigenvalue. The extreme directions recover the scalar coordinate
-of the root, and comparing opposite directions controls the vector coordinate.
--/
-
 public section
 
 open scoped RealInnerProductSpace Topology
@@ -28,7 +19,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- The scalar term lets us use the closed unit ball even when `E` is trivial. -/
 private def rootProbe (w : E) (x : V) : V :=
   WithLp.toLp 2 (Real.sqrt (1 - ‖w‖ ^ 2) * x.fst, x.snd + x.fst • w)
 
@@ -121,7 +111,6 @@ private theorem rootProbe_fst_le {x y : V} (hx : x ∈ secondOrderCone E)
   have hv' := (norm_neg _).trans_le hv
   have hx' := (mem_secondOrderCone _).mp hx
   have hy' := (mem_secondOrderCone _).mp hy
-  -- The two extreme probe norms sum to twice the scalar coordinate.
   have hmax : ‖rootProbe (normalize x.snd) x‖ = x.fst + ‖x.snd‖ := by
     apply (sq_eq_sq₀ (norm_nonneg _) (by linarith [norm_nonneg x.snd])).mp
     rw [rootProbe_sq_eq hw, hwi]
@@ -153,15 +142,12 @@ private theorem rootProbe_snd_le {x y : V} (hx : x ∈ secondOrderCone E)
   · let w := normalize (x.snd - y.snd)
     obtain ⟨hw, hi⟩ := normalize_direction (x.snd - y.snd)
     have hw' : ‖-w‖ ≤ 1 := (norm_neg _).trans_le hw
-    -- Subtract the squared probe values in opposite directions. The squared
-    -- norms cancel, leaving the change in the vector coordinate of the square.
     have h₁ := rootProbe_sq_sub_le hx hy hd hw (abs_le.mp (h _ hw)).2
     have h₂ := rootProbe_sq_sub_le hy hx hd hw' (by
       rw [← neg_sub]
       exact (abs_le'.mp (h _ hw')).2)
     rw [rootProbe_sq_eq hw, rootProbe_sq_eq hw] at h₁
     rw [rootProbe_sq_eq hw', rootProbe_sq_eq hw', inner_neg_right, inner_neg_right] at h₂
-    -- Separate the change in the scalar factor from the change in the vector.
     have h₃ : -(d * (x.fst + y.fst)) ≤ (x.fst - y.fst) * ⟪x.snd + y.snd, w⟫ := by
       apply (abs_le.mp _).1
       rw [abs_mul]
@@ -175,8 +161,6 @@ private theorem rootProbe_snd_le {x y : V} (hx : x ∈ secondOrderCone E)
   · linarith only [norm_sub_le x.snd y.snd, (mem_secondOrderCone _).mp hx,
       (mem_secondOrderCone _).mp hy, hd, not_lt.mp hpos]
 
-/-- A uniform displacement estimate for the square root, including the singular
-boundary and the origin. The constant uses the maximum norm on the input pair. -/
 theorem lipschitzWith_socFBRoot :
     LipschitzWith 7 (fun p : V × V => socFBRoot p.1 p.2) := by
   rw [lipschitzWith_iff_norm_sub_le]
@@ -199,7 +183,6 @@ theorem lipschitzWith_socFBRoot :
   linarith only [(sq_le_sq₀ (abs_nonneg _) (by positivity)).mpr hf,
     (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr hs, sq_nonneg ‖p - q‖]
 
-/-- The square root displacement has at most first order in the perturbation. -/
 theorem socFBRoot_sub_isBigO (x y : V) :
     (fun p : V × V => socFBRoot p.1 p.2 - socFBRoot x y) =O[𝓝 (x, y)]
       (fun p : V × V => p - (x, y)) := by

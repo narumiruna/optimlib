@@ -8,13 +8,6 @@ public import Optimlib.Variational.EpiMinimizers
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.TangentCone.Real
 
-/-!
-# A quadratic objective with a moving lower bound
-
-The feasible ray can change at every index. A recovery point above the new
-bound and a common sublevel bound suffice for convergence of approximate solutions.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,7 +17,6 @@ open scoped Topology
 
 namespace Optimlib.LowerBoundQuadratic
 
-/-- Squared distance to zero, extended by infinity below the lower bound. -/
 noncomputable def cost (p x : ℝ) : EReal :=
   ((x ^ 2 : ℝ) : EReal) + convexIndicator (Ici p) x
 
@@ -67,7 +59,6 @@ theorem value (p : ℝ) : (⨅ x, cost p x) = ((max p 0 ^ 2 : ℝ) : EReal) := b
     iInf_add_convexIndicator _ _]
   exact (mem_minimizers_iff_optimalValue.mp (by rw [solutions]; exact mem_singleton_self _)).2
 
-/-- Recover `x` by projecting it onto the moving feasible ray. -/
 theorem epiConverges {p : ℕ → ℝ} {b : ℝ} (hp : Tendsto p atTop (𝓝 b)) :
     EpiConverges (fun n => cost (p n)) (cost b) := by
   constructor
@@ -96,7 +87,6 @@ theorem levelBounded (p : ℕ → ℝ) : EventuallyLevelBounded (fun n => cost (
   have he : x ^ 2 ≤ r := (cost_le_iff.mp hx).2
   exact ⟨by nlinarith [sq_nonneg (x + 1 / 2)], by nlinarith [sq_nonneg (x - 1 / 2)]⟩
 
-/-- The tolerances and the perturbation of the constraint can decay at different rates. -/
 theorem tendsto_of_approximate {p ε u : ℕ → ℝ} {b : ℝ} (hp : Tendsto p atTop (𝓝 b))
     (he : ∀ n, 0 ≤ ε n) (he' : Tendsto ε atTop (𝓝 0))
     (hu : ∀ᶠ n in atTop, p n ≤ u n ∧ (u n) ^ 2 ≤ max (p n) 0 ^ 2 + ε n) :

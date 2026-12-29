@@ -9,15 +9,6 @@ public import Optimlib.Algorithm.WorkingSetRows
 public import Optimlib.Problem.QuadraticProgram
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
-/-!
-# Sequential quadratic programming
-
-At zero displacement, the mixed QP certificate is precisely the original KKT
-system. For nonlinear equalities, the exact Hessian uses the old multiplier;
-the QP returns the new multiplier, not its increment. The full update is a
-Newton step on the primal-dual residual, even from an infeasible point.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -35,8 +26,6 @@ section Mixed
 variable [Fintype ι] [Fintype κ] {g : ι → E → ℝ} {h : κ → E → ℝ}
   {a : ι → E} {d : κ → E} {μ : ι → ℝ} {ν : κ → ℝ}
 
-/-- A zero-step certificate uses the actual gradients, with the negatives of the
-constraint values as right sides. It does not require any curvature condition. -/
 theorem sqp_zero_iff_kkt (B : E →L[ℝ] E) (hf : HasGradientAt f c x)
     (hg : ∀ i, HasGradientAt (g i) (a i) x) (hh : ∀ j, HasGradientAt (h j) (d j) x) :
     QPCertificate B (-c) a (fun i => -g i x) d (fun j => -h j x) 0 μ ν ↔
@@ -49,8 +38,6 @@ theorem sqp_zero_iff_kkt (B : E →L[ℝ] E) (hf : HasGradientAt f c x)
   · simpa using hc.complementary
   · simpa [hf.gradient, fun i => (hg i).gradient, fun j => (hh j).gradient] using hc.stationarity
 
-/-- With a symmetric positive semidefinite model, a KKT point needs no displacement
-for global minimization of the linearized QP. -/
 theorem sqp_zero_mem_minimizers {B : E →L[ℝ] E} (hf : HasGradientAt f c x)
     (hg : ∀ i, HasGradientAt (g i) (a i) x) (hh : ∀ j, HasGradientAt (h j) (d j) x)
     (hk : NLP.KKT f g h x μ ν) (hs : ∀ u v, ⟪B u, v⟫ = ⟪u, B v⟫)
@@ -61,24 +48,18 @@ theorem sqp_zero_mem_minimizers {B : E →L[ℝ] E} (hf : HasGradientAt f c x)
 
 end Mixed
 
-/-! ## Nonlinear equality constraints -/
-
 variable [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {h : E → F} {z y p : E × F}
 
-/-- The equality Lagrangian with the multiplier held fixed. -/
 noncomputable def sqpLagrangian (f : E → ℝ) (h : E → F) (w : F) (x : E) : ℝ :=
   f x + ⟪w, h x⟫
 
-/-- The exact model Hessian uses the multiplier at the current point `z`. -/
 noncomputable def sqpHessian (f : E → ℝ) (h : E → F) (z : E × F) : E →L[ℝ] E :=
   fderiv ℝ (gradient (sqpLagrangian f h z.2)) z.1
 
-/-- The stationarity and equality residuals, in that order. -/
 noncomputable def sqpResidual (f : E → ℝ) (h : E → F) (z : E × F) : E × F :=
   (gradient f z.1 + (fderiv ℝ h z.1).adjoint z.2, h z.1)
 
-/-- Stacking scalar equalities gives exactly the gradient rows in the QP. -/
 theorem hasFDerivAt_sqpRows [Fintype κ] {h : κ → E → ℝ} {d : κ → E}
     (hh : ∀ j, HasGradientAt (h j) (d j) x) :
     HasFDerivAt (fun y => WithLp.toLp 2 fun j => h j y) (rowMap d) x := by
@@ -86,14 +67,12 @@ theorem hasFDerivAt_sqpRows [Fintype κ] {h : κ → E → ℝ} {d : κ → E}
     hasFDerivAt_pi.mpr fun j => (hh j).hasFDerivAt
   exact (EuclideanSpace.equiv κ ℝ).symm.toContinuousLinearMap.hasFDerivAt.comp x hd
 
-/-- With row multipliers, the stationarity component is the usual finite sum. -/
 theorem sqpResidual_rows [Fintype κ] {h : κ → E → ℝ} {d : κ → E}
     (hf : HasGradientAt f c x) (hh : ∀ j, HasGradientAt (h j) (d j) x) (ν : κ → ℝ) :
     sqpResidual f (fun y => WithLp.toLp 2 fun j => h j y) (x, WithLp.toLp 2 ν) =
       (c + ∑ j, ν j • d j, WithLp.toLp 2 fun j => h j x) := by
   simp [sqpResidual, hf.gradient, (hasFDerivAt_sqpRows hh).fderiv, adjoint_rowMap_apply]
 
-/-- The derivative in the primal variable includes the adjoint of the constraint derivative. -/
 theorem gradient_sqpLagrangian (hf : DifferentiableAt ℝ f x) (hh : DifferentiableAt ℝ h x)
     (w : F) : gradient (sqpLagrangian f h w) x = gradient f x + (fderiv ℝ h x).adjoint w := by
   have hd := hf.hasFDerivAt.fun_add ((innerSL ℝ w).hasFDerivAt.comp x hh.hasFDerivAt)
@@ -113,7 +92,6 @@ private theorem hasFDerivAt_sqpGradient (hf : ContDiffAt ℝ 2 f z.1) (hh : Cont
     ((hL.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero)).hasFDerivAt
 
 omit [FiniteDimensional ℝ F] in
-/-- The fixed-multiplier Hessian is symmetric by equality of the mixed derivatives. -/
 theorem sqpHessian_symmetric (hf : ContDiffAt ℝ 2 f z.1) (hh : ContDiffAt ℝ 2 h z.1)
     (u v : E) : ⟪sqpHessian f h z u, v⟫ = ⟪u, sqpHessian f h z v⟫ := by
   let R : E →L[ℝ] StrongDual ℝ E :=
@@ -128,8 +106,6 @@ theorem sqpHessian_symmetric (hf : ContDiffAt ℝ 2 f z.1) (hh : ContDiffAt ℝ 
   rw [real_inner_comm _ u]
   exact hs
 
-/-- Differentiate the residual jointly. The multiplier increment vanishes at the
-base point, so its product with `Dh*` contributes only the upper-right block. -/
 theorem hasFDerivAt_sqpResidual (hf : ContDiffAt ℝ 2 f z.1) (hh : ContDiffAt ℝ 2 h z.1) :
     HasFDerivAt (sqpResidual f h) (kktBlock (fderiv ℝ h z.1) (sqpHessian f h z)) z := by
   let P := ContinuousLinearMap.fst ℝ E F
@@ -153,16 +129,10 @@ theorem hasFDerivAt_sqpResidual (hf : ContDiffAt ℝ 2 f z.1) (hh : ContDiffAt �
   rw [gradient_sqpLagrangian (hyf.differentiableAt two_ne_zero) (hyh.differentiableAt two_ne_zero),
     map_sub, add_assoc, add_sub_cancel]
 
-/-! ## Full SQP updates -/
-
-/-- `y.1 - z.1` is the displacement; `y.2` is the new multiplier. The second
-equation enforces the linearized equality, not necessarily `h y.1 = 0`. -/
 structure SQPStep (f : E → ℝ) (h : E → F) (z y : E × F) : Prop where
   stationarity : sqpHessian f h z (y.1 - z.1) + (fderiv ℝ h z.1).adjoint y.2 = -gradient f z.1
   feasible : fderiv ℝ h z.1 (y.1 - z.1) = -h z.1
 
-/-- With positive curvature on tangent directions, the displacement is the unique
-minimizer of the linearized QP. No definiteness off the kernel is required. -/
 theorem SQPStep.minimizers (hy : SQPStep f h z y)
     (hf : ContDiffAt ℝ 2 f z.1) (hh : ContDiffAt ℝ 2 h z.1)
     (hpos : ∀ u, fderiv ℝ h z.1 u = 0 → u ≠ 0 → 0 < ⟪sqpHessian f h z u, u⟫) :
@@ -176,8 +146,6 @@ theorem SQPStep.minimizers (hy : SQPStep f h z y)
       ← hy.stationarity, neg_sub, add_sub_cancel_left]
   simpa only [add_zero] using hd.minimizers_quadraticObjective hy.feasible hs hpos
 
-/-- A full SQP update with the exact Hessian is equivalent to a Newton update
-of the primal-dual residual. This holds without a feasible start. -/
 theorem sqp_eq_newton (hf : ContDiffAt ℝ 2 f z.1) (hh : ContDiffAt ℝ 2 h z.1)
     (hA : Function.Surjective (fderiv ℝ h z.1))
     (hpos : ∀ u, fderiv ℝ h z.1 u = 0 → u ≠ 0 → 0 < ⟪sqpHessian f h z u, u⟫) :
@@ -189,17 +157,12 @@ theorem sqp_eq_newton (hf : ContDiffAt ℝ 2 f z.1) (hh : ContDiffAt ℝ 2 h z.1
     map_sub (fderiv ℝ h z.1).adjoint, ← add_sub_assoc, neg_add, ← sub_eq_add_neg, sub_left_inj]
   exact ⟨fun h => ⟨h.stationarity, h.feasible⟩, fun h => ⟨h.1, h.2⟩⟩
 
-/-- Surjectivity and kernel positivity determine both the primal step and multiplier. -/
 theorem existsUnique_sqp (hf : ContDiffAt ℝ 2 f z.1) (hh : ContDiffAt ℝ 2 h z.1)
     (hA : Function.Surjective (fderiv ℝ h z.1))
     (hpos : ∀ u, fderiv ℝ h z.1 u = 0 → u ≠ 0 → 0 < ⟪sqpHessian f h z u, u⟫) :
     ∃! y, SQPStep f h z y :=
   ⟨_, (sqp_eq_newton hf hh hA hpos).mpr rfl, fun _ hy => (sqp_eq_newton hf hh hA hpos |>.mp hy).symm⟩
 
-/-! ## Local quadratic convergence -/
-
--- Test unit vectors jointly with the point: a direction either stays outside
--- the kernel or retains its strictly positive quadratic form.
 private theorem eventually_sqp_regular (hf : ContDiffAt ℝ 2 f p.1) (hh : ContDiffAt ℝ 2 h p.1)
     (hpos : ∀ u, fderiv ℝ h p.1 u = 0 → u ≠ 0 → 0 < ⟪sqpHessian f h p u, u⟫)
     (hJ : ContinuousAt (fderiv ℝ (sqpResidual f h)) p) :
@@ -229,9 +192,6 @@ private theorem eventually_sqp_regular (hf : ContDiffAt ℝ 2 f p.1) (hh : ContD
     map_smul, hu, smul_zero, real_inner_smul_left, real_inner_smul_right, true_implies] at ht
   exact pos_of_mul_pos_right (pos_of_mul_pos_right ht (by positivity)) (by positivity)
 
-/-- A Lipschitz Jacobian near a regular root gives a ball of full SQP iterations.
-At each iterate, the Newton step is the unique SQP update, its displacement
-minimizes the QP, and the next error is at most a constant times the squared error. -/
 theorem exists_sqp_convergence {s : Set (E × F)} {L : ℝ≥0}
     (hf : ContDiffAt ℝ 2 f p.1) (hh : ContDiffAt ℝ 2 h p.1) (hp : sqpResidual f h p = 0)
     (hA : Function.Surjective (fderiv ℝ h p.1))

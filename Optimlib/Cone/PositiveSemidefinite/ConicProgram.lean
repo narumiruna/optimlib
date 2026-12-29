@@ -7,13 +7,6 @@ module
 public import Optimlib.Cone.PositiveSemidefinite.Jordan
 public import Optimlib.Problem.ConicProgram
 
-/-!
-# Semidefinite programs in trace form
-
-Minimize `tr(CX)` subject to `A X = b` and `X ⪰ 0`. The dual slack is `S = C - A* y`.
-For a feasible pair, equality of the objective values is equivalent to `XS = 0`.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -32,14 +25,12 @@ theorem mem_sdpFeasible_iff :
 
 variable [CompleteSpace Y]
 
-/-- Self-duality makes dual feasibility a positive semidefiniteness test on the slack. -/
 theorem mem_sdpDualFeasible_iff :
     y ∈ conicDualFeasible (positiveSemidefiniteCone ι) A c ↔
       (c - A.adjoint y).toMatrix.PosSemidef := by
   rw [conicDualFeasible, Set.mem_ofPred_eq, innerDual_positiveSemidefiniteCone,
     mem_positiveSemidefiniteCone]
 
-/-- The trace gap identity does not require the dual slack to be positive semidefinite. -/
 theorem sdp_gap_eq_trace (hx : x ∈ conicFeasible (positiveSemidefiniteCone ι) A b)
     (c : SymmetricMatrix ι) (y : Y) :
     (c.toMatrix * x.toMatrix).trace - ⟪b, y⟫ =
@@ -51,7 +42,6 @@ theorem sdp_weak_duality (hx : x ∈ conicFeasible (positiveSemidefiniteCone ι)
     ⟪b, y⟫ ≤ (c.toMatrix * x.toMatrix).trace :=
   conic_weak_duality hx hy
 
-/-- For a feasible pair, zero gap forces the full matrix product to vanish. -/
 theorem sdp_eq_iff_mul_eq_zero (hx : x ∈ conicFeasible (positiveSemidefiniteCone ι) A b)
     (hy : y ∈ conicDualFeasible (positiveSemidefiniteCone ι) A c) :
     (c.toMatrix * x.toMatrix).trace = ⟪b, y⟫ ↔
@@ -59,7 +49,6 @@ theorem sdp_eq_iff_mul_eq_zero (hx : x ∈ conicFeasible (positiveSemidefiniteCo
   rw [← sub_eq_zero, sdp_gap_eq_trace hx]
   exact trace_mul_eq_zero_iff_of_posSemidef hx.2 (mem_sdpDualFeasible_iff.mp hy)
 
-/-- A complementary feasible pair certifies both optima without strict feasibility. -/
 theorem sdp_optimal_of_mul_eq_zero (hx : x ∈ conicFeasible (positiveSemidefiniteCone ι) A b)
     (hy : y ∈ conicDualFeasible (positiveSemidefiniteCone ι) A c)
     (h : x.toMatrix * (c - A.adjoint y).toMatrix = 0) :
@@ -70,7 +59,6 @@ theorem sdp_optimal_of_mul_eq_zero (hx : x ∈ conicFeasible (positiveSemidefini
 
 namespace SymmetricMatrix
 
-/-- The trace constraint is the Frobenius pairing with the identity matrix. -/
 noncomputable def traceCLM (ι : Type*) [Fintype ι] [DecidableEq ι] : SymmetricMatrix ι →L[ℝ] ℝ :=
   innerSL ℝ 1
 

@@ -6,15 +6,6 @@ module
 
 public import Optimlib.Cone.SecondOrder.ProjectionJacobianDeriv
 
-/-!
-# Bouligand and Clarke Jacobians of the second-order cone projection
-
-Close the graph of ordinary derivatives in the three open regions. The
-mixed graph has a compact set of direction and weight parameters. Conversely,
-vary the radius and weight independently to reach every boundary parameter,
-even at the vertex. Convexification takes place only after taking these limits.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -31,9 +22,6 @@ local notation "V" => WithLp 2 (ℝ × E)
 local notation "Op" => V →L[ℝ] V
 local notation "IdOp" => ContinuousLinearMap.id ℝ V
 
-/-- Closed extensions of the three ordinary Jacobian formulas. In the mixed
-region `x = r • (2t - 1, w)` fixes the direction and weight when `r > 0`.
-At the vertex every unit `w` and every `t ∈ [0,1]` are admissible. -/
 def socProjectionJacobianCases (x : V) : Set (Op) :=
   {A | (‖x.snd‖ ≤ x.fst ∧ A = IdOp) ∨ (x.fst ≤ -‖x.snd‖ ∧ A = 0) ∨
     (-‖x.snd‖ ≤ x.fst ∧ x.fst ≤ ‖x.snd‖ ∧
@@ -44,8 +32,6 @@ variable [FiniteDimensional ℝ E] {x : WithLp 2 (ℝ × E)}
 
 local notation "P" => coneProjection (secondOrderCone E)
 
-/-- Compactness prevents loss of a common direction or weight when the
-operators converge. This also works when the unit sphere is empty. -/
 private theorem isClosed_cases :
     IsClosed {p : V × (Op) | p.2 ∈ socProjectionJacobianCases p.1} := by
   simp only [socProjectionJacobianCases, mem_ofPred_eq]
@@ -82,7 +68,6 @@ private theorem isClosed_cases :
   exact isClosedMap_fst_of_compactSpace _ hs
 
 omit [FiniteDimensional ℝ E] in
-/-- Away from the axis the mixed parameters are unique. -/
 private theorem mixed_iff (hl : -‖x.snd‖ ≤ x.fst) (hu : x.fst ≤ ‖x.snd‖)
     (hr : 0 < ‖x.snd‖) (A : Op) :
     (∃ w : E, ‖w‖ = 1 ∧ ∃ t ∈ Icc (0 : ℝ) 1,
@@ -134,7 +119,6 @@ private theorem mixed_derivative {w : E} (hw : ‖w‖ = 1) {t r : ℝ}
   rw [he]
   exact hasFDerivAt_socProjection_middle hl hu
 
-/-- Independent limits in `r > 0` and `0 < t < 1` recover the endpoints and the vertex. -/
 private theorem mixed_mem_bJacobian {w : E} (hw : ‖w‖ = 1) {t r : ℝ}
     (hr : 0 ≤ r) (ht : t ∈ Icc (0 : ℝ) 1) :
     socProjectionMixedCLM w t ∈ bJacobian P (r • WithLp.toLp 2 (2 * t - 1, w)) := by
@@ -150,8 +134,6 @@ private theorem mixed_mem_bJacobian {w : E} (hw : ‖w‖ = 1) {t r : ℝ}
     exact ⟨hr, ht⟩
   exact hm.closure hc hrt
 
-/-- The Bouligand Jacobian consists exactly of the closed extensions of the
-three open-region derivatives, without any convex combinations. -/
 theorem bJacobian_socProjection (x : V) : bJacobian P x = socProjectionJacobianCases x := by
   apply Set.Subset.antisymm
   · intro A hA
@@ -168,26 +150,22 @@ theorem bJacobian_socProjection (x : V) : bJacobian P x = socProjectionJacobianC
     · rw [hx]
       exact mixed_mem_bJacobian hw (norm_nonneg _) ht
 
-/-- The Clarke Jacobian convexifies the reachable operators at this input. -/
 theorem clarkeJacobian_socProjection (x : V) :
     clarkeJacobian P x = convexHull ℝ (socProjectionJacobianCases x) := by
   rw [clarkeJacobian, bJacobian_socProjection]
 
-/-- Only the identity is reachable in the open cone. -/
 theorem bJacobian_socProjection_interior (hx : ‖x.snd‖ < x.fst) :
     bJacobian P x = {IdOp} := by
   have hn : ¬x.fst ≤ -‖x.snd‖ := by linarith [norm_nonneg x.snd]
   ext A
   simp [bJacobian_socProjection, socProjectionJacobianCases, hx.le, hx.not_ge, hn]
 
-/-- Only the zero operator is reachable in the open negative cone. -/
 theorem bJacobian_socProjection_neg_interior (hx : x.fst < -‖x.snd‖) :
     bJacobian P x = {0} := by
   have hp : ¬‖x.snd‖ ≤ x.fst := by linarith [norm_nonneg x.snd]
   ext A
   simp [bJacobian_socProjection, socProjectionJacobianCases, hx.le, hx.not_ge, hp]
 
-/-- The mixed region has a unique operator determined by the spatial direction and weight. -/
 theorem bJacobian_socProjection_middle (hl : -‖x.snd‖ < x.fst) (hu : x.fst < ‖x.snd‖) :
     bJacobian P x = {(socProjectionMixedCLM (normalize x.snd)
       ((x.fst + ‖x.snd‖) / (2 * ‖x.snd‖)))} := by
@@ -196,7 +174,6 @@ theorem bJacobian_socProjection_middle (hl : -‖x.snd‖ < x.fst) (hu : x.fst <
     hl.not_ge, hu.not_ge, hl.le, hu.le, false_and, false_or, true_and, mem_singleton_iff]
   exact mixed_iff hl.le hu.le (by linarith) A
 
-/-- A nonzero point of the positive boundary admits the identity and weight one. -/
 theorem bJacobian_socProjection_boundary (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) :
     bJacobian P x = {IdOp, socProjectionMixedCLM (normalize x.snd) 1} := by
   have hr : 0 < ‖x.snd‖ := hx ▸ hp
@@ -207,7 +184,6 @@ theorem bJacobian_socProjection_boundary (hx : x.fst = ‖x.snd‖) (hp : 0 < x.
     mem_singleton_iff, mixed_iff hl.le hx.le hr A]
   rw [hx, ← two_mul, div_self (mul_pos zero_lt_two hr).ne']
 
-/-- A nonzero point of the negative boundary admits zero and weight zero. -/
 theorem bJacobian_socProjection_neg_boundary (hx : x.fst = -‖x.snd‖) (hn : x.fst < 0) :
     bJacobian P x = {0, socProjectionMixedCLM (normalize x.snd) 0} := by
   have hr : 0 < ‖x.snd‖ := by linarith
@@ -218,7 +194,6 @@ theorem bJacobian_socProjection_neg_boundary (hx : x.fst = -‖x.snd‖) (hn : x
     mem_singleton_iff, mixed_iff hx.ge hu.le hr A]
   rw [hx, neg_add_cancel, zero_div]
 
-/-- At the vertex the sphere contributes no cases in spatial dimension zero. -/
 theorem mem_bJacobian_socProjection_zero (A : Op) :
     A ∈ bJacobian P 0 ↔ A = IdOp ∨ A = 0 ∨
       ∃ w : E, ‖w‖ = 1 ∧ ∃ t ∈ Icc (0 : ℝ) 1, A = socProjectionMixedCLM w t := by

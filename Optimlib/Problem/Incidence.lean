@@ -8,13 +8,6 @@ public import Optimlib.Analysis.TotallyUnimodular
 public import Optimlib.Problem.IntegralPolyhedron
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
-/-!
-# Directed incidence matrices
-
-The edge type is independent of the vertex type. Both loops and parallel edges
-are allowed. The balance at a vertex is the net inflow.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -25,15 +18,12 @@ open Matrix IntegerPolyhedron
 
 variable {V E : Type*} [DecidableEq V] (tail head : E → V)
 
-/-- One integer column per edge, with the head positive and the tail negative. -/
 def incidence (tail head : E → V) : Matrix V E ℤ := Matrix.of fun v e =>
   (if v = head e then 1 else 0) - (if v = tail e then 1 else 0)
 
 @[simp] theorem incidence_apply (v : V) (e : E) : incidence tail head v e =
     (if v = head e then 1 else 0) - (if v = tail e then 1 else 0) := rfl
 
-/-- A column whose sum on the selected vertices is nonzero has just one
-surviving endpoint. -/
 private theorem single_endpoint {k : ℕ} {f : Fin k → V} (hf : Function.Injective f)
     (e : E) (hn : ∑ i, incidence tail head (f i) e ≠ 0) :
     ∃ i, incidence tail head (f i) e ∈ Set.range SignType.cast ∧
@@ -52,7 +42,6 @@ private theorem single_endpoint {k : ℕ} {f : Fin k → V} (hf : Function.Injec
     · push Not at hm
       exact (hn (by simp [hp, hm])).elim
 
-/-- Every square minor of the directed incidence matrix is zero or a sign. -/
 theorem incidence_tu : (incidence tail head).IsTotallyUnimodular := by
   intro k
   induction k with
@@ -78,7 +67,6 @@ theorem incidence_tu : (incidence tail head).IsTotallyUnimodular := by
 
 variable [Fintype E]
 
-/-- A real flow with integer net inflow and capacity data. -/
 def flowFeasible (tail head : E → V) (d : V → ℤ) (u : E → ℤ) : Set (EuclideanSpace ℝ E) :=
   {x | (incidence tail head).map (Int.castRingHom ℝ) *ᵥ x.ofLp = integerPoint d ∧
     0 ≤ x ∧ x.ofLp ≤ integerPoint u}

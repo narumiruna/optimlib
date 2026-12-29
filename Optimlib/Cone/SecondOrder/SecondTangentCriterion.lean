@@ -7,13 +7,6 @@ module
 public import Optimlib.Cone.SecondOrder.ProjectionSecondDerivative
 public import Optimlib.Cone.SecondOrder.TangentCriterion
 
-/-!
-# Parabolic tangent criteria
-
-The first-order tangent condition cancels the linear term in the parabolic quotient.
-The second-order Hadamard limit then works along every positive step sequence.
--/
-
 public section
 
 open Filter Topology
@@ -64,14 +57,12 @@ private theorem socComplementarity_second_criteria {x y d w : V} (hxy : (x, y) �
   simpa only [socRetraction_coeff_eq] using secondOrderTangentSet_iff_of_retraction
     socComplementarityRetraction_mem socComplementarityRetraction_of_mem hl
 
-/-- The projection test for second-order corrections to a complementary pair. -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_iff {x y d w : V} (hxy : (x, y) ∈ Ω)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) (p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (x, y) (d, w) ↔
       socProjectionSecondDirectionalDeriv (x - y) (d - w) (p - q) = p :=
   (socComplementarity_second_criteria hxy hdw p q).1
 
-/-- Inner and outer second-order tangent sets coincide in every feasible direction. -/
 theorem innerSecondOrderTangentSet_socComplementaritySet_eq {x y d w : V} (hxy : (x, y) ∈ Ω)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) :
     innerSecondOrderTangentSet Ω (x, y) (d, w) = secondOrderTangentSet Ω (x, y) (d, w) := by
@@ -79,7 +70,7 @@ theorem innerSecondOrderTangentSet_socComplementaritySet_eq {x y d w : V} (hxy :
   exact (socComplementarity_second_criteria hxy hdw p q).2.trans
     (socComplementarity_second_criteria hxy hdw p q).1.symm
 
-/-- The second set equality of Proposition 4.1, for rewriting whole sets. -/
+/-- Proposition 4.1, second set equality. -/
 theorem secondOrderTangentSet_socComplementaritySet_eq {x y d w : V} (hxy : (x, y) ∈ Ω)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) :
     secondOrderTangentSet Ω (x, y) (d, w) =
@@ -87,8 +78,7 @@ theorem secondOrderTangentSet_socComplementaritySet_eq {x y d w : V} (hxy : (x, 
   ext ⟨p, q⟩
   exact mem_secondOrderTangentSet_socComplementaritySet_iff hxy hdw p q
 
-/-- Second-order directional differentiability of the SOC complementarity set,
-in the sense of Chen, Ye, Zhang and Zhou (2019), Definition 2.2. -/
+/-- Chen, Ye, Zhang and Zhou (2019), Definition 2.2. -/
 theorem socComplementaritySet_secondOrder_directionallyDifferentiable {x y d w : V}
     (hxy : (x, y) ∈ Ω) (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) :
     innerTangentConeAt Ω (x, y) = posTangentConeAt Ω (x, y) ∧

@@ -8,14 +8,6 @@ public import Optimlib.Algorithm.InteriorPoint.ConicBarrier
 public import Optimlib.Algorithm.InteriorPoint.LinearProgram
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
-/-!
-# The orthant logarithmic barrier
-
-In the coordinates `d i / x i` the local norm is Euclidean. Each such coordinate
-controls positivity after a step and contributes to the mixed derivative bound.
-The LP central equations use `μ = 1 / t`, where `t` is the objective weight.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -43,7 +35,6 @@ theorem mem_interior_nonnegOrthant (x : X) : x ∈ D ↔ ∀ i, 0 < x i := by
     (PiLp.continuous_apply 2 _ i), interior_Ici]
   rfl
 
-/-- Diagonal operator with entries `1 / xᵢ²`. -/
 def lpBarrierHessian (x : X) : X →L[ℝ] X :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : ι => ℝ)).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi fun i => (x i ^ 2)⁻¹ • PiLp.proj 2 (fun _ : ι => ℝ) i)
@@ -138,7 +129,6 @@ private theorem lpBarrier_pairing {x : X} (hx : ∀ i, 0 < x i) (z : X) :
   rw [PiLp.inner_apply]
   simp [gradient_lpLogBarrier_apply hx, div_eq_mul_inv]
 
-/-- The sum of negative logarithms has barrier parameter equal to the dimension. -/
 theorem orthantBarrier (ι : Type*) [Fintype ι] [Nonempty ι] :
     ConicBarrier (nonnegOrthant ι) lpLogBarrier lpBarrierHessian (Fintype.card ι) := by
   refine ⟨?_, lpBarrier_local, ?_, lpBarrier_mixed, ?_, ?_, ?_, ?_⟩
@@ -176,8 +166,6 @@ theorem orthantBarrier (ι : Type*) [Fintype ι] [Nonempty ι] :
 variable [Nonempty ι] {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
   [FiniteDimensional ℝ Y]
 
-/-- At zero decrement the path certificate satisfies the coordinatewise LP central
-equations, so `LPCentral.gap_eq` gives the same gap `card ι / t`. -/
 theorem lpCentral_of_pathDecrement_eq_zero {A : X →L[ℝ] Y} {b : Y} {c x : X} {t : ℝ}
     (hA : Function.Surjective A) (hx : x ∈ D) (hb : A x = b) (ht : 0 < t)
     (hl : pathDecrement A c lpLogBarrier lpBarrierHessian t x = 0) :

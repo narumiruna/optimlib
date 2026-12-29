@@ -16,7 +16,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- The Gram determinant measures the squared area spanned by the two vector coordinates. -/
 private noncomputable def gramDet (u v : E) : ℝ := ‖u‖ ^ 2 * ‖v‖ ^ 2 - ⟪u, v⟫ ^ 2
 
 private theorem gramDet_nonneg (u v : E) : 0 ≤ gramDet u v := by
@@ -34,7 +33,6 @@ private theorem jordan_norm_sq (x v : V) :
     real_inner_smul_right, real_inner_comm v.snd x.snd, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
   ring
 
-/-- A scaled orthogonal change of coordinates on the pair of vectors. -/
 private theorem norm_sq_pair {a b c : ℝ} {u v w : E} (h : c • w = a • u + b • v) :
     c ^ 2 * ‖w‖ ^ 2 + ‖b • u - a • v‖ ^ 2 = (a ^ 2 + b ^ 2) * (‖u‖ ^ 2 + ‖v‖ ^ 2) := by
   rw [← sq_abs c, ← Real.norm_eq_abs, ← mul_pow, ← norm_smul, h, norm_add_sq_real,
@@ -61,13 +59,12 @@ private theorem fst_sq_bound {x y z : V} (hz : z ∈ secondOrderCone E)
       z.fst ^ 2 + ‖z.snd‖ ^ 2 - (x.fst ^ 2 + y.fst ^ 2) := by linarith only [hf]
   have h := norm_sq_pair hs
   rw [hsum] at h
-  -- The sum of the two scalar squares lies between the two squared coordinates of z.
   by_contra! hlt
   have hz' := pow_le_pow_left₀ (norm_nonneg _) ((mem_secondOrderCone z).mp hz) 2
   linarith only [h, sq_nonneg ‖y.fst • x.snd - x.fst • y.snd‖,
     mul_pos (sub_pos.mpr hlt) (sub_pos.mpr (hz'.trans_lt hlt))]
 
-/-- Chen and Tseng (2005), Lemma 5, for a cone square root of a sum of two squares. -/
+/-- Chen and Tseng (2005), Lemma 5. -/
 theorem socJordanProduct_norm_sq_add_le {x y z : V} (hz : z ∈ secondOrderCone E)
     (he : socSquare z = socSquare x + socSquare y) (v : V) :
     ‖socJordanProduct x v‖ ^ 2 + ‖socJordanProduct y v‖ ^ 2 ≤ ‖socJordanProduct z v‖ ^ 2 := by

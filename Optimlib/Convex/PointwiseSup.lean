@@ -15,7 +15,6 @@ namespace Optimlib
 
 variable {ι : Sort*} {X : Type*}
 
-/-- The empty intersection gives the whole epigraph space, as the empty supremum is `⊥`. -/
 theorem realEpigraph_iSup (f : ι → X → EReal) :
     realEpigraph (fun x => ⨆ i, f i x) = ⋂ i, realEpigraph (f i) := by
   ext p
@@ -23,15 +22,12 @@ theorem realEpigraph_iSup (f : ι → X → EReal) :
 
 variable [AddCommMonoid X] [SMul ℝ X]
 
-/-- Pointwise suprema preserve convex epigraphs, even at infinite values. -/
 theorem convex_realEpigraph_iSup {f : ι → X → EReal}
     (hf : ∀ i, Convex ℝ (realEpigraph (f i))) :
     Convex ℝ (realEpigraph (fun x => ⨆ i, f i x)) := by
   rw [realEpigraph_iSup]
   exact convex_iInter hf
 
-/-- A real representation of the extended supremum is convex on the common domain.
-No index needs to attain the supremum, and values outside `S` are unrestricted. -/
 theorem convexOn_of_iSup_eq_coe {S : Set X} {f : ι → X → ℝ} {g : X → ℝ}
     (hS : Convex ℝ S) (hf : ∀ i, ConvexOn ℝ S (f i))
     (hg : ∀ x ∈ S, (⨆ i, (f i x : EReal)) = (g x : EReal)) : ConvexOn ℝ S g := by

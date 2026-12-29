@@ -7,14 +7,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Optimlib.Cone.PositiveSemidefinite.Spectral
 
-/-!
-# Convexity of the negative log determinant
-
-Congruence by the positive inverse square root sends the base point to the identity.
-The scalar inequality `log r ≤ r - 1` then gives a supporting affine function at
-any positive definite matrix, without assuming simultaneous diagonalization.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -23,7 +15,6 @@ noncomputable section
 
 namespace Optimlib
 
-/-- The cone of positive definite real symmetric matrices is convex. -/
 theorem convex_posDef (ι : Type*) : Convex ℝ {x : SymmetricMatrix ι | x.toMatrix.PosDef} := by
   intro x hx y hy a b ha hb hab
   change x.toMatrix.PosDef at hx
@@ -40,10 +31,8 @@ namespace SymmetricMatrix
 
 variable {x y : SymmetricMatrix ι}
 
-/-- The real-valued objective. Its domain constraint is `x.toMatrix.PosDef`. -/
 def negLogDet (x : SymmetricMatrix ι) : ℝ := -Real.log x.toMatrix.det
 
-/-- The positive square root of the inverse on the positive definite cone. -/
 def invSqrt (x : SymmetricMatrix ι) : SymmetricMatrix ι := (ofMatrix _ x.isHermitian.inv).sqrt
 
 theorem invSqrt_mul_invSqrt (hx : x.toMatrix.PosDef) :
@@ -59,7 +48,6 @@ theorem posDef_invSqrt (hx : x.toMatrix.PosDef) : x.invSqrt.toMatrix.PosDef := b
   rw [← invSqrt_mul_invSqrt hx, Matrix.det_mul, he, zero_mul] at hd
   exact lt_irrefl _ hd
 
-/-- Congruence `Y ↦ X⁻¹ᐟ² Y X⁻¹ᐟ²`, linear in the matrix being normalized. -/
 def normalize (x : SymmetricMatrix ι) : SymmetricMatrix ι →L[ℝ] SymmetricMatrix ι :=
   LinearMap.toContinuousLinearMap {
     toFun := fun y => ofMatrix (x.invSqrt.toMatrix * y.toMatrix * x.invSqrt.toMatrix) (by
@@ -105,7 +93,6 @@ theorem det_normalize (hx : x.toMatrix.PosDef) (y : SymmetricMatrix ι) :
     mul_assoc, ← Matrix.det_mul, invSqrt_mul_invSqrt hx, Matrix.det_nonsing_inv,
     Ring.inverse_eq_inv, div_eq_mul_inv]
 
-/-- The supporting inequality at the identity, summed over the positive eigenvalues. -/
 theorem log_det_le_trace_sub_card (hx : x.toMatrix.PosDef) :
     Real.log x.toMatrix.det ≤ x.toMatrix.trace - Fintype.card ι := by
   rw [x.isHermitian.det_eq_prod_eigenvalues, x.isHermitian.trace_eq_sum_eigenvalues]
@@ -116,7 +103,6 @@ theorem log_det_le_trace_sub_card (hx : x.toMatrix.PosDef) :
     Finset.sum_le_sum (s := Finset.univ) (fun i _ =>
       Real.log_le_sub_one_of_pos (hx.eigenvalues_pos i))
 
-/-- The slope at `X` is the linear functional `D ↦ -tr(X⁻¹ D)`. -/
 theorem negLogDet_support (hx : x.toMatrix.PosDef) (hy : y.toMatrix.PosDef) :
     x.negLogDet - (x.toMatrix⁻¹ * (y - x).toMatrix).trace ≤ y.negLogDet := by
   have h := log_det_le_trace_sub_card ((posDef_normalize_iff hx y).mpr hy)
@@ -127,7 +113,6 @@ theorem negLogDet_support (hx : x.toMatrix.PosDef) (hy : y.toMatrix.PosDef) :
 
 end SymmetricMatrix
 
-/-- The negative log determinant is convex on the positive definite cone. -/
 theorem convexOn_negLogDet (ι : Type*) [Fintype ι] [DecidableEq ι] :
     ConvexOn ℝ {x : SymmetricMatrix ι | x.toMatrix.PosDef} SymmetricMatrix.negLogDet := by
   refine ⟨convex_posDef ι, ?_⟩

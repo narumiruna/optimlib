@@ -12,14 +12,6 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
-/-!
-# Moreau decomposition and envelope
-
-Conjugation turns the proximal residual into a second proximal point at the reciprocal
-step. The envelope is a finite infimum for a closed proper convex function in finite
-dimensions. A two-sided quadratic bound gives its gradient without differentiating `prox`.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,7 +22,6 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] {f : H → EReal} {t : ℝ}
 
-/-- The extended infimum retains the value `⊤` for an empty effective domain. -/
 noncomputable def moreauEnvelopeValue (f : H → EReal) (t : ℝ) (x : H) : EReal :=
   ⨅ y, proxObjective f t x y
 
@@ -41,7 +32,6 @@ private theorem moreauEnvelopeValue_eq_of_isMinOn {x p : H}
 
 variable [InnerProductSpace ℝ H]
 
-/-- For a cone indicator the conjugate uses the nonpositive polar, not the positive dual. -/
 theorem fenchelConjugate_convexIndicator_cone [CompleteSpace H] (K : ProperCone ℝ H) :
     fenchelConjugate (convexIndicator (K : Set H)) =
       convexIndicator (conePolar (K : Set H) : Set H) := by
@@ -72,7 +62,6 @@ section Finite
 
 variable [FiniteDimensional ℝ H]
 
-/-- Moreau's decomposition at any positive step, with both the dual input and step rescaled. -/
 theorem prox_add_smul_prox_fenchelConjugate (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     prox f t x + t • prox (fenchelConjugate f) t⁻¹ (t⁻¹ • x) = x := by
@@ -83,13 +72,11 @@ theorem prox_add_smul_prox_fenchelConjugate (hf : IsProperFunction f)
     exact prox_mem_convexSubdiff hf hc hl ht x
   rw [he, smul_inv_smul₀ ht.ne', add_sub_cancel]
 
-/-- The proximal point attains the extended infimum. -/
 theorem moreauEnvelopeValue_eq_proxObjective (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     moreauEnvelopeValue f t x = proxObjective f t x (prox f t x) :=
   moreauEnvelopeValue_eq_of_isMinOn ((prox_eq_iff_isMinOn hf hc hl ht x _).mp rfl)
 
-/-- Neither infinite value occurs: the proximal point lies in the effective domain. -/
 theorem moreauEnvelopeValue_finite (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     moreauEnvelopeValue f t x ≠ ⊤ ∧ moreauEnvelopeValue f t x ≠ ⊥ := by
@@ -99,12 +86,9 @@ theorem moreauEnvelopeValue_finite (hf : IsProperFunction f) (hc : Convex ℝ (r
 
 end Finite
 
-/-- The real Moreau envelope. Use `moreauEnvelopeValue` when finiteness is not known. -/
 noncomputable def moreauEnvelope (f : H → EReal) (t : ℝ) (x : H) : ℝ :=
   (moreauEnvelopeValue f t x).toReal
 
-/-- A nonempty closed convex set gives squared distance divided by twice the step.
-This special case only needs a Hilbert space. -/
 theorem moreauEnvelope_convexIndicator [CompleteSpace H] {S : Set H} (hne : S.Nonempty)
     (hcl : IsClosed S) (hc : Convex ℝ S) (ht : 0 < t) (x : H) :
     moreauEnvelope (convexIndicator S) t x = Metric.infDist x S ^ 2 / (2 * t) := by
@@ -124,14 +108,12 @@ theorem moreauEnvelope_convexIndicator [CompleteSpace H] {S : Set H} (hne : S.No
 
 variable [FiniteDimensional ℝ H]
 
-/-- Coercion of the real envelope recovers the exact infimum. -/
 theorem coe_moreauEnvelope (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     (moreauEnvelope f t x : EReal) = moreauEnvelopeValue f t x := by
   obtain ⟨h₁, h₂⟩ := moreauEnvelopeValue_finite hf hc hl ht x
   exact EReal.coe_toReal h₁ h₂
 
-/-- The real envelope evaluated at the unique proximal point of the subproblem. -/
 theorem moreauEnvelope_eq (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     moreauEnvelope f t x = (f (prox f t x)).toReal + t⁻¹ * halfSquaredDist x (prox f t x) := by
@@ -139,7 +121,6 @@ theorem moreauEnvelope_eq (hf : IsProperFunction f) (hc : Convex ℝ (realEpigra
     moreauEnvelopeValue_eq_proxObjective hf hc hl ht, proxObjective, EReal.coe_add,
     hf.coe_toReal (prox_mem_convexSubdiff hf hc hl ht x).1]
 
-/-- The proximal residual supports the envelope and leaves at most a quadratic error. -/
 theorem moreauEnvelope_bounds (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (x y : H) :
     moreauEnvelope f t y - moreauEnvelope f t x - ⟪t⁻¹ • (x - prox f t x), y - x⟫ ∈
@@ -152,7 +133,7 @@ theorem moreauEnvelope_bounds (hf : IsProperFunction f) (hc : Convex ℝ (realEp
     halfSquaredDist, halfSquaredDist, halfSquaredDist, norm_sub_rev p x, norm_sub_rev q y,
     real_inner_smul_left]
   constructor
-  · -- Support `f` at `p` and complete the square in the two residuals.
+  ·
     have hs := hp.2.2 q
     rw [← hf.coe_toReal hp.1, ← hf.coe_toReal hq.1, ← EReal.coe_add, EReal.coe_le_coe_iff,
       real_inner_smul_left] at hs
@@ -163,7 +144,7 @@ theorem moreauEnvelope_bounds (hf : IsProperFunction f) (hc : Convex ℝ (realEp
         sub_add_sub_cancel, sub_sub_sub_cancel_right]
     rw [he]
     linarith only [hs, hn]
-  · -- The same `p` is an admissible competitor for the subproblem at `y`.
+  ·
     have hm := isMinOn_univ_iff.mp ((prox_eq_iff_isMinOn hf hc hl ht y q).mp rfl) p
     rw [proxObjective, proxObjective, ← hf.coe_toReal hq.1, ← hf.coe_toReal hp.1,
       ← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff, halfSquaredDist, halfSquaredDist,
@@ -171,7 +152,6 @@ theorem moreauEnvelope_bounds (hf : IsProperFunction f) (hc : Convex ℝ (realEp
       norm_add_sq_real] at hm
     linarith only [hm]
 
-/-- The supporting affine lower bound at each point implies convexity. -/
 theorem convexOn_moreauEnvelope (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) : ConvexOn ℝ Set.univ (moreauEnvelope f t) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
@@ -185,7 +165,6 @@ theorem convexOn_moreauEnvelope (hf : IsProperFunction f) (hc : Convex ℝ (real
   linarith only [mul_nonneg ha (moreauEnvelope_bounds hf hc hl ht z x).1,
     mul_nonneg hb (moreauEnvelope_bounds hf hc hl ht z y).1, he, hz]
 
-/-- The gradient is the proximal residual divided by the step. -/
 theorem hasGradientAt_moreauEnvelope (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     HasGradientAt (moreauEnvelope f t) (t⁻¹ • (x - prox f t x)) x := by
@@ -199,7 +178,6 @@ theorem hasGradientAt_moreauEnvelope (hf : IsProperFunction f) (hc : Convex ℝ 
   rw [inv_mul_le_iff₀ ht, halfSquaredDist]
   linarith only [mul_le_mul_of_nonneg_right hy.le (norm_nonneg (y - x))]
 
-/-- Firm nonexpansiveness of the proximal map gives the sharp `1/t` gradient bound. -/
 theorem lipschitzWith_gradient_moreauEnvelope (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) (ht : 0 < t) :
     LipschitzWith (t⁻¹).toNNReal (gradient (moreauEnvelope f t)) := by
@@ -215,7 +193,6 @@ theorem lipschitzWith_gradient_moreauEnvelope (hf : IsProperFunction f)
   exact mul_le_mul_of_nonneg_left (by simpa using hp.id_sub.lipschitz.norm_sub_le x y)
     (inv_pos.mpr ht).le
 
-/-- The envelope and the original function have exactly the same global minimizers. -/
 theorem isMinOn_moreauEnvelope_iff (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (x : H) :
     IsMinOn (moreauEnvelope f t) Set.univ x ↔ IsMinOn f Set.univ x := by

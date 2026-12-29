@@ -17,8 +17,6 @@ namespace Optimlib
 variable {ι : Type*} [Fintype ι]
 
 open scoped MatrixOrder Matrix in
-/-- For positive semidefinite matrices, a zero trace pairing forces the entire product
-to vanish. For `A = PᴴP` and `B = QᴴQ`, the pairing is the squared Frobenius norm of `PQᴴ`. -/
 theorem trace_mul_eq_zero_iff_of_posSemidef {A B : Matrix ι ι ℝ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) : (A * B).trace = 0 ↔ A * B = 0 := by
   classical
@@ -35,7 +33,6 @@ theorem trace_mul_eq_zero_iff_of_posSemidef {A B : Matrix ι ι ℝ}
 
 namespace SymmetricMatrix
 
-/-- The Jordan product of real symmetric matrices is the symmetrized product `(AB + BA)/2`. -/
 noncomputable def jordanProduct (x y : SymmetricMatrix ι) : SymmetricMatrix ι :=
   ofMatrix ((2 : ℝ)⁻¹ • (x.toMatrix * y.toMatrix + y.toMatrix * x.toMatrix)) (by
     rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, Matrix.conjTranspose_add,
@@ -50,7 +47,6 @@ theorem toMatrix_jordanProduct_self (x : SymmetricMatrix ι) :
     (jordanProduct x x).toMatrix = x.toMatrix * x.toMatrix := by
   rw [toMatrix_jordanProduct, ← two_smul ℝ, inv_smul_smul₀ two_ne_zero]
 
-/-- A Jordan square is positive semidefinite. -/
 theorem jordanProduct_self_mem (x : SymmetricMatrix ι) :
     jordanProduct x x ∈ positiveSemidefiniteCone ι := by
   rw [mem_positiveSemidefiniteCone, toMatrix_jordanProduct_self]
@@ -90,14 +86,12 @@ theorem jordanProduct_jordan_identity (x y : SymmetricMatrix ι) :
     Matrix.mul_smul, Matrix.add_mul, Matrix.mul_add, Matrix.mul_assoc, ← smul_add]
   rw [add_add_add_comm]
 
-/-- Cyclic invariance of the trace gives compatibility with the Frobenius inner product. -/
 theorem jordanProduct_inner (x y z : SymmetricMatrix ι) :
     ⟪jordanProduct x y, z⟫ = ⟪x, jordanProduct y z⟫ := by
   simp only [inner_eq_trace, toMatrix_jordanProduct, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.trace_smul, Matrix.add_mul, Matrix.mul_add, Matrix.trace_add, Matrix.mul_assoc]
   rw [Matrix.trace_mul_cycle' x.toMatrix z.toMatrix y.toMatrix]
 
-/-- The symmetrized matrix product and the identity matrix satisfy the Jordan laws. -/
 theorem jordanProduct_isJordanProduct (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsJordanProduct (jordanProduct (ι := ι)) 1 where
   add_left := jordanProduct_add_left
@@ -111,13 +105,11 @@ theorem jordanProduct_self_inner_one [DecidableEq ι] (x : SymmetricMatrix ι) :
     ⟪jordanProduct x x, 1⟫ = ‖x‖ ^ 2 :=
   (jordanProduct_isJordanProduct ι).inner_square_unit x
 
-/-- Orthogonality in the positive semidefinite cone is equivalent to a zero matrix product. -/
 theorem inner_eq_zero_iff_mul_eq_zero {x y : SymmetricMatrix ι}
     (hx : x ∈ positiveSemidefiniteCone ι) (hy : y ∈ positiveSemidefiniteCone ι) :
     ⟪x, y⟫ = 0 ↔ x.toMatrix * y.toMatrix = 0 :=
   trace_mul_eq_zero_iff_of_posSemidef hx hy
 
-/-- In the positive semidefinite cone the Jordan and ordinary products vanish together. -/
 theorem jordanProduct_eq_zero_iff_mul_eq_zero {x y : SymmetricMatrix ι}
     (hx : x ∈ positiveSemidefiniteCone ι) (hy : y ∈ positiveSemidefiniteCone ι) :
     jordanProduct x y = 0 ↔ x.toMatrix * y.toMatrix = 0 := by

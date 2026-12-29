@@ -6,13 +6,6 @@ module
 
 public import Mathlib.Analysis.Calculus.TangentCone.Seq
 
-/-!
-# Tangent sets along positive steps
-
-The base point is fixed. Outer membership requires one sequence of steps tending to zero
-from above. Inner membership requires a feasible perturbation for every such sequence.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -24,25 +17,20 @@ namespace Optimlib
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- The inner tangent cone at a fixed base point. -/
 def innerTangentConeAt (S : Set F) (x : F) : Set F :=
   {d | ∀ h : ℕ → ℝ, Tendsto h atTop (𝓝[>] 0) →
     ∃ v : ℕ → F, Tendsto v atTop (𝓝 d) ∧ ∀ᶠ i in atTop, x + h i • v i ∈ S}
 
-/-- Outer second-order tangent set at `x` in the direction `d`. The factor `1/2` makes
-`p` the acceleration rather than the quadratic coefficient. -/
 def secondOrderTangentSet (S : Set F) (x d : F) : Set F :=
   {p | ∃ h : ℕ → ℝ, Tendsto h atTop (𝓝[>] 0) ∧
     ∃ v : ℕ → F, Tendsto v atTop (𝓝 p) ∧
       ∀ᶠ i in atTop, x + h i • d + (h i ^ 2 / 2) • v i ∈ S}
 
-/-- Inner second-order tangent set at `x` in the direction `d`. -/
 def innerSecondOrderTangentSet (S : Set F) (x d : F) : Set F :=
   {p | ∀ h : ℕ → ℝ, Tendsto h atTop (𝓝[>] 0) →
     ∃ v : ℕ → F, Tendsto v atTop (𝓝 p) ∧
       ∀ᶠ i in atTop, x + h i • d + (h i ^ 2 / 2) • v i ∈ S}
 
-/-- A feasible sequence gives a positive tangent direction even when `x` is not in `S`. -/
 theorem mem_posTangentConeAt_of_tendsto {S : Set F} {x d : F} {h : ℕ → ℝ} {v : ℕ → F}
     (hh : Tendsto h atTop (𝓝[>] 0)) (hv : Tendsto v atTop (𝓝 d))
     (hS : ∀ᶠ i in atTop, x + h i • v i ∈ S) : d ∈ posTangentConeAt S x := by
@@ -54,7 +42,6 @@ theorem mem_posTangentConeAt_of_tendsto {S : Set F} {x d : F} {h : ℕ → ℝ} 
     change 0 < h i at hi
     rw [NNReal.smul_def, Real.coe_toNNReal _ (inv_nonneg.mpr hi.le), inv_smul_smul₀ hi.ne']
 
-/-- A positive tangent direction is a limit of feasible directions along positive steps. -/
 theorem mem_posTangentConeAt_iff_exists_tendsto {S : Set F} {x d : F} (hx : x ∈ S) :
     d ∈ posTangentConeAt S x ↔
       ∃ h : ℕ → ℝ, Tendsto h atTop (𝓝[>] 0) ∧
@@ -71,7 +58,7 @@ theorem mem_posTangentConeAt_iff_exists_tendsto {S : Set F} {x d : F} (hx : x �
       lt_of_le_of_ne (c i).coe_nonneg (left_ne_zero_of_smul hi).symm
     refine ⟨fun i => (c i : ℝ)⁻¹, tendsto_nhdsWithin_iff.mpr ⟨?_,
       hc.mono fun _ hi => inv_pos.mpr hi⟩, _, hv, ?_⟩
-    · -- For a nonzero limit direction, the inverse scale is eventually the norm ratio.
+    ·
       have hratio := hu.norm.div hv.norm (norm_ne_zero_iff.mpr hd)
       rw [norm_zero, zero_div] at hratio
       refine hratio.congr' ?_
@@ -83,21 +70,18 @@ theorem mem_posTangentConeAt_iff_exists_tendsto {S : Set F} {x d : F} (hx : x �
   · rintro ⟨h, hh, v, hv, hS⟩
     exact mem_posTangentConeAt_of_tendsto hh hv hS
 
-/-- Inner tangent directions are positive tangent directions. -/
 theorem innerTangentConeAt_subset_posTangentConeAt {S : Set F} {x : F} (hx : x ∈ S) :
     innerTangentConeAt S x ⊆ posTangentConeAt S x := by
   intro d hd
   obtain ⟨h, hh⟩ := exists_seq_tendsto (𝓝[>] (0 : ℝ))
   exact (mem_posTangentConeAt_iff_exists_tendsto hx).mpr ⟨h, hh, hd h hh⟩
 
-/-- Inner second-order tangent vectors are outer second-order tangent vectors. -/
 theorem innerSecondOrderTangentSet_subset_secondOrderTangentSet (S : Set F) (x d : F) :
     innerSecondOrderTangentSet S x d ⊆ secondOrderTangentSet S x d := by
   intro p hp
   obtain ⟨h, hh⟩ := exists_seq_tendsto (𝓝[>] (0 : ℝ))
   exact ⟨h, hh, hp h hh⟩
 
-/-- A feasible second-order perturbation already gives a first-order tangent direction. -/
 theorem mem_posTangentConeAt_of_secondOrderTangentSet_nonempty {S : Set F} {x d : F}
     (h : (secondOrderTangentSet S x d).Nonempty) : d ∈ posTangentConeAt S x := by
   obtain ⟨p, t, ht, v, hv, hS⟩ := h
@@ -122,7 +106,6 @@ section Prod
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-/- Only coordinatewise convergence matters here, not the numerical value of the product norm. -/
 omit [NormedSpace ℝ F] [NormedSpace ℝ G] in
 private theorem exists_prod_tendsto_iff {p : F} {q : G} {P : ℕ → F × G → Prop} :
     (∃ v : ℕ → F × G, Tendsto v atTop (𝓝 (p, q)) ∧ ∀ᶠ i in atTop, P i (v i)) ↔
@@ -134,7 +117,6 @@ private theorem exists_prod_tendsto_iff {p : F} {q : G} {P : ℕ → F × G → 
   · rintro ⟨u, v, hu, hv, hS⟩
     exact ⟨_, hu.prodMk_nhds hv, hS⟩
 
-/-- Coordinatewise criterion for the outer second-order tangent set in a product. -/
 theorem mem_secondOrderTangentSet_prod_iff {S : Set (F × G)} {x d p : F} {y w q : G} :
     (p, q) ∈ secondOrderTangentSet S (x, y) (d, w) ↔
       ∃ h : ℕ → ℝ, Tendsto h atTop (𝓝[>] 0) ∧
@@ -145,7 +127,6 @@ theorem mem_secondOrderTangentSet_prod_iff {S : Set (F × G)} {x d p : F} {y w q
     exists_prod_tendsto_iff (P := fun i z =>
       (x, y) + h i • (d, w) + (h i ^ 2 / 2) • z ∈ S)
 
-/-- Coordinatewise criterion for the inner second-order tangent set in a product. -/
 theorem mem_innerSecondOrderTangentSet_prod_iff {S : Set (F × G)} {x d p : F} {y w q : G} :
     (p, q) ∈ innerSecondOrderTangentSet S (x, y) (d, w) ↔
       ∀ h : ℕ → ℝ, Tendsto h atTop (𝓝[>] 0) →
@@ -171,7 +152,6 @@ theorem interior_neg_set (s : Set F) : interior (-s) = -interior s :=
 theorem frontier_neg_set (s : Set F) : frontier (-s) = -frontier s :=
   ((Homeomorph.neg F).preimage_frontier s).symm
 
-/-- Negating both the base point and the direction preserves positive steps. -/
 theorem posTangentConeAt_neg [NormedSpace ℝ F] (s : Set F) (x : F) :
     posTangentConeAt (-s) x = -posTangentConeAt s (-x) := by
   ext d
@@ -187,7 +167,6 @@ theorem posTangentConeAt_neg [NormedSpace ℝ F] (s : Set F) (x : F) :
     · simpa only [Set.mem_neg, neg_add, neg_neg] using hs
     · simpa only [smul_neg, neg_neg] using hd.neg
 
-/-- Negate the position, velocity and acceleration together to pass to the negative set. -/
 theorem secondOrderTangentSet_neg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (s : Set F) (x d : F) :
     secondOrderTangentSet (-s) x d = -secondOrderTangentSet s (-x) (-d) := by

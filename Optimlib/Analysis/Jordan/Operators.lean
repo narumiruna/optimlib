@@ -8,13 +8,6 @@ public import Optimlib.Analysis.Jordan
 public import Mathlib.Analysis.InnerProductSpace.Symmetric
 public import Mathlib.Algebra.Jordan.Basic
 
-/-!
-# Multiplication operators of a Euclidean Jordan algebra
-
-The multiplication need not be the ambient multiplication of the space.
-We install it only inside the proof that uses Mathlib's polarized identity.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -34,7 +27,6 @@ include h in
 theorem smul_right (a : ℝ) (x y : E) : prod x (a • y) = a • prod x y := by
   rw [h.comm, h.smul_left, h.comm y]
 
-/-- Left multiplication, linear in both arguments. -/
 noncomputable def leftMul : E →ₗ[ℝ] Module.End ℝ E where
   toFun x := { toFun := prod x, map_add' := h.add_right x, map_smul' := fun a => h.smul_right a x }
   map_add' x y := LinearMap.ext (h.add_left x y)
@@ -77,7 +69,6 @@ theorem sum_squares_eq_zero_iff {ι : Type*} (s : Finset ι) (x : ι → E) :
     simpa using ht
   · exact fun he => Finset.sum_eq_zero fun i hi => (h.square_eq_zero_iff _).mpr (he i hi)
 
-/-- The cyclic sum of the three commutators vanishes, without the factor two. -/
 theorem cyclic_commutator (x y z : E) :
     ⁅h.leftMul x, h.leftMul (prod y z)⁆ + ⁅h.leftMul y, h.leftMul (prod z x)⁆ +
       ⁅h.leftMul z, h.leftMul (prod x y)⁆ = 0 := by

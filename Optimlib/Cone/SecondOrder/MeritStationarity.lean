@@ -13,10 +13,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
-# Stationarity of the finite-block Fischer–Burmeister merit
-
-Chen and Tseng (2005) write `∇F` and `∇G` for the transposes of the derivatives.
-We impose (36) only at the point where we apply Proposition 3.
+Chen and Tseng (2005), (36) and Proposition 3.
 -/
 
 @[expose] public section
@@ -33,7 +30,7 @@ section ColumnMonotonicity
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Column monotonicity of `A*` and `-B*` in (36), for derivatives `A` and `B`. -/
+/-- (36). -/
 def ColumnMonotoneAdjoints (A B : H →L[ℝ] H) : Prop :=
   ∀ u v, A.adjoint u - B.adjoint v = 0 → 0 ≤ ⟪u, v⟫
 
@@ -60,10 +57,8 @@ variable {ι : Type*} [Fintype ι] {E : ι → Type*}
 
 local notation "X" => PiLp 2 (fun i => WithLp 2 (ℝ × E i))
 
-/-- The first partial gradient of the finite sum, assembled block by block. -/
 def socFBGradXBlocks (x y : X) : X := WithLp.toLp 2 fun i => socFBGradX (x i) (y i)
 
-/-- The second partial gradient of the finite sum, assembled block by block. -/
 def socFBGradYBlocks (x y : X) : X := WithLp.toLp 2 fun i => socFBGradY (x i) (y i)
 
 private theorem inner_socFBGradBlocks_nonneg (x y : X) :
@@ -85,7 +80,7 @@ variable {F G : PiLp 2 (fun i => WithLp 2 (ℝ × E i)) → PiLp 2 (fun i => Wit
   {A B : PiLp 2 (fun i => WithLp 2 (ℝ × E i)) →L[ℝ] PiLp 2 (fun i => WithLp 2 (ℝ × E i))}
   {z : PiLp 2 (fun i => WithLp 2 (ℝ × E i))}
 
-/-- Chain rule for (15). The derivatives may couple different blocks. -/
+/-- (15). -/
 theorem hasGradientAt_sum_socFBMerit (hF : HasFDerivAt F A z) (hG : HasFDerivAt G B z) :
     HasGradientAt (fun w => ∑ i, socFBMerit (F w i) (G w i))
       (A.adjoint (socFBGradXBlocks (F z) (G z)) + B.adjoint (socFBGradYBlocks (F z) (G z))) z := by
@@ -101,8 +96,7 @@ theorem hasGradientAt_sum_socFBMerit (hF : HasFDerivAt F A z) (hG : HasFDerivAt 
     ← Finset.sum_add_distrib]
   rfl
 
-/-- Chen and Tseng, Proposition 3: under (36), stationary points are exactly zeros
-of the composed merit. No invertibility assumption is needed. -/
+/-- Chen and Tseng, Proposition 3, (36). -/
 theorem gradient_sum_socFBMerit_eq_zero_iff (hF : HasFDerivAt F A z) (hG : HasFDerivAt G B z)
     (h : ColumnMonotoneAdjoints A B) :
     gradient (fun w => ∑ i, socFBMerit (F w i) (G w i)) z = 0 ↔
@@ -120,8 +114,7 @@ theorem gradient_sum_socFBMerit_eq_zero_iff (hF : HasFDerivAt F A z) (hG : HasFD
       Filter.Eventually.of_forall fun w => hz.le.trans (sum_socFBMerit_nonneg (F w) (G w))
     rw [gradient, hmin.fderiv_eq_zero, map_zero]
 
-/-- Chen and Tseng, Proposition 3: with invertible derivative `D` of `G`, the
-paper's inverse transpose direction is `-D⁻¹` applied to the first partial gradient. -/
+/-- Chen and Tseng, Proposition 3. -/
 theorem inner_gradient_sum_socFBMerit_neg {D : X ≃L[ℝ] X}
     (hF : HasFDerivAt F A z) (hG : HasFDerivAt G (D : X →L[ℝ] X) z)
     (h : ColumnMonotoneAdjoints A D)

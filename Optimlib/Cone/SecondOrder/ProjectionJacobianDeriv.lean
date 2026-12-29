@@ -8,14 +8,6 @@ public import Optimlib.Analysis.Semismooth
 public import Optimlib.Cone.SecondOrder.RegularCoderivative
 public import Optimlib.Cone.SecondOrder.SpectralSemismoothGeometry
 
-/-!
-# Fréchet derivatives of the second-order cone projection
-
-On each open region the projection agrees locally with a smooth map. On the
-boundaries, opposite axial directions exclude a linear derivative. The mixed
-formula is bundled as an operator to take limits in the operator norm.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -31,8 +23,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- The mixed derivative as a continuous linear map. The weight `t` acts on
-spatial directions perpendicular to the frame direction `w`. -/
 def socProjectionMixedCLM (w : E) (t : ℝ) : V →L[ℝ] V where
   toFun := socProjectionMixedDeriv w t
   map_add' u v := by
@@ -47,11 +37,9 @@ def socProjectionMixedCLM (w : E) (t : ℝ) : V →L[ℝ] V where
       real_inner_smul_left, socProjectionMixedDeriv_inner]
   cont := by unfold socProjectionMixedDeriv; fun_prop
 
-/-- Unbundle the mixed operator to the explicit directional formula. -/
 theorem socProjectionMixedCLM_apply (w : E) (t : ℝ) (d : V) :
     socProjectionMixedCLM w t d = socProjectionMixedDeriv w t d := rfl
 
-/-- The mixed operator varies continuously in operator norm, including both endpoint weights. -/
 theorem continuous_socProjectionMixedCLM [FiniteDimensional ℝ E] :
     Continuous (fun p : E × ℝ => socProjectionMixedCLM p.1 p.2) := by
   rw [continuous_clm_apply]
@@ -61,7 +49,6 @@ theorem continuous_socProjectionMixedCLM [FiniteDimensional ℝ E] :
 
 variable {x : WithLp 2 (ℝ × E)}
 
-/-- A zero spectral value makes the two axial right derivatives fail odd symmetry. -/
 theorem socProjectionDirectionalDeriv_not_odd
     (h : x.fst = ‖x.snd‖ ∨ x.fst = -‖x.snd‖) :
     socProjectionDirectionalDeriv x (-socUnit E) ≠ -socProjectionDirectionalDeriv x (socUnit E) := by
@@ -84,7 +71,6 @@ variable [CompleteSpace E]
 
 local notation "P" => coneProjection (secondOrderCone E)
 
-/-- In the open cone the projection is locally the identity. -/
 theorem hasFDerivAt_socProjection_interior (hx : ‖x.snd‖ < x.fst) :
     HasFDerivAt P (ContinuousLinearMap.id ℝ V) x := by
   apply (hasFDerivAt_id (𝕜 := ℝ) x).congr_of_eventuallyEq
@@ -94,7 +80,6 @@ theorem hasFDerivAt_socProjection_interior (hx : ‖x.snd‖ < x.fst) :
   rw [coneProjection_secondOrderCone_eq_socPosPart, socPosPart_of_mem ((mem_secondOrderCone _).mpr hy.le)]
   rfl
 
-/-- In the open negative cone the projection is locally zero. -/
 theorem hasFDerivAt_socProjection_neg_interior (hx : x.fst < -‖x.snd‖) :
     HasFDerivAt P (0 : V →L[ℝ] V) x := by
   apply (hasFDerivAt_const (𝕜 := ℝ) (0 : V) x).congr_of_eventuallyEq
@@ -104,7 +89,6 @@ theorem hasFDerivAt_socProjection_neg_interior (hx : x.fst < -‖x.snd‖) :
   rw [coneProjection_secondOrderCone_eq_socPosPart]
   exact socPosPart_of_neg_mem (by simpa using le_neg.mpr hy.le)
 
-/-- With opposite spectral signs only the larger eigenvalue contributes. -/
 theorem hasFDerivAt_socProjection_middle (hl : -‖x.snd‖ < x.fst) (hu : x.fst < ‖x.snd‖) :
     HasFDerivAt P (socProjectionMixedCLM (normalize x.snd)
       ((x.fst + ‖x.snd‖) / (2 * ‖x.snd‖))) x := by
@@ -127,7 +111,6 @@ theorem hasFDerivAt_socProjection_middle (hl : -‖x.snd‖ < x.fst) (hu : x.fst
   rw [← he]
   exact hd.hasFDerivAt
 
-/-- Fréchet differentiability holds exactly when neither spectral value vanishes. -/
 theorem differentiableAt_socProjection_iff :
     DifferentiableAt ℝ P x ↔ x.fst ≠ ‖x.snd‖ ∧ x.fst ≠ -‖x.snd‖ := by
   constructor

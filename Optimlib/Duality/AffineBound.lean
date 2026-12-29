@@ -10,14 +10,6 @@ import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.Analysis.LocallyConvex.Separation
 
-/-!
-# Affine constraints on a convex domain
-
-Homogenization gives affine Farkas certificates, including for polyhedra with empty
-interior. Separation in the direction space of the domain then converts finite
-lower bounds into Lagrangian bounds without requiring primal attainment.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,7 +21,6 @@ namespace Optimlib.Mixed
 variable {X κ τ : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [Fintype κ] [Fintype τ]
 
-/-- A finite system of weak affine inequalities and affine equalities. -/
 def polyhedron (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ) : Set X :=
   {x | B x ≤ d ∧ A x = b}
@@ -47,8 +38,6 @@ theorem convex_polyhedron : Convex ℝ (polyhedron B d A b) := by
 
 omit [Fintype κ] [Fintype τ] in
 
-/-- At height zero use a ray from a feasible point. At positive height rescale
-into the original polyhedron. -/
 private theorem homogenize {a : X} {β : ℝ} (hne : (polyhedron B d A b).Nonempty)
     (h : ∀ x ∈ polyhedron B d A b, ⟪a, x⟫ ≤ β) {x : X} {t : ℝ} (ht : 0 ≤ t)
     (hi : B x ≤ t • d) (he : A x = t • b) : ⟪a, x⟫ ≤ t * β := by
@@ -79,8 +68,6 @@ private theorem homogenize {a : X} {β : ℝ} (hne : (polyhedron B d A b).Nonemp
 
 variable [FiniteDimensional ℝ X]
 
-/-- A valid affine inequality on a nonempty polyhedron is a nonnegative
-combination of inequality rows, a free combination of equality rows and slack. -/
 theorem affine_farkas {a : X} {β : ℝ} (hne : (polyhedron B d A b).Nonempty)
     (h : ∀ x ∈ polyhedron B d A b, ⟪a, x⟫ ≤ β) :
     ∃ μ ν, 0 ≤ μ ∧ B.adjoint μ + A.adjoint ν = a ∧ ⟪μ, d⟫ + ⟪ν, b⟫ ≤ β := by
@@ -136,8 +123,6 @@ theorem affine_farkas {a : X} {β : ℝ} (hne : (polyhedron B d A b).Nonempty)
 
 variable {D : Set X} {f : X → ℝ} {p : ℝ}
 
-/-- In full-dimensional coordinates the interior of the epigraph contains a
-point over the feasible origin. This rules out a vertical separating hyperplane. -/
 private theorem exists_affine_support {P : Set X} (hf : ConvexOn ℝ D f) (hP : Convex ℝ P)
     (hD : (0 : X) ∈ interior D) (h₀ : (0 : X) ∈ P) (hp : ∀ x ∈ D ∩ P, p ≤ f x) :
     ∃ a : X, ∃ β : ℝ, (∀ y ∈ P, ⟪a, y⟫ ≤ β) ∧ ∀ x ∈ D, p ≤ f x + ⟪a, x⟫ - β := by
@@ -194,9 +179,6 @@ private theorem exists_affine_support {P : Set X} (hf : ConvexOn ℝ D f) (hP : 
     field_simp
     linarith
 
-/-- If a polyhedron meets the intrinsic interior of a convex domain, every
-finite lower bound on their intersection extends to the domain after adding
-affine constraint terms. The bound need not be attained. -/
 theorem exists_affine_multipliers (hf : ConvexOn ℝ D f)
     (hs : ∃ x ∈ intrinsicInterior ℝ D, x ∈ polyhedron B d A b)
     (hp : ∀ x ∈ D ∩ polyhedron B d A b, p ≤ f x) :

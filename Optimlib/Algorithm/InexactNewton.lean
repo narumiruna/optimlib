@@ -8,15 +8,6 @@ public import Optimlib.Algorithm.Newton
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Optimlib.Analysis.Convergence
 
-/-!
-# Local convergence of inexact Newton steps
-
-The permitted linear residual is relative to the current equation residual.
-Comparing with the exact Newton step separates the forcing error from the
-quadratic remainder. The local ball and forcing cap follow from regularity at
-the root. All rate estimates allow an iterate to equal the root.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,7 +20,6 @@ namespace Optimlib
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- Inexact Newton from `x` to `y`, with step `y - x` and forcing term `η`. -/
 structure IsInexactNewtonStep (f : E → F) (x y : E) (η : ℝ) : Prop where
   differentiable : DifferentiableAt ℝ f x
   nonneg : 0 ≤ η
@@ -37,7 +27,6 @@ structure IsInexactNewtonStep (f : E → F) (x y : E) (η : ℝ) : Prop where
 
 variable {f : E → F} {x y p : E} {L : ℝ≥0} {M K δ : ℝ}
 
-/-- Zero forcing recovers the exact Newton equation and its unique solution. -/
 theorem isInexactNewtonStep_zero_iff (hd : DifferentiableAt ℝ f x)
     (hi : (fderiv ℝ f x).IsInvertible) :
     IsInexactNewtonStep f x y 0 ↔ newtonStep f x = y := by
@@ -48,8 +37,6 @@ theorem isInexactNewtonStep_zero_iff (hd : DifferentiableAt ℝ f x)
   · intro h
     exact ⟨hd, le_rfl, by rw [zero_mul]; exact h⟩
 
-/-- The inverse Jacobian transports the linear residual to the difference
-between the inexact and exact next points. -/
 theorem IsInexactNewtonStep.dist_newtonStep_le (h : IsInexactNewtonStep f x y δ)
     (hi : (fderiv ℝ f x).IsInvertible) :
     dist y (newtonStep f x) ≤ ‖(fderiv ℝ f x).inverse‖ * (δ * ‖f x‖) := by
@@ -67,8 +54,6 @@ private theorem residual_le_of_root (hp : f p = 0)
     (right_mem_segment ℝ x p) (left_mem_segment ℝ x p)
   rwa [hp, sub_zero, ← dist_eq_norm] at h
 
-/-- One-step error bound. Only the segment to the root needs a Jacobian bound
-and Lipschitz estimate, and only the current Jacobian needs an inverse. -/
 theorem inexactNewton_error (h : IsInexactNewtonStep f x y δ) (hp : f p = 0)
     (hi : (fderiv ℝ f x).IsInvertible) (hM : ‖(fderiv ℝ f x).inverse‖ ≤ M)
     (hd : ∀ z ∈ segment ℝ x p, DifferentiableAt ℝ f z)
@@ -87,8 +72,6 @@ theorem inexactNewton_error (h : IsInexactNewtonStep f x y δ) (hp : f p = 0)
           (mul_le_mul_of_nonneg_right hM L.coe_nonneg) (sq_nonneg _))
     _ = _ := by ring
 
-/-- Local data for inexact Newton. The smallness condition involves both the
-radius `r` and the largest permitted forcing term `ηmax`. -/
 structure InexactNewtonBall (f : E → F) (p : E) (L : ℝ≥0) (r M K ηmax : ℝ) : Prop where
   radius_pos : 0 < r
   inverseBound_pos : 0 < M
@@ -102,8 +85,6 @@ structure InexactNewtonBall (f : E → F) (p : E) (L : ℝ≥0) (r M K ηmax : �
   norm_inverse_le : ∀ ⦃x⦄, x ∈ closedBall p r → ‖(fderiv ℝ f x).inverse‖ ≤ M
   norm_le : ∀ ⦃x⦄, x ∈ closedBall p r → ‖fderiv ℝ f x‖ ≤ K
 
-/-- Invertibility at the root and a locally Lipschitz derivative suffice for
-uniform Jacobian and inverse bounds and a positive forcing cap. -/
 theorem exists_inexactNewtonBall [CompleteSpace E] {s : Set E} (hs : s ∈ 𝓝 p)
     (hp : f p = 0) (hi : (fderiv ℝ f p).IsInvertible)
     (hd : ∀ x ∈ s, DifferentiableAt ℝ f x) (hL : LipschitzOnWith L (fderiv ℝ f) s) :
@@ -139,14 +120,12 @@ namespace InexactNewtonBall
 variable {r ηmax : ℝ} (h : InexactNewtonBall f p L r M K ηmax)
 include h
 
-/-- The local error bound uses the actual forcing term, not its cap. -/
 theorem error (hx : x ∈ closedBall p r) (hstep : IsInexactNewtonStep f x y δ) :
     dist y p ≤ M * ((L : ℝ) * dist x p + K * δ) * dist x p := by
   have hs := (convex_closedBall p r).segment_subset hx (mem_closedBall_self h.radius_pos.le)
   exact inexactNewton_error hstep h.root (h.isInvertible hx) (h.norm_inverse_le hx)
     (fun z hz => h.differentiable z (hs hz)) (h.lipschitz.mono hs) (fun _ hz => h.norm_le (hs hz))
 
-/-- Uniform linear contraction of the distance to the root. -/
 theorem dist_le (hx : x ∈ closedBall p r) (hstep : IsInexactNewtonStep f x y δ)
     (hδ : δ ≤ ηmax) : dist y p ≤ M * ((L : ℝ) * r + K * ηmax) * dist x p := by
   refine (h.error hx hstep).trans (mul_le_mul_of_nonneg_right
@@ -154,7 +133,6 @@ theorem dist_le (hx : x ∈ closedBall p r) (hstep : IsInexactNewtonStep f x y �
   · exact mul_le_mul_of_nonneg_left (mem_closedBall.mp hx) L.coe_nonneg
   · exact mul_le_mul_of_nonneg_left hδ h.bound_pos.le
 
-/-- The residual is at most the Jacobian bound times the error. -/
 theorem residual_le (hx : x ∈ closedBall p r) : ‖f x‖ ≤ K * dist x p := by
   have hs := (convex_closedBall p r).segment_subset hx (mem_closedBall_self h.radius_pos.le)
   exact residual_le_of_root h.root (fun z hz => h.differentiable z (hs hz))
@@ -166,7 +144,6 @@ variable {u : ℕ → E} {η : ℕ → ℝ} (hu : u 0 ∈ closedBall p r)
   (hstep : ∀ k, IsInexactNewtonStep f (u k) (u (k + 1)) (η k)) (hη : ∀ k, η k ≤ ηmax)
 include hu hstep hη
 
-/-- Every orbit with forcing below the cap stays in the closed ball. -/
 theorem mem (k : ℕ) : u k ∈ closedBall p r := by
   induction k with
   | zero => exact hu
@@ -174,7 +151,6 @@ theorem mem (k : ℕ) : u k ∈ closedBall p r := by
     exact mem_closedBall.mpr ((h.dist_le ih (hstep k) (hη k)).trans
       ((mul_le_of_le_one_left dist_nonneg h.small.le).trans (mem_closedBall.mp ih)))
 
-/-- Bounded forcing below the cap suffices for convergence to the root. -/
 theorem tendsto : Tendsto u atTop (𝓝 p) := by
   have hq := mul_nonneg h.inverseBound_pos.le (add_nonneg (mul_nonneg L.coe_nonneg h.radius_pos.le)
     (mul_nonneg h.bound_pos.le h.forcing_pos.le))
@@ -183,8 +159,6 @@ theorem tendsto : Tendsto u atTop (𝓝 p) := by
     fun n => le_geom (u := fun k => dist (u k) p) hq n fun k _ => ?_
   exact h.dist_le (h.mem hu hstep hη k) (hstep k) (hη k)
 
-/-- Vanishing forcing gives a superlinear estimate without dividing by a
-possibly zero error. -/
 theorem superlinear (hzero : Tendsto η atTop (𝓝 0)) :
     ∀ ε > 0, ∀ᶠ k in atTop, dist (u (k + 1)) p ≤ ε * dist (u k) p := by
   intro ε hε
@@ -195,7 +169,6 @@ theorem superlinear (hzero : Tendsto η atTop (𝓝 0)) :
   exact (h.error (h.mem hu hstep hη k) (hstep k)).trans
     (mul_le_mul_of_nonneg_right hk.le dist_nonneg)
 
-/-- Forcing proportional to the residual gives a uniform quadratic bound. -/
 theorem quadratic {C : ℝ} (hC : 0 ≤ C) (hηC : ∀ k, η k ≤ C * ‖f (u k)‖) (k : ℕ) :
     dist (u (k + 1)) p ≤ M * ((L : ℝ) + C * K ^ 2) * dist (u k) p ^ 2 := by
   have hk := h.mem hu hstep hη k
@@ -210,9 +183,6 @@ theorem quadratic {C : ℝ} (hC : 0 ≤ C) (hηC : ∀ k, η k ≤ C * ‖f (u k
 
 end Orbit
 
-/-- With a residual-based stopping rule alone one can shrink the initial
-ball so the forcing cap holds automatically. This also covers exact solves
-(`C = 0`) and does not require a positive Lipschitz constant. -/
 theorem exists_quadratic_radius {C : ℝ} (hC : 0 ≤ C) :
     ∃ ρ > 0, ∀ (u : ℕ → E) (η : ℕ → ℝ), u 0 ∈ closedBall p ρ →
       (∀ k, IsInexactNewtonStep f (u k) (u (k + 1)) (η k)) →

@@ -7,14 +7,6 @@ module
 public import Optimlib.Analysis.Sperner
 public import Optimlib.Variational.NaturalResidual
 
-/-!
-# Brouwer's fixed point theorem
-
-Fully labeled cells of vanishing mesh give a fixed point on the probability simplex.
-Translated, scaled orthonormal coordinates and metric projection then handle an arbitrary
-nonempty compact convex set, without any assumption on its interior.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -23,7 +15,6 @@ open Filter Topology
 
 namespace Optimlib
 
-/-- Probability vectors form a closed subset of the unit cube in Euclidean coordinates. -/
 theorem isCompact_probabilitySimplex (ι : Type*) [Fintype ι] : IsCompact (probabilitySimplex ι) := by
   have hk : IsCompact (Set.Icc (0 : ι → ℝ) 1) := isCompact_Icc
   refine (hk.image (PiLp.continuous_toLp 2 (fun _ : ι => ℝ))).of_isClosed_subset
@@ -46,7 +37,6 @@ variable {d : ℕ}
 local notation "V" => EuclideanSpace ℝ (Fin (d + 1))
 local notation "Δ" => probabilitySimplex (Fin (d + 1))
 
-/-- Along one subsequence of meshes, all colors approach the same point. -/
 private theorem exists_sperner_limit (color : V → Fin (d + 1))
     (hcolor : ∀ x ∈ Δ, 0 < x (color x)) :
     ∃ x ∈ Δ, ∀ i, ∃ u : ℕ → V, (∀ n, u n ∈ Δ) ∧ (∀ n, color (u n) = i) ∧
@@ -64,7 +54,6 @@ private theorem exists_sperner_limit (color : V → Fin (d + 1))
     exact squeeze_zero (fun _ => abs_nonneg _) (fun n => hnear (φ n) 0 i k) hmesh
   exact ((PiLp.continuous_toLp 2 _).tendsto _).comp hcoord
 
-/-- Brouwer on a simplex of dimension `d`, including the one-point case `d = 0`. -/
 theorem exists_fixedPoint_probabilitySimplex {f : V → V} (hf : ContinuousOn f Δ)
     (hm : Set.MapsTo f Δ Δ) : ∃ x ∈ Δ, f x = x := by
   by_contra! hn
@@ -90,8 +79,6 @@ end Simplex
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {C : Set H}
 
-/-- Translate the coordinates into `[0, 2R]`, divide by more than `2dR` and add a
-slack coordinate. The scale stays positive even when `d = 0`. -/
 private theorem exists_simplex_coordinates {d : ℕ} (e : H ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
     (hk : IsCompact C) :
     ∃ (a : H → EuclideanSpace ℝ (Fin (d + 1))) (b : EuclideanSpace ℝ (Fin (d + 1)) → H),
@@ -133,8 +120,6 @@ private theorem exists_simplex_coordinates {d : ℕ} (e : H ≃ₗᵢ[ℝ] Eucli
     ext i
     simp [a, b, c, div_mul_cancel₀ _ hM.ne']
 
-/-- **Brouwer's fixed point theorem** for a nonempty compact convex set in a
-finite-dimensional real inner product space. Continuity is required only on the set. -/
 theorem exists_fixedPoint_compact_convex [FiniteDimensional ℝ H] {f : H → H}
     (hne : C.Nonempty) (hk : IsCompact C) (hc : Convex ℝ C) (hf : ContinuousOn f C)
     (hm : Set.MapsTo f C C) : ∃ x ∈ C, f x = x := by

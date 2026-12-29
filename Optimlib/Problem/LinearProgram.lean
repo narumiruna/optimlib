@@ -8,16 +8,6 @@ public import Optimlib.Cone.Farkas
 public import Optimlib.Problem.ConicProgram
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 
-/-!
-# Linear programs in standard form
-
-Minimize `⟪c, x⟫` subject to `A x = b` and `0 ≤ x`. The dual maximizes `⟪b, y⟫`
-subject to `0 ≤ c - A.adjoint y`. Closedness of a linear image of the orthant gives
-primal attainment. Farkas' lemma then gives a complementary dual slack, without
-assuming strict feasibility on either side. Both feasible sets agree with the
-conic formulation on the nonnegative orthant.
--/
-
 public section
 
 set_option autoImplicit false
@@ -31,10 +21,8 @@ variable {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDim
 
 local notation "X" => EuclideanSpace ℝ ι
 
-/-- The feasible set of a standard-form linear program. -/
 def lpFeasible (A : X →L[ℝ] Y) (b : Y) : Set X := {x | A x = b ∧ 0 ≤ x}
 
-/-- A dual variable is free in sign, but its slack must be nonnegative. -/
 def lpDualFeasible (A : X →L[ℝ] Y) (c : X) : Set Y := {y | 0 ≤ c - A.adjoint y}
 
 variable {A : EuclideanSpace ℝ ι →L[ℝ] Y} {b y : Y} {c x : EuclideanSpace ℝ ι}
@@ -44,12 +32,10 @@ theorem mem_lpFeasible_iff : x ∈ lpFeasible A b ↔ A x = b ∧ 0 ≤ x := Iff
 
 theorem mem_lpDualFeasible_iff : y ∈ lpDualFeasible A c ↔ 0 ≤ c - A.adjoint y := Iff.rfl
 
-/-- The primal-dual gap is the inner product with the dual slack. -/
 theorem lp_gap_eq (hx : x ∈ lpFeasible A b) (c : X) (y : Y) :
     ⟪c, x⟫ - ⟪b, y⟫ = ⟪c - A.adjoint y, x⟫ := by
   rw [inner_sub_left, A.adjoint_inner_left, hx.1, real_inner_comm y b]
 
-/-- Every dual feasible value is a lower bound on every primal feasible value. -/
 theorem lp_weak_duality (hx : x ∈ lpFeasible A b) (hy : y ∈ lpDualFeasible A c) :
     ⟪b, y⟫ ≤ ⟪c, x⟫ := by
   rw [← sub_nonneg, lp_gap_eq hx]
@@ -58,7 +44,6 @@ theorem lp_weak_duality (hx : x ∈ lpFeasible A b) (hy : y ∈ lpDualFeasible A
     exact (mem_nonnegOrthant x).mpr hx.2
   exact ProperCone.mem_innerDual.mp h ((mem_nonnegOrthant _).mpr hy)
 
-/-- A feasible pair with equal values certifies both optima. -/
 theorem lp_optimal_of_eq (hx : x ∈ lpFeasible A b) (hy : y ∈ lpDualFeasible A c)
     (heq : ⟪c, x⟫ = ⟪b, y⟫) :
     x ∈ minimizers (fun z => ⟪c, z⟫) (lpFeasible A b) ∧
@@ -70,8 +55,6 @@ section Primal
 
 omit [FiniteDimensional ℝ Y]
 
-/-- The attainable costs form a closed set: take the slice at `b` of the image
-of the nonnegative orthant under `x ↦ (A x, ⟪c, x⟫)`. -/
 theorem isClosed_lp_values (A : X →L[ℝ] Y) (b : Y) (c : X) :
     IsClosed ((fun x => ⟪c, x⟫) '' lpFeasible A b) := by
   let B := A.prod (innerSL ℝ c)
@@ -86,15 +69,12 @@ theorem isClosed_lp_values (A : X →L[ℝ] Y) (b : Y) (c : X) :
   rw [heq]
   exact (isClosed_image_nonneg B).preimage (continuous_const.prodMk continuous_id)
 
-/-- A feasible linear program bounded below attains its infimum. -/
 theorem lp_minimizers_nonempty (hne : (lpFeasible A b).Nonempty)
     (hb : BddBelow ((fun x => ⟪c, x⟫) '' lpFeasible A b)) :
     (minimizers (fun x => ⟪c, x⟫) (lpFeasible A b)).Nonempty := by
   obtain ⟨⟨x, hx, heq⟩, hmin⟩ := (isClosed_lp_values A b c).isLeast_csInf (hne.image _) hb
   exact ⟨x, hx, fun z hz => heq.le.trans (hmin ⟨z, hz, rfl⟩)⟩
 
-/-- If `d + t • x` is nonnegative, increase `t` to a positive scalar and scale
-back to the feasible slice. Thus `d` cannot decrease the cost at an optimum. -/
 private theorem lp_inner_nonneg_of_shift
     (hx : x ∈ minimizers (fun z => ⟪c, z⟫) (lpFeasible A b))
     {d : X} (hd : A d = 0) {t : ℝ} (ht : 0 ≤ d + t • x) : 0 ≤ ⟪c, d⟫ := by
@@ -112,12 +92,9 @@ private theorem lp_inner_nonneg_of_shift
 
 end Primal
 
-/-- At a primal optimum, Farkas' lemma gives a nonnegative slack `s` orthogonal
-to `x` such that `c - s` lies in the range of the adjoint. -/
 theorem lp_exists_dual_of_mem_minimizers
     (hx : x ∈ minimizers (fun z => ⟪c, z⟫) (lpFeasible A b)) :
     ∃ y ∈ lpDualFeasible A c, ⟪c, x⟫ = ⟪b, y⟫ := by
-  -- Projecting onto the kernel eliminates the free variable `y` from `s + A* y = c`.
   let P := A.ker.orthogonalProjectionOnto
   let B : X →L[ℝ] WithLp 2 (A.ker × ℝ) :=
     (WithLp.prodContinuousLinearEquiv 2 ℝ A.ker ℝ).symm.toContinuousLinearMap.comp
@@ -148,7 +125,6 @@ theorem lp_exists_dual_of_mem_minimizers
   refine ⟨y, mem_lpDualFeasible_iff.mpr (hslack.symm ▸ hs), sub_eq_zero.mp ?_⟩
   rw [lp_gap_eq hx.1, hslack, real_inner_comm, ho]
 
-/-- Strong duality and attainment on both sides, with no strict feasibility assumption. -/
 theorem lp_strong_duality (hne : (lpFeasible A b).Nonempty)
     (hb : BddBelow ((fun x => ⟪c, x⟫) '' lpFeasible A b)) :
     ∃ x ∈ minimizers (fun z => ⟪c, z⟫) (lpFeasible A b),
@@ -157,7 +133,6 @@ theorem lp_strong_duality (hne : (lpFeasible A b).Nonempty)
   obtain ⟨y, hy, heq⟩ := lp_exists_dual_of_mem_minimizers hx
   exact ⟨x, hx, y, (lp_optimal_of_eq hx.1 hy heq).2, heq⟩
 
-/-- A finite extended optimal value implies feasibility and is attained on both sides. -/
 theorem lp_strong_duality_of_optimalValue {p : ℝ}
     (hp : optimalValue (fun x => ⟪c, x⟫) (lpFeasible A b) = p) :
     ∃ x ∈ minimizers (fun z => ⟪c, z⟫) (lpFeasible A b),

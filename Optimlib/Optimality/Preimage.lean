@@ -11,16 +11,6 @@ public import Optimlib.Variational.PreimageTangent
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Add
 
-/-!
-# Second-order necessary conditions for smooth preimages
-
-For a constraint `F x ∈ S`, suppose the Clarke tangent cone is a subspace and the
-second-order tangent sets are invariant under addition of that subspace. Under the
-range condition, a local minimum has a unique common normal multiplier. In each
-critical direction, the Lagrangian curvature bounds the support of the second-order
-tangent set at that multiplier.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -33,17 +23,14 @@ namespace Optimlib
 variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 
-/-- Linearized tangent directions with nonpositive objective derivative. -/
 def preimageCriticalCone (f : X → ℝ) (F : X → Y) (S : Set Y) (x : X) : Set X :=
   {d | fderiv ℝ f x d ≤ 0 ∧ fderiv ℝ F x d ∈ posTangentConeAt S (F x)}
 
-/-- The Lagrangian for `F z ∈ S`, with multiplier `w` in the target space. -/
 noncomputable def preimageLagrangian (f : X → ℝ) (F : X → Y) (w : Y) (z : X) : ℝ :=
   f z + ⟪w, F z⟫
 
 variable {f : X → ℝ} {F : X → Y} {S : Set Y} {x : X}
 
-/-- The multiplier is held fixed when differentiating the Lagrangian twice. -/
 theorem directionalSecond_preimageLagrangian (hf : ContDiffAt ℝ 2 f x)
     (hF : ContDiffAt ℝ 2 F x) (w : Y) (d : X) :
     directionalSecond (preimageLagrangian f F w) x d =
@@ -61,9 +48,6 @@ theorem directionalSecond_preimageLagrangian (hf : ContDiffAt ℝ 2 f x)
 
 variable [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y]
 
-/-- A second-order necessary condition for a local minimum subject to `F x ∈ S`.
-The range condition uses the Clarke tangent subspace `L`. The support bound uses the
-actual second-order tangent set, which need not be convex or nonempty. -/
 theorem secondOrder_preimage (hS : IsClosed S) (hx : F x ∈ S) (hf : ContDiffAt ℝ 2 f x)
     (hF : ContDiffAt ℝ 2 F x) (hmin : IsLocalMinOn f (F ⁻¹' S) x)
     (L : Submodule ℝ Y) (hL : (L : Set Y) = clarkeTangentConeAt S (F x))
@@ -87,7 +71,6 @@ theorem secondOrder_preimage (hS : IsClosed S) (hx : F x ∈ S) (hf : ContDiffAt
   have hd₀ := fderiv_eq_zero_of_lifted_tangent hf₁ hmin (fderiv ℝ F x) hlift hd.2 hd.1
   rw [directionalSecond_preimageLagrangian hf hF, supportFunction]
   refine iSup_le fun a => iSup_le fun ha => EReal.coe_le_coe ?_
-  -- Remove the Clarke tangent component before lifting the acceleration.
   obtain ⟨p, l, hLmem, hp⟩ := hnd (a - directionalSecond F x d)
   have he : a = fderiv ℝ F x p + directionalSecond F x d + l := by
     rw [eq_add_of_sub_eq hp, add_right_comm]

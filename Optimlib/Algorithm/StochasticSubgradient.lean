@@ -8,15 +8,6 @@ public import Optimlib.Algorithm.Subgradient
 public import Optimlib.Analysis.FiniteSampling
 public import Optimlib.Problem.NearestPoint
 
-/-!
-# Projected stochastic subgradient method on finite histories
-
-`x k` is determined before draw `k`; `g k` can also use that draw. Only its conditional
-mean must support the objective on the feasible set. The second-moment hypothesis is
-conditional too. The bounds concern the expected gap at the average of the first `N`
-query points, not the last iterate, and make no almost-sure convergence claim.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,8 +20,6 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {S : Set H} {f : H → ℝ} {t R G : ℝ} {a b p : H} {N : ℕ}
 
-/-- A projected update gives this distance inequality before taking any expectations.
-The direction need not itself be a subgradient. -/
 theorem projectedSubgradient_distance_le (hc : Convex ℝ S) (hp : p ∈ S) {u : H}
     (hs : b ∈ minimizers (halfSquaredDist (a - t • u)) S) :
     2 * t * ⟪u, a - p⟫ - t ^ 2 * ‖u‖ ^ 2 ≤ ‖a - p‖ ^ 2 - ‖b - p‖ ^ 2 := by
@@ -45,8 +34,6 @@ theorem projectedSubgradient_distance_le (hc : Convex ℝ S) (hp : p ∈ S) {u :
 
 variable {ι : Type*} [Fintype ι]
 
-/-- A finite projected run with start `a`, step `t` and conditional second moments at
-most `G²`. The history has exactly `N` independent uniform draws from `ι`. -/
 structure IsStochasticSubgradient (f : H → ℝ) (S : Set H) (a : H) (t G : ℝ)
     (x : ℕ → (Fin N → ι) → H) (g : Fin N → (Fin N → ι) → H) : Prop where
   initial_mem : a ∈ S
@@ -68,7 +55,6 @@ theorem mem {k : ℕ} (hk : k ≤ N) (ω : Fin N → ι) : x k ω ∈ S := by
   | zero => exact (h.initial ω).symm ▸ h.initial_mem
   | succ k => exact (h.step ⟨k, hk⟩ ω).1
 
-/-- The random average is feasible for every history. -/
 theorem average_mem (hc : Convex ℝ S) (hN : 0 < N) (ω : Fin N → ι) :
     iterateAverage (fun k => x k ω) N ∈ S := by
   have hn : (0 : ℝ) < N := by exact_mod_cast hN
@@ -78,8 +64,6 @@ theorem average_mem (hc : Convex ℝ S) (hN : 0 < N) (ω : Fin N → ι) :
 
 variable [Nonempty ι]
 
-/-- Conditional progress at each prefix, obtained by averaging the pointwise distance
-inequality only over the fresh draw. -/
 theorem conditional_step_le (hc : Convex ℝ S) (ht : 0 ≤ t) (hp : p ∈ S)
     (i : Fin N) (ω : Fin N → ι) :
     2 * t * (f (x i.val ω) - f p) - t ^ 2 * G ^ 2 ≤ ‖x i.val ω - p‖ ^ 2 -
@@ -96,15 +80,12 @@ theorem conditional_step_le (hc : Convex ℝ S) (ht : 0 ≤ t) (hp : p ∈ S)
     (mul_le_mul_of_nonneg_left hm (sq_nonneg t))) hpoint
   linarith only [hs]
 
-/-- The tower identity turns conditional progress into a telescoping potential. -/
 theorem expected_step_le (hc : Convex ℝ S) (ht : 0 ≤ t) (hp : p ∈ S) (i : Fin N) :
     2 * t * ((𝔼 ω, f (x i.val ω)) - f p) - t ^ 2 * G ^ 2 ≤
       (𝔼 ω, ‖x i.val ω - p‖ ^ 2) - 𝔼 ω, ‖x (i.val + 1) ω - p‖ ^ 2 := by
   have hs := expect_le_expect (s := univ) fun ω _ => h.conditional_step_le hc ht hp i ω
   simpa only [expect_sub_distrib, ← mul_expect, Fintype.expect_const, expect_resampleMean] using hs
 
-/-- A finite expected gap bound for the average at any positive constant step.
-The comparator can be any feasible point. -/
 theorem average_le (hf : ConvexOn ℝ S f) (hN : 0 < N) (ht : 0 < t)
     (hp : p ∈ S) (hr : ‖a - p‖ ≤ R) :
     (𝔼 ω, (f (iterateAverage (fun k => x k ω) N) - f p)) ≤
@@ -130,7 +111,6 @@ theorem average_le (hf : ConvexOn ℝ S f) (hN : 0 < N) (ht : 0 < t)
     mul_le_mul_of_nonneg_left havg ht.le]
 
 omit [Nonempty ι] in
-/-- In particular the expected gap to a solution is nonnegative. -/
 theorem average_nonneg (hc : Convex ℝ S) (hN : 0 < N) (hp : p ∈ minimizers f S) :
     0 ≤ 𝔼 ω, (f (iterateAverage (fun k => x k ω) N) - f p) :=
   expect_nonneg fun ω _ => sub_nonneg.mpr (hp.2 (h.average_mem hc hN ω))
@@ -156,8 +136,6 @@ end IsStochasticSubgradient
 
 variable {x : ℕ → (Fin N → ι) → H} {g : Fin N → (Fin N → ι) → H}
 
-/-- With step `R / (G √N)`, the expected gap to a minimizer is at most `RG / √N`.
-If either bound vanishes the step is zero and the starting point is already optimal. -/
 theorem IsStochasticSubgradient.average_rate [Nonempty ι]
     (h : IsStochasticSubgradient f S a (R / (G * Real.sqrt N)) G x g)
     (hf : ConvexOn ℝ S f) (hN : 0 < N) (hp : p ∈ minimizers f S) (hr : ‖a - p‖ ≤ R)
@@ -192,9 +170,6 @@ theorem IsStochasticSubgradient.average_rate [Nonempty ι]
     rw [hsqrt]
     ring
 
-/-- Independent uniform sampling of component gradients gives a projected stochastic
-run for any finite horizon and any fixed step. Closedness and completeness are needed
-here to construct projections, not to bound a given run. -/
 theorem exists_uniformGradient [CompleteSpace H] [Nonempty ι] (N : ℕ) (t : ℝ)
     {F : ι → H → ℝ} (hc : ∀ j, ConvexOn ℝ S (F j)) (hcl : IsClosed S) (ha : a ∈ S)
     (hd : ∀ y ∈ S, ∀ j, DifferentiableAt ℝ (F j) y)
@@ -232,8 +207,6 @@ theorem exists_uniformGradient [CompleteSpace H] [Nonempty ι] (N : ℕ) (t : �
   · rw [hs]
     exact hP _
 
-/-- A deterministic unconstrained subgradient run is the one-outcome model with zero
-noise. In particular, the projection condition reduces to the ordinary update. -/
 theorem IsStochasticSubgradient.of_deterministic {z d : ℕ → H}
     (hd : ∀ k < N, d k ∈ convexSubdiff (fun y => (f y : EReal)) (z k))
     (hG : ∀ k < N, ‖d k‖ ≤ G) (hs : ∀ k < N, z (k + 1) = z k - t • d k) :
@@ -248,8 +221,6 @@ theorem IsStochasticSubgradient.of_deterministic {z d : ℕ → H}
   · rw [hs _ i.isLt, mem_minimizers_halfSquaredDist_iff convex_univ]
     simp
 
-/-- The expected bound specializes to the deterministic average bound, with no change
-in constants and no optimality assumption on the comparator. -/
 theorem stochasticSubgradient_deterministic_le {z d : ℕ → H}
     (hf : ConvexOn ℝ Set.univ f) (hN : 0 < N) (ht : 0 < t) (hr : ‖z 0 - p‖ ≤ R)
     (hd : ∀ k < N, d k ∈ convexSubdiff (fun y => (f y : EReal)) (z k))

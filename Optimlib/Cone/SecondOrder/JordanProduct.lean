@@ -19,14 +19,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- The Jordan product for the second-order cone in scalar-first coordinates. -/
 def socJordanProduct (x y : V) : V :=
   WithLp.toLp 2 (x.fst * y.fst + ⟪x.snd, y.snd⟫, x.fst • y.snd + y.fst • x.snd)
 
-/-- The Jordan square for the second-order cone. -/
 def socSquare (x : V) : V := socJordanProduct x x
 
-/-- The identity element for `socJordanProduct`. -/
 def socUnit (E : Type*) [Zero E] : WithLp 2 (ℝ × E) := WithLp.toLp 2 (1, 0)
 
 @[simp] theorem socJordanProduct_fst (x y : V) : (socJordanProduct x y).fst = ⟪x, y⟫ := by
@@ -90,7 +87,6 @@ theorem socSquare_sub (x y : V) :
   simp only [socSquare, socJordanProduct_smul_left, socJordanProduct_smul_right]
   simp only [neg_one_smul, neg_neg, smul_neg, sub_eq_add_neg]
 
-/-- The Jordan identity, without assuming associativity. -/
 theorem socJordanProduct_jordan_identity (x y : V) :
     socJordanProduct (socJordanProduct x y) (socSquare x) =
       socJordanProduct x (socJordanProduct y (socSquare x)) := by

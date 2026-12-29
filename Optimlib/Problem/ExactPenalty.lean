@@ -8,14 +8,6 @@ public import Optimlib.Problem.LinearProgram
 public import Optimlib.Problem.QuadraticProgram
 public import Optimlib.Variational.Hoffman
 
-/-!
-# Hoffman bounds for linear and quadratic programs and exact penalties
-
-Packing the affine rows gives a feasibility bound for either model. Adding a linear
-cost row also bounds distance to the optimal face of an LP. For a Lipschitz cost,
-repairing a violation proves exactness without assuming that either infimum is attained.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,18 +18,13 @@ namespace Optimlib
 
 variable {X ι κ τ : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
-/-! ## Feasible sets -/
-
-/-- The continuous linear map whose coordinates pair the input with the specified rows. -/
 noncomputable def Mixed.innerRows (a : ι → X) : X →L[ℝ] EuclideanSpace ℝ ι :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : ι => ℝ)).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi fun i => innerSL ℝ (a i))
 
-/-- Coordinate evaluation of the packed rows. -/
 theorem Mixed.innerRows_apply (a : ι → X) (x : X) (i : ι) :
     innerRows a x i = ⟪a i, x⟫ := rfl
 
-/-- QP inequalities and equalities are exactly the two blocks of a mixed polyhedron. -/
 theorem qpFeasible_eq_polyhedron (a : ι → X) (b : ι → ℝ) (d : κ → X) (e : κ → ℝ) :
     qpFeasible a b d e = Mixed.polyhedron (Mixed.innerRows a) (WithLp.toLp 2 b)
       (Mixed.innerRows d) (WithLp.toLp 2 e) := by
@@ -45,7 +32,6 @@ theorem qpFeasible_eq_polyhedron (a : ι → X) (b : ι → ℝ) (d : κ → X) 
   rw [mem_qpFeasible_iff, Mixed.polyhedron, Set.mem_ofPred_eq, PiLp.ext_iff]
   rfl
 
-/-- A single feasibility bound works for all consistent QP right-hand sides. -/
 theorem exists_qp_hoffman [Fintype ι] [Fintype κ] [FiniteDimensional ℝ X]
     (a : ι → X) (d : κ → X) :
     ∃ H : ℝ, 0 < H ∧ ∀ b e, (qpFeasible a b d e).Nonempty → ∀ x,
@@ -60,7 +46,6 @@ section LP
 
 local notation "E" => EuclideanSpace ℝ ι
 
-/-- Nonnegativity in standard form is the block `-I x ≤ 0`. -/
 theorem lpFeasible_eq_polyhedron [Fintype ι] [Fintype τ] (A : E →L[ℝ] EuclideanSpace ℝ τ)
     (b : EuclideanSpace ℝ τ) :
     lpFeasible A b = Mixed.polyhedron (-(ContinuousLinearMap.id ℝ E)) 0 A b := by
@@ -71,7 +56,6 @@ theorem lpFeasible_eq_polyhedron [Fintype ι] [Fintype τ] (A : E →L[ℝ] Eucl
 
 variable {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 
-/-- Changing the orthonormal coordinates of the equality block preserves feasibility. -/
 theorem lpFeasible_comp_isometry [Fintype τ] (e : Y ≃ₗᵢ[ℝ] EuclideanSpace ℝ τ)
     (A : E →L[ℝ] Y) (b : Y) :
     lpFeasible (e.toLinearIsometry.toContinuousLinearMap.comp A) (e b) = lpFeasible A b := by
@@ -81,7 +65,6 @@ theorem lpFeasible_comp_isometry [Fintype τ] (e : Y ≃ₗᵢ[ℝ] EuclideanSpa
 
 variable [Fintype ι] [FiniteDimensional ℝ Y]
 
-/-- The standard LP feasibility bound uses the negative part of `x` and the equality residual. -/
 theorem exists_lp_hoffman (A : E →L[ℝ] Y) :
     ∃ H : ℝ, 0 < H ∧ ∀ b, (lpFeasible A b).Nonempty → ∀ x,
       ∃ p ∈ lpFeasible A b, ‖x - p‖ ≤ H * (‖(-x)⁺‖ + ‖A x - b‖) := by
@@ -95,21 +78,16 @@ theorem exists_lp_hoffman (A : E →L[ℝ] Y) :
   change ‖x - p‖ ≤ H * (‖(-x - 0)⁺‖ + ‖e (A x) - e b‖) at hle
   rwa [sub_zero, ← map_sub, e.norm_map] at hle
 
-/-! ## The optimal face of a linear program -/
-
-/-- Add a cost row at `none` to the nonnegativity rows at `some i`. -/
 noncomputable def lpCostRows (c : E) : E →L[ℝ] EuclideanSpace ℝ (Option ι) :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Option ι => ℝ)).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi fun i => i.elim (innerSL ℝ c) (fun j => -EuclideanSpace.proj j))
 
-/-- The upper bound is `p` on the cost row and zero on all other rows. -/
 noncomputable def lpCostBound (ι : Type*) (p : ℝ) : EuclideanSpace ℝ (Option ι) :=
   WithLp.toLp 2 (fun i : Option ι => i.elim p (fun _ => 0))
 
 variable [Fintype τ] {C : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ τ}
   {b : EuclideanSpace ℝ τ} {c x : EuclideanSpace ℝ ι} {p : ℝ}
 
-/-- For a finite LP optimum `p`, the extra inequality `⟪c,x⟫ ≤ p` cuts out the optimal face. -/
 theorem lp_minimizers_eq_polyhedron
     (hp : optimalValue (fun y => ⟪c, y⟫) (lpFeasible C b) = p) :
     minimizers (fun y => ⟪c, y⟫) (lpFeasible C b) =
@@ -127,7 +105,6 @@ theorem lp_minimizers_eq_polyhedron
     have hy : y ∈ lpFeasible C b := mem_lpFeasible_iff.mpr ⟨he, hpos⟩
     exact ⟨⟨he, hpos⟩, le_antisymm (EReal.coe_le_coe_iff.mp (le_optimalValue_iff.mp hp.ge y hy)) hle⟩
 
-/-- At a feasible point only the cost row can be violated, by exactly the objective gap. -/
 theorem violation_lpCostRows (hx : x ∈ lpFeasible C b) (hgap : p ≤ ⟪c, x⟫) :
     Mixed.violation (lpCostRows c) (lpCostBound ι p) C b x = ⟪c, x⟫ - p := by
   rw [mem_lpFeasible_iff] at hx
@@ -137,8 +114,6 @@ theorem violation_lpCostRows (hx : x ∈ lpFeasible C b) (hgap : p ≤ ⟪c, x�
   have h (i : ι) : max (-x i) 0 = 0 := max_eq_right (neg_nonpos.mpr (hx.2 i))
   simp [h, max_eq_left (sub_nonneg.mpr hgap)]
 
-/-- The augmented rows give one constant independent of both the right-hand side and
-its finite optimal value. The bound includes an actual optimizer, not just an infimum. -/
 theorem exists_lp_gap_bound (A : E →L[ℝ] Y) (c : E) :
     ∃ H : ℝ, 0 < H ∧ ∀ (b : Y) (p : ℝ), optimalValue (fun x => ⟪c, x⟫) (lpFeasible A b) = p →
       (minimizers (fun x => ⟪c, x⟫) (lpFeasible A b)).Nonempty ∧
@@ -165,8 +140,6 @@ theorem exists_lp_gap_bound (A : E →L[ℝ] Y) (c : E) :
   rw [← violation_lpCostRows hx (hl x hx)]
   exact h _ _ hm x
 
-/-- Distance from a feasible LP point to the nonempty optimal face is at most a
-constant times its objective gap. -/
 theorem exists_lp_infDist_le_gap (A : E →L[ℝ] Y) (c : E) :
     ∃ H : ℝ, 0 < H ∧ ∀ (b : Y) (p : ℝ), optimalValue (fun x => ⟪c, x⟫) (lpFeasible A b) = p →
       ∀ x ∈ lpFeasible A b, Metric.infDist x (minimizers (fun z => ⟪c, z⟫) (lpFeasible A b)) ≤
@@ -178,13 +151,10 @@ theorem exists_lp_infDist_le_gap (A : E →L[ℝ] Y) (c : E) :
 
 end LP
 
-/-! ## Exact penalties -/
-
 namespace Mixed
 
 variable [Fintype κ] [Fintype τ]
 
-/-- The unconstrained cost adds the weighted norm of the violations of the mixed system. -/
 noncomputable def penaltyObjective (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ) (f : X → ℝ) (r : ℝ) (x : X) : ℝ :=
   f x + r * violation B d A b x
@@ -193,7 +163,6 @@ variable {B : X →L[ℝ] EuclideanSpace ℝ κ} {d : EuclideanSpace ℝ κ}
   {A : X →L[ℝ] EuclideanSpace ℝ τ} {b : EuclideanSpace ℝ τ}
   {L : ℝ≥0} {f : X → ℝ} {H r : ℝ} {x : X}
 
-/-- The penalty vanishes at every feasible point, regardless of the weight. -/
 theorem penaltyObjective_of_mem (hx : x ∈ polyhedron B d A b) :
     penaltyObjective B d A b f r x = f x := by
   rw [penaltyObjective, violation_eq_zero_iff.mpr hx, mul_zero, add_zero]
@@ -205,8 +174,6 @@ variable (hf : LipschitzWith L f)
 
 include hf hH
 
-/-- A Hoffman witness is feasible and moving to it costs at most `L H` times the
-violation. The estimate also holds at and below the exact penalty threshold. -/
 theorem exists_penalty_repair (r : ℝ) (x : X) :
     ∃ p ∈ polyhedron B d A b, f p + (r - L * H) * violation B d A b x ≤
       penaltyObjective B d A b f r x := by
@@ -218,14 +185,12 @@ theorem exists_penalty_repair (r : ℝ) (x : X) :
   unfold penaltyObjective
   linarith only [hdiff]
 
-/-- At the threshold or above, every penalized point can be repaired without increasing cost. -/
 theorem exists_feasible_le_penalty (hr : L * H ≤ r) (x : X) :
     ∃ p ∈ polyhedron B d A b, f p ≤ penaltyObjective B d A b f r x := by
   obtain ⟨p, hp, h⟩ := exists_penalty_repair hf hH r x
   exact ⟨p, hp, (le_add_of_nonneg_right
     (mul_nonneg (sub_nonneg.mpr hr) (violation_nonneg B d A b x))).trans h⟩
 
-/-- The extended optimal values agree even at the threshold, with no attainment hypothesis. -/
 theorem optimalValue_penalty (hr : L * H ≤ r) :
     optimalValue (penaltyObjective B d A b f r) Set.univ = optimalValue f (polyhedron B d A b) := by
   refine le_antisymm (le_optimalValue_iff.mpr fun x hx => ?_)
@@ -235,7 +200,6 @@ theorem optimalValue_penalty (hr : L * H ≤ r) :
   · obtain ⟨p, hp, h⟩ := exists_feasible_le_penalty hf hH hr x
     exact (optimalValue_le f hp).trans (EReal.coe_le_coe h)
 
-/-- Strictly above the threshold, no infeasible point can minimize the penalty. -/
 theorem minimizers_penalty (hr : L * H < r) :
     minimizers (penaltyObjective B d A b f r) Set.univ = minimizers f (polyhedron B d A b) := by
   ext x
@@ -253,8 +217,6 @@ theorem minimizers_penalty (hr : L * H < r) :
   · rintro ⟨hx, he⟩
     rwa [penaltyObjective_of_mem hx]
 
-/-- A point within tolerance of the penalized infimum yields a feasible point of no
-higher cost within the same tolerance of the constrained infimum. -/
 theorem exists_feasible_of_penalty_le (hr : L * H ≤ r) {ε : ℝ}
     (hx : (penaltyObjective B d A b f r x : EReal) ≤
       optimalValue (penaltyObjective B d A b f r) Set.univ + ε) :
@@ -266,8 +228,6 @@ theorem exists_feasible_of_penalty_le (hr : L * H ≤ r) {ε : ℝ}
 
 end Repair
 
-/-- The same Hoffman constant gives exact penalties for every consistent right-hand
-side and every globally Lipschitz objective. -/
 theorem exists_exactPenalty [FiniteDimensional ℝ X]
     (B : X →L[ℝ] EuclideanSpace ℝ κ) (A : X →L[ℝ] EuclideanSpace ℝ τ) :
     ∃ H : ℝ, 0 < H ∧ ∀ d b, (polyhedron B d A b).Nonempty →

@@ -19,10 +19,8 @@ namespace Optimlib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Positive part obtained by truncating the two spectral values at zero. -/
 def socPosPart (x : V) : V := socSpectralMap (fun a => max a 0) x
 
-/-- Nonnegative magnitudes of the negative spectral values, in the original frame. -/
 def socNegPart (x : V) : V := socSpectralMap (fun a => max (-a) 0) x
 
 theorem socSpectralMap_mem (f : ℝ → ℝ) (hf : ∀ a, 0 ≤ f a) (x : V) :
@@ -57,7 +55,6 @@ theorem socPosPart_of_neg_mem {x : V} (hx : -x ∈ secondOrderCone E) : socPosPa
   have h₂ : socLambdaMax x ≤ 0 := by unfold socLambdaMax; linarith
   simp [socPosPart, socSpectralMap, max_eq_right h₁, max_eq_right h₂]
 
-/-- In the region between the two cones only the larger spectral value survives. -/
 theorem socPosPart_of_middle {x : V} (hl : -‖x.snd‖ < x.fst) (hu : x.fst < ‖x.snd‖) :
     socPosPart x = ((x.fst + ‖x.snd‖) / 2) • WithLp.toLp 2 (1, normalize x.snd) := by
   have hp : 0 ≤ x.fst + ‖x.snd‖ := by linarith
@@ -65,7 +62,6 @@ theorem socPosPart_of_middle {x : V} (hl : -‖x.snd‖ < x.fst) (hu : x.fst < �
   rw [max_eq_right (sub_nonpos.mpr hu.le), max_eq_left hp, zero_smul, zero_add, smul_smul,
     mul_one_div]
 
-/-- The spectral parts have zero Jordan product, even on the scalar axis. -/
 theorem socJordanProduct_pos_neg (x : V) : socJordanProduct (socPosPart x) (socNegPart x) = 0 := by
   by_cases h : ‖x.snd‖ ≤ x.fst
   · rw [socNegPart_of_mem ((mem_secondOrderCone x).mpr h)]
@@ -94,7 +90,6 @@ theorem socPosPart_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (x : V) :
 
 variable [CompleteSpace E]
 
-/-- The spectral positive part is the metric projection, by SOC complementarity. -/
 theorem coneProjection_secondOrderCone_eq_socPosPart (x : V) :
     coneProjection (secondOrderCone E) x = socPosPart x := by
   have ho := congrArg WithLp.fst (socJordanProduct_pos_neg x)
@@ -103,7 +98,6 @@ theorem coneProjection_secondOrderCone_eq_socPosPart (x : V) :
     (secondOrderCone_projection_sub_eq_iff (socPosPart x) (socNegPart x)).mpr
       ⟨socPosPart_mem x, socNegPart_mem x, ho⟩
 
-/-- Projecting `-x` gives the negative part in the spectral frame of `x`. -/
 theorem coneProjection_secondOrderCone_neg_eq_socNegPart (x : V) :
     coneProjection (secondOrderCone E) (-x) = socNegPart x := by
   have ho := congrArg WithLp.fst (socJordanProduct_pos_neg x)

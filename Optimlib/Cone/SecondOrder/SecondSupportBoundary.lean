@@ -7,11 +7,7 @@ module
 public import Optimlib.Cone.SecondOrder.SecondSupport
 
 /-!
-# Second-order support at a single nonzero SOC boundary point
-
 Chen, Ye, Zhang and Zhou (2019), Proposition 5.5, cases (ii) and (iii).
-When the partner starts moving, its acceleration contributes two mixed terms.
-When it stays still, the curvature bound is attained with zero partner acceleration.
 -/
 
 @[expose] public section
@@ -43,7 +39,6 @@ private theorem support_swap_le (x y d w u v : V) :
     ((mem_secondOrderTangentSet_socComplementarityPairs_iff x y d w p q).mpr hpq) ?_)
   rw [WithLp.prod_inner_apply, WithLp.prod_inner_apply (pair (u, v)), add_comm]
 
-/-- Simultaneously exchanging both components preserves the support, even at infinity. -/
 theorem socSecondSupport_swap (x y d w u v : V) :
     socSecondSupport y x w d v u = socSecondSupport x y d w u v :=
   le_antisymm (support_swap_le x y d w u v) (support_swap_le y x w d v u)
@@ -53,7 +48,6 @@ variable {x y d w u v : WithLp 2 (ℝ × E)}
 private theorem boundary_pair (hx : x.fst = ‖x.snd‖) : (x, 0) ∈ Ω :=
   ⟨(mem_secondOrderCone _).mpr hx.ge, (secondOrderCone E).zero_mem, inner_zero_right _⟩
 
-/-- The free scalar acceleration cancels because the partner normal annihilates the ray. -/
 private theorem moving_partner_inner (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
     (hd : ⟪socReflect x, d⟫ = 0) (hw : ∃ c : ℝ, 0 < c ∧ w = c • socReflect x)
     (hv : ⟪v, w⟫ = 0) {q : V}
@@ -74,7 +68,6 @@ private theorem moving_partner_inner (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
 
 variable [FiniteDimensional ℝ E]
 
-/-- A strictly inward velocity forces zero partner velocity and zero support. -/
 theorem socSecondSupport_left_inward (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
     (hd : 0 < ⟪socReflect x, d⟫) (hdw : (d, w) ∈ posTangentConeAt Ω (x, 0))
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (x, 0))) (ho : ⟪u, d⟫ + ⟪v, w⟫ = 0) :
@@ -92,7 +85,6 @@ theorem socSecondSupport_left_inward (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
   · exact ⟨0, 0, (mem_secondOrderTangentSet_socComplementaritySet_left_interior hx hp hd 0 0).mpr
       rfl, by simp⟩
 
-/-- With zero partner velocity, the second branch cannot improve on the curvature bound. -/
 private theorem support_left_zero (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
     (hd : ⟪socReflect x, d⟫ = 0) {τ : ℝ} (hτ : 0 ≤ τ) (hv : ⟪v, socReflect x⟫ ≤ 0) :
     socSecondSupport x 0 d 0 (-τ • socReflect x) v =
@@ -116,7 +108,6 @@ private theorem support_left_zero (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
       (.inl ⟨(mem_secondOrderTangentSet_soc_boundary hx hp hd p).mpr he.ge, rfl⟩), ?_⟩
     rw [real_inner_smul_left, he, inner_zero_right, add_zero]
 
-/-- Support at `(x,0)` for a velocity tangent to the nonzero boundary at `x`. -/
 theorem socSecondSupport_left (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
     (hd : ⟪socReflect x, d⟫ = 0) (hdw : (d, w) ∈ posTangentConeAt Ω (x, 0))
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (x, 0))) (ho : ⟪u, d⟫ + ⟪v, w⟫ = 0) :
@@ -145,7 +136,6 @@ theorem socSecondSupport_left (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
   obtain ⟨p, q, hm⟩ := exists_mem_secondOrderTangentSet_socComplementaritySet (boundary_pair hx) hdw
   exact socSecondSupport_eq_of_max (fun a b h => (he a b h).le) ⟨p, q, hm, he p q hm⟩
 
-/-- Inward velocity at the nonzero right component. -/
 theorem socSecondSupport_right_inward (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst)
     (hw : 0 < ⟪socReflect y, w⟫) (hdw : (d, w) ∈ posTangentConeAt Ω (0, y))
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (0, y))) (ho : ⟪u, d⟫ + ⟪v, w⟫ = 0) :
@@ -156,7 +146,6 @@ theorem socSecondSupport_right_inward (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst
     ((mem_regularNormalConeAt_socComplementarityPairs_swap (boundary_pair hy) v u).mp hn)
     ((add_comm _ _).trans ho)
 
-/-- Tangential velocity at the nonzero right component. -/
 theorem socSecondSupport_right (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst)
     (hw : ⟪socReflect y, w⟫ = 0) (hdw : (d, w) ∈ posTangentConeAt Ω (0, y))
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (0, y))) (ho : ⟪u, d⟫ + ⟪v, w⟫ = 0) :

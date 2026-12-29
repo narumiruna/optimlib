@@ -7,14 +7,6 @@ module
 public import Optimlib.Analysis.Kuhn
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
-/-!
-# Permutation model of a Kuhn cell
-
-Starting at any vertex, the numbers of steps to the other vertices give distinct
-ranks. Starting at the least vertex recovers the usual permutation of the free
-coordinates. All intermediate vertices, not just the endpoints, must be legal.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -25,7 +17,6 @@ open Finset
 
 variable {d m : ℕ} {p q r : Vertex d} {s : Finset (Vertex d)}
 
-/-- Position relative to `p` in the cyclic order of vertices. -/
 def rank (p q : Vertex d) : ℕ := (chart p q).card
 
 theorem rank_lt (p q : Vertex d) : rank p q < d + 1 := by
@@ -50,14 +41,12 @@ theorem Piece.rank_inj (hs : Piece m s) (hp : p ∈ s) : Set.InjOn (rank p) s :=
   have heq := eq_of_subset_of_card_le (hs.chart_subset hp hq hr he.le) he.ge
   rw [← hs.recover hp hq, heq, hs.recover hp hr]
 
-/-- Every cyclic position occurs exactly once in a full cell. -/
 theorem ranks_of_mem_cells (hs : s ∈ cells d m) (hp : p ∈ s) :
     s.image (rank p) = range (d + 1) := by
   obtain ⟨h, hc⟩ := mem_pieces.mp hs
   apply eq_of_subset_of_card_le (image_subset_iff.mpr fun q _ => mem_range.mpr (rank_lt p q))
   rw [card_image_iff.mpr (h.rank_inj hp), hc, card_range]
 
-/-- At step `k`, increment the free coordinate specified by `σ k`. -/
 def Walk (v : Fin (d + 1) → Vertex d) (σ : Equiv.Perm (Fin d)) : Prop :=
   ∀ (k : Fin d) i, v k.succ i = v k.castSucc i + if i = (σ k).succ then 1 else 0
 
@@ -130,7 +119,6 @@ private theorem exists_walk (hs : s ∈ cells d m) :
 
 variable {v : Fin (d + 1) → Vertex d} {σ : Equiv.Perm (Fin d)}
 
-/-- A coordinate changes once, at its place in the permutation. -/
 theorem Walk.value (hw : Walk v σ) (k : Fin (d + 1)) (j : Fin d) :
     v k (σ j).succ = v 0 (σ j).succ + if j.val < k.val then 1 else 0 := by
   induction k using Fin.induction with
@@ -169,7 +157,6 @@ private theorem Walk.mem_cells (hw : Walk v σ) (hv : ∀ i, Valid m (v i)) :
     obtain ⟨k, _, rfl⟩ := mem_image.mp hy
     rcases le_total j k with h | h <;> have := hle h i <;> have := hle h l <;> omega
 
-/-- The finite-set model consists exactly of the legal permutation walks. -/
 theorem mem_cells_iff : s ∈ cells d m ↔
     ∃ (v : Fin (d + 1) → Vertex d) (σ : Equiv.Perm (Fin d)),
       s = univ.image v ∧ (∀ k, Valid m (v k)) ∧ Walk v σ := by
@@ -186,7 +173,6 @@ theorem rotate_ne (hd : 0 < d) (i : Fin (d + 1)) : finRotate _ i ≠ i := by
     omega
   · omega
 
-/-- In positive dimension a full cell is never confined to the boundary. -/
 theorem not_boundary_of_mem_cells (hd : 0 < d) (hs : s ∈ cells d m) : ¬ Boundary m s := by
   obtain ⟨v, σ, rfl, _, hw⟩ := mem_cells_iff.mp hs
   rintro ⟨i, hi⟩

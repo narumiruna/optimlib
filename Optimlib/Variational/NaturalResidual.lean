@@ -8,14 +8,6 @@ public import Optimlib.Variational.Inequality
 public import Optimlib.Analysis.Averaged
 public import Optimlib.Cone.Moreau
 
-/-!
-# Metric projection and the natural residual
-
-The projection is the unique nearest point selected in `isVISolution_iff_projection_eq`.
-In particular, a zero of the residual implies feasibility, even if the residual was
-evaluated outside the constraint set.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,13 +19,11 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {C : Set H}
   {F : H → H} {t : ℝ}
 
-/-- Strong monotonicity of the operator on `C`. The case `μ = 0` is monotonicity. -/
 def IsStronglyMonotoneOn (C : Set H) (F : H → H) (μ : ℝ) : Prop :=
   ∀ x ∈ C, ∀ y ∈ C, μ * ‖x - y‖ ^ 2 ≤ ⟪F x - F y, x - y⟫
 
 variable [CompleteSpace H] (hne : C.Nonempty) (hcl : IsClosed C) (hc : Convex ℝ C)
 
-/-- Metric projection onto a nonempty closed convex set. -/
 noncomputable def metricProjection (z : H) : H :=
   (existsUnique_nearestPoint hne hcl hc z).choose
 
@@ -71,7 +61,6 @@ theorem metricProjection_cone (K : ProperCone ℝ H) (z : H) :
   rw [ExistsUnique.choose_eq_iff]
   exact (mem_minimizers_iff_coneProjection K z _).mpr rfl
 
-/-- The same projection is used in both the forward step and the residual. -/
 noncomputable def viStep (F : H → H) (t : ℝ) (x : H) : H :=
   metricProjection hne hcl hc (x - t • F x)
 

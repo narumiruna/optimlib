@@ -8,14 +8,6 @@ public import Optimlib.Analysis.QuadraticObjective
 public import Optimlib.Problem.Basic
 import Mathlib.LinearAlgebra.Dimension.Finite
 
-/-!
-# Linear conjugate gradients in exact arithmetic
-
-The residual has sign `b - A x`. For a symmetric positive definite operator,
-each active step minimizes the quadratic on its search line. Orthogonal
-residuals give a dimension bound on the number of active steps.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,7 +16,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib
 
-/-- Iterate, residual and search direction of linear conjugate gradients. -/
 structure CGState (E : Type*) where
   x : E
   r : E
@@ -33,8 +24,6 @@ structure CGState (E : Type*) where
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable (A : E →L[ℝ] E) (b x₀ : E)
 
-/-- One CG step. Freeze at zero residual and guard against nonpositive curvature.
-The curvature guard always passes at an active step of a positive definite system. -/
 noncomputable def cgStep (s : CGState E) : CGState E := by
   classical
   exact if s.r ≠ 0 ∧ 0 < ⟪s.d, A s.d⟫ then
@@ -43,20 +32,16 @@ noncomputable def cgStep (s : CGState E) : CGState E := by
     ⟨s.x + α • s.d, r', r' + (‖r'‖ ^ 2 / ‖s.r‖ ^ 2) • s.d⟩
   else s
 
-/-- The linear CG trajectory, starting at `x₀` with `d₀ = r₀ = b - A x₀`. -/
 noncomputable def linearCG : ℕ → CGState E
   | 0 => ⟨x₀, b - A x₀, b - A x₀⟩
   | k + 1 => cgStep A (linearCG k)
 
 local notation "z" => linearCG A b x₀
 
-/-- Initial state, including the first search direction. -/
 theorem cg_zero : z 0 = ⟨x₀, b - A x₀, b - A x₀⟩ := rfl
 
-/-- The trajectory uses the guarded update at every index. -/
 theorem cg_succ (k : ℕ) : z (k + 1) = cgStep A (z k) := rfl
 
-/-- The inexpensive recursive residual equals the true system residual. -/
 theorem cg_residual (k : ℕ) : (z k).r = b - A (z k).x := by
   induction k with
   | zero => rfl
@@ -67,7 +52,6 @@ theorem cg_residual (k : ℕ) : (z k).r = b - A (z k).x := by
       rw [map_add, map_smul, ← sub_sub, ← ih]
     · exact ih
 
-/-- The direction is zero at a solution, including at a solved start. -/
 theorem cg_direction_eq_zero (k : ℕ) (hr : (z k).r = 0) : (z k).d = 0 := by
   induction k with
   | zero => exact hr
@@ -82,14 +66,11 @@ theorem cg_direction_eq_zero (k : ℕ) (hr : (z k).r = 0) : (z k).d = 0 := by
       rw [ite_eq_right h]
       exact ih hr
 
-/-- Once a residual vanishes, the entire state remains unchanged. -/
 theorem cg_freeze {k n : ℕ} (hr : (z k).r = 0) (hle : k ≤ n) : z n = z k := by
   induction n, hle using Nat.le_induction with
   | base => rfl
   | succ n _ ih => rw [cg_succ, ih, cgStep, ite_eq_right (fun h => h.1 hr)]
 
-/-- The current search direction has the same pairing with the residual as the
-residual itself, even though these vectors need not coincide. -/
 theorem cg_residual_pairing (k : ℕ) : ⟪(z k).r, (z k).d⟫ = ‖(z k).r‖ ^ 2 := by
   induction k with
   | zero => exact real_inner_self_eq_norm_sq _
@@ -110,7 +91,6 @@ variable {A b x₀}
 variable (hs : ∀ u v, ⟪A u, v⟫ = ⟪u, A v⟫) (hp : ∀ u, u ≠ 0 → 0 < ⟪A u, u⟫)
 
 include hp in
-/-- At a nonzero residual the direction is nonzero and has positive curvature. -/
 theorem cg_denom_pos {k : ℕ} (hr : (z k).r ≠ 0) : 0 < ⟪(z k).d, A (z k).d⟫ := by
   rw [real_inner_comm]
   apply hp
@@ -120,8 +100,6 @@ theorem cg_denom_pos {k : ℕ} (hr : (z k).r ≠ 0) : 0 < ⟪(z k).d, A (z k).d�
   exact (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hr)).ne he
 
 include hp in
-/-- On an active step both denominators are positive, and the guarded update is
-exactly the three-term CG recurrence. -/
 theorem cg_step {k : ℕ} (hr : (z k).r ≠ 0) :
     let α := ‖(z k).r‖ ^ 2 / ⟪(z k).d, A (z k).d⟫
     0 < α ∧ (z (k + 1)).x = (z k).x + α • (z k).d ∧
@@ -134,8 +112,6 @@ theorem cg_step {k : ℕ} (hr : (z k).r ≠ 0) :
 variable (b x₀)
 
 include hs hp in
-/-- Every residual is orthogonal to all earlier directions and residuals. The
-search directions are pairwise conjugate with respect to `A`. -/
 theorem cg_orthogonality (k : ℕ) :
     (∀ i < k, ⟪(z k).r, (z i).d⟫ = 0) ∧
     (∀ i < k, ⟪(z k).r, (z i).r⟫ = 0) ∧
@@ -153,13 +129,11 @@ theorem cg_orthogonality (k : ℕ) :
     obtain ⟨ha, _, hr', hd'⟩ := cg_step hp hr
     have hα : α * ⟪(z k).d, A (z k).d⟫ = ‖(z k).r‖ ^ 2 :=
       div_mul_cancel₀ _ (cg_denom_pos hp hr).ne'
-    -- First clear the pairing with each old search direction.
     have hrd (i : ℕ) (hi : i < k + 1) : ⟪(z (k + 1)).r, (z i).d⟫ = 0 := by
       rw [hr', inner_sub_left, real_inner_smul_left, hs]
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
       · rw [ih.1 i hi, ih.2.2 i hi, mul_zero, sub_zero]
       · rw [cg_residual_pairing, hα, sub_self]
-    -- Each earlier residual is a combination of adjacent directions.
     have hrr (i : ℕ) (hi : i < k + 1) : ⟪(z (k + 1)).r, (z i).r⟫ = 0 := by
       cases i with
       | zero => exact hrd 0 hi
@@ -170,7 +144,6 @@ theorem cg_orthogonality (k : ℕ) :
         exact he
     refine ⟨hrd, hrr, fun i hi => ?_⟩
     rw [hd', inner_add_left, real_inner_smul_left]
-    -- Conversely, A dᵢ is a scaled difference of adjacent residuals.
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | heq
     · rw [ih.2.2 i hi, mul_zero, add_zero]
       obtain ⟨hai, _, hri, _⟩ := cg_step hp (active i hi.le)
@@ -210,7 +183,6 @@ private theorem quadratic_shift (b x h : E) :
   ring
 
 include hs hp in
-/-- The positive CG step is the unique exact line-search parameter. -/
 theorem cg_exact_line_search {k : ℕ} (hr : (z k).r ≠ 0) :
     minimizers (fun t : ℝ => quadraticObjective A b ((z k).x + t • (z k).d)) Set.univ =
       {‖(z k).r‖ ^ 2 / ⟪(z k).d, A (z k).d⟫} := by
@@ -231,8 +203,6 @@ theorem cg_exact_line_search {k : ℕ} (hr : (z k).r ≠ 0) :
 variable (b x₀)
 
 include hs hp in
-/-- By the dimension bound the iterate solves the system uniquely and minimizes
-the quadratic uniquely. Earlier termination and dimension zero are included. -/
 theorem cg_terminates [FiniteDimensional ℝ E] :
     let p := (z (Module.finrank ℝ E)).x
     A p = b ∧ (∀ y, A y = b → y = p) ∧ minimizers (quadraticObjective A b) Set.univ = {p} := by

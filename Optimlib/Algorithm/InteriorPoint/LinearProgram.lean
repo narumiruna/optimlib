@@ -7,15 +7,6 @@ module
 public import Optimlib.Problem.LinearProgram
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
-/-!
-# Logarithmic barrier and central equations for linear programs
-
-For `A x = b`, `A* y + s = c`, we keep the slack `s` explicitly. Strict feasibility
-means positivity in every coordinate, not the strict order of the product space.
-A central triple certifies a barrier minimum and has duality gap `n μ`. Surjectivity
-of `A` is needed for the unique Newton solve, not for these identities.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,7 +15,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib
 
-/-- Primal variable, equality multiplier and dual slack, in that order. -/
 @[ext] structure LPPoint (ι Y : Type*) where
   x : EuclideanSpace ℝ ι
   y : Y
@@ -35,13 +25,10 @@ variable {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDim
 
 local notation "X" => EuclideanSpace ℝ ι
 
-/-- Strictly positive part of the affine slice, the domain of the barrier problem. -/
 def lpBarrierDomain (A : X →L[ℝ] Y) (b : Y) : Set X := {x | A x = b ∧ ∀ i, 0 < x i}
 
-/-- The negative log barrier, used only on coordinatewise positive vectors. -/
 noncomputable def lpLogBarrier (x : X) : ℝ := -∑ i, Real.log (x i)
 
-/-- Directional derivative on the positive orthant. -/
 theorem hasDerivAt_lpLogBarrier {x : X} (hx : ∀ i, 0 < x i) (v : X) :
     HasDerivAt (fun t : ℝ => lpLogBarrier (x + t • v)) (-(∑ i, v i / x i)) 0 := by
   have h (i : ι) : HasDerivAt (fun t : ℝ => Real.log (x i + t * v i)) (v i / x i) 0 := by
@@ -49,14 +36,12 @@ theorem hasDerivAt_lpLogBarrier {x : X} (hx : ∀ i, 0 < x i) (v : X) :
       (by simpa using (hx i).ne')
   exact (HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => h i)).fun_neg
 
-/-- Strict feasibility witnesses for both sides of a standard-form LP. -/
 structure LPStrictFeasible (A : X →L[ℝ] Y) (b : Y) (c : X) (z : LPPoint ι Y) : Prop where
   primal : A z.x = b
   slack : z.s = c - A.adjoint z.y
   x_pos : ∀ i, 0 < z.x i
   s_pos : ∀ i, 0 < z.s i
 
-/-- Central equations at a positive barrier parameter in positive dimension. -/
 structure LPCentral (A : X →L[ℝ] Y) (b : Y) (c : X) (μ : ℝ) (z : LPPoint ι Y) : Prop
     extends LPStrictFeasible A b c z where
   card_pos : 0 < Fintype.card ι
@@ -88,11 +73,9 @@ theorem LPCentral.gap_pos (h : LPCentral A b c μ z) :
   rw [h.gap_eq]
   exact mul_pos (Nat.cast_pos.mpr h.card_pos) h.param_pos
 
-/-- The central equations give the barrier stationarity identity `sᵢ = μ / xᵢ`. -/
 theorem LPCentral.slack_eq_div (h : LPCentral A b c μ z) (i : ι) :
     z.s i = μ / z.x i := (eq_div_iff (h.x_pos i).ne').mpr ((mul_comm _ _).trans (h.product i))
 
-/-- The derivative of the barrier objective vanishes in every feasible direction. -/
 theorem LPCentral.stationary (h : LPCentral A b c μ z) {v : X} (hv : A v = 0) :
     HasDerivAt (fun t : ℝ => ⟪c, z.x + t • v⟫ + μ * lpLogBarrier (z.x + t • v)) 0 0 := by
   have he : ⟪c, v⟫ = μ * ∑ i, v i / z.x i := by
@@ -107,8 +90,6 @@ theorem LPCentral.stationary (h : LPCentral A b c μ z) {v : X} (hv : A v = 0) :
   simpa only [he, mul_neg, add_neg_cancel] using
     hc.fun_add ((hasDerivAt_lpLogBarrier h.x_pos v).const_mul μ)
 
-/-- On the positive affine slice, the supporting inequality for `log` turns
-stationarity into a global certificate for the barrier objective. -/
 theorem LPCentral.mem_minimizers (h : LPCentral A b c μ z) :
     z.x ∈ minimizers (fun x => ⟪c, x⟫ + μ * lpLogBarrier x) (lpBarrierDomain A b) := by
   refine ⟨⟨h.primal, h.x_pos⟩, ?_⟩
@@ -129,9 +110,6 @@ theorem LPCentral.mem_minimizers (h : LPCentral A b c μ z) :
   unfold lpLogBarrier
   linarith only [hsum]
 
-/-! ## The feasible Newton system -/
-
-/-- Linearize `xᵢ sᵢ = ν` while preserving the two affine equations. -/
 structure LPNewtonDirection (A : X →L[ℝ] Y) (z : LPPoint ι Y) (ν : ℝ) (d : LPPoint ι Y) : Prop where
   primal : A d.x = 0
   dual : A.adjoint d.y + d.s = 0
@@ -144,7 +122,6 @@ private theorem lp_direction_orthogonal {u v : X} {w : Y}
     PiLp.inner_apply] at h
   simpa only [Real.inner_apply] using h
 
-/-- The second-order correction has zero sum even for noncentral iterates. -/
 theorem LPNewtonDirection.orthogonal {ν : ℝ} {d : LPPoint ι Y}
     (hd : LPNewtonDirection A z ν d) : ∑ i, d.x i * d.s i = 0 :=
   lp_direction_orthogonal hd.primal hd.dual
@@ -197,8 +174,6 @@ private theorem lpNewtonMap_injective (hA : Function.Surjective A)
   obtain ⟨x, rfl⟩ := hA y
   rw [← A.adjoint_inner_right, hv, inner_zero_right, inner_zero_right]
 
-/-- Positive primal and slack coordinates give a trivial kernel; surjectivity of `A`
-fixes the multiplier. Finite dimensionality then gives a solve for every target `ν`. -/
 theorem existsUnique_lpNewtonDirection (hA : Function.Surjective A)
     (hx : ∀ i, 0 < z.x i) (hs : ∀ i, 0 < z.s i) (ν : ℝ) :
     ∃! d, LPNewtonDirection A z ν d := by

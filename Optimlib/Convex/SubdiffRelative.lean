@@ -10,13 +10,6 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Optimlib.Duality.AffineBound
 
-/-!
-# Subgradients under a relative interior qualification
-
-A multiplier for `L z - w = 0` separates the two support inequalities on the product
-of the effective domains. Neither epigraph has to be closed or full-dimensional.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -55,8 +48,6 @@ private theorem subgradient_of_support_on_domain (hf : IsProperFunction f)
 
 variable [FiniteDimensional ℝ H] [FiniteDimensional ℝ K]
 
-/-- Use the Euclidean product norm only to obtain the equality multiplier. The original
-function and domain live on the ordinary product. -/
 private theorem exists_graph_multiplier (L : H →L[ℝ] K) {D : Set (H × K)}
     {φ : H × K → ℝ} {p : ℝ} (hφ : ConvexOn ℝ D φ)
     (hs : ∃ a, (a, L a) ∈ intrinsicInterior ℝ D)
@@ -84,8 +75,6 @@ private theorem exists_graph_multiplier (L : H →L[ℝ] K) {D : Set (H × K)}
   rw [r.symm.inner_map_eq_flip]
   simpa [B, hA] using h
 
-/-- The relative interior sum and chain rule. A common relative interior point gives
-an exact decomposition at every common finite point, including boundary points. -/
 theorem convexSubdiff_add_comp_of_ri (L : H →L[ℝ] K)
     (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
@@ -138,7 +127,6 @@ theorem convexSubdiff_add_comp_of_ri (L : H →L[ℝ] K)
     rw [L.adjoint_inner_left, map_sub]
     exact hb.2.2 (L y)
 
-/-- The exact sum rule when the relative interiors of the effective domains intersect. -/
 theorem convexSubdiff_add_of_ri {g : H → EReal}
     (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
@@ -150,8 +138,6 @@ theorem convexSubdiff_add_of_ri {g : H → EReal}
   rw [ContinuousLinearMap.adjoint_id] at h
   exact h.trans (congrArg (convexSubdiff f x + ·) (image_id' _))
 
-/-- For a linear composition it suffices that the range meets the relative interior
-of the effective domain. The adjoint carries the supporting slopes back to the source. -/
 theorem convexSubdiff_comp_linear_of_ri (L : H →L[ℝ] K) (hg : IsProperFunction g)
     (hcg : Convex ℝ (realEpigraph g)) (hgx : L x ∈ effectiveDomain g)
     (hcq : ∃ a, L a ∈ intrinsicInterior ℝ (effectiveDomain g)) :

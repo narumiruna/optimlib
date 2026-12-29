@@ -11,14 +11,6 @@ public import Optimlib.Convex.LogDet
 public import Optimlib.Problem.Reformulation
 public import Optimlib.Problem.Robust
 
-/-!
-# Enclosing and inscribed ellipsoids
-
-The outer model uses an affine preimage of the closed unit ball. The inner model
-uses an affine image. Positive definiteness is part of both parameter domains.
-The volume reformulations preserve the solution sets, not the objective values.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -36,34 +28,26 @@ local notation "E" => EuclideanSpace ℝ ι
 local notation "S" => SymmetricMatrix ι
 local notation "L" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := ι)
 
-/-- In the preimage parametrization `b` is the offset, not the center. -/
 def outerSet (A : S) (b : E) : Set E := {x | ‖L A.toMatrix x + b‖ ≤ 1}
 
-/-- In the image parametrization `d` is the center. -/
 def innerSet (B : S) (d : E) : Set E :=
   (fun u => d + L B.toMatrix u) '' closedBall 0 1
 
-/-- Positive definite parameters of ellipsoids containing `K`. -/
 def outerFeasible (K : Set E) : Set (S × E) :=
   {p | p.1.toMatrix.PosDef ∧ K ⊆ outerSet p.1 p.2}
 
-/-- Positive definite parameters of ellipsoids contained in `K`. -/
 def innerFeasible (K : Set E) : Set (S × E) :=
   {p | p.1.toMatrix.PosDef ∧ innerSet p.1 p.2 ⊆ K}
 
-/-- The real volume of the Euclidean closed unit ball. -/
 def unitBallVolume (ι : Type*) [Fintype ι] : ℝ :=
   volume.real (closedBall (0 : EuclideanSpace ℝ ι) 1)
 
-/-- The volume to minimize on `outerFeasible K`. -/
 def outerVolume (p : S × E) : ℝ := volume.real (outerSet p.1 p.2)
 
-/-- The volume to maximize on `innerFeasible K`. -/
 def innerVolume (p : S × E) : ℝ := volume.real (innerSet p.1 p.2)
 
 section Volume
 
-/-- The unit ball has positive, finite measure before conversion to `ℝ`. -/
 theorem volume_unitBall (ι : Type*) [Fintype ι] :
     0 < volume (closedBall (0 : EuclideanSpace ℝ ι) 1) ∧
       volume (closedBall (0 : EuclideanSpace ℝ ι) 1) < ⊤ :=
@@ -76,7 +60,6 @@ private theorem det_clm (A : S) :
     LinearMap.det (L A.toMatrix : E →ₗ[ℝ] E) = A.toMatrix.det :=
   LinearMap.det_toLpLin 2 A.toMatrix
 
-/-- Translation does not affect the volume. Taking a preimage divides by the determinant. -/
 theorem volume_outerSet {A : S} (hA : A.toMatrix.PosDef) (b : E) :
     volume (outerSet A b) = ENNReal.ofReal (unitBallVolume ι / A.toMatrix.det) := by
   let f := (L A.toMatrix).toLinearMap.equivOfDetNeZero ((det_clm A).trans_ne hA.det_pos.ne')
@@ -89,7 +72,6 @@ theorem volume_outerSet {A : S} (hA : A.toMatrix.PosDef) (b : E) :
     mul_comm (unitBallVolume ι), ENNReal.ofReal_mul (inv_pos.mpr hA.det_pos).le,
     unitBallVolume, measureReal_def, ENNReal.ofReal_toReal (volume_unitBall ι).2.ne]
 
-/-- Taking an affine image multiplies the unit ball volume by the determinant. -/
 theorem volume_innerSet {B : S} (hB : B.toMatrix.PosDef) (d : E) :
     volume (innerSet B d) = ENNReal.ofReal (unitBallVolume ι * B.toMatrix.det) := by
   have he : innerSet B d = (fun y => d + y) '' (L B.toMatrix '' closedBall 0 1) :=
@@ -121,13 +103,11 @@ theorem convex_outerSet (A : S) (b : E) : Convex ℝ (outerSet A b) := by
   rw [map_add, map_smul, map_smul]
   exact mem_closedBall_zero_iff.mp h
 
-/-- In particular, for finitely many points it suffices to test just the given points. -/
 theorem convexHull_subset_outerSet_iff (x : I → E) (A : S) (b : E) :
     convexHull ℝ (Set.range x) ⊆ outerSet A b ↔ ∀ i, ‖L A.toMatrix (x i) + b‖ ≤ 1 :=
   ⟨fun h i => h (subset_convexHull ℝ _ (Set.mem_range_self i)),
     fun h => convexHull_min (Set.range_subset_iff.mpr h) (convex_outerSet A b)⟩
 
-/-- Each row tests the entire inscribed ellipsoid, not just selected directions. -/
 theorem innerSet_subset_halfspaces_iff (B : S) (d : E) (a : I → E) (b : I → ℝ) :
     innerSet B d ⊆ {y | ∀ i, ⟪a i, y⟫ ≤ b i} ↔
       ∀ i, ⟪a i, d⟫ + ‖(L B.toMatrix).adjoint (a i)‖ ≤ b i := by
@@ -146,7 +126,6 @@ private theorem clm_combination (a c : ℝ) (A B : S) (u : E) :
     map_add, map_smul, map_smul]
   rfl
 
-/-- The set being enclosed need not be convex. -/
 theorem convex_outerFeasible (K : Set E) : Convex ℝ (outerFeasible K) := by
   intro p hp q hq a c ha hc hac
   refine ⟨convex_posDef ι (x := p.1) (y := q.1) hp.1 hq.1 ha hc hac, fun x hx => ?_⟩
@@ -155,7 +134,6 @@ theorem convex_outerFeasible (K : Set E) : Convex ℝ (outerFeasible K) := by
   exact mem_closedBall_zero_iff.mp (convex_closedBall (0 : E) 1
     (mem_closedBall_zero_iff.mpr (hp.2 hx)) (mem_closedBall_zero_iff.mpr (hq.2 hx)) ha hc hac)
 
-/-- For a fixed direction the image point depends linearly on both parameters. -/
 theorem convex_innerFeasible {K : Set E} (hK : Convex ℝ K) : Convex ℝ (innerFeasible K) := by
   intro p hp q hq a c ha hc hac
   refine ⟨convex_posDef ι (x := p.1) (y := q.1) hp.1 hq.1 ha hc hac, ?_⟩
@@ -170,14 +148,12 @@ theorem convex_innerFeasible_halfspaces (a : I → E) (b : I → ℝ) :
   rw [Set.ofPred_forall]
   exact convex_iInter fun i => convex_halfSpace_le (innerₗ E (a i)).isLinear (b i)
 
-/-- Convexity of the transformed enclosing objective jointly in the matrix and offset. -/
 theorem convexOn_negLogDet_outerFeasible (K : Set E) :
     ConvexOn ℝ (outerFeasible K) (fun p => p.1.negLogDet) := by
   refine ⟨convex_outerFeasible K, ?_⟩
   intro p hp q hq a c ha hc hac
   exact (convexOn_negLogDet ι).2 (x := p.1) (y := q.1) hp.1 hq.1 ha hc hac
 
-/-- Convexity of the transformed inscribed objective jointly in the matrix and center. -/
 theorem convexOn_negLogDet_innerFeasible {K : Set E} (hK : Convex ℝ K) :
     ConvexOn ℝ (innerFeasible K) (fun p => p.1.negLogDet) := by
   refine ⟨convex_innerFeasible hK, ?_⟩
@@ -195,7 +171,6 @@ private theorem minimizers_eq_of_eqOn {X : Type*} {f g : X → ℝ} {K : Set X} 
   refine and_congr_right fun hx => forall_congr' fun y => forall_congr' fun hy => ?_
   rw [h hx, h hy]
 
-/-- Minimum enclosing volume and negative log determinant have the same minimizers. -/
 theorem minimizers_outerVolume (K : Set E) :
     minimizers outerVolume (outerFeasible K) =
       minimizers (fun p => p.1.negLogDet) (outerFeasible K) := by
@@ -207,8 +182,6 @@ theorem minimizers_outerVolume (K : Set E) :
   rw [outerVolume_eq hp.1, Function.comp_apply]
   simp only [φ, SymmetricMatrix.negLogDet, Real.exp_neg, Real.exp_log hp.1.det_pos, div_eq_mul_inv]
 
-/-- Maximum inscribed volume is expressed by minimizing the negative volume.
-Neither reformulation requires the existence of an optimizer. -/
 theorem minimizers_neg_innerVolume (K : Set E) :
     minimizers (fun p => -innerVolume p) (innerFeasible K) =
       minimizers (fun p => p.1.negLogDet) (innerFeasible K) := by

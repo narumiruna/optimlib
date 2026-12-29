@@ -11,14 +11,6 @@ public import Optimlib.Duality.Lagrange
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Topology.Instances.Matrix
 
-/-!
-# The S-procedure for one quadratic inequality
-
-For the convention `g ≤ 0`, the certificate for `q ≥ 0` is the positive semidefinite
-matrix of `q + μg` with `μ ≥ 0`. Only necessity uses a point with `g < 0`.
-Neither polynomial needs to be convex.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,8 +19,6 @@ open Matrix Set
 
 namespace Optimlib
 
-/-- Separate the joint range from the open negative quadrant. Strict feasibility
-rules out a separator that only sees the constraint. -/
 theorem exists_quadraticForm_multiplier {E : Type*} [AddCommGroup E] [Module ℝ E]
     (q g : QuadraticForm ℝ E) (hs : ∃ x, g x < 0) (h : ∀ x, g x < 0 → 0 ≤ q x) :
     ∃ μ : ℝ, 0 ≤ μ ∧ ∀ x, 0 ≤ q x + μ * g x := by
@@ -65,7 +55,6 @@ theorem exists_quadraticForm_multiplier {E : Type*} [AddCommGroup E] [Module ℝ
   field_simp
   linarith
 
-/-- Coefficients of `xᵀQx + 2aᵀx + c`, with no definiteness assumption. -/
 structure QuadraticPolynomial (ι : Type*) where
   Q : Matrix ι ι ℝ
   a : ι → ℝ
@@ -76,7 +65,6 @@ namespace QuadraticPolynomial
 
 variable {ι : Type*} (q g : QuadraticPolynomial ι)
 
-/-- Homogenization, with a single extra coordinate. -/
 noncomputable def matrix : Matrix (ι ⊕ Unit) (ι ⊕ Unit) ℝ :=
   fromBlocks q.Q (replicateCol Unit q.a) (replicateRow Unit q.a) (of fun _ _ => q.c)
 
@@ -87,10 +75,8 @@ private theorem hermitian_matrix : q.matrix.IsHermitian := by
 
 variable [Fintype ι]
 
-/-- Evaluate the polynomial on real coordinate vectors. -/
 noncomputable def eval (x : ι → ℝ) : ℝ := x ⬝ᵥ q.Q *ᵥ x + 2 * (q.a ⬝ᵥ x) + q.c
 
-/-- The last coordinate equal to one recovers the original polynomial. -/
 theorem matrix_apply_one (x : ι → ℝ) :
     let z := Sum.elim x (fun _ : Unit => (1 : ℝ))
     z ⬝ᵥ q.matrix *ᵥ z = q.eval x := by
@@ -102,8 +88,6 @@ theorem matrix_apply_one (x : ι → ℝ) :
   simp [dotProduct, mulVec]
   ring
 
-/-- If both homogeneous forms are negative, perturb the last coordinate to a
-nonzero value while retaining both strict inequalities, then rescale to one. -/
 private theorem exists_neg_slice (A B : Matrix (ι ⊕ Unit) (ι ⊕ Unit) ℝ)
     (z : ι ⊕ Unit → ℝ) (ha : z ⬝ᵥ A *ᵥ z < 0) (hb : z ⬝ᵥ B *ᵥ z < 0) :
     ∃ x : ι → ℝ,
@@ -147,12 +131,10 @@ private theorem posSemidef_iff_slice {M : Matrix (ι ⊕ Unit) (ι ⊕ Unit) ℝ
   obtain ⟨x, hx, _⟩ := exists_neg_slice M M z hz hz
   exact (h x).not_gt hx
 
-/-- Global nonnegativity includes the directions with last coordinate zero. -/
 theorem nonneg_iff_posSemidef : (∀ x, 0 ≤ q.eval x) ↔ q.matrix.PosSemidef := by
   rw [posSemidef_iff_slice q.hermitian_matrix]
   simp only [matrix_apply_one]
 
-/-- The matrix pencil tests the global sign of the Lagrangian polynomial. -/
 theorem posSemidef_add_smul_iff (μ : ℝ) :
     (q.matrix + μ • g.matrix).PosSemidef ↔ ∀ x, 0 ≤ q.eval x + μ * g.eval x := by
   rw [posSemidef_iff_slice (q.hermitian_matrix.add
@@ -160,7 +142,6 @@ theorem posSemidef_add_smul_iff (μ : ℝ) :
   simp only [add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul,
     matrix_apply_one]
 
-/-- Sufficiency does not require strict feasibility, or even feasibility. -/
 theorem nonneg_of_posSemidef_add_smul {μ : ℝ} (hμ : 0 ≤ μ)
     (hm : (q.matrix + μ • g.matrix).PosSemidef) (x : ι → ℝ) (hx : g.eval x ≤ 0) :
     0 ≤ q.eval x :=
@@ -171,8 +152,6 @@ private theorem form_apply [DecidableEq ι] (z : ι ⊕ Unit → ℝ) :
     q.matrix.toQuadraticForm' z = z ⬝ᵥ q.matrix *ᵥ z := by
   rw [toQuadraticForm', LinearMap.BilinMap.toQuadraticMap_apply, toLinearMap₂'_apply']
 
-/-- The S-lemma for a single, strictly feasible quadratic inequality. The plus
-sign in the matrix pencil corresponds to writing the constraint as `g ≤ 0`. -/
 theorem sProcedure (hs : ∃ x, g.eval x < 0) :
     (∀ x, g.eval x ≤ 0 → 0 ≤ q.eval x) ↔
       ∃ μ : ℝ, 0 ≤ μ ∧ (q.matrix + μ • g.matrix).PosSemidef := by
@@ -191,22 +170,17 @@ theorem sProcedure (hs : ∃ x, g.eval x < 0) :
   refine ⟨μ, hμ, (q.posSemidef_add_smul_iff g μ).mpr fun x => ?_⟩
   simpa only [form_apply, matrix_apply_one] using hsum (Sum.elim x (fun _ => 1))
 
-/-- Subtract a proposed lower bound from the constant term. -/
 noncomputable def subConst (v : ℝ) : QuadraticPolynomial ι := { q with c := q.c - v }
 
 theorem eval_subConst (v : ℝ) (x : ι → ℝ) : (q.subConst v).eval x = q.eval x - v := by
   simp only [eval, subConst, add_sub_assoc]
 
-/-- Every real lower bound has a positive semidefinite certificate. The bound
-need not be attained, and the objective and constraint may both be nonconvex. -/
 theorem lowerBound_iff (hs : ∃ x, g.eval x < 0) (v : ℝ) :
     (v : EReal) ≤ optimalValue q.eval {x | g.eval x ≤ 0} ↔
       ∃ μ : ℝ, 0 ≤ μ ∧ ((q.subConst v).matrix + μ • g.matrix).PosSemidef := by
   rw [← (q.subConst v).sProcedure g hs, le_optimalValue_iff]
   simp only [eval_subConst, sub_nonneg, EReal.coe_le_coe_iff, mem_ofPred_eq]
 
-/-- At a finite primal infimum the Lagrange dual attains that same value.
-There is no hypothesis or conclusion of primal attainment. -/
 theorem strongDuality (hs : ∃ x, g.eval x < 0) {v : ℝ}
     (hv : optimalValue q.eval {x | g.eval x ≤ 0} = (v : EReal)) :
     ∃ μ : ℝ, 0 ≤ μ ∧ lagrangeDualFunction q.eval g.eval μ = (v : EReal) ∧
@@ -231,7 +205,6 @@ theorem strongDuality (hs : ∃ x, g.eval x < 0) {v : ℝ}
 
 variable [DecidableEq ι]
 
-/-- The polynomial `‖x‖² - 1` for the Euclidean unit ball. -/
 noncomputable def unitBall (ι : Type*) [DecidableEq ι] : QuadraticPolynomial ι :=
   ⟨1, 0, -1, isSymm_one⟩
 
@@ -240,8 +213,6 @@ theorem eval_unitBall (x : EuclideanSpace ℝ ι) :
   rw [EuclideanSpace.norm_sq_eq]
   simp [unitBall, eval, dotProduct, ← sq, sub_eq_add_neg]
 
-/-- A quadratic is nonnegative on the closed Euclidean unit ball exactly when
-the pencil with the ball constraint has a positive semidefinite member for `μ ≥ 0`. -/
 theorem nonneg_unitBall_iff_posSemidef :
     (∀ x : EuclideanSpace ℝ ι, ‖x‖ ≤ 1 → 0 ≤ q.eval x.ofLp) ↔
       ∃ μ : ℝ, 0 ≤ μ ∧ (q.matrix + μ • (unitBall ι).matrix).PosSemidef := by

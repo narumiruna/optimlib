@@ -10,15 +10,6 @@ public import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.SpecificLimits.Basic
 
-/-!
-# Cauchy decrease and trust-region acceptance
-
-The model change is `quadraticObjective B (-g)`. Only the quadratic form of `B`
-occurs, so the ray calculation does not need symmetry. At a fixed nonstationary
-point, the discrepancy between actual and predicted decrease is quadratic in the
-radius, whereas any fixed fraction of the Cauchy bound is eventually linear.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -31,12 +22,9 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {B : H →L[ℝ] H} {g : H} {M Δ : ℝ}
 
-/-- Distance along the negative unit gradient. Only positive curvature gives
-an unconstrained minimizer; otherwise the step reaches the boundary. -/
 noncomputable def cauchyLength (slope curvature Δ : ℝ) : ℝ :=
   if 0 < curvature then min Δ (slope / curvature) else Δ
 
-/-- The Cauchy step for gradient `g`, quadratic term `B` and radius `Δ`. -/
 noncomputable def cauchyPoint (B : H →L[ℝ] H) (g : H) (Δ : ℝ) : H :=
   let u := normalize g; -(cauchyLength ‖g‖ ⟪B u, u⟫ Δ • u)
 
@@ -77,7 +65,6 @@ private theorem model_on_gradient_ray (B : H →L[ℝ] H) (hg : g ≠ 0) (t : �
     inner_neg_right, real_inner_smul_left, real_inner_smul_right, real_inner_smul_right, hu]
   ring
 
-/-- The Cauchy step minimizes the model on the truncated negative gradient ray. -/
 theorem cauchyPoint_isMinOn (B : H →L[ℝ] H) (hg : g ≠ 0) (hΔ : 0 < Δ) :
     IsMinOn (quadraticObjective B (-g)) ((fun t : ℝ => -(t • normalize g)) '' Icc 0 Δ)
       (cauchyPoint B g Δ) := by
@@ -87,7 +74,6 @@ theorem cauchyPoint_isMinOn (B : H →L[ℝ] H) (hg : g ≠ 0) (hΔ : 0 < Δ) :
   rw [model_on_gradient_ray B hg, model_on_gradient_ray B hg]
   exact (cauchyLength_spec _ (norm_pos_iff.mpr hg) hΔ).2 t ht
 
-/-- Nonpositive curvature in the gradient direction gives a boundary step. -/
 theorem norm_cauchyPoint_of_nonpos (hg : g ≠ 0) (hΔ : 0 < Δ)
     (hc : ⟪B (normalize g), normalize g⟫ ≤ 0) : ‖cauchyPoint B g Δ‖ = Δ := by
   simp [cauchyPoint, cauchyLength, not_lt.mpr hc, norm_smul, norm_normalize hg,
@@ -99,8 +85,6 @@ private theorem abs_model_curvature_le (hB : ‖B‖ ≤ M) (p : H) :
   exact (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right
     ((B.le_opNorm p).trans (mul_le_mul_of_nonneg_right hB (norm_nonneg _))) (norm_nonneg _))
 
-/-- Feasibility and predicted decrease, by comparison with the trial length
-`min Δ (‖g‖ / M)` rather than an inverse of `B`. -/
 theorem cauchy_decrease (hB : ‖B‖ ≤ M) (hM : 0 < M) (hg : g ≠ 0) (hΔ : 0 < Δ) :
     ‖cauchyPoint B g Δ‖ ≤ Δ ∧
       ‖g‖ * min Δ (‖g‖ / M) / 2 ≤ -quadraticObjective B (-g) (cauchyPoint B g Δ) := by
@@ -122,19 +106,15 @@ theorem cauchy_decrease (hB : ‖B‖ ≤ M) (hM : 0 < M) (hg : g ≠ 0) (hΔ : 
     change ‖g‖ * t / 2 ≤ _
     linarith only [hq, mul_le_mul_of_nonneg_right hct ht.le]
 
-/-- A ratio test is valid only for a strictly positive prediction. -/
 def TrustRegionAccepts (actual predicted η : ℝ) : Prop :=
   0 < predicted ∧ η ≤ actual / predicted
 
-/-- Acceptance at a positive threshold implies strict decrease of the objective. -/
 theorem TrustRegionAccepts.decrease {actual predicted η : ℝ}
     (h : TrustRegionAccepts actual predicted η) (hη : 0 < η) : 0 < actual :=
   (mul_pos hη h.1).trans_le ((le_div_iff₀ h.1).mp h.2)
 
 variable [CompleteSpace H] {f : H → ℝ} {x p : H} {L : ℝ≥0}
 
-/-- The absolute difference between the actual and predicted decreases.
-The derivative assumptions only concern the trial segment. -/
 theorem trustRegion_model_error (hB : ‖B‖ ≤ M)
     (hd : ∀ z ∈ segment ℝ x (x + p), DifferentiableAt ℝ f z)
     (hL : LipschitzOnWith L (gradient f) (segment ℝ x (x + p))) :
@@ -153,9 +133,6 @@ theorem trustRegion_model_error (hB : ‖B‖ ≤ M)
   rw [quadraticObjective, inner_neg_left, abs_le]
   constructor <;> linarith only [h₁, h₂, hupper, hlower]
 
-/-- At a fixed nonstationary point, all sufficiently small geometric radii
-accept every feasible trial attaining a fixed positive fraction of the Cauchy
-bound. The fraction may in particular be any `κ ∈ (0, 1]`. -/
 theorem eventually_accept_trustRegion {s : Set H} {κ η β : ℝ} (hs : s ∈ 𝓝 x)
     (hd : ∀ z ∈ s, DifferentiableAt ℝ f z) (hL : LipschitzOnWith L (gradient f) s)
     (hg : gradient f x ≠ 0) (hB : ‖B‖ ≤ M) (hM : 0 < M) (hκ : 0 < κ)

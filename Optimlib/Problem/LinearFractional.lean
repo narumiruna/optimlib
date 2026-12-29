@@ -9,18 +9,6 @@ public import Mathlib.Topology.Instances.EReal.Lemmas
 public import Optimlib.Problem.Reformulation
 import Mathlib.Tactic.Ring
 
-/-!
-# Linear-fractional programs
-
-Scale a feasible point by the reciprocal of its positive denominator. The scaled
-variable is free, not restricted to an orthant. A positive scale gives an exact
-change of variables. Allowing scale zero preserves the infimum if the original
-problem is feasible, but can introduce optimizers that cannot be recovered.
-
-For finite row families in finite dimension the scaled problem is an affine LP.
-The arguments only need a real vector space: limits are taken in the objective.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,7 +17,6 @@ open Filter Set Topology
 
 namespace Optimlib
 
-/-- Data for a ratio of affine functions with linear inequality and equality rows. -/
 structure LinearFractional (E ι κ : Type*) [AddCommGroup E] [Module ℝ E] where
   G : ι → E →ₗ[ℝ] ℝ
   h : ι → ℝ
@@ -44,21 +31,17 @@ namespace LinearFractional
 
 variable {E ι κ : Type*} [AddCommGroup E] [Module ℝ E] (P : LinearFractional E ι κ)
 
-/-- The strict denominator constraint excludes division by zero. -/
 def feasible : Set E :=
   {x | (∀ i, P.G i x ≤ P.h i) ∧ (∀ j, P.A j x = P.b j) ∧ 0 < P.e x + P.f}
 
 noncomputable def objective (x : E) : ℝ := (P.c x + P.d) / (P.e x + P.f)
 
-/-- The normalized constraints with a nonnegative scale. -/
 def scaledFeasible : Set (E × ℝ) :=
   {p | (∀ i, P.G i p.1 ≤ P.h i * p.2) ∧ (∀ j, P.A j p.1 = P.b j * p.2) ∧
     P.e p.1 + P.f * p.2 = 1 ∧ 0 ≤ p.2}
 
-/-- Only points with positive scale can be divided back to the original domain. -/
 def positiveFeasible : Set (E × ℝ) := P.scaledFeasible ∩ {p | 0 < p.2}
 
-/-- The scaled objective is linear, hence affine. -/
 noncomputable def scaledObjective : E × ℝ →ₗ[ℝ] ℝ :=
   P.c.comp (LinearMap.fst ℝ E ℝ) + P.d • LinearMap.snd ℝ E ℝ
 
@@ -80,11 +63,9 @@ theorem convex_scaledFeasible : Convex ℝ P.scaledFeasible := by
       _ = a * (P.e p.1 + P.f * p.2) + b * (P.e q.1 + P.f * q.2) := by ring
       _ = 1 := by rw [hp.2.2.1, hq.2.2.1, mul_one, mul_one, hab]
 
-/-- Normalize the denominator to one. -/
 noncomputable def lift (x : E) : E × ℝ :=
   ((P.e x + P.f)⁻¹ • x, (P.e x + P.f)⁻¹)
 
-/-- Divide by the scale. Recovery theorems require a strictly positive scale. -/
 noncomputable def recover (p : E × ℝ) : E := p.2⁻¹ • p.1
 
 variable {x : E} {p : E × ℝ}
@@ -149,8 +130,6 @@ theorem mem_minimizers_positiveFeasible_iff :
       p ∈ P.positiveFeasible ∧ recover p ∈ minimizers P.objective P.feasible :=
   mem_minimizers_iff_of_image_eq P.recover_image fun _ hp => (P.objective_recover hp).symm
 
-/-- Approach any scaled point, including one with scale zero, from positive scales.
-Only the objective needs a limit; no topology on `E` is necessary. -/
 theorem scaledObjective_segment {q : E × ℝ} (hp : p ∈ P.scaledFeasible)
     (hq : q ∈ P.positiveFeasible) :
     (∀ᶠ t : ℝ in 𝓝[>] 0, (1 - t) • p + t • q ∈ P.positiveFeasible) ∧
@@ -167,7 +146,6 @@ theorem scaledObjective_segment {q : E × ℝ} (hp : p ∈ P.scaledFeasible)
       ((tendsto_const_nhds (x := (1 : ℝ))).sub ht).mul_const (P.scaledObjective p) |>.add
         (ht.mul_const (P.scaledObjective q))
 
-/-- Passing a lower bound through the segment limit also handles infimum `⊥`. -/
 theorem optimalValue_scaledFeasible_eq_positive (h : P.feasible.Nonempty) :
     optimalValue P.scaledObjective P.scaledFeasible =
       optimalValue P.scaledObjective P.positiveFeasible := by
@@ -177,12 +155,10 @@ theorem optimalValue_scaledFeasible_eq_positive (h : P.feasible.Nonempty) :
   obtain ⟨hmem, hlim⟩ := P.scaledObjective_segment hp hq
   exact ge_of_tendsto (EReal.tendsto_coe.mpr hlim) (hmem.mono fun _ ht => optimalValue_le _ ht)
 
-/-- With a feasible original problem, allowing scale zero preserves the infimum. -/
 theorem optimalValue_scaledFeasible (h : P.feasible.Nonempty) :
     optimalValue P.scaledObjective P.scaledFeasible = optimalValue P.objective P.feasible :=
   (P.optimalValue_scaledFeasible_eq_positive h).trans P.optimalValue_positiveFeasible
 
-/-- At positive scale the LP minimizers correspond to the original minimizers. -/
 theorem mem_minimizers_scaledFeasible_iff (hz : 0 < p.2) :
     p ∈ minimizers P.scaledObjective P.scaledFeasible ↔
       p ∈ P.scaledFeasible ∧ recover p ∈ minimizers P.objective P.feasible := by
@@ -198,7 +174,6 @@ theorem lift_mem_minimizers (hx : x ∈ minimizers P.objective P.feasible) :
   rw [P.mem_minimizers_scaledFeasible_iff hp.2, P.recover_lift hx.1]
   exact ⟨hp.1, hx⟩
 
-/-- An LP optimizer with scale zero alone does not witness original attainment. -/
 theorem minimizers_nonempty_iff :
     (minimizers P.objective P.feasible).Nonempty ↔
       ∃ p ∈ minimizers P.scaledObjective P.scaledFeasible, 0 < p.2 := by

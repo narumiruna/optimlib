@@ -6,14 +6,6 @@ module
 
 public import Optimlib.Analysis.KuhnAdjacency
 
-/-!
-# Counting colored facets
-
-Count cell-facet incidences with the first `d` colors. On the cell side a repeated
-color gives two choices of a facet. On the facet side internal facets count twice.
-Neither count yet needs a boundary condition on the coloring.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -25,25 +17,19 @@ open scoped Classical
 
 variable {d m : ℕ} {s c : Finset (Vertex d)}
 
-/-- A grid labeling by coordinates. Values away from valid vertices are immaterial. -/
 abbrev Coloring (d : ℕ) := Vertex d → Fin (d + 1)
 
-/-- A vertex may be labeled only by a strictly positive barycentric coordinate. -/
 def Sperner (m : ℕ) (color : Coloring d) : Prop := ∀ x, Valid m x → 0 < gap m x (color x)
 
-/-- Cells carrying all `d + 1` colors. -/
 noncomputable def fullCells (m : ℕ) (color : Coloring d) :=
   (cells d m).filter fun c => c.image color = univ
 
-/-- Facets carrying the first `d` colors. -/
 noncomputable def marked (m : ℕ) (color : Coloring d) :=
   (facets d m).filter fun s => s.image color = univ.erase (Fin.last d)
 
-/-- The marked facets of one cell. -/
 noncomputable def markedIn (m : ℕ) (color : Coloring d) (c : Finset (Vertex d)) :=
   (marked m color).filter fun s => s ⊆ c
 
-/-- The marked facets on the boundary of the ambient simplex. -/
 noncomputable def markedBoundary (m : ℕ) (color : Coloring d) :=
   (marked m color).filter (Boundary m)
 
@@ -149,8 +135,6 @@ private theorem card_markedIn_repeat (hc : c ∈ cells d m) (hfull : c.image col
       · exact hdup
   rw [hpair, card_pair (show s ≠ c.erase w from fun heq => notMem_erase _ _ (heq ▸ hws))]
 
-/-- A fully colored cell contributes one marked facet. Every other cell contributes
-zero or two, depending on whether all the first `d` colors occur. -/
 theorem card_markedIn (hc : c ∈ cells d m) (color : Coloring d) :
     (c.image color = univ ∧ (markedIn m color c).card = 1) ∨
     (c.image color ≠ univ ∧ ((markedIn m color c).card = 0 ∨ (markedIn m color c).card = 2)) := by
@@ -175,7 +159,6 @@ private theorem parity_filter {α : Type*} (t : Finset α) (f : α → ℕ) (P :
     · rw [card_insert_of_notMem ha']; omega
     · omega
 
-/-- Double counting cancels internal facets and cells with a repeated color. -/
 theorem fullCells_mod_two (hd : 0 < d) (hm : 0 < m) (color : Coloring d) :
     (fullCells m color).card % 2 = (markedBoundary m color).card % 2 := by
   have hc := parity_filter (cells d m) (fun c => (markedIn m color c).card)

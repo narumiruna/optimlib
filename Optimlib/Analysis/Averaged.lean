@@ -9,14 +9,6 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.Module
 
-/-!
-# Averaged mappings
-
-A positive averaging weight strictly below one turns a nonexpansive mapping into
-an iteration with square-summable increments whenever there is a fixed point.
-Only the passage from bounded iterates to a convergent subsequence needs finite dimension.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,11 +21,9 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {α : ℝ} {T : H → H} {p : H}
 
-/-- The squared change in the output is bounded by its pairing with the input change. -/
 def IsFirmlyNonexpansive (T : H → H) : Prop :=
   ∀ x y, ‖T x - T y‖ ^ 2 ≤ ⟪T x - T y, x - y⟫
 
-/-- A strict convex combination of the identity and a nonexpansive mapping. -/
 structure IsAveraged (α : ℝ) (T : H → H) : Prop where
   pos : 0 < α
   lt_one : α < 1
@@ -81,7 +71,6 @@ theorem lipschitz (h : IsAveraged α T) : LipschitzWith 1 T := by
   have hxy : ‖R x - R y‖ ≤ ‖x - y‖ := by simpa using hR.norm_sub_le x y
   linarith only [mul_le_mul_of_nonneg_left hxy h.pos.le]
 
-/-- Averaging pays for the squared increment by a decrease in squared distance. -/
 theorem decrease (h : IsAveraged α T) (hp : T p = p) (x : H) :
     ‖T x - p‖ ^ 2 ≤ ‖x - p‖ ^ 2 - (1 - α) / α * ‖T x - x‖ ^ 2 := by
   obtain ⟨R, hR, he⟩ := h.repr
@@ -125,7 +114,6 @@ theorem summable_increment_sq (h : IsAveraged α T) (hp : T p = p) (x : H) :
     Summable (fun i : ℕ => ‖T^[i+1] x - T^[i] x‖ ^ 2) :=
   summable_of_sum_range_le (fun _ => sq_nonneg _) (h.sum_increment_sq_le hp x)
 
-/-- Unlike a best-iterate bound this controls the last step itself. -/
 theorem last_increment_sq_le (h : IsAveraged α T) (hp : T p = p) (x : H) {n : ℕ} (hn : 0 < n) :
     n * ‖T^[n] x - T^[n-1] x‖ ^ 2 ≤ α * ‖x - p‖ ^ 2 / (1 - α) := by
   have hm : Antitone (fun i : ℕ => ‖T^[i+1] x - T^[i] x‖ ^ 2) := by
@@ -147,7 +135,6 @@ theorem tendsto_increment (h : IsAveraged α T) (hp : T p = p) (x : H) :
   simpa only [Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using
     (h.summable_increment_sq hp x).tendsto_atTop_zero.sqrt
 
-/-- Finite-dimensional norm convergence to a fixed point, not necessarily the witness `p`. -/
 theorem exists_tendsto_iterate [FiniteDimensional ℝ H] (h : IsAveraged α T) (hp : T p = p)
     (x : H) : ∃ q, T q = q ∧ Tendsto (fun i : ℕ => T^[i] x) atTop (𝓝 q) := by
   have hfe := h.fejer x

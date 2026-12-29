@@ -9,14 +9,6 @@ public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Optimlib.Analysis.Convergence
 
-/-!
-# Semismooth Newton iteration with a family of linear models
-
-The family need not be a generalized Jacobian. Closedness at the root and local
-boundedness transfer invertibility there to a uniform inverse bound nearby.
-Uniform remainder estimates then control every choice of the model at every step.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,8 +22,6 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   {J : E → Set (E →L[ℝ] F)} {p : E}
 
-/-- Local hypotheses on a Newton family, separate from invertibility and the
-quality of the models. Only the graph above `p` needs to be closed. -/
 structure IsNewtonFamilyAt (J : E → Set (E →L[ℝ] F)) (p : E) : Prop where
   nonempty : ∀ᶠ x in 𝓝 p, (J x).Nonempty
   bounded : ∃ M : ℝ, ∀ᶠ x in 𝓝 p, ∀ V ∈ J x, ‖V‖ ≤ M
@@ -44,8 +34,6 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
 namespace IsNewtonFamilyAt
 
-/-- Every sequence of models along points tending to `p` has a subsequence
-converging to a model at `p`. -/
 theorem exists_subseq (hJ : IsNewtonFamilyAt J p) {x : ℕ → E} {V : ℕ → E →L[ℝ] F}
     (hx : Tendsto x atTop (𝓝 p)) (hV : ∀ᶠ k in atTop, V k ∈ J (x k)) :
     ∃ W ∈ J p, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (V ∘ φ) atTop (𝓝 W) := by
@@ -58,8 +46,6 @@ theorem exists_subseq (hJ : IsNewtonFamilyAt J p) {x : ℕ → E} {V : ℕ → E
 
 variable {D : Type*} [NormedAddCommGroup D] {g : D → E} {q : D}
 
--- A property near every model at the limit holds uniformly nearby. At the
--- same time a real-valued continuous function of the point and model is bounded.
 private theorem uniform_near (hJ : IsNewtonFamilyAt J (g q)) (hg : ContinuousAt g q)
     (P : D × (E →L[ℝ] F) → Prop) (a : D × (E →L[ℝ] F) → ℝ)
     (hP : ∀ W ∈ J (g q), ∀ᶠ z in 𝓝 (q, W), P z)
@@ -84,8 +70,6 @@ private theorem uniform_near (hJ : IsNewtonFamilyAt J (g q)) (hg : ContinuousAt 
 
 variable [NormedSpace ℝ D] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-/-- A continuous change of input and a continuous transformation of the
-matrices preserve the local family hypotheses, even for a different system. -/
 theorem image {A : D → (E →L[ℝ] F) → (D →L[ℝ] G)}
     (hJ : IsNewtonFamilyAt J (g q)) (hg : ContinuousAt g q)
     (hA : ∀ V ∈ J (g q), ContinuousAt (Function.uncurry A) (q, V)) :
@@ -105,8 +89,6 @@ theorem image {A : D → (E →L[ℝ] F) → (D →L[ℝ] G)}
 
 end IsNewtonFamilyAt
 
-/-- Regularity of every model at `p` gives one closed ball and one inverse
-bound for all selections. The family is nonempty throughout the ball. -/
 theorem newtonFamily_regular_near (hJ : IsNewtonFamilyAt J p) (hi : ∀ V ∈ J p, V.IsInvertible) :
     ∃ r > 0, ∃ M > 0, ∀ x ∈ closedBall p r, (J x).Nonempty ∧
       ∀ V ∈ J x, V.IsInvertible ∧ ‖V.inverse‖ ≤ M := by
@@ -122,8 +104,6 @@ end Regularity
 
 variable {f : E → F} {x y : E} {V : E →L[ℝ] F} {M r C : ℝ}
 
-/-- Any solution of the Newton equation has error bounded by the inverse norm
-bound times the model remainder. -/
 theorem semismoothNewton_step_bound (hp : f p = 0) (hi : V.IsInvertible)
     (hM : ‖V.inverse‖ ≤ M) (hstep : V (y - x) = -f x) :
     dist y p ≤ M * ‖f x - f p - V (x - p)‖ := by
@@ -133,15 +113,11 @@ theorem semismoothNewton_step_bound (hp : f p = 0) (hi : V.IsInvertible)
   rw [dist_comm, dist_eq_norm, ← hi.inverse_apply_self (p - y), he]
   exact V.inverse.le_of_opNorm_le hM _
 
-/-- An exact Newton trajectory records the chosen model at each index.
-Choices need not be the same when an iterate is repeated. -/
 structure IsSemismoothNewtonOrbit (f : E → F) (J : E → Set (E →L[ℝ] F))
     (x : ℕ → E) (V : ℕ → E →L[ℝ] F) : Prop where
   mem : ∀ k, V k ∈ J (x k)
   step : ∀ k, V k (x (k + 1) - x k) = -f (x k)
 
-/-- On a positive-radius closed ball, each model is invertible and each step
-at least halves the error. Nearer the center the factor is arbitrarily small. -/
 structure SemismoothNewtonBall (f : E → F) (J : E → Set (E →L[ℝ] F))
     (p : E) (r : ℝ) : Prop where
   radius_pos : 0 < r
@@ -153,7 +129,6 @@ structure SemismoothNewtonBall (f : E → F) (J : E → Set (E →L[ℝ] F))
   smallStep : ∀ ε : ℝ, 0 < ε → ∀ᶠ x in 𝓝 p, ∀ V ∈ J x, ∀ y,
     V (y - x) = -f x → dist y p ≤ ε * dist x p
 
-/-- A single quadratic coefficient works on the whole ball, for all models. -/
 structure SemismoothNewtonQuadraticBall (f : E → F) (J : E → Set (E →L[ℝ] F))
     (p : E) (r C : ℝ) : Prop extends SemismoothNewtonBall f J p r where
   C_pos : 0 < C
@@ -164,8 +139,6 @@ section Local
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
-/-- Local superlinear Newton convergence for any regular family with uniform
-little-o remainder at the root. See `SemismoothNewtonBall.superlinear`. -/
 theorem semismoothNewton_local (hp : f p = 0) (hJ : IsNewtonFamilyAt J p)
     (hi : ∀ V ∈ J p, V.IsInvertible)
     (hrem : ∀ ε : ℝ, 0 < ε → ∀ᶠ x in 𝓝 p, ∀ V ∈ J x,
@@ -186,8 +159,6 @@ theorem semismoothNewton_local (hp : f p = 0) (hJ : IsNewtonFamilyAt J p)
     fun x hx V hV => ((hreg x (h hx).1).2 V hV).1,
     fun _ hx V hV => (h hx).2 V hV, hsmall⟩
 
-/-- A uniform quadratic remainder gives a quadratic error bound without any
-additional little-o hypothesis. -/
 theorem semismoothNewton_local_quadratic (hp : f p = 0) (hJ : IsNewtonFamilyAt J p)
     (hi : ∀ V ∈ J p, V.IsInvertible)
     (hrem : ∃ C : ℝ, 0 < C ∧ ∀ᶠ x in 𝓝 p, ∀ V ∈ J x,
@@ -227,7 +198,6 @@ namespace SemismoothNewtonBall
 variable (h : SemismoothNewtonBall f J p r)
 include h
 
-/-- The chosen model, not the family itself, determines a unique next point. -/
 theorem existsUnique_step (hx : x ∈ closedBall p r) (hV : V ∈ J x) :
     ∃! y, V (y - x) = -f x := by
   have hi := h.isInvertible hx hV
@@ -235,15 +205,12 @@ theorem existsUnique_step (hx : x ∈ closedBall p r) (hV : V ∈ J x) :
     rw [sub_sub_cancel_left, map_neg, hi.self_apply_inverse]
   exact ⟨_, he, fun _ hy => sub_left_inj.mp (hi.injective (hy.trans he.symm))⟩
 
-/-- The ball is invariant under every allowed Newton step. -/
 theorem step_mem (hx : x ∈ closedBall p r) (hV : V ∈ J x) (hstep : V (y - x) = -f x) :
     y ∈ closedBall p r :=
   mem_closedBall.mpr ((h.dist_le_half hx hV hstep).trans
     ((mul_le_of_le_one_left dist_nonneg (by norm_num : (1 : ℝ) / 2 ≤ 1)).trans
       (mem_closedBall.mp hx)))
 
-/-- Any prescribed selection, depending on the index and current point, gives
-an orbit from every point of the ball. The selection outside the ball is irrelevant. -/
 theorem exists_orbit_of_selection (hx : x ∈ closedBall p r) (A : ℕ → E → E →L[ℝ] F)
     (hA : ∀ k, ∀ z ∈ closedBall p r, A k z ∈ J z) :
     ∃ u : ℕ → E, u 0 = x ∧ IsSemismoothNewtonOrbit f J u (fun k => A k (u k)) := by
@@ -258,7 +225,6 @@ theorem exists_orbit_of_selection (hx : x ∈ closedBall p r) (A : ℕ → E →
     | succ k ih => exact h.step_mem ih (hA k _ ih) (step k ih)
   exact ⟨u, rfl, fun k => hA k _ (mem k), fun k => step k (mem k)⟩
 
-/-- Local existence does not require that a selection be supplied. -/
 theorem exists_orbit (hx : x ∈ closedBall p r) :
     ∃ (u : ℕ → E) (A : ℕ → E →L[ℝ] F), u 0 = x ∧ IsSemismoothNewtonOrbit f J u A := by
   choose! V hV using fun z (hz : z ∈ closedBall p r) => h.nonempty hz
@@ -269,13 +235,11 @@ variable {u : ℕ → E} {A : ℕ → E →L[ℝ] F} (hu : IsSemismoothNewtonOrb
   (h₀ : u 0 ∈ closedBall p r)
 include hu h₀
 
-/-- Every orbit starting in the ball stays there. -/
 theorem mem (k : ℕ) : u k ∈ closedBall p r := by
   induction k with
   | zero => exact h₀
   | succ k ih => exact h.step_mem ih (hu.mem k) (hu.step k)
 
-/-- The geometric comparison gives convergence without requiring a fixed selection. -/
 theorem tendsto : Tendsto u atTop (𝓝 p) := by
   rw [tendsto_iff_dist_tendsto_zero]
   refine tendsto_zero_of_le_geometric (q := 1 / 2) (C := dist (u 0) p) (by norm_num)
@@ -283,13 +247,11 @@ theorem tendsto : Tendsto u atTop (𝓝 p) := by
   exact le_geom (u := fun i => dist (u i) p) (by norm_num) k fun i _ =>
     h.dist_le_half (h.mem hu h₀ i) (hu.mem i) (hu.step i)
 
-/-- The superlinear estimate also applies after a zero error. -/
 theorem superlinear (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ k in atTop, dist (u (k + 1)) p ≤ ε * dist (u k) p := by
   filter_upwards [(h.tendsto hu h₀).eventually (h.smallStep ε hε)] with k hk
   exact hk _ (hu.mem k) _ (hu.step k)
 
-/-- After reaching the root the orbit stays there, regardless of later choices. -/
 theorem stays_at_root {n : ℕ} (hn : u n = p) (k : ℕ) (hk : n ≤ k) : u k = p := by
   induction k, hk using Nat.le_induction with
   | base => exact hn
@@ -299,7 +261,6 @@ theorem stays_at_root {n : ℕ} (hn : u n = p) (k : ℕ) (hk : n ≤ k) : u k = 
 
 end SemismoothNewtonBall
 
-/-- The same quadratic bound holds at every index of every allowed orbit. -/
 theorem SemismoothNewtonQuadraticBall.dist_succ_le_sq (h : SemismoothNewtonQuadraticBall f J p r C)
     {u : ℕ → E} {A : ℕ → E →L[ℝ] F} (hu : IsSemismoothNewtonOrbit f J u A)
     (h₀ : u 0 ∈ closedBall p r) (k : ℕ) :

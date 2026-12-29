@@ -15,7 +15,6 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- The nearest point of a nonempty closed convex set is unique. -/
 theorem existsUnique_norm_eq_iInf_of_closed_convex {S : Set H} (hne : S.Nonempty)
     (hcl : IsClosed S) (hc : Convex ℝ S) (z : H) :
     ∃! p : H, p ∈ S ∧ ‖z - p‖ = ⨅ w : S, ‖z - (w : H)‖ := by
@@ -30,26 +29,21 @@ theorem existsUnique_norm_eq_iInf_of_closed_convex {S : Set H} (hne : S.Nonempty
 
 variable (K : ProperCone ℝ H)
 
-/-- A closed convex cone in a real Hilbert space has a unique nearest point to `z`. -/
 theorem existsUnique_coneProjection (z : H) :
     ∃! p : H, p ∈ K ∧ ‖z - p‖ = ⨅ w : K, ‖z - (w : H)‖ :=
   existsUnique_norm_eq_iInf_of_closed_convex K.nonempty K.isClosed K.convex z
 
-/-- Metric projection onto `K`, defined by distance minimization. -/
 noncomputable def coneProjection (z : H) : H := (existsUnique_coneProjection K z).choose
 
-/-- The projection equals `p` exactly when `p` attains the minimum distance. -/
 theorem coneProjection_eq_iff (z p : H) :
     coneProjection K z = p ↔ p ∈ K ∧ ‖z - p‖ = ⨅ w : K, ‖z - (w : H)‖ :=
   (existsUnique_coneProjection K z).choose_eq_iff
 
-/-- Variational characterization of the nearest point in `K`. -/
 theorem coneProjection_eq_iff_inner_le_zero (z p : H) :
     coneProjection K z = p ↔ p ∈ K ∧ ∀ w ∈ K, ⟪z - p, w - p⟫ ≤ 0 := by
   rw [coneProjection_eq_iff]
   exact and_congr_right fun hp => norm_eq_iInf_iff_real_inner_le_zero K.convex hp
 
-/-- The metric projection is firmly nonexpansive. -/
 theorem coneProjection_norm_sub_sq_le_inner (x y : H) :
     ‖coneProjection K x - coneProjection K y‖ ^ 2 ≤
       ⟪x - y, coneProjection K x - coneProjection K y⟫ := by
@@ -63,7 +57,6 @@ theorem coneProjection_norm_sub_sq_le_inner (x y : H) :
   rw [inner_sub_left] at h'
   linarith
 
-/-- Projecting onto a closed convex cone cannot increase distances. -/
 theorem lipschitzWith_coneProjection : LipschitzWith 1 (coneProjection K) := by
   apply LipschitzWith.of_dist_le_mul
   intro x y
@@ -74,7 +67,6 @@ theorem lipschitzWith_coneProjection : LipschitzWith 1 (coneProjection K) := by
   rw [pow_two] at hle
   exact le_of_mul_le_mul_right hle (norm_sub_pos_iff.mpr h)
 
-/-- Projection characterizes complementarity with the positive dual cone, not necessarily `K`. -/
 theorem coneProjection_sub_eq_iff (x y : H) :
     coneProjection K (x - y) = x ↔
       x ∈ K ∧ y ∈ ProperCone.innerDual (K : Set H) ∧ ⟪x, y⟫ = 0 := by
@@ -92,8 +84,6 @@ theorem coneProjection_sub_eq_iff (x y : H) :
     exact hxy.le.trans (ProperCone.mem_innerDual.mp hy hw)
 
 open Filter Topology in
-/-- Nonexpansiveness controls perturbations in a scaled difference quotient. Both
-first-order steps and parabolic accelerations use the same estimate. -/
 theorem tendsto_coneProjection_scaled {s : ℝ → ℝ} {u v : ℝ → H} {d p : H}
     (hs : ∀ᶠ t in 𝓝[>] (0 : ℝ), s t ≠ 0)
     (h : Tendsto (fun t => (s t)⁻¹ • (coneProjection K (u t + s t • d) - v t))

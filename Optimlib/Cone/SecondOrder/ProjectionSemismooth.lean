@@ -7,13 +7,6 @@ module
 public import Optimlib.Cone.SecondOrder.ProjectionDerivative
 public import Optimlib.Cone.SecondOrder.SpectralSemismooth
 
-/-!
-# Strong semismoothness of the second-order cone projection
-
-The scalar positive part has zero radial remainder locally, even at the kink.
-Transfer the estimate to both spectral values, including repeated ones.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -40,7 +33,6 @@ private theorem rightDerivative_max_zero (x d : ℝ) :
     simp only [hx, zero_add, max_self, sub_zero, smul_eq_mul]
     rw [eq_inv_mul_iff_mul_eq₀ ht.ne', mul_max_of_nonneg _ _ ht.le, mul_zero]
 
-/-- The scalar positive part is strongly semismooth at every real input. -/
 theorem stronglySemismoothAt_max_zero (x : ℝ) :
     StronglySemismoothAt (fun s : ℝ => max s 0) x := by
   have hl := locallyLipschitzAt_of_lipschitzWith (LipschitzWith.id.max_const 0) x
@@ -68,14 +60,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- The metric projection onto a finite-dimensional SOC is strongly semismooth everywhere. -/
 theorem stronglySemismoothAt_socProjection (x : V) :
     StronglySemismoothAt (coneProjection (secondOrderCone E)) x := by
   rw [funext (coneProjection_secondOrderCone_eq_socPosPart (E := E))]
   exact stronglySemismoothAt_socSpectralMap_iff.mpr
     ⟨stronglySemismoothAt_max_zero _, stronglySemismoothAt_max_zero _⟩
 
-/-- The explicit right derivative at the displaced point gives a quadratic error bound. -/
 theorem socProjectionDirectionalDeriv_quadratic (x : V) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x,
       ‖coneProjection (secondOrderCone E) y - coneProjection (secondOrderCone E) x -

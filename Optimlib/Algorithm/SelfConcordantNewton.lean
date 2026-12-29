@@ -7,13 +7,6 @@ module
 public import Optimlib.Algorithm.EqualityConstrainedNewton
 public import Optimlib.Analysis.SelfConcordance
 
-/-!
-# Newton decrement on an affine slice
-
-The gradient acts on tangent directions only. The Taylor estimate therefore
-controls its new dual norm without a bound on the equality multiplier.
--/
-
 public section
 
 set_option autoImplicit false
@@ -29,7 +22,6 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 
 include hf
 
-/-- The decrement is the least nonnegative bound on the tangential gradient. -/
 theorem decrement_le_iff (hx : x ∈ D)
     (hd : EqualityNewtonDirection A (H x) (gradient f x) d w) (hr : 0 ≤ r) :
     localNorm (H x) d ≤ r ↔
@@ -46,8 +38,6 @@ theorem decrement_le_iff (hx : x ∈ D)
       sq] at hbound
     exact le_of_mul_le_mul_right hbound h
 
-/-- A unit step stays in the domain and the new decrement is at most
-`(λ / (1-λ))²`. The second direction may have a different multiplier. -/
 theorem full_step (hm : MixedSelfConcordantOn D H) (hp : HessianPosOn D H)
     (hD : DikinOn D H) (hx : x ∈ D) (hd : EqualityNewtonDirection A (H x) (gradient f x) d w)
     (hr : localNorm (H x) d < 1)
@@ -68,8 +58,6 @@ theorem full_step (hm : MixedSelfConcordantOn D H) (hp : HessianPosOn D H)
         ((1 - localNorm (H x) d) * localNorm (H x) z) := by field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_left ht' (sq_nonneg _)
 
-/-- The closed quarter neighborhood is invariant. In particular, the next
-system is solvable, even when the current decrement is zero. -/
 theorem exists_next_of_quarter (hm : MixedSelfConcordantOn D H) (hp : HessianPosOn D H)
     (hD : DikinOn D H) (hA : Function.Surjective A) (hx : x ∈ D)
     (hd : EqualityNewtonDirection A (H x) (gradient f x) d w) (hr : localNorm (H x) d ≤ 1 / 4) :

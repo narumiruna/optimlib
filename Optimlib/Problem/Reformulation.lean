@@ -6,14 +6,6 @@ module
 
 public import Optimlib.Problem.Basic
 
-/-!
-# Reformulating real optimization problems
-
-An exact parametrization preserves the set of attainable costs. An increasing
-change of cost preserves the minimizers, but need not preserve an unattained
-infimum. The epigraph lift preserves the infimum even though it adds costs.
--/
-
 public section
 
 set_option autoImplicit false
@@ -36,7 +28,6 @@ theorem optimalValue_eq_of_image_eq (hπ : π '' T = S) (hg : ∀ y ∈ T, g y =
   rw [← hπ, optimalValue, optimalValue, iInf_image]
   exact iInf_congr fun y => iInf_congr fun hy => congrArg (fun a : ℝ => (a : EReal)) (hg y hy)
 
-/-- The point upstairs must be feasible, even if its projection is optimal. -/
 theorem mem_minimizers_iff_of_image_eq {y : Y} (hπ : π '' T = S)
     (hg : ∀ y ∈ T, g y = f (π y)) :
     y ∈ minimizers g T ↔ y ∈ T ∧ π y ∈ minimizers f S := by
@@ -61,7 +52,6 @@ section Objective
 
 variable {X : Type*} {f : X → ℝ} {S : Set X} {φ : ℝ → ℝ} {a b p : ℝ}
 
-/-- Strict monotonicity is only needed on the attainable costs. -/
 theorem minimizers_comp_strictMonoOn (h : StrictMonoOn φ (f '' S)) :
     minimizers (φ ∘ f) S = minimizers f S := by
   ext x
@@ -75,7 +65,6 @@ private theorem affine_lower_iff (ha : 0 < a) (r : ℝ) :
   simp only [le_optimalValue_iff, EReal.coe_le_coe_iff, div_le_iff₀ ha,
     sub_le_iff_le_add, mul_comm a]
 
-/-- Positive affine rescaling of a finite infimum does not require attainment. -/
 theorem optimalValue_affine (ha : 0 < a) (b : ℝ) (hv : optimalValue f S = (p : EReal)) :
     optimalValue (fun x => a * f x + b) S = (↑(a * p + b) : EReal) := by
   have h (r : ℝ) : (r : EReal) ≤ optimalValue (fun x => a * f x + b) S ↔
@@ -102,7 +91,6 @@ section Epigraph
 
 variable {X : Type*} (f : X → ℝ) (S : Set X)
 
-/-- Minimizing the height of the epigraph preserves the extended infimum. -/
 theorem optimalValue_epigraph :
     optimalValue Prod.snd {p : X × ℝ | p.1 ∈ S ∧ f p.1 ≤ p.2} = optimalValue f S := by
   apply le_antisymm
@@ -111,7 +99,6 @@ theorem optimalValue_epigraph :
   · exact le_optimalValue_iff.mpr fun p hp =>
       (optimalValue_le f hp.1).trans (EReal.coe_le_coe hp.2)
 
-/-- At every optimal pair the height constraint is tight. -/
 theorem mem_minimizers_epigraph_iff (x : X) (t : ℝ) :
     (x, t) ∈ minimizers Prod.snd {p : X × ℝ | p.1 ∈ S ∧ f p.1 ≤ p.2} ↔
       x ∈ minimizers f S ∧ t = f x := by

@@ -6,14 +6,6 @@ module
 
 public import Optimlib.Convex.LogDet
 
-/-!
-# The matrix fractional function
-
-For a positive definite matrix `X`, the epigraph of `xᵀ X⁻¹ x` is a block
-positive semidefinite constraint. Its linear dependence on all three arguments
-proves joint convexity in the vector and matrix.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,8 +18,6 @@ namespace Optimlib
 
 variable {ι : Type*}
 
-/-- The block matrix with diagonal blocks `X` and `[t]` and last column `(x,t)`.
-The index `Unit` contributes exactly one additional row and column. -/
 def matrixFractionalBlock (x : EuclideanSpace ℝ ι) (X : SymmetricMatrix ι) (t : ℝ) :
     SymmetricMatrix (ι ⊕ Unit) :=
   SymmetricMatrix.ofMatrix
@@ -35,7 +25,6 @@ def matrixFractionalBlock (x : EuclideanSpace ℝ ι) (X : SymmetricMatrix ι) (
       (diagonal fun _ => t))
     (X.isHermitian.fromBlocks rfl (isHermitian_diagonal _))
 
-/-- The block construction preserves linear combinations, including heights. -/
 theorem matrixFractionalBlock_linear (x y : EuclideanSpace ℝ ι) (X Y : SymmetricMatrix ι)
     (s t a b : ℝ) :
     matrixFractionalBlock (a • x + b • y) (a • X + b • Y) (a * s + b * t) =
@@ -48,12 +37,9 @@ theorem matrixFractionalBlock_linear (x y : EuclideanSpace ℝ ι) (X Y : Symmet
 
 variable [Fintype ι] [DecidableEq ι]
 
-/-- The matrix fractional function on `X ≻ 0`. The real expression alone does not
-encode the domain because matrix inversion is total in Lean. -/
 def matrixFractional (x : EuclideanSpace ℝ ι) (X : SymmetricMatrix ι) : ℝ :=
   x.ofLp ⬝ᵥ X.toMatrix⁻¹ *ᵥ x.ofLp
 
-/-- Schur complementation at the positive definite leading block gives a scalar test. -/
 theorem matrixFractional_le_iff (x : EuclideanSpace ℝ ι) {X : SymmetricMatrix ι}
     (hX : X.toMatrix.PosDef) (t : ℝ) :
     matrixFractional x X ≤ t ↔ matrixFractionalBlock x X t ∈ positiveSemidefiniteCone _ := by
@@ -68,7 +54,6 @@ theorem matrixFractional_le_iff (x : EuclideanSpace ℝ ι) {X : SymmetricMatrix
   rw [h, posSemidef_diagonal_iff]
   simp [sub_nonneg]
 
-/-- Joint convexity on the full vector space times the positive definite cone. -/
 theorem convexOn_matrixFractional (ι : Type*) [Fintype ι] [DecidableEq ι] :
     ConvexOn ℝ {p : EuclideanSpace ℝ ι × SymmetricMatrix ι | p.2.toMatrix.PosDef}
       (fun p => matrixFractional p.1 p.2) := by

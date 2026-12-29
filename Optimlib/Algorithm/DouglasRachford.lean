@@ -8,14 +8,6 @@ public import Optimlib.Analysis.Averaged
 public import Optimlib.Variational.MaximalMonotone
 import Mathlib.Tactic.Module
 
-/-!
-# Douglas–Rachford iterations
-
-The order of the two resolvents matters. The first one maps a fixed point to a
-primal solution. Existence of one fixed point suffices; its shadow need not be
-the solution selected by a given initial point.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -49,7 +41,6 @@ theorem isAveraged_douglasRachford (hJ : IsFirmlyNonexpansive J)
   rw [one_mul] at h
   exact h
 
-/-- The current mismatch between the two shadows is the increment of the fixed point orbit. -/
 theorem douglasRachford_residual_sq_le (hJ : IsFirmlyNonexpansive J)
     (hK : IsFirmlyNonexpansive K) (hp : douglasRachford J K p = p) (z : H) (k : ℕ) :
     let w := (douglasRachford J K)^[k] z
@@ -68,7 +59,6 @@ theorem isFirmlyNonexpansive_prox (hf : IsProperFunction f) (hc : Convex ℝ (re
   rw [real_inner_comm]
   exact prox_norm_sub_sq_le_inner hf hc hl ht x y
 
-/-- Norm convergence of both the state and its shadow for everywhere defined resolvents. -/
 theorem exists_tendsto_douglasRachford (hJ : IsFirmlyNonexpansive J)
     (hK : IsFirmlyNonexpansive K) (hp : douglasRachford J K p = p) (z : H) :
     ∃ q, douglasRachford J K q = q ∧
@@ -77,7 +67,6 @@ theorem exists_tendsto_douglasRachford (hJ : IsFirmlyNonexpansive J)
   obtain ⟨q, hq, h⟩ := (isAveraged_douglasRachford hJ hK).exists_tendsto_iterate hp z
   exact ⟨q, hq, h, hJ.lipschitz.continuous.continuousAt.tendsto.comp h⟩
 
-/-- A zero of the graph sum suffices. The limit shadow solves the same inclusion. -/
 theorem douglasRachford_tendsto_of_zero_mem_add (ht : 0 < t)
     (hJ : IsFirmlyNonexpansive J) (hK : IsFirmlyNonexpansive K)
     (hA : ∀ z, resolvent A t z = {J z}) (hB : ∀ z, resolvent B t z = {K z})
@@ -90,7 +79,6 @@ theorem douglasRachford_tendsto_of_zero_mem_add (ht : 0 < t)
   obtain ⟨q, hq, htq⟩ := exists_tendsto_douglasRachford hJ hK hw z
   exact ⟨q, hq, (he _).mpr ⟨q, hq, rfl⟩, htq⟩
 
-/-- Maximality supplies the two everywhere defined maps in the iteration. -/
 theorem IsMaximalMonotoneGraph.douglasRachford_tendsto (hA : IsMaximalMonotoneGraph A)
     (hB : IsMaximalMonotoneGraph B) (ht : 0 < t) (hp : 0 ∈ A p + B p) (z : H) :
     let J := hA.resolventMap ht
@@ -102,7 +90,6 @@ theorem IsMaximalMonotoneGraph.douglasRachford_tendsto (hA : IsMaximalMonotoneGr
     (hA.isFirmlyNonexpansive_resolventMap ht) (hB.isFirmlyNonexpansive_resolventMap ht)
     (hA.resolvent_eq_singleton ht) (hB.resolvent_eq_singleton ht) hp z
 
-/-- No constraint qualification is needed when a splitting certificate is given. -/
 theorem douglasRachford_prox_tendsto (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
     (hlf : LowerSemicontinuous f) (hlg : LowerSemicontinuous g) (ht : 0 < t)
@@ -116,7 +103,6 @@ theorem douglasRachford_prox_tendsto (hf : IsProperFunction f) (hg : IsProperFun
     (resolvent_convexSubdiff hf hcf hlf ht) (resolvent_convexSubdiff hg hcg hlg ht) hp z
   exact ⟨q, hq, isMinOn_add_of_douglasRachford_fixedPoint hf hg hcf hcg hlf hlg ht hq, he⟩
 
-/-- A common point of continuity supplies a splitting certificate at a minimizer. -/
 theorem douglasRachford_prox_tendsto_of_isMinOn (hf : IsProperFunction f)
     (hg : IsProperFunction g) (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
     (hlf : LowerSemicontinuous f) (hlg : LowerSemicontinuous g) (ht : 0 < t)

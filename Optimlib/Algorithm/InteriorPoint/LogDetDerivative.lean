@@ -8,15 +8,6 @@ public import Optimlib.Algorithm.InteriorPoint.Semidefinite
 public import Optimlib.Convex.LogDet
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 
-/-!
-# Derivatives of the negative log determinant
-
-Smoothness follows from the determinant polynomial. The directional derivative then
-identifies the gradient, and differentiation of the inverse gives the Hessian.
-Congruence by the inverse square root normalizes both the second and mixed third
-forms, without assuming that the directions commute with the base point.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,8 +20,6 @@ namespace Optimlib.SymmetricMatrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {x : SymmetricMatrix ι}
 
-/-- The determinant is a polynomial in the matrix entries; only the logarithm
-requires the positive definite domain. -/
 theorem contDiffAt_negLogDet (hx : x.toMatrix.PosDef) :
     ContDiffAt ℝ 3 negLogDet x := by
   have hd : ContDiffAt ℝ 3 (fun y : SymmetricMatrix ι => y.toMatrix.det) x := by
@@ -57,7 +46,6 @@ theorem gradient_negLogDet (hx : x.toMatrix.PosDef) :
   rw [inner_neg_left]
   exact h'.unique (hasDerivAt_neg_log_det hx d)
 
-/-- The Hessian of `negLogDet` on the positive definite cone. -/
 def logDetHessian (x : SymmetricMatrix ι) : SymmetricMatrix ι →L[ℝ] SymmetricMatrix ι :=
   LinearMap.toContinuousLinearMap {
     toFun := fun d => ofMatrix (x.toMatrix⁻¹ * d.toMatrix * x.toMatrix⁻¹) (by
@@ -96,7 +84,6 @@ theorem hasFDerivAt_gradient_negLogDet (hx : x.toMatrix.PosDef) :
       x.logDetHessian x := by
     have hd := (hasFDerivAt_matrixInv hx).neg
     rw [neg_neg] at hd
-    -- The inclusion in the ambient matrix space preserves the Frobenius norm.
     apply hasFDerivAt_iff_isLittleO_nhds_zero.mpr
     apply Asymptotics.isLittleO_iff.mpr
     intro c hc
@@ -109,7 +96,6 @@ private theorem mul_invSqrt_twice (hx : x.toMatrix.PosDef) (a : Matrix ι ι ℝ
     a * x.invSqrt.toMatrix * x.invSqrt.toMatrix = a * x.toMatrix⁻¹ := by
   rw [Matrix.mul_assoc, invSqrt_mul_invSqrt hx]
 
-/-- In normalized coordinates the Hessian bilinear form is the Frobenius pairing. -/
 theorem inner_logDetHessian (hx : x.toMatrix.PosDef) (d u : SymmetricMatrix ι) :
     ⟪x.logDetHessian d, u⟫ = ⟪x.normalize d, x.normalize u⟫ := by
   rw [inner_eq_trace, inner_eq_trace, toMatrix_logDetHessian, toMatrix_normalize,
@@ -122,7 +108,6 @@ private theorem trace_normalize_three (hx : x.toMatrix.PosDef) (d u : SymmetricM
   rw [toMatrix_logDetHessian, toMatrix_normalize, toMatrix_normalize, Matrix.trace_mul_cycle']
   simp only [← Matrix.mul_assoc, mul_invSqrt_twice hx, invSqrt_mul_invSqrt hx]
 
-/-- The mixed third derivative is `-2 tr(D U²)` in normalized coordinates. -/
 theorem hasDerivAt_inner_logDetHessian (hx : x.toMatrix.PosDef) (d u : SymmetricMatrix ι) :
     HasDerivAt (fun t : ℝ => ⟪(x + t • d).logDetHessian u, u⟫)
       (-2 * ((x.normalize d).toMatrix * (x.normalize u).toMatrix *

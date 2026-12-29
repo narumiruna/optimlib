@@ -10,13 +10,6 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
-/-!
-# Self-concordant Hessian comparison and gradient error
-
-The mixed third-derivative bound controls the change of local length in every direction.
-All estimates use a segment in the domain; Dikin containment is a separate condition.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -51,7 +44,6 @@ private theorem step_pos {r t : ℝ} (hr₀ : 0 ≤ r) (hr : r < 1) (ht : t ∈ 
 private theorem step_deriv (r t : ℝ) : HasDerivAt (fun s => 1 - s * r) (-r) t := by
   simpa using (((hasDerivAt_id' t).mul_const r).const_sub 1)
 
-/-- Apply the diagonal estimate first: the reciprocal length decreases at speed at most one. -/
 private theorem reciprocal_bound {g : ℝ → ℝ} (hp : ∀ t ∈ Icc (0 : ℝ) 1, 0 < g t)
     (hg : ∀ t ∈ Icc (0 : ℝ) 1, ∃ a, HasDerivAt g a t ∧ |a| ≤ g t * g t) :
     ∀ t ∈ Icc (0 : ℝ) 1, g t * (1 - t * g 0) ≤ g 0 := by
@@ -113,7 +105,6 @@ private theorem norm_deriv (hm : MixedSelfConcordantOn D H) (hp : HessianPosOn D
 
 variable [FiniteDimensional ℝ E] {f : E → ℝ}
 
-/-- Hessian comparison on an in-domain step. Convexity supplies the entire segment. -/
 theorem HasLocalHessian.compare (hf : HasLocalHessian D f H) (hm : MixedSelfConcordantOn D H)
     (hp : HessianPosOn D H) (hx : x ∈ D) (hy : x + d ∈ D) (hr : localNorm (H x) d < 1) (u : E) :
     (1 - localNorm (H x) d) * localNorm (H x) u ≤ localNorm (H (x+d)) u ∧
@@ -137,8 +128,6 @@ theorem HasLocalHessian.compare (hf : HasLocalHessian D f H) (hm : MixedSelfConc
   rw [mul_right_comm]
   exact mul_le_mul_of_nonneg_right (hrec t ht) (localNorm_nonneg _ _)
 
-/-- Polarize a relative quadratic-form bound. The two test vectors balance the lengths of
-`d` and `u`; this avoids any loss in the constant. -/
 private theorem polar_bound (hf : HasLocalHessian D f H) (hp : HessianPosOn D H)
     (hx : x ∈ D) {y : E} (hy : y ∈ D) {c : ℝ}
     (h : ∀ v, |⟪H y v, v⟫ - ⟪H x v, v⟫| ≤ c * ⟪H x v, v⟫) (d u : E) :
@@ -197,7 +186,6 @@ private theorem remainder_le {g : ℝ → ℝ} {r s : ℝ} (hr₀ : 0 ≤ r) (hr
     (hg : ∀ t ∈ Icc (0 : ℝ) 1, ∃ a, HasDerivAt g a t ∧
       |a| ≤ (1 / (1 - t * r) ^ 2 - 1) * r * s) :
     |g 1 - g 0| ≤ r ^ 2 / (1 - r) * s := by
-  -- Integrate the derivative bound by comparing with its explicit primitive.
   let b (t : ℝ) := (t * r) ^ 2 / (1 - t * r) * s
   have hb (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
       HasDerivAt b ((1 / (1 - t * r) ^ 2 - 1) * r * s) t := by
@@ -220,7 +208,6 @@ private theorem remainder_le {g : ℝ → ℝ} {r s : ℝ} (hr₀ : 0 ≤ r) (hr
   rw [abs_le]
   constructor <;> linarith only [h₁, h₂]
 
-/-- Gradient Taylor remainder in the dual of the initial local norm. -/
 theorem HasLocalHessian.taylor (hf : HasLocalHessian D f H) (hm : MixedSelfConcordantOn D H)
     (hp : HessianPosOn D H) (hx : x ∈ D) (hy : x + d ∈ D) (hr : localNorm (H x) d < 1) (u : E) :
     |⟪gradient f (x+d) - gradient f x - H x d, u⟫| ≤
@@ -251,7 +238,6 @@ theorem HasLocalHessian.taylor (hf : HasLocalHessian D f H) (hm : MixedSelfConco
 section Quadratic
 
 omit [FiniteDimensional ℝ E] in
-/-- Constant Hessians satisfy the mixed bound with zero third derivative. -/
 theorem mixedSelfConcordantOn_const (D : Set E) (A : E →L[ℝ] E) :
     MixedSelfConcordantOn D (fun _ => A) := by
   intro x hx d u
@@ -289,7 +275,6 @@ end Quadratic
 
 section NegLog
 
-/-- Hessian of the negative logarithm on the positive ray. -/
 noncomputable def negLogHessian (x : ℝ) : ℝ →L[ℝ] ℝ :=
   (x ^ 2)⁻¹ • ContinuousLinearMap.id ℝ ℝ
 
@@ -327,7 +312,6 @@ theorem hessianPosOn_negLog : HessianPosOn (Ioi 0) negLogHessian := by
   rw [negLog_form]
   exact div_pos (sq_pos_of_ne_zero hu) (sq_pos_of_ne_zero (mem_Ioi.mp hx).ne')
 
-/-- The sharp mixed estimate for the log barrier on a ray. -/
 theorem mixedSelfConcordantOn_negLog : MixedSelfConcordantOn (Ioi 0) negLogHessian := by
   intro x hx d u
   have hx' : 0 < x := hx

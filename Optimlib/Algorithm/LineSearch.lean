@@ -12,16 +12,6 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
-/-!
-# Armijo backtracking in a real Hilbert space
-
-Differentiability at the current point suffices for finite termination along a descent
-direction. For convergence of the gradient norms we also use a Lipschitz gradient,
-a lower bound on the objective and uniform angle and length bounds on the directions.
-Near a stationary point with a continuous, coercive Hessian, a Newton direction passes
-the test at the full step when `0 < c < 1 / 2`.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -33,17 +23,14 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Armijo sufficient decrease with coefficient `c` and trial step `t` along `d`. -/
 def Armijo (f : H → ℝ) (x d : H) (c t : ℝ) : Prop :=
   f (x + t • d) ≤ f x + c * t * ⟪gradient f x, d⟫
 
-/-- The first accepted trial has index `n`, starting at `t₀` and shrinking by `β`. -/
 def IsArmijoBacktracking (f : H → ℝ) (x d : H) (c t₀ β : ℝ) (n : ℕ) : Prop :=
   IsLeast {k : ℕ | Armijo f x d c (t₀ * β ^ k)} n
 
 variable {f : H → ℝ} {x d : H} {c t t₀ β a μ : ℝ}
 
-/-- No reduction is needed exactly when the initial trial passes the test. -/
 @[simp] theorem isArmijoBacktracking_zero_iff :
     IsArmijoBacktracking f x d c t₀ β 0 ↔ Armijo f x d c t₀ := by
   constructor
@@ -52,7 +39,6 @@ variable {f : H → ℝ} {x d : H} {c t t₀ β a μ : ℝ}
   · intro h
     exact ⟨by simpa using h, fun k _ => Nat.zero_le k⟩
 
-/-- Every sufficiently small positive step along a descent direction passes the test. -/
 theorem eventually_armijo (hd : DifferentiableAt ℝ f x) (hdir : ⟪gradient f x, d⟫ < 0)
     (hc : c < 1) : ∀ᶠ t in 𝓝[>] (0 : ℝ), Armijo f x d c t := by
   have hl : HasDerivAt (fun t : ℝ => x + t • d) d 0 := by
@@ -68,7 +54,6 @@ theorem eventually_armijo (hd : DifferentiableAt ℝ f x) (hdir : ⟪gradient f 
   unfold Armijo
   linarith only [(div_lt_iff₀ ht0).mp ht]
 
-/-- Geometric backtracking terminates at a unique first accepted index. -/
 theorem existsUnique_armijoBacktracking (hd : DifferentiableAt ℝ f x)
     (hdir : ⟪gradient f x, d⟫ < 0) (hc : c < 1) (ht₀ : 0 < t₀) (hβ : 0 < β)
     (hβ' : β < 1) : ∃! n, IsArmijoBacktracking f x d c t₀ β n := by
@@ -83,8 +68,6 @@ theorem existsUnique_armijoBacktracking (hd : DifferentiableAt ℝ f x)
 
 variable {L : ℝ≥0}
 
-/-- Rejection forces the trial displacement to be large relative to the gradient.
-The extra `1` in the denominator allows `L = 0`. -/
 private theorem le_step_norm_of_not_armijo (hd : Differentiable ℝ f)
     (hL : LipschitzWith L (gradient f)) (hc : c < 1) (ht : 0 < t)
     (hang : a * ‖gradient f x‖ * ‖d‖ ≤ -⟪gradient f x, d⟫) (hr : ¬Armijo f x d c t) :
@@ -98,7 +81,6 @@ private theorem le_step_norm_of_not_armijo (hd : Differentiable ℝ f)
   linarith only [h, mul_le_mul_of_nonneg_left hang (mul_nonneg (sub_nonneg.mpr hc.le) ht.le),
     sq_nonneg (t * ‖d‖)]
 
-/-- A uniform lower bound on displacement, including trials accepted without shrinking. -/
 theorem IsArmijoBacktracking.le_step_norm {n : ℕ} (h : IsArmijoBacktracking f x d c t₀ β n)
     (hd : Differentiable ℝ f) (hL : LipschitzWith L (gradient f)) (hc : c < 1)
     (ht₀ : 0 < t₀) (hβ : 0 < β) (hang : a * ‖gradient f x‖ * ‖d‖ ≤ -⟪gradient f x, d⟫)
@@ -118,9 +100,6 @@ theorem IsArmijoBacktracking.le_step_norm {n : ℕ} (h : IsArmijoBacktracking f 
     rw [pow_succ]
     linarith only [mul_le_mul_of_nonneg_left hb hβ.le]
 
-/-- With directions making a uniformly acute angle with the negative gradient and
-length at least `μ` times the gradient norm, the gradient norms tend to zero.
-No upper bound on the lengths, convexity or convergence of the iterates is required. -/
 theorem armijoBacktracking_tendsto_norm_gradient {x d : ℕ → H} {n : ℕ → ℕ} {b : ℝ}
     (hd : Differentiable ℝ f) (hL : LipschitzWith L (gradient f)) (hb : ∀ y, b ≤ f y)
     (hc : 0 < c) (hc' : c < 1) (ht₀ : 0 < t₀) (hβ : 0 < β)
@@ -149,8 +128,6 @@ theorem armijoBacktracking_tendsto_norm_gradient {x d : ℕ → H} {n : ℕ → 
         (show 0 ≤ c * a * ‖gradient f (x i)‖ by positivity)]
   simpa only [Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using h.sqrt
 
-/-! ## Full steps for Newton directions -/
-
 private theorem antitoneOn_unitInterval {g g' : ℝ → ℝ}
     (hd : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt g (g' t) t)
     (h : ∀ t ∈ Icc (0 : ℝ) 1, g' t ≤ 0) : AntitoneOn g (Icc 0 1) :=
@@ -161,8 +138,6 @@ private theorem antitoneOn_unitInterval {g g' : ℝ → ℝ}
 
 variable {A : H → H →L[ℝ] H}
 
-/-- A bound on the directional Hessian along the trial segment suffices for acceptance
-of the full step. No sign assumption on the Hessian away from `d` is needed. -/
 theorem armijo_one_of_hessian_le
     (hd : ∀ t ∈ Icc (0 : ℝ) 1, DifferentiableAt ℝ f (x + t • d))
     (hA : ∀ t ∈ Icc (0 : ℝ) 1, HasFDerivAt (gradient f) (A (x + t • d)) (x + t • d))
@@ -205,10 +180,6 @@ private theorem inner_sub_le_dist_mul_sq (S T : H →L[ℝ] H) (d : H) :
   exact (real_inner_le_norm _ _).trans
     (mul_le_mul_of_nonneg_right ((S - T).le_opNorm d) (norm_nonneg _))
 
-/-- Near a stationary point `p` with a continuous, coercive Hessian, every solution of
-the Newton direction equation passes the Armijo test at step `1`. In particular, if
-the iterates tend to `p`, backtracking from `1` eventually needs no reductions.
-Existence of a Newton direction is separate from this acceptance test. -/
 theorem eventually_armijo_newton {p : H} {m : ℝ}
     (hd : ∀ᶠ x in 𝓝 p, DifferentiableAt ℝ f x)
     (hA : ∀ᶠ x in 𝓝 p, HasFDerivAt (gradient f) (A x) x) (hcont : ContinuousAt A p)
@@ -228,7 +199,6 @@ theorem eventually_armijo_newton {p : H} {m : ℝ}
     Metric.tendsto_nhds.mp hg (m / 2 * (r / 2)) (by positivity)] with x hx hxg d heq
   have hx' : x ∈ Metric.ball p r := (Metric.ball_subset_ball (half_le_self hr.le)) hx
   have hxp : dist (A x) (A p) < ε := (hs hx').2.2
-  -- Coercivity persists at `x` and controls the length of the Newton step.
   have hco : m / 2 * ‖d‖ ^ 2 ≤ ⟪A x d, d⟫ := by
     have hsmall : dist (A p) (A x) ≤ m / 2 := by
       rw [dist_comm]

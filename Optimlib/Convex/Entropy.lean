@@ -8,13 +8,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Optimlib.Convex.Biconjugate
 
-/-!
-# Negative entropy on the probability simplex
-
-The extended objective uses the Euclidean pairing for conjugation. The real objective
-is also available separately for constrained minimization.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -25,7 +18,6 @@ open Real
 
 variable {ι : Type*} [Fintype ι] {p q : EuclideanSpace ℝ ι}
 
-/-- Probability vectors in Euclidean coordinates. -/
 def probabilitySimplex (ι : Type*) [Fintype ι] : Set (EuclideanSpace ℝ ι) :=
   {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1}
 
@@ -51,7 +43,6 @@ theorem probabilitySimplex_nonempty (ι : Type*) [Fintype ι] [Nonempty ι] :
   refine ⟨WithLp.toLp 2 (fun j => if j = i then 1 else 0), ?_⟩
   simp [mem_probabilitySimplex, apply_ite]
 
-/-- Negative Shannon entropy on probability vectors, with zero contribution at zero. -/
 noncomputable def negEntropy (p : EuclideanSpace ℝ ι) : ℝ := ∑ i, p i * log (p i)
 
 theorem continuous_negEntropy : Continuous (negEntropy (ι := ι)) :=
@@ -62,7 +53,6 @@ theorem convexOn_negEntropy : ConvexOn ℝ (probabilitySimplex ι) negEntropy :=
   simp only [negEntropy, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun i _ => convexOn_mul_log.2 (hp.1 i) (hq.1 i) ha hb hab
 
-/-- Negative entropy extended by `⊤` off the probability simplex. -/
 noncomputable def simplexNegEntropy (p : EuclideanSpace ℝ ι) : EReal := by
   classical
   exact if p ∈ probabilitySimplex ι then (negEntropy p : EReal) else ⊤
@@ -98,8 +88,6 @@ theorem lowerSemicontinuous_simplexNegEntropy :
   exact ((isClosed_probabilitySimplex ι).preimage continuous_fst).inter
     (isClosed_le (continuous_negEntropy.comp continuous_fst) continuous_snd)
 
-/-- Relative entropy for a strictly positive reference distribution `q`.
-The formula is used only under that hypothesis. -/
 noncomputable def relativeEntropy (p q : EuclideanSpace ℝ ι) : ℝ :=
   ∑ i, p i * log (p i / q i)
 
@@ -114,7 +102,6 @@ private theorem mul_log_div_bound {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
   rw [sub_mul, one_mul, mul_right_comm, div_mul_cancel₀ _ hb.ne'] at hs
   exact hs.ne h
 
-/-- Gibbs' inequality, including distributions with zero coordinates. -/
 theorem relativeEntropy_nonneg (hp : p ∈ probabilitySimplex ι) (hq : q ∈ probabilitySimplex ι)
     (hpos : ∀ i, 0 < q i) : 0 ≤ relativeEntropy p q := by
   calc

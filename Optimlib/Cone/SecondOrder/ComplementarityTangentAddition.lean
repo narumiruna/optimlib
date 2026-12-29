@@ -9,12 +9,7 @@ public import Optimlib.Cone.SecondOrder.ComplementaritySecondOrderTangent
 import Mathlib.Tactic.Module
 
 /-!
-# Translation of second-order tangent sets by tangent lineality
-
-Chen, Ye, Zhang and Zhou (2019), Proposition 5.3, in lineality form. For two nonzero
-points the first-order coupling is the homogeneous part of the acceleration equation.
-At a single nonzero boundary point the translation preserves the curvature bound
-and its equality case.
+Chen, Ye, Zhang and Zhou (2019), Proposition 5.3.
 -/
 
 @[expose] public section
@@ -30,7 +25,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 local notation "V" => WithLp 2 (ℝ × E)
 local notation "Ω" => socComplementaritySet E
 
--- Equation (30): eliminate the scalar multiplier using its first coordinate.
+-- Equation (30).
 private theorem homogeneous_coupling {x y u v : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst)
     (hc : ∃ c : ℝ, x.fst • socReflect v - y.fst • u = c • x) :
@@ -79,8 +74,6 @@ private theorem add_boundary {x d w p q u : V} (hx : x.fst = ‖x.snd‖) (hp : 
     simpa only [mem_frontier_secondOrderTangentSet_soc_boundary hx hp hd, inner_add_right,
       hu, add_zero] using hpq
 
-/-- Adding a bidirectional tangent direction to a feasible acceleration preserves
-second-order tangency along the same velocity. -/
 theorem add_mem_secondOrderTangentSet_socComplementaritySet {x y d w : V}
     (hxy : (x, y) ∈ Ω) (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) {a b : V × V}
     (ha : a ∈ secondOrderTangentSet Ω (x, y) (d, w)) (hb : b ∈ socTangentLineality x y) :
@@ -116,8 +109,7 @@ theorem add_mem_secondOrderTangentSet_socComplementaritySet {x y d w : V}
     rw [add_zero, add_zero]
     exact .inr (.inr (.inr (.inr (.inr ⟨rfl, rfl, ha⟩))))
 
-/-- Chen, Ye, Zhang and Zhou (2019), Proposition 5.3, with the lineality space of
-`T` as the second summand. -/
+/-- Chen, Ye, Zhang and Zhou (2019), Proposition 5.3. -/
 theorem secondOrderTangentSet_socComplementaritySet_add_lineality {x y d w : V}
     (hxy : (x, y) ∈ Ω) (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) :
     secondOrderTangentSet Ω (x, y) (d, w) + socTangentLineality x y =

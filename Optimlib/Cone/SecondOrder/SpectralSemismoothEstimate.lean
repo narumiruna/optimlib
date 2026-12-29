@@ -9,14 +9,6 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Tactic.Module
 
-/-!
-# Linearization error for SOC spectral maps
-
-For a differentiability point `y`, use its derivative on the displacement
-from a fixed `x`. On the axis the error consists exactly of scalar errors.
-Off the axis the moving frames add a uniformly quadratic error.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -60,8 +52,6 @@ private theorem quadratic_error (hg : ContDiffAt ℝ 2 g x) :
   unfold backwardError
   abel
 
--- At the displaced value use the tangent affine function to f. Its two
--- coefficients multiply the smooth maps φ • g and g.
 private theorem backwardError_weighted {y : X} (hf : DifferentiableAt ℝ f (φ y))
     (hφ : DifferentiableAt ℝ φ y) (hg : DifferentiableAt ℝ g y) :
     backwardError ((f ∘ φ) • g) x y - backwardError f (φ x) (φ y) • g x =
@@ -145,9 +135,6 @@ private theorem axis_error (hx : x.snd = 0) (hy : DifferentiableAt ℝ (socSpect
   rw [heq, hd, socSpectralMap]
   module
 
-/-- At differentiability points, the linearization error of a spectral map
-is bounded by the sum of the scalar errors and a quadratic term. The bound
-does not require differentiability throughout a neighborhood. -/
 theorem socSpectralMap_fderiv_remainder {K L : ℝ≥0} {s t : Set ℝ}
     (hmin : LipschitzOnWith K f s) (hs : s ∈ 𝓝 (socLambdaMin x))
     (hmax : LipschitzOnWith L f t) (ht : t ∈ 𝓝 (socLambdaMax x)) :

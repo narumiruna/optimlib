@@ -9,14 +9,6 @@ public import Optimlib.Optimality.DomainKKT
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
-/-!
-# Water-filling on finitely many channels
-
-The negative sum of logarithms is strictly convex on the domain where every
-argument is positive. The common level determines a KKT certificate for
-unit total power, including channels exactly at the threshold.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,18 +19,14 @@ namespace Optimlib.WaterFilling
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Common positive domain of the logarithms. -/
 def domain (α : ι → ℝ) : Set (EuclideanSpace ℝ ι) := {x | ∀ i, 0 < α i + x i}
 
-/-- Minimize the negative of the total logarithmic utility. -/
 noncomputable def objective (α : ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   -∑ i, Real.log (α i + x i)
 
-/-- Power assigned to each channel at level `w`. -/
 noncomputable def allocation (α : ι → ℝ) (w : ℝ) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i => max 0 (w - α i)
 
-/-- Multipliers for the inequalities `-xᵢ ≤ 0`, with budget multiplier `1 / w`. -/
 noncomputable def multiplier (α : ι → ℝ) (w : ℝ) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i => 1 / w - 1 / (α i + allocation α w i)
 
@@ -51,7 +39,6 @@ private theorem affine_coord (α : ι → ℝ) (i : ι) (x y : EuclideanSpace �
   simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   linear_combination -α i * hab
 
-/-- Distinct allocations differ in at least one strictly concave log term. -/
 theorem strictConvexOn_objective (α : ι → ℝ) : StrictConvexOn ℝ (domain α) (objective α) := by
   apply StrictConcaveOn.neg (f := fun x : EuclideanSpace ℝ ι => ∑ i, Real.log (α i + x i))
   constructor
@@ -65,7 +52,6 @@ theorem strictConvexOn_objective (α : ι → ℝ) : StrictConvexOn ℝ (domain 
       (hx j) (hy j) ha.le hb.le hab) ⟨i, Finset.mem_univ i, ?_⟩
     exact strictConcaveOn_log_Ioi.2 (hx i) (hy i) (fun h => hi (add_left_cancel h)) ha hb hab
 
-/-- The ambient gradient at every point with positive log arguments. -/
 theorem hasGradientAt_objective (hx : x ∈ domain α) :
     HasGradientAt (objective α) (WithLp.toLp 2 fun i => -(1 / (α i + x i))) x := by
   have hd (i : ι) : HasFDerivAt (fun y : EuclideanSpace ℝ ι => Real.log (α i + y i))
@@ -93,7 +79,6 @@ private theorem sum_lt_of_level (hw : ∑ i, allocation α w i = 1) {v : ℝ} (h
   rw [max_eq_right (sub_nonneg.mpr hi.le)]
   exact lt_of_lt_of_le (by linarith) (le_max_right _ _)
 
-/-- Total power is continuous and increases strictly once any channel is active. -/
 theorem existsUnique_level [Nonempty ι] (hα : ∀ i, 0 < α i) :
     ∃! w : ℝ, ∑ i, allocation α w i = 1 := by
   obtain ⟨j⟩ := ‹Nonempty ι›
@@ -138,7 +123,6 @@ theorem complementary (α : ι → ℝ) (w : ℝ) (i : ι) :
 theorem simplex_subset_domain (hα : ∀ i, 0 < α i) : probabilitySimplex ι ⊆ domain α :=
   fun _ hx i => add_pos_of_pos_of_nonneg (hα i) (hx.1 i)
 
-/-- The single affine equality sums the allocated power. -/
 noncomputable def budget (ι : Type*) [Fintype ι] :
     EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ Unit :=
   (innerSL ℝ (WithLp.toLp 2 (fun _ : ι => (1 : ℝ)) : EuclideanSpace ℝ ι)).smulRight
@@ -147,7 +131,6 @@ noncomputable def budget (ι : Type*) [Fintype ι] :
 private theorem budget_apply (x : EuclideanSpace ℝ ι) (u : Unit) : budget ι x u = ∑ i, x i := by
   simp [budget, PiLp.inner_apply]
 
-/-- With positive offsets the simplex lies entirely inside the log domain. -/
 theorem feasibleSet_eq (hα : ∀ i, 0 < α i) :
     Mixed.feasibleSet (domain α) (Empty.elim : Empty → EuclideanSpace ℝ ι → ℝ)
       (-ContinuousLinearMap.id ℝ _) 0 (budget ι) (WithLp.toLp 2 fun _ => 1) =
@@ -183,8 +166,6 @@ private theorem lagrangian_minimum (hx : x ∈ domain α)
     sub_zero, inner_neg_right, he]
   linarith
 
-/-- The budget multiplier is positive; the channel multipliers have the
-sign for the rows of the negative identity. -/
 theorem kkt (hα : ∀ i, 0 < α i) (hw : ∑ i, allocation α w i = 1) :
     Mixed.KKT (domain α) (objective α) (Empty.elim : Empty → EuclideanSpace ℝ ι → ℝ)
       (-ContinuousLinearMap.id ℝ _) 0 (budget ι) (WithLp.toLp 2 fun _ => 1)
@@ -194,7 +175,6 @@ theorem kkt (hα : ∀ i, 0 < α i) (hw : ∑ i, allocation α w i = 1) :
     fun i => i.elim, fun i => ?_, lagrangian_minimum (simplex_subset_domain hα hx) (fun _ => rfl)⟩
   simp [complementary]
 
-/-- The KKT allocation is the unique minimizer of negative utility. -/
 theorem minimizers_eq_singleton (hα : ∀ i, 0 < α i) (hw : ∑ i, allocation α w i = 1) :
     minimizers (objective α) (probabilitySimplex ι) = {allocation α w} := by
   have hm := (kkt hα hw).mem_minimizers
@@ -205,7 +185,6 @@ theorem minimizers_eq_singleton (hα : ∀ i, 0 < α i) (hw : ∑ i, allocation 
   rw [Set.mem_singleton_iff]
   exact ⟨fun hy => hc.eq_of_isMinOn hy.2 hm.2 hy.1 hm.1, fun h => h.symm ▸ hm⟩
 
-/-- The equivalent maximization problem, with the positive sum of logs. -/
 theorem maximizer_iff (hα : ∀ i, 0 < α i) (hw : ∑ i, allocation α w i = 1) :
     x ∈ probabilitySimplex ι ∧
       IsMaxOn (fun y : EuclideanSpace ℝ ι => ∑ i, Real.log (α i + y i)) (probabilitySimplex ι) x ↔

@@ -10,14 +10,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.Module
 
 /-!
-# Semismoothness of SOC spectral maps
-
-The scalar estimates transfer at the two spectral values, with order capped
-at one because the moving frame contributes a quadratic error. For the
-converse, restrict the map to a line and use the directional remainder test.
-
-The global statements correspond to Chen, Chen and Tseng (2004), Proposition 7.
-The pointwise equivalences also cover the scalar ray.
+Chen, Chen and Tseng (2004), Proposition 7.
 -/
 
 @[expose] public section
@@ -37,7 +30,6 @@ local notation "V" => WithLp 2 (ℝ × E)
 
 variable {f : ℝ → ℝ} {x : WithLp 2 (ℝ × E)}
 
-/-- Local Lipschitz continuity transfers from the two spectral values. -/
 theorem locallyLipschitzAt_socSpectralMap
     (hmin : LocallyLipschitzAt f (socLambdaMin x))
     (hmax : LocallyLipschitzAt f (socLambdaMax x)) :
@@ -61,8 +53,6 @@ private theorem rightDifferentiableAt_weighted {φ : V → ℝ} {g : V → V}
     (hasRightDerivative_iff.mp (hasRightDerivative_fderiv hg d))
   exact ⟨_, hasRightDerivative_iff.mpr h⟩
 
-/-- On the axis, apply the two scalar right derivatives in the frame of
-the displacement. The displacement can itself be axial. -/
 theorem hasRightDerivative_socSpectralMap_axis (hx : x.snd = 0)
     {d : V} {a b : ℝ} (ha : HasRightDerivative f x.fst (socLambdaMin d) a)
     (hb : HasRightDerivative f x.fst (socLambdaMax d) b) :
@@ -77,8 +67,6 @@ theorem hasRightDerivative_socSpectralMap_axis (hx : x.snd = 0)
   simp only [smul_eq_mul]
   module
 
-/-- Local Lipschitz continuity makes the scalar right derivatives stable
-under motion of the spectral values off the axis. -/
 theorem rightDifferentiableAt_socSpectralMap
     (hl₁ : LocallyLipschitzAt f (socLambdaMin x))
     (hl₂ : LocallyLipschitzAt f (socLambdaMax x))
@@ -129,7 +117,6 @@ private theorem spectral_rpow_bound
   exact add_le_add (hm.trans (mul_le_mul_of_nonneg_left (hpow lipschitzWith_socLambdaMin) hA))
     (hM.trans (mul_le_mul_of_nonneg_left (hpow lipschitzWith_socLambdaMax) hB))
 
-/-- Scalar semismoothness at the two values suffices for the whole SOC map. -/
 theorem semismoothAt_socSpectralMap (hmin : SemismoothAt f (socLambdaMin x))
     (hmax : SemismoothAt f (socLambdaMax x)) : SemismoothAt (socSpectralMap f) x := by
   refine SemismoothAt.of_fderiv (locallyLipschitzAt_socSpectralMap hmin.lipschitz hmax.lipschitz)
@@ -147,8 +134,6 @@ theorem semismoothAt_socSpectralMap (hmin : SemismoothAt f (socLambdaMin x))
   rw [Real.rpow_one, Real.rpow_one, sq, ← mul_assoc C, ← add_mul]
   exact mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
 
-/-- Transfer positive order at the two values. The moving frames limit the
-guaranteed order to one; no loss occurs for `0 < ρ ≤ 1`. -/
 theorem semismoothOrderAt_socSpectralMap {ρ : ℝ} (hmin : SemismoothOrderAt f (socLambdaMin x) ρ)
     (hmax : SemismoothOrderAt f (socLambdaMax x) ρ) :
     SemismoothOrderAt (socSpectralMap f) x (min 1 ρ) := by
@@ -256,21 +241,17 @@ private theorem stronglySemismoothAt_slice (hf : StronglySemismoothAt (socSpectr
   exact mul_le_mul_of_nonneg_left (pow_le_of_le_one (norm_nonneg _) hu' (by decide))
     (by positivity)
 
-/-- Pointwise semismoothness is equivalent to scalar semismoothness at
-both spectral values, without any hypotheses away from those values. -/
 theorem semismoothAt_socSpectralMap_iff : SemismoothAt (socSpectralMap f) x ↔
     SemismoothAt f (socLambdaMin x) ∧ SemismoothAt f (socLambdaMax x) :=
   ⟨fun h => ⟨semismoothAt_slice h (.inl rfl), semismoothAt_slice h (.inr rfl)⟩,
     fun h => semismoothAt_socSpectralMap h.1 h.2⟩
 
-/-- The local equivalence also holds for the quadratic error bound. -/
 theorem stronglySemismoothAt_socSpectralMap_iff : StronglySemismoothAt (socSpectralMap f) x ↔
     StronglySemismoothAt f (socLambdaMin x) ∧ StronglySemismoothAt f (socLambdaMax x) := by
   refine ⟨fun h => ⟨stronglySemismoothAt_slice h (.inl rfl),
     stronglySemismoothAt_slice h (.inr rfl)⟩, fun h => ?_⟩
   simpa only [min_self] using semismoothOrderAt_socSpectralMap h.1 h.2
 
-/-- Global semismoothness transfers in both directions. -/
 theorem semismooth_socSpectralMap_iff :
     (∀ x : V, SemismoothAt (socSpectralMap f) x) ↔ ∀ a, SemismoothAt f a := by
   refine ⟨fun h a => ?_, fun h x => semismoothAt_socSpectralMap (h _) (h _)⟩
@@ -278,13 +259,10 @@ theorem semismooth_socSpectralMap_iff :
     (semismoothAt_socSpectralMap_iff.mp (h (WithLp.toLp 2 (a, 0)))).1
 
 omit [FiniteDimensional ℝ E] in
-/-- A globally order-`ρ` scalar function gives an SOC map of order
-`min 1 ρ` at every point. The constants may depend on the point. -/
 theorem semismoothOrder_socSpectralMap {ρ : ℝ} (h : ∀ a, SemismoothOrderAt f a ρ) (x : V) :
     SemismoothOrderAt (socSpectralMap f) x (min 1 ρ) :=
   semismoothOrderAt_socSpectralMap (h _) (h _)
 
-/-- Global strong semismoothness transfers in both directions. -/
 theorem stronglySemismooth_socSpectralMap_iff :
     (∀ x : V, StronglySemismoothAt (socSpectralMap f) x) ↔ ∀ a, StronglySemismoothAt f a := by
   refine ⟨fun h a => ?_, fun h x => stronglySemismoothAt_socSpectralMap_iff.mpr ⟨h _, h _⟩⟩

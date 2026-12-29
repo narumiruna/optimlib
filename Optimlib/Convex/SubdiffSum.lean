@@ -24,7 +24,6 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {f g : H → EReal} {x u : H}
 
-/-- Subgradients add without any convexity or regularity assumption. -/
 theorem add_convexSubdiff_subset (f g : H → EReal) (x : H) :
     convexSubdiff f x + convexSubdiff g x ⊆ convexSubdiff (f + g) x := by
   rintro _ ⟨v, hv, w, hw, rfl⟩
@@ -40,8 +39,6 @@ private theorem mem_convexSubdiff_of_realEpigraph (hf : IsProperFunction f)
   rw [← hf.coe_toReal hx, ← EReal.coe_add, ← EReal.le_of_forall_lt_iff_le]
   exact fun r hr => EReal.coe_le_coe (h y r hr.le)
 
-/-- The common point gives a strict inequality for the separating functional on a vertical
-line. This rules out vertical separating hyperplanes. -/
 private theorem exists_separator [CompleteSpace H] {T : Set (H × ℝ)}
     (hg : Convex ℝ (realEpigraph g)) (hT : Convex ℝ T)
     (hle : ∀ y r q, (y, r) ∈ T → (y, q) ∈ realEpigraph g → r ≤ q)
@@ -89,8 +86,6 @@ private theorem exists_separator [CompleteSpace H] {T : Set (H × ℝ)}
   rw [real_inner_smul_left, inner_sub_right, le_inv_mul_iff₀ hb, mul_sub]
   linarith
 
-/-- The Moreau–Rockafellar sum rule. Continuity of `g` is required at just one common
-finite point, which may differ from the point `x` where we take subgradients. -/
 theorem convexSubdiff_add [FiniteDimensional ℝ H]
     (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
@@ -100,7 +95,6 @@ theorem convexSubdiff_add [FiniteDimensional ℝ H]
   let := FiniteDimensional.completeSpace ℝ H
   refine Subset.antisymm ?_ (add_convexSubdiff_subset f g x)
   intro u hu
-  -- Subtract f from the affine lower bound on the sum to get a hypograph below g.
   let c := (f x).toReal + (g x).toReal
   let T := {p : H × ℝ | (p.1, c + ⟪u, p.1 - x⟫ - p.2) ∈ realEpigraph f}
   have hT : Convex ℝ T := by

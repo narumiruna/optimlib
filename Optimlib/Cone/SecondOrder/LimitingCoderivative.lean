@@ -7,13 +7,7 @@ module
 public import Optimlib.Cone.SecondOrder.RegularCoderivative
 
 /-!
-# Limiting coderivative of the Lorentz cone projection away from zero
-
-Outrata and Sun (2008), Theorem 2(i)–(iii) and Theorem 3. At each nonzero
-boundary point the two adjacent smooth regions contribute two endpoints.
-The regular coderivative fills the segment only for a nonnegative frame pairing.
-No lower bound on the spatial dimension is needed: the nonzero boundary cases
-already imply a nonzero spatial component.
+Outrata and Sun (2008), Theorem 2(i)–(iii) and Theorem 3.
 -/
 
 @[expose] public section
@@ -104,7 +98,7 @@ theorem mem_socProjectionLimitingCoderivative_middle {z : V}
   filter_upwards [hr.neg.eventually_lt hf hl, hf.eventually_lt hr hu] with n h₁ h₂
   exact (mem_socProjectionRegularCoderivative_middle (z := a n) h₁ h₂ _ _).mp (hm n)
 
-/-- Outrata and Sun, Theorem 2(i): the smooth derivative is its own adjoint. -/
+/-- Outrata and Sun, Theorem 2(i). -/
 theorem mem_socProjectionLimitingCoderivative_smooth {z : V}
     (hp : z.fst ≠ ‖z.snd‖) (hn : z.fst ≠ -‖z.snd‖) (u v : V) :
     u ∈ socProjectionLimitingCoderivative z v ↔ u = socProjectionDirectionalDeriv z v := by
@@ -118,7 +112,6 @@ theorem mem_socProjectionLimitingCoderivative_smooth {z : V}
   · rw [mem_socProjectionLimitingCoderivative_interior hu,
       mem_socProjectionRegularCoderivative_interior hu]
 
-/- Approach a boundary point by changing only its scalar coordinate. -/
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem scalar_seq {z : V} {s : Set ℝ} (hz : z.fst ∈ closure s) :
     ∃ a : ℕ → V, Tendsto a atTop (𝓝 z) ∧ ∀ n, (a n).fst ∈ s ∧ (a n).snd = z.snd := by
@@ -139,8 +132,6 @@ private theorem mixed_mem_limiting {z : V} (hr : 0 < ‖z.snd‖)
   exact (mem_socProjectionRegularCoderivative_middle (z := a n) (by rwa [he])
     (by rwa [he]) _ _).mpr rfl
 
-/- Each frame has scalar coordinate 1/2, so the coefficient of a point on its ray
-is recovered continuously, without extracting a second subsequence. -/
 omit [FiniteDimensional ℝ E] in
 private theorem frame_limit {a b c : ℕ → V} {x y d : V}
     (ha : Tendsto a atTop (𝓝 x)) (hb : Tendsto b atTop (𝓝 y)) (hc : Tendsto c atTop (𝓝 d))
@@ -157,7 +148,7 @@ private theorem frame_limit {a b c : ℕ → V} {x y d : V}
     tendsto_nhds_unique_of_frequently_eq ha (hr.smul hc) (he.mono fun _ hi => hi.2)⟩,
     ge_of_tendsto_of_frequently (hb.inner hc) (h.mono fun _ hi => hi.2)⟩
 
-/-- Theorem 2(ii): the two smooth limits and the regular coderivative on the cone boundary. -/
+/-- Theorem 2(ii). -/
 theorem mem_socProjectionLimitingCoderivative_boundary {z : V}
     (hz : z.fst = ‖z.snd‖) (hp : 0 < z.fst) (u v : V) :
     u ∈ socProjectionLimitingCoderivative z v ↔
@@ -202,7 +193,7 @@ theorem mem_socProjectionLimitingCoderivative_boundary {z : V}
       exact mixed_mem_limiting hr (by linarith) hz.le v
     · exact socProjectionRegularCoderivative_subset_limiting z v h
 
-/-- Theorem 2(iii): the two smooth limits and the regular coderivative on the negative boundary. -/
+/-- Theorem 2(iii). -/
 theorem mem_socProjectionLimitingCoderivative_neg_boundary {z : V}
     (hz : z.fst = -‖z.snd‖) (hp : z.fst < 0) (u v : V) :
     u ∈ socProjectionLimitingCoderivative z v ↔
@@ -285,7 +276,7 @@ private theorem sub_mem_frame_segment (u v w : V) :
   exact exists_congr fun _ => and_congr_right fun _ => by
     rw [eq_sub_iff_add_eq, sub_eq_iff_eq_add', eq_comm]
 
-/-- Theorem 3(i), nonnegative pairing: all points of the segment occur. -/
+/-- Theorem 3(i). -/
 theorem socProjectionLimitingCoderivative_boundary_of_nonneg {z : V}
     (hz : z.fst = ‖z.snd‖) (hp : 0 < z.fst) (v : V)
     (hv : 0 ≤ ⟪v, socFrameMin (normalize z.snd)⟫) :
@@ -301,7 +292,7 @@ theorem socProjectionLimitingCoderivative_boundary_of_nonneg {z : V}
   rw [or_iff_right_of_imp (by rintro rfl; exact Or.inr (left_mem_segment _ _ _)),
     or_iff_right_of_imp (by rintro rfl; exact right_mem_segment _ _ _)]
 
-/-- Theorem 3(i), negative pairing: only the two smooth limits occur. -/
+/-- Theorem 3(i). -/
 theorem socProjectionLimitingCoderivative_boundary_of_neg {z : V}
     (hz : z.fst = ‖z.snd‖) (hp : 0 < z.fst) (v : V)
     (hv : ⟪v, socFrameMin (normalize z.snd)⟫ < 0) :
@@ -315,7 +306,7 @@ theorem socProjectionLimitingCoderivative_boundary_of_neg {z : V}
     (by rwa [sub_sub_cancel])
   exact (hv.not_ge hh).elim
 
-/-- Theorem 3(ii), nonnegative pairing: all points of the segment occur. -/
+/-- Theorem 3(ii). -/
 theorem socProjectionLimitingCoderivative_neg_boundary_of_nonneg {z : V}
     (hz : z.fst = -‖z.snd‖) (hp : z.fst < 0) (v : V)
     (hv : 0 ≤ ⟪v, socFrameMax (normalize z.snd)⟫) :
@@ -330,7 +321,7 @@ theorem socProjectionLimitingCoderivative_neg_boundary_of_nonneg {z : V}
   rw [or_iff_right_of_imp (by rintro rfl; exact Or.inr (left_mem_segment _ _ _)),
     or_iff_right_of_imp (by rintro rfl; exact right_mem_segment _ _ _)]
 
-/-- Theorem 3(ii), negative pairing: only the two smooth limits occur. -/
+/-- Theorem 3(ii). -/
 theorem socProjectionLimitingCoderivative_neg_boundary_of_neg {z : V}
     (hz : z.fst = -‖z.snd‖) (hp : z.fst < 0) (v : V)
     (hv : ⟪v, socFrameMax (normalize z.snd)⟫ < 0) :

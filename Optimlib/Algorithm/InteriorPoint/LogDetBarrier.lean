@@ -7,15 +7,6 @@ module
 public import Optimlib.Algorithm.InteriorPoint.ConicBarrier
 public import Optimlib.Algorithm.InteriorPoint.LogDetDerivative
 
-/-!
-# The negative log determinant as a conic barrier
-
-The local norm is the Frobenius norm after normalization. For a positive
-semidefinite matrix this is bounded by its trace. The same inequality controls
-both the mixed derivative (using the square of a symmetric matrix) and Dikin
-containment (using rank-one tests).
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,7 +19,6 @@ namespace SymmetricMatrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {x : SymmetricMatrix ι}
 
-/-- The nonnegative eigenvalues have Euclidean norm at most their sum. -/
 theorem norm_le_trace_of_posSemidef (hx : x.toMatrix.PosSemidef) :
     ‖x‖ ≤ x.toMatrix.trace := by
   apply le_of_sq_le_sq _ hx.trace_nonneg
@@ -76,7 +66,6 @@ end SymmetricMatrix
 
 open SymmetricMatrix
 
-/-- The negative log determinant is a barrier of degree equal to the matrix size. -/
 theorem conicBarrier_negLogDet (ι : Type*) [Fintype ι] [DecidableEq ι] [Nonempty ι] :
     ConicBarrier (positiveSemidefiniteCone ι) negLogDet logDetHessian (Fintype.card ι) := by
   refine ⟨by exact_mod_cast Fintype.card_pos (α := ι),
@@ -136,8 +125,6 @@ variable {ι Y : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDimensional ℝ Y]
   {A : SymmetricMatrix ι →L[ℝ] Y} {b : Y} {x c : SymmetricMatrix ι} {t : ℝ}
 
-/-- At zero decrement the current path certificate satisfies the SDP central
-equations with `μ = t⁻¹`. In particular the trace gap is exactly `n / t`. -/
 theorem sdp_exact_center_of_pathDecrement_eq_zero (hA : Function.Surjective A)
     (hx : x.toMatrix.PosDef) (hb : A x = b) (ht : 0 < t)
     (hl : pathDecrement A c negLogDet logDetHessian t x = 0) :

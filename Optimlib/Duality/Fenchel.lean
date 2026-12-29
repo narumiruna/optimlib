@@ -25,11 +25,9 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y]
 variable {f : X → EReal} {g : Y → EReal}
 
-/-- The Fenchel dual objective for minimizing `f x + g (A x)`. -/
 noncomputable def fenchelDual (f : X → EReal) (g : Y → EReal) (A : X →ₗ[ℝ] Y) (y : Y) : EReal :=
   -fenchelConjugate f (-(A.adjoint y)) - fenchelConjugate g y
 
-/-- Each dual value bounds the primal infimum from below, even without convexity. -/
 theorem fenchelWeakDuality (A : X →ₗ[ℝ] Y) (hf : IsProperFunction f) (hg : IsProperFunction g)
     (y : Y) : fenchelDual f g A y ≤ ⨅ x, f x + g (A x) := by
   refine le_iInf fun x => ?_
@@ -40,8 +38,6 @@ theorem fenchelWeakDuality (A : X →ₗ[ℝ] Y) (hf : IsProperFunction f) (hg :
     (.inr (hg.fenchelConjugate_ne_bot _))]
   simpa only [sub_eq_add_neg, zero_add] using EReal.sub_le_of_le_add h
 
-/-- Separate the epigraph of `g` from a convex set below it. The common point above `a`
-forces the height coefficient to be nonzero, so the separator is an affine function. -/
 private theorem exists_affine_separator {T : Set (Y × ℝ)}
     (hg : Convex ℝ (realEpigraph g)) (hT : Convex ℝ T)
     (hle : ∀ z r q, (z, r) ∈ T → (z, q) ∈ realEpigraph g → r ≤ q)
@@ -96,9 +92,6 @@ private theorem exists_affine_separator {T : Set (Y × ℝ)}
     rw [real_inner_smul_left, ← mul_sub, le_inv_mul_iff₀ hb, le_sub_comm, ← hmap]
     exact hT' (z, r) hr
 
-/-- Fenchel–Rockafellar duality with dual attainment. The continuity qualification gives
-an upper bound on the primal infimum, so `hfin` only needs to exclude `⊥`. Neither primal
-attainment nor lower semicontinuity is required. -/
 theorem fenchelRockafellar (A : X →ₗ[ℝ] Y) (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
     (hcq : ∃ x ∈ effectiveDomain f, A x ∈ effectiveDomain g ∧ ContinuousAt g (A x))
@@ -110,7 +103,6 @@ theorem fenchelRockafellar (A : X →ₗ[ℝ] Y) (hf : IsProperFunction f) (hg :
   have hc : (c : EReal) = ⨅ x, f x + g (A x) :=
     EReal.coe_toReal (ne_top_of_le_ne_top (EReal.add_ne_top ha ha')
       (iInf_le (fun x => f x + g (A x)) a)) hfin
-  -- Reflect the epigraph of f about height c/2 and map its first coordinate by A.
   let T := (fun p : X × ℝ => (A p.1, c - p.2)) '' realEpigraph f
   have hT : Convex ℝ T := by
     rintro _ ⟨⟨x, r⟩, hx, rfl⟩ _ ⟨⟨z, q⟩, hz, rfl⟩ u v hu hv huv

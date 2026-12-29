@@ -7,16 +7,6 @@ module
 public import Optimlib.Algorithm.InteriorPoint.LinearProgram
 public import Optimlib.Analysis.Convergence
 
-/-!
-# A feasible primal-dual short step for linear programs
-
-The parameter `μ` is the average complementarity. We bound the sum of absolute
-coordinate deviations by `μ / 4`, and take a full Newton step to the target
-`ν = (1 - 1 / (8 n)) μ`. This conservative choice gives a geometric gap bound
-from any point in the neighborhood. We do not assume a solver or an invariant
-sequence, and do not address how to find the initial point.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -31,7 +21,6 @@ variable {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDim
 
 local notation "X" => EuclideanSpace ℝ ι
 
-/-- The feasible one-norm neighborhood, with average complementarity `μ`. -/
 structure LPNeighborhood (A : X →L[ℝ] Y) (b : Y) (c : X) (μ : ℝ) (z : LPPoint ι Y) : Prop
     extends LPStrictFeasible A b c z where
   card_pos : 0 < Fintype.card ι
@@ -39,7 +28,6 @@ structure LPNeighborhood (A : X →L[ℝ] Y) (b : Y) (c : X) (μ : ℝ) (z : LPP
   sum_eq : ∑ i, z.x i * z.s i = Fintype.card ι * μ
   deviation : ∑ i, |z.x i * z.s i - μ| ≤ μ / 4
 
-/-- Contraction factor for a problem with `n` variables. -/
 noncomputable def lpShortRatio (n : ℕ) : ℝ := 1 - 1 / (8 * n)
 
 variable {A : EuclideanSpace ℝ ι →L[ℝ] Y} {b : Y} {c : EuclideanSpace ℝ ι}
@@ -64,11 +52,9 @@ theorem LPCentral.neighborhood (h : LPCentral A b c μ z) : LPNeighborhood A b c
 theorem LPNeighborhood.gap_eq (h : LPNeighborhood A b c μ z) :
     ⟪c, z.x⟫ - ⟪b, z.y⟫ = Fintype.card ι * μ := h.gap_eq_sum.trans h.sum_eq
 
-/-- Full affine update of all three variables. -/
 noncomputable def LPPoint.shift (z d : LPPoint ι Y) : LPPoint ι Y :=
   ⟨z.x + d.x, z.y + d.y, z.s + d.s⟩
 
-/-- After a Newton step, only the second-order product remains in the residual. -/
 theorem LPNewtonDirection.product_shift {ν : ℝ} (hd : LPNewtonDirection A z ν d) (i : ι) :
     (z.shift d).x i * (z.shift d).s i = ν + d.x i * d.s i := by
   change (z.x i + d.x i) * (z.s i + d.s i) = _
@@ -92,8 +78,6 @@ private theorem lp_residual_bound (h : LPNeighborhood A b c μ z) :
       rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, he]
       linarith only [h.deviation]
 
-/-- The square `(s u - x v)²` bounds the positive part of the correction `u v`.
-The signed term on the right cancels when summed over the coordinates. -/
 private theorem lp_correction_bound {x s u v r : ℝ} (hx : 0 < x) (hs : 0 < s)
     (he : s * u + x * v = r) (hr : |r| ≤ x * s) : |u * v| ≤ |r| / 2 - u * v := by
   have hsq : r ^ 2 ≤ x * s * |r| := by
@@ -112,8 +96,6 @@ private theorem lp_positive_shift {x s u v ν : ℝ} (hx : 0 < x) (hs : 0 < s) (
   · exact h
   · linarith only [he, hν, mul_pos hx hs, mul_neg_of_pos_of_neg hs hu, mul_neg_of_pos_of_neg hx hv]
 
-/-- A full Newton solve at the smaller target preserves strict feasibility and
-returns to the same relative neighborhood. -/
 theorem LPNeighborhood.shift (h : LPNeighborhood A b c μ z)
     (hd : LPNewtonDirection A z (lpShortRatio (Fintype.card ι) * μ) d) :
     LPNeighborhood A b c (lpShortRatio (Fintype.card ι) * μ) (z.shift d) := by
@@ -149,23 +131,17 @@ theorem LPNeighborhood.shift (h : LPNeighborhood A b c μ z)
       Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   · simpa only [hd.product_shift, add_sub_cancel_left] using hdev
 
-/-! ## Iteration from a feasible start -/
-
-/-- The short-step direction. The choice is unique in the neighborhood for surjective `A`. -/
 noncomputable def lpShortDirection (A : X →L[ℝ] Y) (μ : ℝ) (z : LPPoint ι Y) : LPPoint ι Y :=
   letI : Nonempty (LPPoint ι Y) := ⟨z⟩
   Classical.epsilon (LPNewtonDirection A z (lpShortRatio (Fintype.card ι) * μ))
 
-/-- Take the full step to the linearized target. -/
 noncomputable def lpShortStep (A : X →L[ℝ] Y) (μ : ℝ) (z : LPPoint ι Y) : LPPoint ι Y :=
   z.shift (lpShortDirection A μ z)
 
-/-- At iteration `k` the current parameter is `q ^ k * μ`, with `μ` the initial value. -/
 noncomputable def lpShortIterate (A : X →L[ℝ] Y) (μ : ℝ) (z : LPPoint ι Y) : ℕ → LPPoint ι Y
   | 0 => z
   | k + 1 => lpShortStep A (lpShortRatio (Fintype.card ι) ^ k * μ) (lpShortIterate A μ z k)
 
-/-- Objective difference for an LP triple. -/
 noncomputable def LPPoint.gap (z : LPPoint ι Y) (b : Y) (c : X) : ℝ := ⟪c, z.x⟫ - ⟪b, z.y⟫
 
 namespace LPNeighborhood
@@ -178,7 +154,6 @@ theorem direction : LPNewtonDirection A z (lpShortRatio (Fintype.card ι) * μ)
   let : Nonempty (LPPoint ι Y) := ⟨z⟩
   exact Classical.epsilon_spec (existsUnique_lpNewtonDirection hA h.x_pos h.s_pos _).exists
 
-/-- Evaluate a step by exhibiting a solution of the linear system. -/
 theorem step_eq (hd : LPNewtonDirection A z (lpShortRatio (Fintype.card ι) * μ) d) :
     lpShortStep A μ z = z.shift d := by
   rw [lpShortStep, (existsUnique_lpNewtonDirection hA h.x_pos h.s_pos _).unique (h.direction hA) hd]
@@ -186,14 +161,12 @@ theorem step_eq (hd : LPNewtonDirection A z (lpShortRatio (Fintype.card ι) * μ
 theorem step : LPNeighborhood A b c (lpShortRatio (Fintype.card ι) * μ) (lpShortStep A μ z) :=
   h.shift (h.direction hA)
 
-/-- All iterates remain strictly feasible and in the neighborhood. -/
 theorem iterate (k : ℕ) : LPNeighborhood A b c (lpShortRatio (Fintype.card ι) ^ k * μ)
     (lpShortIterate A μ z k) := by
   induction k with
   | zero => simpa [lpShortIterate] using h
   | succ k ih => rw [lpShortIterate, pow_succ', mul_assoc]; exact ih.step hA
 
-/-- Exact geometric gap at every step, including the initial point. -/
 theorem gap_iterate (k : ℕ) : (lpShortIterate A μ z k).gap b c =
     lpShortRatio (Fintype.card ι) ^ k * (Fintype.card ι * μ) := by
   rw [LPPoint.gap, (h.iterate hA k).gap_eq]
@@ -204,7 +177,6 @@ theorem tendsto_gap : Tendsto (fun k => (lpShortIterate A μ z k).gap b c) atTop
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (lpShortRatio_pos h.card_pos).le
     (lpShortRatio_lt_one h.card_pos)).mul_const (Fintype.card ι * μ)
 
-/-- The ceiling is zero when the initial gap already meets the positive tolerance. -/
 theorem gap_le_epsilon {ε : ℝ} (hε : 0 < ε) {k : ℕ}
     (hk : ⌈Real.log (ε / (Fintype.card ι * μ)) / Real.log (lpShortRatio (Fintype.card ι))⌉₊ ≤ k) :
     (lpShortIterate A μ z k).gap b c ≤ ε :=

@@ -7,14 +7,6 @@ module
 public import Optimlib.Cone.Symmetric.Squares
 public import Optimlib.Cone.Moreau
 
-/-!
-# Projection and complementarity for Jordan squares
-
-The positive and negative spectral parts give the Moreau decomposition.
-For squares, orthogonality forces the Jordan product to vanish: a square
-root of the second point has Peirce weight zero at the support of the first.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,7 +19,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {prod : E → E → E} {e : E} (h : IsJordanProduct prod e) [FiniteDimensional ℝ E]
   {x y : E} {ι : Type*} [Fintype ι] {c : ι → E} {a : ι → ℝ}
 
-/-- Projection replaces each spectral coefficient by its positive part. -/
 theorem coneProjection_squareCone_eq_sum (hc : h.SpectralIdempotents c)
     (hx : x = ∑ i, a i • c i) :
     coneProjection h.squareCone x = ∑ i, max (a i) 0 • c i := by
@@ -49,13 +40,11 @@ theorem coneProjection_squareCone_eq_sum (hc : h.SpectralIdempotents c)
     · rw [show n i = 0 from negPart_eq_zero.mpr hi, mul_zero, zero_smul]
   exact (moreau_decomposition_unique h.squareCone hz hp hn ho).1
 
-/-- The square-cone projection is the spectral positive-part map. -/
 theorem coneProjection_squareCone (x : E) :
     coneProjection h.squareCone x = h.spectralMap (fun t => max t 0) x := by
   obtain ⟨n, c, a, hc, hx⟩ := h.exists_spectralIdempotents x
   rw [h.coneProjection_squareCone_eq_sum hc hx, h.spectralMap_eq_sum _ hc hx]
 
-/-- The sum of the idempotents with positive coefficient is itself idempotent. -/
 theorem idempotent_spectralMap_pos (x : E) :
     prod (h.spectralMap (fun t => if 0 < t then 1 else 0) x)
       (h.spectralMap (fun t => if 0 < t then 1 else 0) x) =
@@ -64,7 +53,6 @@ theorem idempotent_spectralMap_pos (x : E) :
   rw [h.spectralMap_eq_sum _ hc hx, hc.prod_sum_sum]
   exact Finset.sum_congr rfl fun i _ => by split <;> simp
 
-/-- A square has Peirce weight one at its support idempotent. -/
 theorem prod_spectralMap_pos_eq_self (hx : x ∈ h.squareCone) :
     prod (h.spectralMap (fun t => if 0 < t then 1 else 0) x) x = x := by
   obtain ⟨n, c, a, hc, he⟩ := h.exists_spectralIdempotents x
@@ -75,7 +63,6 @@ theorem prod_spectralMap_pos_eq_self (hx : x ∈ h.squareCone) :
   · simp [← hi]
   · simp [hi]
 
-/-- If a square is orthogonal to `x`, its root has Peirce weight zero at the support of `x`. -/
 theorem mem_peirce_zero_spectralMap_pos (hx : x ∈ h.squareCone) {u : E}
     (hu : ⟪x, prod u u⟫ = 0) :
     u ∈ h.peirce (h.spectralMap (fun t => if 0 < t then 1 else 0) x) 0 := by
@@ -95,7 +82,6 @@ theorem mem_peirce_zero_spectralMap_pos (hx : x ∈ h.squareCone) {u : E}
     rw [(mul_eq_zero.mp (hz i hi)).resolve_left hpos.ne', mul_zero]
   · rw [zero_mul]
 
-/-- For two members of the cone, orthogonality is equivalent to a zero Jordan product. -/
 theorem inner_eq_zero_iff_prod_eq_zero (hx : x ∈ h.squareCone) (hy : y ∈ h.squareCone) :
     ⟪x, y⟫ = 0 ↔ prod x y = 0 := by
   constructor
@@ -109,7 +95,6 @@ theorem inner_eq_zero_iff_prod_eq_zero (hx : x ∈ h.squareCone) (hy : y ∈ h.s
   · intro hp
     rw [← h.inner_unit, hp, inner_zero_left]
 
-/-- The projection identity tests both feasibility and the complementarity equation. -/
 theorem coneProjection_squareCone_sub_eq_iff (x y : E) :
     coneProjection h.squareCone (x - y) = x ↔ x ∈ h.squareCone ∧ y ∈ h.squareCone ∧ prod x y = 0 := by
   rw [coneProjection_sub_eq_iff, h.innerDual_squareCone]

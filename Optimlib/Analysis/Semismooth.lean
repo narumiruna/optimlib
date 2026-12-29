@@ -10,14 +10,6 @@ public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Normed.Module.Normalize
 
-/-!
-# Semismoothness at a point
-
-The remainder estimates are uniform over the Clarke Jacobian at the displaced point.
-It suffices to check them at differentiability points. In finite dimension the first-order
-estimate is equivalent to a joint right limit of Jacobian actions on moving directions.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,21 +22,17 @@ namespace Optimlib
 variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
   {f : E → F} {x d : E} {v : F} {ρ : ℝ}
 
-/-- A common Lipschitz constant for all pairs of points in some neighborhood of `x`. -/
 def LocallyLipschitzAt (f : E → F) (x : E) : Prop :=
   ∃ K : ℝ≥0, ∃ s ∈ 𝓝 x, LipschitzOnWith K f s
 
-/-- A global Lipschitz bound works at any base point. -/
 theorem locallyLipschitzAt_of_lipschitzWith {K : ℝ≥0} (h : LipschitzWith K f) (x : E) :
     LocallyLipschitzAt f x :=
   ⟨K, univ, univ_mem, h.lipschitzOnWith⟩
 
-/-- A local Lipschitz bound implies continuity at the center. -/
 theorem LocallyLipschitzAt.continuousAt (hl : LocallyLipschitzAt f x) : ContinuousAt f x := by
   obtain ⟨_, _, hs, h⟩ := hl
   exact h.continuousOn.continuousAt hs
 
-/-- The same bound works in a neighborhood of every sufficiently close point. -/
 theorem LocallyLipschitzAt.eventually (hl : LocallyLipschitzAt f x) :
     ∀ᶠ y in 𝓝 x, LocallyLipschitzAt f y := by
   obtain ⟨K, s, hs, h⟩ := hl
@@ -53,21 +41,17 @@ theorem LocallyLipschitzAt.eventually (hl : LocallyLipschitzAt f x) :
 
 variable [NormedSpace ℝ E] [NormedSpace ℝ F]
 
-/-- Directional derivative along `d`, with the step tending to zero from above. -/
 def HasRightDerivative (f : E → F) (x d : E) (v : F) : Prop :=
   Tendsto (fun t : ℝ => t⁻¹ • (f (x + t • d) - f x)) (𝓝[>] 0) (𝓝 v)
 
-/-- All one-sided directional derivatives exist. Linearity in `d` is not required. -/
 def RightDifferentiableAt (f : E → F) (x : E) : Prop :=
   ∀ d, ∃ v, HasRightDerivative f x d v
 
-/-- The slope definition agrees with differentiation of the ray on the closed half-line. -/
 theorem hasRightDerivative_iff : HasRightDerivative f x d v ↔
     HasDerivWithinAt (fun t : ℝ => f (x + t • d)) v (Ici 0) 0 := by
   rw [hasDerivWithinAt_iff_tendsto_slope, Ici_sdiff_left]
   simp only [HasRightDerivative, funext (slope_def_module _ _), sub_zero, zero_smul, add_zero]
 
-/-- At a differentiability point, apply the Fréchet derivative to the direction. -/
 theorem hasRightDerivative_fderiv (hf : DifferentiableAt ℝ f x) (d : E) :
     HasRightDerivative f x d (fderiv ℝ f x d) :=
   hasRightDerivative_iff.mpr (HasDerivAt.hasDerivWithinAt (hf.hasFDerivAt.hasLineDerivAt d))
@@ -78,7 +62,6 @@ private theorem tendsto_displacement (x d : E) :
     tendsto_fst.mono_right nhdsWithin_le_nhds
   simpa only [zero_smul, add_zero] using (tendsto_const_nhds (x := x)).add (ht.smul tendsto_snd)
 
-/-- A local Lipschitz bound makes the right derivative stable under perturbations of `d`. -/
 theorem HasRightDerivative.hadamard (hd : HasRightDerivative f x d v) (hl : LocallyLipschitzAt f x) :
     Tendsto (fun a : ℝ × E => a.1⁻¹ • (f (x + a.1 • a.2) - f x))
       (𝓝[>] 0 ×ˢ 𝓝 d) (𝓝 v) := by
@@ -100,15 +83,12 @@ theorem HasRightDerivative.hadamard (hd : HasRightDerivative f x d v) (hl : Loca
   simpa only [dist_add_left, dist_smul₀, mul_left_comm (K : ℝ)] using
     hK.dist_le_mul _ h₁a _ h₂a
 
-/-- Local Lipschitz continuity, directional differentiability and a uniform `o(‖y - x‖)`
-error for the Clarke linearizations at `y`. -/
 structure SemismoothAt (f : E → F) (x : E) : Prop where
   lipschitz : LocallyLipschitzAt f x
   directional : RightDifferentiableAt f x
   remainder : ∀ ε : ℝ, 0 < ε → ∀ᶠ y in 𝓝 x, ∀ V ∈ clarkeJacobian f y,
     ‖f y - f x - V (y - x)‖ ≤ ε * ‖y - x‖
 
-/-- Semismoothness of positive order `ρ` requires a uniform `O(‖y - x‖^(1+ρ))` error. -/
 structure SemismoothOrderAt (f : E → F) (x : E) (ρ : ℝ) : Prop where
   pos : 0 < ρ
   lipschitz : LocallyLipschitzAt f x
@@ -116,19 +96,15 @@ structure SemismoothOrderAt (f : E → F) (x : E) (ρ : ℝ) : Prop where
   remainder : ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x, ∀ V ∈ clarkeJacobian f y,
     ‖f y - f x - V (y - x)‖ ≤ C * ‖y - x‖ ^ (1 + ρ)
 
-/-- Strong semismoothness is semismoothness of order one. -/
 abbrev StronglySemismoothAt (f : E → F) (x : E) : Prop := SemismoothOrderAt f x 1
 
-/-- Real powers of order two reduce to the ordinary square. -/
 theorem StronglySemismoothAt.quadratic (hf : StronglySemismoothAt f x) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x, ∀ V ∈ clarkeJacobian f y,
       ‖f y - f x - V (y - x)‖ ≤ C * ‖y - x‖ ^ 2 := by
   simpa only [one_add_one_eq_two, Real.rpow_two] using hf.remainder
 
-/-- The quadratic bound, also available when the order is written explicitly. -/
 alias SemismoothOrderAt.quadratic := StronglySemismoothAt.quadratic
 
-/-- Any smaller positive order is also valid after shrinking the neighborhood. -/
 theorem SemismoothOrderAt.mono (hf : SemismoothOrderAt f x ρ) {σ : ℝ}
     (hσ : 0 < σ) (hle : σ ≤ ρ) : SemismoothOrderAt f x σ := by
   obtain ⟨C, hC, h⟩ := hf.remainder
@@ -141,7 +117,6 @@ theorem SemismoothOrderAt.mono (hf : SemismoothOrderAt f x ρ) {σ : ℝ}
   exact (hy V hV).trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_ge
     (norm_pos_iff.mpr (sub_ne_zero.mpr he)) hy'.le (add_le_add_right hle _)) hC.le)
 
-/-- Any positive order implies the uniform first-order estimate. -/
 theorem SemismoothOrderAt.semismoothAt (hf : SemismoothOrderAt f x ρ) : SemismoothAt f x := by
   refine ⟨hf.lipschitz, hf.directional, fun ε hε => ?_⟩
   obtain ⟨C, _, hC⟩ := hf.remainder
@@ -155,8 +130,6 @@ theorem SemismoothOrderAt.semismoothAt (hf : SemismoothOrderAt f x ρ) : Semismo
     mul_comm ‖y - x‖, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right hεy.le (norm_nonneg _)
 
-/-- A continuous error bound on classical derivatives passes to their limits and
-then to all convex combinations, with no change of constant. -/
 theorem clarkeJacobian_remainder_of_fderiv (hl : LocallyLipschitzAt f x) {r : E → ℝ}
     (hr : Continuous r) (h : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y →
       ‖f y - f x - fderiv ℝ f y (y - x)‖ ≤ r y) :
@@ -181,14 +154,12 @@ theorem clarkeJacobian_remainder_of_fderiv (hl : LocallyLipschitzAt f x) {r : E 
     convexHull_min hb ((convex_closedBall _ _).linear_preimage A) hV
   rwa [Metric.mem_closedBall, dist_comm, dist_eq_norm] at hv
 
-/-- To verify semismoothness, test the error only at differentiability points. -/
 theorem SemismoothAt.of_fderiv (hl : LocallyLipschitzAt f x) (hd : RightDifferentiableAt f x)
     (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y →
       ‖f y - f x - fderiv ℝ f y (y - x)‖ ≤ ε * ‖y - x‖) : SemismoothAt f x :=
   ⟨hl, hd, fun ε hε => clarkeJacobian_remainder_of_fderiv hl
     (continuous_const.mul (continuous_id.sub continuous_const).norm) (h ε hε)⟩
 
-/-- The same differentiability-point test works for every positive order. -/
 theorem SemismoothOrderAt.of_fderiv (hp : 0 < ρ) (hl : LocallyLipschitzAt f x)
     (hd : RightDifferentiableAt f x) (h : ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y →
       ‖f y - f x - fderiv ℝ f y (y - x)‖ ≤ C * ‖y - x‖ ^ (1 + ρ)) : SemismoothOrderAt f x ρ := by
@@ -197,7 +168,6 @@ theorem SemismoothOrderAt.of_fderiv (hp : 0 < ρ) (hl : LocallyLipschitzAt f x)
     (continuous_const.mul ((continuous_id.sub continuous_const).norm.rpow_const
       fun _ => .inr (add_nonneg zero_le_one hp.le))) hb⟩
 
-/-- A quadratic error bound at differentiability points suffices for strong semismoothness. -/
 theorem StronglySemismoothAt.of_fderiv (hl : LocallyLipschitzAt f x) (hd : RightDifferentiableAt f x)
     (h : ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y →
       ‖f y - f x - fderiv ℝ f y (y - x)‖ ≤ C * ‖y - x‖ ^ 2) : StronglySemismoothAt f x := by
@@ -210,8 +180,6 @@ private theorem dist_slope_action {t : ℝ} (ht : 0 < t) (V : E →L[ℝ] F) :
   rw [dist_eq_norm, add_sub_cancel_left, map_smul, ← norm_inv, ← norm_smul,
     smul_sub _ (_ - _) (t • V d), inv_smul_smul₀ ht.ne']
 
-/-- For positive steps tending to zero and directions tending to `d`, the Jacobian
-applied to the moving direction tends to the right derivative, uniformly in the selection. -/
 theorem SemismoothAt.hadamard (hf : SemismoothAt f x) (hd : HasRightDerivative f x d v)
     (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ a : ℝ × E in 𝓝[>] 0 ×ˢ 𝓝 d, ∀ V ∈ clarkeJacobian f (x + a.1 • a.2),
@@ -235,8 +203,6 @@ theorem SemismoothAt.hadamard (hf : SemismoothAt f x) (hd : HasRightDerivative f
     η * ‖a.2‖ ≤ η * (‖d‖ + 1) := mul_le_mul_of_nonneg_left ha'.le hη.le
     _ = ε / 2 := div_mul_cancel₀ _ (by positivity)
 
-/-- The converse uses compactness of the unit sphere to choose one scale for all
-nonzero displacements. No nontriviality assumption on `E` is needed. -/
 theorem semismoothAt_iff_hadamard [FiniteDimensional ℝ E] :
     SemismoothAt f x ↔ LocallyLipschitzAt f x ∧ ∀ d, ∃ v, HasRightDerivative f x d v ∧
       ∀ ε : ℝ, 0 < ε → ∀ᶠ a : ℝ × E in 𝓝[>] 0 ×ˢ 𝓝 d,

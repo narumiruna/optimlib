@@ -16,7 +16,6 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H]
 
-/-- Half the squared distance to a fixed point `z`. -/
 noncomputable def halfSquaredDist (z x : H) : ℝ := ‖x - z‖ ^ 2 / 2
 
 private theorem mem_minimizers_halfSquaredDist_iff_norm_eq_iInf {S : Set H} (z p : H) :
@@ -32,7 +31,6 @@ private theorem mem_minimizers_halfSquaredDist_iff_norm_eq_iInf {S : Set H} (z p
 
 variable [InnerProductSpace ℝ H]
 
-/-- Variational inequality for a nearest point in a convex set. -/
 theorem mem_minimizers_halfSquaredDist_iff {S : Set H} (hc : Convex ℝ S) (z p : H) :
     p ∈ minimizers (halfSquaredDist z) S ↔ p ∈ S ∧ ∀ w ∈ S, 0 ≤ ⟪p - z, w - p⟫ := by
   rw [mem_minimizers_halfSquaredDist_iff_norm_eq_iInf]
@@ -42,18 +40,15 @@ theorem mem_minimizers_halfSquaredDist_iff {S : Set H} (hc : Convex ℝ S) (z p 
 
 variable [CompleteSpace H]
 
-/-- A nonempty closed convex set in a real Hilbert space has a unique nearest point to `z`. -/
 theorem existsUnique_nearestPoint {S : Set H} (hne : S.Nonempty) (hcl : IsClosed S)
     (hc : Convex ℝ S) (z : H) : ∃! p, p ∈ minimizers (halfSquaredDist z) S := by
   simp_rw [mem_minimizers_halfSquaredDist_iff_norm_eq_iInf]
   exact existsUnique_norm_eq_iInf_of_closed_convex hne hcl hc z
 
-/-- The cone projection minimizes half the squared distance over the cone. -/
 theorem mem_minimizers_iff_coneProjection (K : ProperCone ℝ H) (z p : H) :
     p ∈ minimizers (halfSquaredDist z) (K : Set H) ↔ coneProjection K z = p :=
   (mem_minimizers_halfSquaredDist_iff_norm_eq_iInf z p).trans (coneProjection_eq_iff K z p).symm
 
-/-- Optimality over a cone is equivalent to complementarity with its positive dual. -/
 theorem mem_minimizers_iff_coneComplementarity (K : ProperCone ℝ H) (z p : H) :
     p ∈ minimizers (halfSquaredDist z) (K : Set H) ↔
       p ∈ K ∧ p - z ∈ ProperCone.innerDual (K : Set H) ∧ ⟪p, p - z⟫ = 0 := by

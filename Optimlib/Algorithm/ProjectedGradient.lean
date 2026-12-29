@@ -9,14 +9,6 @@ public import Optimlib.Analysis.Descent
 public import Optimlib.Problem.NearestPoint
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
-/-!
-# Projected gradient descent
-
-Each update minimizes half the squared distance to the unconstrained gradient step.
-Closedness ensures that the updates exist. Given a sequence of updates, convexity
-and smoothness on the feasible set suffice for the last-iterate bound.
--/
-
 public section
 
 set_option autoImplicit false
@@ -28,8 +20,6 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 variable {S : Set H} {f : H → ℝ} {a b p : H} {x : ℕ → H} {t : ℝ} {L : ℝ≥0}
 
-/-- A feasible initial point and a closed convex set give a sequence of projected steps
-for any fixed step size. -/
 theorem exists_projectedGradient (f : H → ℝ) (t : ℝ) (hcl : IsClosed S) (hc : Convex ℝ S)
     (ha : a ∈ S) : ∃ x : ℕ → H, x 0 = a ∧ ∀ i,
       x (i + 1) ∈ minimizers (halfSquaredDist (x i - t • gradient f (x i))) S := by
@@ -38,15 +28,12 @@ theorem exists_projectedGradient (f : H → ℝ) (t : ℝ) (hcl : IsClosed S) (h
   refine ⟨fun i => step^[i] a, rfl, fun i => ?_⟩
   simpa only [Nat.add_one, Function.iterate_succ_apply'] using hstep (step^[i] a)
 
-/-- Every projected iterate is feasible, including the given initial point. -/
 theorem projectedGradient_mem (hx : x 0 ∈ S)
     (hstep : ∀ i, x (i + 1) ∈ minimizers (halfSquaredDist (x i - t • gradient f (x i))) S) :
     ∀ i, x i ∈ S
   | 0 => hx
   | i + 1 => (hstep i).1
 
-/-- A projected gradient step of size `1 / L` bounds the new objective gap to any
-feasible point by the decrease in a squared-distance potential. -/
 theorem projectedGradient_step_le (hc : ConvexOn ℝ S f)
     (hd : ∀ y ∈ S, DifferentiableAt ℝ f y) (hlip : LipschitzOnWith L (gradient f) S)
     (hL : 0 < L) (ha : a ∈ S) (hp : p ∈ S)
@@ -64,8 +51,6 @@ theorem projectedGradient_step_le (hc : ConvexOn ℝ S f)
   simp only [inner_sub_right] at h hu hl ⊢
   linarith only [h, hu, hl]
 
-/-- From a feasible start, the objective gap after `k > 0` projected steps is at most
-`L ‖x₀ - p‖² / (2k)` for any minimizer `p`. -/
 theorem projectedGradient_gap_le (hc : ConvexOn ℝ S f)
     (hd : ∀ y ∈ S, DifferentiableAt ℝ f y) (hlip : LipschitzOnWith L (gradient f) S)
     (hL : 0 < L) (hp : p ∈ minimizers f S) (hx : x 0 ∈ S)
@@ -84,7 +69,6 @@ theorem projectedGradient_gap_le (hc : ConvexOn ℝ S f)
       projectedGradient_step_le hc hd hlip hL (hmem i) hp.1 (hstep i))).trans_eq ?_
   ring
 
-/-- Unconstrained gradient descent is projected gradient descent on the whole space. -/
 theorem gradientDescent_gap_le (hc : ConvexOn ℝ Set.univ f) (hd : Differentiable ℝ f)
     (hlip : LipschitzWith L (gradient f)) (hL : 0 < L) (hp : p ∈ minimizers f Set.univ)
     (hstep : ∀ i, x (i + 1) = x i - (L : ℝ)⁻¹ • gradient f (x i)) {k : ℕ} (hk : 0 < k) :
@@ -94,7 +78,6 @@ theorem gradientDescent_gap_le (hc : ConvexOn ℝ Set.univ f) (hd : Differentiab
   rw [hstep, mem_minimizers_halfSquaredDist_iff hc.1]
   simp
 
-/-- The gradient of the nearest-point objective is the displacement from the target. -/
 theorem hasGradientAt_halfSquaredDist (z a : H) :
     HasGradientAt (halfSquaredDist z) (a - z) a := by
   rw [hasGradientAt_iff_hasFDerivAt]
@@ -105,8 +88,6 @@ theorem hasGradientAt_halfSquaredDist (z a : H) :
   simp [two_smul]
   ring
 
-/-- For the nearest-point problem a single unit step projects the target `z`,
-independently of the starting point `a`. -/
 theorem projectedGradient_halfSquaredDist_iff (z a b : H) :
     b ∈ minimizers (halfSquaredDist (a - (1 : ℝ) • gradient (halfSquaredDist z) a)) S ↔
       b ∈ minimizers (halfSquaredDist z) S := by

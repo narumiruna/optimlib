@@ -12,15 +12,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
-/-!
-# Right directional derivative of the second-order cone projection
-
-Away from the scalar axis, differentiate the two weighted frame elements. At a
-zero spectral value the scalar positive part requires a one-sided derivative.
-At the vertex, positive homogeneity gives the derivative without differentiating
-the norm at zero.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -34,9 +25,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Right directional derivative of the second-order cone projection. The first two
-branches are the open cone and its negative. The remaining branches are the vertex,
-the two nonzero boundaries and the region between the cones, respectively. -/
 def socProjectionDirectionalDeriv (x d : V) : V :=
   let r := ‖x.snd‖
   let w := NormedSpace.normalize x.snd
@@ -49,8 +37,6 @@ def socProjectionDirectionalDeriv (x d : V) : V :=
   else (d.fst + β) • socFrameMax w +
     WithLp.toLp 2 (0, ((x.fst + r) / (2 * r)) • (d.snd - β • w))
 
-/-- The right derivative of the scalar positive part, including a tangential
-approach to zero. -/
 private theorem hasDerivWithinAt_max_zero {g : ℝ → ℝ} {b : ℝ}
     (hg : HasDerivWithinAt g b (Ici 0) 0) :
     HasDerivWithinAt (fun h => max (g h) 0)
@@ -143,15 +129,12 @@ private theorem hasDerivWithinAt_socPosPart_between (x d : V)
     max_eq_left (neg_le_iff_add_nonneg.mp hn), socProjectionDirectionalDeriv, not_lt.mpr hn,
     hr, ↓reduceIte]
   rw [smul_frame_deriv, add_comm (WithLp.toLp 2 (0, _))]
-  -- On the positive boundary the change of direction contributes all of the
-  -- component of the vector direction orthogonal to the frame.
   rcases hp.eq_or_lt with he | hlt
   · have hp' : 0 < x.fst + ‖x.snd‖ := by rw [he]; positivity
     rw [ite_eq_left hp', ite_eq_left he, ite_eq_right (not_lt.mpr he.ge), he, ← two_mul,
       div_self (mul_ne_zero two_ne_zero hr), one_smul]
     exact socFrame_boundary d _ _
   rw [ite_eq_left hlt, zero_smul, zero_add, ite_eq_right hlt.ne]
-  -- On the negative boundary the weight of the moving frame is zero.
   rcases hn.eq_or_lt with he | hlt'
   · rw [ite_eq_left he.symm, ← he, neg_add_cancel, zero_div, zero_smul,
       ite_eq_right (lt_irrefl _), ite_eq_right (lt_irrefl _)]
@@ -161,8 +144,6 @@ private theorem hasDerivWithinAt_socPosPart_between (x d : V)
   · rw [ite_eq_right hlt'.ne', ite_eq_left (neg_lt_iff_pos_add.mp hlt')]
     rfl
 
-/-- The spectral positive part has the stated right directional derivative,
-even without a completeness assumption. -/
 theorem hasDerivWithinAt_socPosPart (x d : V) :
     HasDerivWithinAt (fun h : ℝ => socPosPart (x + h • d))
       (socProjectionDirectionalDeriv x d) (Ici 0) 0 := by
@@ -195,15 +176,12 @@ theorem hasDerivWithinAt_socPosPart (x d : V) :
 
 variable [CompleteSpace E]
 
-/-- Along any fixed direction, the metric projection has a right derivative at
-step zero, including when the base point is on either boundary or at the vertex. -/
 theorem hasDerivWithinAt_socProjection (x d : V) :
     HasDerivWithinAt (fun h : ℝ => coneProjection (secondOrderCone E) (x + h • d))
       (socProjectionDirectionalDeriv x d) (Ici 0) 0 := by
   simp only [coneProjection_secondOrderCone_eq_socPosPart]
   exact hasDerivWithinAt_socPosPart x d
 
-/-- Difference quotient form of the projection derivative as the step decreases to zero. -/
 theorem tendsto_socProjection_slope (x d : V) :
     Tendsto (fun h : ℝ => h⁻¹ • (coneProjection (secondOrderCone E) (x + h • d) -
       coneProjection (secondOrderCone E) x)) (𝓝[>] 0) (𝓝 (socProjectionDirectionalDeriv x d)) := by
@@ -211,7 +189,6 @@ theorem tendsto_socProjection_slope (x d : V) :
   rw [Ici_sdiff_left] at h
   simpa only [funext (slope_def_module _ _), sub_zero, zero_smul, add_zero] using h
 
-/-- The slope has the same right limit when the direction varies with the step. -/
 theorem tendsto_socProjection_slope_hadamard (x d : V) :
     Tendsto (fun a : ℝ × V => a.1⁻¹ • (coneProjection (secondOrderCone E) (x + a.1 • a.2) -
       coneProjection (secondOrderCone E) x)) (𝓝[>] 0 ×ˢ 𝓝 d) (𝓝 (socProjectionDirectionalDeriv x d)) :=

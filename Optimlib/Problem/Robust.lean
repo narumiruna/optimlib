@@ -10,15 +10,6 @@ public import Mathlib.Analysis.Normed.Module.Normalize
 public import Optimlib.Convex.Conjugate
 public import Optimlib.Problem.Basic
 
-/-!
-# Robust linear inequalities
-
-Each row must hold for every coefficient in its uncertainty set. We compute the
-support of balls and boxes. For finitely many box rows and a linear objective,
-one shared vector of auxiliary variables gives an LP. The value identities do
-not require a linear objective, feasibility, or attainment.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,7 +20,6 @@ namespace Optimlib
 
 variable {I H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Universal feasibility, with one uncertainty set per row. -/
 def robustFeasible (U : I → Set H) (b : I → ℝ) : Set H :=
   {x | ∀ i, ∀ a ∈ U i, ⟪a, x⟫ ≤ b i}
 
@@ -37,7 +27,6 @@ section Support
 
 variable {U : Set H} {x : H} {b : ℝ}
 
-/-- This criterion includes empty and unbounded uncertainty sets. -/
 theorem supportFunction_le_coe_iff :
     supportFunction U x ≤ (b : EReal) ↔ ∀ a ∈ U, ⟪a, x⟫ ≤ b := by
   simp only [supportFunction, iSup₂_le_iff, EReal.coe_le_coe_iff, real_inner_comm x]
@@ -46,7 +35,6 @@ theorem mem_robustFeasible_iff {S : I → Set H} {d : I → ℝ} :
     x ∈ robustFeasible S d ↔ ∀ i, supportFunction (S i) x ≤ (d i : EReal) :=
   forall_congr' fun _ => supportFunction_le_coe_iff.symm
 
-/-- Pull the uncertain part of an affine coefficient back through the adjoint. -/
 theorem robustAffine_iff_supportFunction_le [CompleteSpace H]
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     (a : H) (A : E →L[ℝ] H) (S : Set E) (x : H) (b : ℝ) :
@@ -69,7 +57,6 @@ open NormedSpace
 
 variable {r : ℝ}
 
-/-- The maximizing perturbation points along `x`. At `x = 0` take the center. -/
 theorem closedBall_worstCoefficient (a x : H) (hr : 0 ≤ r) :
     a + r • normalize x ∈ Metric.closedBall a r ∧
       ⟪a + r • normalize x, x⟫ = ⟪a, x⟫ + r * ‖x‖ := by
@@ -96,13 +83,11 @@ theorem robustClosedBall_iff (a x : H) (b : ℝ) (hr : 0 ≤ r) :
 variable [CompleteSpace H]
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- An affine perturbation only contributes through the adjoint, even for singular maps. -/
 theorem robustAffineBall_iff (a : H) (A : E →L[ℝ] H) (x : H) (b : ℝ) (hr : 0 ≤ r) :
     (∀ u ∈ Metric.closedBall 0 r, ⟪a + A u, x⟫ ≤ b) ↔ ⟪a, x⟫ + r * ‖A.adjoint x‖ ≤ b := by
   rw [robustAffine_iff_supportFunction_le, supportFunction_closedBall _ _ hr,
     inner_zero_left, zero_add, EReal.coe_le_coe_iff, le_sub_iff_add_le']
 
-/-- Containment of an affine image of a ball in a half-space with normal `a`. -/
 theorem affineBall_subset_halfspace_iff (d : H) (B : E →L[ℝ] H) (a : H) (b : ℝ) (hr : 0 ≤ r) :
     (fun u => d + B u) '' Metric.closedBall 0 r ⊆ {y | ⟪a, y⟫ ≤ b} ↔
       ⟪a, d⟫ + r * ‖B.adjoint a‖ ≤ b := by
@@ -116,10 +101,8 @@ section Box
 variable {ι : Type*} [Fintype ι]
 local notation "X" => EuclideanSpace ℝ ι
 
-/-- Independent coordinate errors with half-widths `r j`. -/
 def coefficientBox (a r : X) : Set X := {z | ∀ j, |z j - a j| ≤ r j}
 
-/-- Select the upper endpoint in a nonnegative direction and the lower endpoint otherwise. -/
 noncomputable def boxWorstCoefficient (a r x : X) : X :=
   WithLp.toLp 2 fun j => a j + if 0 ≤ x j then r j else -r j
 
@@ -152,7 +135,6 @@ theorem robustBox_iff (a x : X) (b : ℝ) (hr : ∀ j, 0 ≤ r j) :
     (∀ z ∈ coefficientBox a r, ⟪z, x⟫ ≤ b) ↔ ⟪a, x⟫ + ∑ j, r j * |x j| ≤ b := by
   rw [← supportFunction_le_coe_iff, supportFunction_coefficientBox a x hr, EReal.coe_le_coe_iff]
 
-/-- The two linear bounds on each `t j` are shared by all rows. -/
 def boxLPFeasible (a r : I → X) (b : I → ℝ) : Set (X × (ι → ℝ)) :=
   {p | (∀ j, p.1 j ≤ p.2 j ∧ -p.1 j ≤ p.2 j) ∧
     ∀ i, ⟪a i, p.1⟫ + ∑ j, r i j * p.2 j ≤ b i}

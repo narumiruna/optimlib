@@ -10,14 +10,6 @@ public import Optimlib.Optimality.ConstraintQualification
 public import Optimlib.Variational.ConvexNormal
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 
-/-!
-# KKT conditions on a common domain
-
-The certificate minimizes the Lagrangian on the domain, not on the affine
-feasible set. At a differentiability point the negative gradient is an
-outward domain normal. It must vanish at an interior point.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,7 +21,6 @@ namespace Optimlib
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   {D : Set X} {f : X → ℝ} {x : X}
 
-/-- First-order optimality uses only an ambient derivative at the candidate. -/
 theorem isMinOn_iff_neg_gradient_mem_regularNormalConeAt [CompleteSpace X]
     (hf : ConvexOn ℝ D f) (hx : x ∈ D) (hd : DifferentiableAt ℝ f x) :
     IsMinOn f D x ↔ -gradient f x ∈ regularNormalConeAt D x := by
@@ -43,7 +34,6 @@ theorem isMinOn_iff_neg_gradient_mem_regularNormalConeAt [CompleteSpace X]
   · exact fun h _ hy => (le_add_of_nonneg_right (h _ hy)).trans
       (add_inner_gradient_le_of_convexOn hf hx hy hd)
 
-/-- At an interior point, in particular on an open domain, the domain normal is zero. -/
 theorem isMinOn_iff_gradient_eq_zero_of_mem_interior [CompleteSpace X]
     (hf : ConvexOn ℝ D f) (hx : x ∈ interior D) (hd : DifferentiableAt ℝ f x) :
     IsMinOn f D x ↔ gradient f x = 0 := by
@@ -54,7 +44,6 @@ namespace Mixed
 
 variable {ι κ τ : Type*} [Fintype ι] [Fintype κ] [Fintype τ]
 
-/-- Domain KKT conditions with separate nonlinear and affine inequality blocks. -/
 structure KKT (D : Set X) (f : X → ℝ) (g : ι → X → ℝ)
     (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ)
@@ -75,7 +64,6 @@ private theorem lagrangian_of_feasible (hx : x ∈ feasibleSet D g B d A b) :
       f x + ∑ i, l i * g i x + ∑ j, μ j * (B x j - d j) := by
   simp [lagrangian, hx.2.1.2, PiLp.inner_apply, mul_comm]
 
-/-- Sufficiency requires neither convexity nor a constraint qualification. -/
 theorem KKT.mem_minimizers (hk : KKT D f g B d A b x l μ ν) :
     x ∈ minimizers f (feasibleSet D g B d A b) := by
   refine ⟨hk.feasible, isMinOn_iff.mpr fun y hy => ?_⟩
@@ -87,7 +75,6 @@ theorem KKT.mem_minimizers (hk : KKT D f g B d A b x l μ ν) :
     (add_le_of_nonpos_right (Finset.sum_nonpos fun i _ =>
       mul_nonpos_of_nonneg_of_nonpos (hk.nonneg i) (hy.2.2 i))))
 
-/-- Refined Slater necessity at an attained primal optimum. No derivatives are needed. -/
 theorem exists_kkt [FiniteDimensional ℝ X]
     (hf : ConvexOn ℝ D f) (hg : ∀ i, ConvexOn ℝ D (g i))
     (hs : ∃ z ∈ intrinsicInterior ℝ D, z ∈ polyhedron B d A b ∧ ∀ i, g i z < 0)
@@ -116,7 +103,6 @@ private theorem convexOn_affine_pairing (hD : Convex ℝ D)
     smul_eq_mul]
   exact le_of_eq (by linear_combination ⟪m, c⟫ * hrs)
 
-/-- The affine terms preserve convexity with either sign of their multipliers. -/
 theorem convexOn_lagrangian (hf : ConvexOn ℝ D f) (hg : ∀ i, ConvexOn ℝ D (g i))
     (hl : 0 ≤ l) : ConvexOn ℝ D (lagrangian f g B d A b l μ ν) := by
   have hi : ConvexOn ℝ D (fun y => ∑ i, l i * g i y) := by
@@ -128,7 +114,6 @@ theorem convexOn_lagrangian (hf : ConvexOn ℝ D f) (hg : ∀ i, ConvexOn ℝ D 
 
 variable [FiniteDimensional ℝ X]
 
-/-- The ambient gradient collects the three blocks of row gradients. -/
 theorem hasGradientAt_lagrangian (df : DifferentiableAt ℝ f x)
     (dg : ∀ i, DifferentiableAt ℝ (g i) x) :
     HasGradientAt (lagrangian f g B d A b l μ ν)
@@ -148,8 +133,6 @@ theorem hasGradientAt_lagrangian (df : DifferentiableAt ℝ f x)
       (dB i).hasFDerivAt.const_mul (μ i))).fun_add (HasFDerivAt.fun_sum fun i _ =>
         (dA i).hasFDerivAt.const_mul (ν i))
 
-/-- On the whole space, combining the two inequality blocks gives exactly
-the usual NLP certificate, with no need for strict feasibility. -/
 theorem kkt_univ_iff_nlp (hf : ConvexOn ℝ Set.univ f)
     (hg : ∀ i, ConvexOn ℝ Set.univ (g i)) (df : DifferentiableAt ℝ f x)
     (dg : ∀ i, DifferentiableAt ℝ (g i) x) :

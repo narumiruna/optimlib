@@ -15,7 +15,6 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- The polar cone uses nonpositive inner products, unlike `ProperCone.innerDual`. -/
 noncomputable def conePolar (s : Set H) : ProperCone ℝ H := ProperCone.innerDual (-s)
 
 theorem mem_conePolar {s : Set H} {y : H} :
@@ -24,7 +23,6 @@ theorem mem_conePolar {s : Set H} {y : H} :
   rw [ProperCone.mem_innerDual, ← (Equiv.neg H).forall_congr_right]
   simp only [Equiv.neg_apply, Set.neg_mem_neg, inner_neg_left, neg_nonneg, real_inner_comm _ y]
 
-/-- The polar of a set is the negative of its positive dual. -/
 theorem conePolar_eq_neg_innerDual (s : Set H) :
     (conePolar s : Set H) = -(ProperCone.innerDual s : Set H) := by
   ext y
@@ -33,13 +31,10 @@ theorem conePolar_eq_neg_innerDual (s : Set H) :
 
 variable (K : ProperCone ℝ H)
 
-/-- The bipolar of a closed convex cone is the cone itself. -/
 theorem conePolar_conePolar : conePolar (conePolar (K : Set H) : Set H) = K := by
   change ProperCone.innerDual (-(conePolar (K : Set H) : Set H)) = K
   rw [conePolar_eq_neg_innerDual, neg_neg, ProperCone.innerDual_innerDual]
 
-/-- Any orthogonal decomposition `z = x - y` with `x` in the cone and `y` in its
-positive dual must use the projections of `z` and `-z`, respectively. -/
 theorem moreau_decomposition_unique {z x y : H} (hz : z = x - y) (hx : x ∈ K)
     (hy : y ∈ ProperCone.innerDual (K : Set H)) (hxy : ⟪x, y⟫ = 0) :
     coneProjection K z = x ∧ coneProjection (ProperCone.innerDual (K : Set H)) (-z) = y := by
@@ -47,8 +42,6 @@ theorem moreau_decomposition_unique {z x y : H} (hz : z = x - y) (hx : x ∈ K)
     ProperCone.innerDual_innerDual, real_inner_comm x y]
   exact ⟨⟨hx, hy, hxy⟩, hy, hx, hxy⟩
 
-/-- Moreau's decomposition with the positive dual: subtract the dual projection of `-z`.
-The two projected vectors are orthogonal. -/
 theorem moreau_decomposition (z : H) :
     z = coneProjection K z - coneProjection (ProperCone.innerDual (K : Set H)) (-z) ∧
       ⟪coneProjection K z, coneProjection (ProperCone.innerDual (K : Set H)) (-z)⟫ = 0 := by
@@ -58,14 +51,12 @@ theorem moreau_decomposition (z : H) :
   rw [(moreau_decomposition_unique K hz hx hy hxy).2]
   exact ⟨hz, hxy⟩
 
-/-- The nonnegative orthant with the Euclidean norm. -/
 noncomputable def nonnegOrthant (ι : Type*) [Fintype ι] : ProperCone ℝ (EuclideanSpace ℝ ι) :=
   (ProperCone.nonneg ℝ (ι → ℝ)).comap (EuclideanSpace.equiv ι ℝ).toContinuousLinearMap
 
 @[simp] theorem mem_nonnegOrthant {ι : Type*} [Fintype ι] (x : EuclideanSpace ℝ ι) :
     x ∈ nonnegOrthant ι ↔ ∀ i, 0 ≤ x i := .rfl
 
-/-- The nonnegative orthant is self-dual for the Euclidean inner product. -/
 theorem innerDual_nonnegOrthant (ι : Type*) [Fintype ι] :
     ProperCone.innerDual (nonnegOrthant ι : Set (EuclideanSpace ℝ ι)) = nonnegOrthant ι := by
   classical
@@ -84,7 +75,6 @@ theorem innerDual_nonnegOrthant (ι : Type*) [Fintype ι] :
     rw [PiLp.inner_apply]
     exact Finset.sum_nonneg fun i _ => mul_nonneg (hy i) ((mem_nonnegOrthant x).mp hx i)
 
-/-- Projection onto the nonnegative orthant takes the positive part of each coordinate. -/
 theorem coneProjection_nonnegOrthant {ι : Type*} [Fintype ι] (z : EuclideanSpace ℝ ι) :
     coneProjection (nonnegOrthant ι) z = z⁺ := by
   have h : ⟪z⁺, z⁻⟫ = 0 := by

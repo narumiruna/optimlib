@@ -8,15 +8,6 @@ public import Optimlib.Analysis.Convergence
 public import Optimlib.Analysis.Descent
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
-/-!
-# Gradient descent in a real Hilbert space
-
-The orbit starts at index `0`. The estimates apply to any sequence satisfying the
-update with step `1 / L`. A lower bound on the objective suffices for convergence of
-the gradients to zero, not for optimality. Strong convexity gives a geometric gap
-bound and convergence of the iterates to a given minimizer.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,8 +19,6 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Gradient descent from `x₀` with constant real step `t`. The estimates below
-require differentiability, so that `gradient f` represents the derivative. -/
 noncomputable def gradientDescent (f : H → ℝ) (t : ℝ) (x₀ : H) (k : ℕ) : H :=
   (fun y => y - t • gradient f y)^[k] x₀
 
@@ -43,7 +32,6 @@ theorem gradientDescent_succ (f : H → ℝ) (t : ℝ) (x₀ : H) (k : ℕ) :
 
 variable {f : H → ℝ} {x : ℕ → H} {L : ℝ≥0} {m b ε : ℝ} {k : ℕ}
 
-/-- The initial point and the update determine all iterates. -/
 theorem eq_gradientDescent_of_step {t : ℝ}
     (hstep : ∀ i, x (i + 1) = x i - t • gradient f (x i)) :
     x = gradientDescent f t (x 0) := by
@@ -52,8 +40,6 @@ theorem eq_gradientDescent_of_step {t : ℝ}
   | zero => rfl
   | succ i ih => rw [hstep, gradientDescent_succ, ih]
 
-/-- The strong convexity lower model bounds the objective gap by a multiple of
-the squared gradient norm. The comparison point `p` need not minimize `f`. -/
 theorem mul_gap_le_norm_gradient_sq_of_strongConvexOn (hm : 0 < m)
     (hc : StrongConvexOn univ m f) {y : H} (hd : DifferentiableAt ℝ f y) (p : H) :
     2 * m * (f y - f p) ≤ ‖gradient f y‖ ^ 2 := by
@@ -67,7 +53,6 @@ variable (hd : Differentiable ℝ f) (hL : LipschitzWith L (gradient f)) (hpos :
 
 include hd hL hpos hstep
 
-/-- The squared gradient norm is bounded by the decrease of the potential `2 L f`. -/
 theorem gradientDescent_norm_gradient_sq_le (i : ℕ) :
     ‖gradient f (x i)‖ ^ 2 ≤ 2 * (L : ℝ) * f (x i) - 2 * (L : ℝ) * f (x (i + 1)) := by
   have h := gradient_step_le (x := x i) (t := (L : ℝ)⁻¹)
@@ -78,15 +63,11 @@ theorem gradientDescent_norm_gradient_sq_le (i : ℕ) :
   convert le_sub_comm.mp h using 1
   ring
 
-/-! ## Lower-bounded objectives without convexity -/
-
 section BoundedBelow
 
 variable (hb : ∀ y, b ≤ f y)
 include hb
 
-/-- The smallest squared gradient norm among indices `0, …, k - 1` is at most
-`2 L (f(x₀) - b) / k`. The lower bound `b` need not be attained. -/
 theorem gradientDescent_min_norm_gradient_sq_le (hk : 0 < k) :
     (Finset.range k).inf' (Finset.nonempty_range_iff.mpr hk.ne')
       (fun i => ‖gradient f (x i)‖ ^ 2) ≤ 2 * (L : ℝ) * (f (x 0) - b) / k := by
@@ -96,7 +77,6 @@ theorem gradientDescent_min_norm_gradient_sq_le (hk : 0 < k) :
     hk (mul_le_mul_of_nonneg_left (hb (x k)) (by positivity))
     (fun i _ => gradientDescent_norm_gradient_sq_le hd hL hpos hstep i)
 
-/-- A sufficient number of steps to find a gradient of norm at most `ε`. -/
 theorem gradientDescent_exists_norm_gradient_le (hk : 0 < k) (hε : 0 < ε)
     (hcount : 2 * (L : ℝ) * (f (x 0) - b) / ε ^ 2 ≤ k) :
     ∃ i < k, ‖gradient f (x i)‖ ≤ ε := by
@@ -105,8 +85,6 @@ theorem gradientDescent_exists_norm_gradient_le (hk : 0 < k) (hε : 0 < ε)
   obtain ⟨i, hi, hi'⟩ := (Finset.inf'_le_iff _).mp h
   exact ⟨i, Finset.mem_range.mp hi, le_of_sq_le_sq hi' hε.le⟩
 
-/-- All gradients tend to zero, not just a subsequence of best residuals.
-This makes no assertion about convergence of the iterates or optimality. -/
 theorem gradientDescent_tendsto_gradient :
     Tendsto (fun i => gradient f (x i)) atTop (𝓝 0) := by
   have h := tendsto_zero_of_telescope (v := fun i => 2 * (L : ℝ) * f (x i))
@@ -118,13 +96,9 @@ theorem gradientDescent_tendsto_gradient :
 
 end BoundedBelow
 
-/-! ## Strongly convex objectives -/
-
 variable (hm : 0 < m) (hc : StrongConvexOn univ m f)
 include hm hc
 
-/-- The geometric comparison bound holds from index zero. At `m = L` the
-right-hand side vanishes after one step. -/
 theorem gradientDescent_gap_le_geometric (hmL : m ≤ (L : ℝ)) (p : H) (k : ℕ) :
     f (x k) - f p ≤ (1 - m / (L : ℝ)) ^ k * (f (x 0) - f p) := by
   have hL' := NNReal.coe_pos.mpr hpos
@@ -135,8 +109,6 @@ theorem gradientDescent_gap_le_geometric (hmL : m ≤ (L : ℝ)) (p : H) (k : �
   field_simp
   linarith only [h]
 
-/-- A logarithmic step count for a positive initial gap and `0 < m < L`.
-For a zero initial gap or `m = L`, use `gradientDescent_gap_le_geometric` directly. -/
 theorem gradientDescent_gap_le_epsilon (hmL : m < (L : ℝ)) {p : H}
     (hgap : 0 < f (x 0) - f p) (hε : 0 < ε)
     (hcount : Real.log (ε / (f (x 0) - f p)) / Real.log (1 - m / (L : ℝ)) ≤ k) :
@@ -149,14 +121,12 @@ theorem gradientDescent_gap_le_epsilon (hmL : m < (L : ℝ)) {p : H}
 variable (hmL : m ≤ (L : ℝ)) {p : H} (hp : IsMinOn f univ p)
 include hmL hp
 
-/-- At a minimizer the comparison gaps are nonnegative and tend to zero. -/
 theorem gradientDescent_tendsto_gap : Tendsto (fun i => f (x i) - f p) atTop (𝓝 0) := by
   have hL' := NNReal.coe_pos.mpr hpos
   exact tendsto_zero_of_le_geometric (sub_nonneg.mpr ((div_le_one hL').mpr hmL))
     (sub_lt_self _ (div_pos hm hL')) (fun i => sub_nonneg.mpr (isMinOn_iff.mp hp _ (mem_univ _)))
     (gradientDescent_gap_le_geometric hd hL hpos hstep hm hc hmL p)
 
-/-- Strong convexity converts convergence of the gaps into norm convergence of the iterates. -/
 theorem gradientDescent_tendsto_of_strongConvexOn : Tendsto x atTop (𝓝 p) := by
   have hg := gradientDescent_tendsto_gap hd hL hpos hstep hm hc hmL hp
   have hzero : gradient f p = 0 := by

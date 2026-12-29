@@ -8,13 +8,7 @@ public import Optimlib.Analysis.UniformBlock
 public import Optimlib.Cone.SecondOrder.PowerPenalty
 
 /-!
-# Exact solutions of the smoothing power penalty equation
-
-For equation (10) of Nguyen, Alcantara, Hao and Chen (2025, §3.1), we bound exact
-solutions and their images uniformly in `μ` and `α` when `α * φ μ 0 ^ σ ≤ 1`.
-We use antitone smoothing values, as in the proof on p. 46, not an antitone
-derivative. The witness block may depend on the pair of points; a fixed witness
-as in Definition 3.1 suffices by `UniformFixedBlockP.uniformBlockP`.
+Nguyen, Alcantara, Hao and Chen (2025), §3.1, equation (10); p. 46; Definition 3.1.
 -/
 
 @[expose] public section
@@ -30,21 +24,19 @@ variable {ι : Type*} [Fintype ι] {E : ι → Type*}
 
 local notation "X" => PiLp 2 (fun i => WithLp 2 (ℝ × E i))
 
-/-- The exact block equations (10), with parameter restrictions stated separately. -/
+/-- Equation (10). -/
 def IsPowerPenaltySolution (φ : ℝ → ℝ → ℝ) (F : X → X) (μ α σ : ℝ) (x : X) : Prop :=
   ∀ i, F x i = α • socPowerPenalty φ μ σ (x i)
 
 variable {φ : ℝ → ℝ → ℝ} {μ α σ ξ ρ : ℝ}
 
 omit [Fintype ι] in
-/-- An exact solution satisfies the cone constraint on the image. -/
 theorem IsPowerPenaltySolution.mem {F : X → X} {x : X} (hx : IsPowerPenaltySolution φ F μ α σ x)
     (hφ : IsNegSmoothing φ) (hμ : 0 < μ) (hα : 0 < α) (i : ι) :
     F x i ∈ secondOrderCone (E i) := by
   rw [hx i]
   exact (secondOrderCone (E i)).smul_mem (socPowerPenalty_mem hφ hμ σ (x i)) hα.le
 
-/-- The smoothing value at zero bounds each block pairing from above. -/
 theorem IsPowerPenaltySolution.inner_le {F : X → X} {x : X}
     (hx : IsPowerPenaltySolution φ F μ α σ x)
     (hφ : IsNegSmoothing φ) (ha : Antitone (φ μ)) (hμ : 0 < μ) (hα : 0 < α)
@@ -54,8 +46,6 @@ theorem IsPowerPenaltySolution.inner_le {F : X → X} {x : X}
     (mul_le_mul_of_nonneg_right (PiLp.norm_apply_le x i)
       (Real.rpow_nonneg (hφ.positive μ hμ 0).le σ))) hα.le
 
-/-- The exact equation controls the penalty at the smaller eigenvalue in
-each block by the norm of the whole image. -/
 theorem IsPowerPenaltySolution.min_le {F : X → X} {x : X}
     (hx : IsPowerPenaltySolution φ F μ α σ x)
     (hφ : IsNegSmoothing φ) (hμ : 0 < μ) (hα : 0 < α) (i : ι) :
@@ -66,8 +56,6 @@ theorem IsPowerPenaltySolution.min_le {F : X → X} {x : X}
     _ = 2 * ‖F x i‖ := by rw [hx i, norm_smul, Real.norm_of_nonneg hα.le, mul_left_comm]
     _ ≤ 2 * ‖F x‖ := mul_le_mul_of_nonneg_left (PiLp.norm_apply_le (F x) i) two_pos.le
 
-/-- If the penalty at `-r` dominates the image norm, shifting the scalar coordinate
-by `r` makes every block feasible. -/
 theorem IsPowerPenaltySolution.shift_mem {F : X → X} {x : X}
     (hx : IsPowerPenaltySolution φ F μ α σ x)
     (hφ : IsNegSmoothing φ) (ha : Antitone (φ μ)) (hμ : 0 < μ) (hα : 0 < α)
@@ -84,7 +72,7 @@ theorem IsPowerPenaltySolution.shift_mem {F : X → X} {x : X}
   simp [socUnit]
   linarith only [hl]
 
-/-- The radius in Proposition 3.3 needs no continuity assumption on `F`. -/
+/-- Proposition 3.3. -/
 private theorem IsPowerPenaltySolution.norm_le {F : X → X} {x : X}
     (hx : IsPowerPenaltySolution φ F μ α σ x)
     (hφ : IsNegSmoothing φ) (ha : Antitone (φ μ)) (hμ : 0 < μ) (hα : 0 < α)
@@ -103,8 +91,7 @@ private theorem IsPowerPenaltySolution.norm_le {F : X → X} {x : X}
     (mul_le_mul (PiLp.norm_apply_le x i) (PiLp.norm_apply_le (F 0) i)
       (norm_nonneg _) (norm_nonneg _)))
 
-/-- A common bound for exact solutions and their images, independent of both
-parameters under the stated smallness condition (Propositions 3.3–3.4). -/
+/-- Propositions 3.3–3.4. -/
 theorem exists_powerPenalty_bound [∀ i, FiniteDimensional ℝ (E i)] {F : X → X}
     (hφ : IsNegSmoothing φ) (hF : Continuous F) (hp : UniformBlockP F ρ ξ)
     (hρ : 0 < ρ) (hξ : 1 < ξ) (hσ : 0 < σ) :

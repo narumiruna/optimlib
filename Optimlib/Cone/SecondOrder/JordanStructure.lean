@@ -17,14 +17,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- The SOC product is compatible with the inner product on the scalar-first coordinates. -/
 theorem socJordanProduct_inner (x y z : V) :
     ⟪socJordanProduct x y, z⟫ = ⟪x, socJordanProduct y z⟫ := by
   simp only [WithLp.prod_inner_apply, socJordanProduct, WithLp.fst, WithLp.snd,
     Real.inner_apply, inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right]
   ring
 
-/-- The SOC product and its unit satisfy the Jordan laws. -/
 theorem socJordanProduct_isJordanProduct (E : Type*)
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     IsJordanProduct (socJordanProduct (E := E)) (socUnit E) where

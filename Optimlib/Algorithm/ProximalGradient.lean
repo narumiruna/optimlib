@@ -8,14 +8,6 @@ public import Optimlib.Algorithm.Proximal
 public import Optimlib.Analysis.Convergence
 public import Optimlib.Analysis.Descent
 
-/-!
-# Proximal gradient descent
-
-The forward step uses the gradient of `f`. The backward step applies the proximal map
-of `g`. The starting point need not be in the effective domain of `g`: all objective
-comparisons use only the new point and a feasible reference point.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,14 +18,11 @@ namespace Optimlib
 
 variable {H : Type*} {f : H → ℝ} {g : H → EReal}
 
-/-- The real value of `f + g` on the effective domain of a proper `g`. -/
 noncomputable def compositeValue (f : H → ℝ) (g : H → EReal) (x : H) : ℝ :=
   f x + (g x).toReal
 
 variable [NormedAddCommGroup H]
 
-/-- Convexity of the extended term's epigraph gives convexity of the real objective
-on its effective domain. -/
 theorem convexOn_compositeValue [NormedSpace ℝ H] (hc : ConvexOn ℝ Set.univ f)
     (hg : IsProperFunction g) (hgc : Convex ℝ (realEpigraph g)) :
     ConvexOn ℝ (effectiveDomain g) (compositeValue f g) := by
@@ -52,8 +41,6 @@ theorem convexOn_compositeValue [NormedSpace ℝ H] (hc : ConvexOn ℝ Set.univ 
 variable [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
 variable {a b p : H} {x : ℕ → H} {t : ℝ} {L : ℝ≥0}
 
-/-- One forward–backward step bounds the new gap by the decrease of a squared-distance
-potential. The comparison point `p` can be any point of the effective domain. -/
 theorem proximalGradient_step_le (hc : ConvexOn ℝ Set.univ f) (hd : Differentiable ℝ f)
     (hlip : LipschitzWith L (gradient f)) (hg : IsProperFunction g)
     (hgc : Convex ℝ (realEpigraph g)) (hgl : LowerSemicontinuous g)
@@ -75,7 +62,6 @@ theorem proximalGradient_step_le (hc : ConvexOn ℝ Set.univ f) (hd : Differenti
   linarith only [hsub, mul_le_mul_of_nonneg_left hu ht.le, mul_le_mul_of_nonneg_left hl ht.le,
     mul_le_mul_of_nonneg_right hLt (sq_nonneg ‖b - a‖)]
 
-/-- Every positive iterate is feasible, even if the initial point is not. -/
 theorem proximalGradient_mem (hg : IsProperFunction g) (hgc : Convex ℝ (realEpigraph g))
     (hgl : LowerSemicontinuous g) (ht : 0 < t)
     (hstep : ∀ i, x (i + 1) = prox g t (x i - t • gradient f (x i)))
@@ -84,8 +70,6 @@ theorem proximalGradient_mem (hg : IsProperFunction g) (hgc : Convex ℝ (realEp
   rw [hstep]
   exact (prox_mem_convexSubdiff hg hgc hgl ht _).1
 
-/-- After `k > 0` forward–backward steps the last objective gap to a minimizer is at
-most `‖x₀ - p‖² / (2tk)`. Monotonicity is used only from index one onwards. -/
 theorem proximalGradient_gap_le (hc : ConvexOn ℝ Set.univ f) (hd : Differentiable ℝ f)
     (hlip : LipschitzWith L (gradient f)) (hg : IsProperFunction g)
     (hgc : Convex ℝ (realEpigraph g)) (hgl : LowerSemicontinuous g)
@@ -112,8 +96,6 @@ theorem proximalGradient_gap_le (hc : ConvexOn ℝ Set.univ f) (hd : Differentia
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
   exact (sub_le_sub_right (hanti (Nat.le_of_lt_succ hi)) _).trans h
 
-/-! ## The proximal point method -/
-
 private theorem gradient_zero : gradient (fun _ : H => (0 : ℝ)) = fun _ => 0 :=
   funext fun x => (hasGradientAt_const x (0 : ℝ)).gradient
 
@@ -122,7 +104,6 @@ private theorem lipschitzWith_gradient_zero :
   rw [gradient_zero]
   exact LipschitzWith.const _
 
-/-- With no smooth term, every positive step length gives the proximal point bound. -/
 theorem proximalPoint_step_le (hg : IsProperFunction g) (hgc : Convex ℝ (realEpigraph g))
     (hgl : LowerSemicontinuous g) (ht : 0 < t) (hp : p ∈ effectiveDomain g)
     (hstep : b = prox g t a) :
@@ -132,7 +113,6 @@ theorem proximalPoint_step_le (hg : IsProperFunction g) (hgc : Convex ℝ (realE
     hg hgc hgl ht (by simp) hp
     (a := a) (b := b) (by simpa only [gradient_zero, smul_zero, sub_zero] using hstep)
 
-/-- The proximal point method has a last-iterate gap bound for any positive fixed `t`. -/
 theorem proximalPoint_gap_le (hg : IsProperFunction g) (hgc : Convex ℝ (realEpigraph g))
     (hgl : LowerSemicontinuous g) (ht : 0 < t) (hp : IsMinOn g Set.univ p)
     (hstep : ∀ i, x (i + 1) = prox g t (x i)) {k : ℕ} (hk : 0 < k) :
@@ -146,8 +126,6 @@ theorem proximalPoint_gap_le (hg : IsProperFunction g) (hgc : Convex ℝ (realEp
     hg hgc hgl ht (by simp) hmin
     (x := x) (by simpa only [gradient_zero, smul_zero, sub_zero] using hstep) hk
 
-/-! ## Smooth gradient descent -/
-
 theorem isProperFunction_zero (H : Type*) [Nonempty H] :
     IsProperFunction (fun _ : H => (0 : EReal)) := by
   obtain ⟨x⟩ := ‹Nonempty H›
@@ -158,14 +136,12 @@ theorem convex_realEpigraph_zero (H : Type*) [NormedAddCommGroup H] [NormedSpace
   simpa only [realEpigraph, Set.mem_univ, true_and, EReal.coe_nonneg] using
     (convexOn_const (0 : ℝ) (convex_univ (𝕜 := ℝ) (E := H))).convex_epigraph
 
-/-- With no nonsmooth term, the backward step is the identity. -/
 theorem prox_zero (ht : 0 < t) (a : H) : prox (fun _ : H => 0) t a = a := by
   rw [prox_eq_iff (isProperFunction_zero H) (convex_realEpigraph_zero H)
     lowerSemicontinuous_const ht, sub_self, smul_zero,
     zero_mem_convexSubdiff_iff (isProperFunction_zero H)]
   exact isMinOn_univ_iff.mpr fun _ => le_rfl
 
-/-- The forward–backward potential bound with the nonsmooth term set to zero. -/
 theorem gradientDescent_step_le (hc : ConvexOn ℝ Set.univ f) (hd : Differentiable ℝ f)
     (hlip : LipschitzWith L (gradient f)) (ht : 0 < t) (hLt : (L : ℝ) * t ≤ 1)
     (p : H) (hstep : b = a - t • gradient f a) :
@@ -175,7 +151,6 @@ theorem gradientDescent_step_le (hc : ConvexOn ℝ Set.univ f) (hd : Differentia
       lowerSemicontinuous_const ht hLt (p := p) EReal.zero_ne_top (a := a) (b := b)
       (by rw [prox_zero ht, hstep])
 
-/-- Gradient descent with any positive step length satisfying `L * t ≤ 1`. -/
 theorem gradientDescent_gap_le_of_mul_le_one (hc : ConvexOn ℝ Set.univ f)
     (hd : Differentiable ℝ f) (hlip : LipschitzWith L (gradient f)) (ht : 0 < t)
     (hLt : (L : ℝ) * t ≤ 1) (hp : p ∈ minimizers f Set.univ)

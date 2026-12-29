@@ -9,11 +9,7 @@ public import Optimlib.Problem.Basic
 public import Optimlib.Variational.EpiConvergence
 
 /-!
-# Convergence in minimization
-
-Rockafellar and Wets, *Variational Analysis*, Theorem 7.33. In a proper metric space,
-eventual level boundedness prevents minimizing sequences from escaping to infinity.
-We use extended infima and require a finite value for membership in an argmin.
+Rockafellar and Wets, *Variational Analysis*, Theorem 7.33.
 -/
 
 @[expose] public section
@@ -29,21 +25,17 @@ section Argmin
 
 variable {X : Type*}
 
-/-- Points attaining a finite infimum. An identically infinite objective has no solutions. -/
 def argmin (g : X → EReal) : Set X := {x | g x ≠ ⊤ ∧ g x ≠ ⊥ ∧ g x = ⨅ y, g y}
 
-/-- Membership requires finiteness and attainment. -/
 theorem mem_argmin_iff {g : X → EReal} {x : X} :
     x ∈ argmin g ↔ g x ≠ ⊤ ∧ g x ≠ ⊥ ∧ g x = ⨅ y, g y := Iff.rfl
 
-/-- For a proper objective it suffices to compare the value to the infimum. -/
 theorem IsProperFunction.mem_argmin_iff {g : X → EReal} (hg : IsProperFunction g) {x : X} :
     x ∈ argmin g ↔ g x ≤ ⨅ y, g y := by
   obtain ⟨y, hy⟩ := hg.nonempty
   exact ⟨fun hx => hx.2.2.le, fun hx =>
     ⟨ne_top_of_le_ne_top hy (hx.trans (iInf_le g y)), hg.ne_bot x, hx.antisymm (iInf_le g x)⟩⟩
 
-/-- Encoding feasibility by an indicator preserves the extended optimal value. -/
 theorem iInf_add_convexIndicator (g : X → ℝ) (s : Set X) :
     (⨅ x, (g x : EReal) + convexIndicator s x) = optimalValue g s := by
   refine le_antisymm (le_optimalValue_iff.mpr fun x hx => ?_) (le_iInf fun x => ?_)
@@ -52,7 +44,6 @@ theorem iInf_add_convexIndicator (g : X → ℝ) (s : Set X) :
     · simpa [hx] using optimalValue_le g hx
     · simp [hx]
 
-/-- The indicator formulation also preserves the feasible minimizers, even for an empty set. -/
 theorem argmin_add_convexIndicator (g : X → ℝ) (s : Set X) :
     argmin (fun x => (g x : EReal) + convexIndicator s x) = minimizers g s := by
   ext x
@@ -63,20 +54,15 @@ end Argmin
 
 variable {E : Type*} [MetricSpace E] {F : ℕ → E → EReal} {f : E → EReal}
 
-/-- At each real height a single bounded set must contain all sufficiently late sublevels.
-Both the bound and the starting index may depend on the height. -/
 def EventuallyLevelBounded (F : ℕ → E → EReal) : Prop :=
   ∀ a : ℝ, ∃ C : Set E, Bornology.IsBounded C ∧ ∀ᶠ n in atTop, {x | F n x ≤ (a : EReal)} ⊆ C
 
-/-- Recovery alone bounds the upper limit of the optimal values. -/
 theorem EpiConverges.limsup_iInf_le (h : EpiConverges F f) :
     limsup (fun n => ⨅ x, F n x) atTop ≤ ⨅ x, f x := by
   refine le_iInf fun x => ?_
   obtain ⟨u, _, hv⟩ := h.recovery x
   exact (limsup_le_limsup (.of_forall fun n => iInf_le (F n) (u n))).trans hv.limsup_eq.le
 
-/-- Any subsequential limit of exact solutions solves the proper limiting problem.
-This inclusion does not require a bound on the solutions. -/
 theorem EpiConverges.outerLimit_argmin_subset (h : EpiConverges F f) (hf : IsProperFunction f) :
     outerLimit (fun n => argmin (F n)) ⊆ argmin f := by
   rintro x ⟨φ, hφ, u, hu, ht⟩
@@ -92,14 +78,11 @@ theorem EpiConverges.outerLimit_argmin_subset (h : EpiConverges F f) (hf : IsPro
 
 variable [ProperSpace E]
 
-/-- Under eventual level boundedness the extended optimal values converge, without
-requiring attainment or even properness. -/
 theorem EpiConverges.tendsto_iInf (h : EpiConverges F f) (hb : EventuallyLevelBounded F) :
     Tendsto (fun n => ⨅ x, F n x) atTop (𝓝 (⨅ x, f x)) := by
   refine tendsto_of_le_liminf_of_limsup_le ?_ h.limsup_iInf_le
   refine EReal.le_of_forall_lt_iff_le.mp fun b hlow => ?_
   obtain ⟨C, hC, hsub⟩ := hb b
-  -- Infinitely many low values yield a convergent subsequence at the same height.
   obtain ⟨φ, hφ, hm⟩ := extraction_of_frequently_atTop
     ((frequently_lt_of_liminf_lt (h := hlow)).and_eventually hsub)
   choose u hu using fun n => iInf_lt_iff.mp (hm n).1
@@ -127,9 +110,7 @@ private theorem compact_argmin_of_sublevel (hf : IsProperFunction f) (hc : Lower
   rw [he]
   exact hc.isClosed_preimage _
 
-/-- Convergence in minimization (Rockafellar and Wets, Theorem 7.33). The limiting
-minimum is finite and attained. The approximating solution sets are eventually nonempty,
-compact and uniformly bounded. Only the outer inclusion is guaranteed. -/
+/-- Rockafellar and Wets, Theorem 7.33. -/
 theorem EpiConverges.minimization (h : EpiConverges F f) (hF : ∀ n, IsProperFunction (F n))
     (hFc : ∀ n, LowerSemicontinuous (F n)) (hf : IsProperFunction f)
     (hfc : LowerSemicontinuous f) (hb : EventuallyLevelBounded F) :
@@ -142,7 +123,6 @@ theorem EpiConverges.minimization (h : EpiConverges F f) (hF : ∀ n, IsProperFu
   obtain ⟨x, hx⟩ := hf.nonempty
   obtain ⟨b, hxb, _⟩ := EReal.exists_between_coe_real (lt_top_iff_ne_top.mpr hx)
   obtain ⟨C, hC, hsub⟩ := hb b
-  -- Recovery places the entire limiting sublevel in the closure of the same bounded set.
   have hlim : {y | f y ≤ f x} ⊆ closure C := by
     intro y hy
     obtain ⟨v, hv, hw⟩ := h.recovery y
@@ -163,9 +143,6 @@ theorem EpiConverges.minimization (h : EpiConverges F f) (hF : ∀ n, IsProperFu
   obtain ⟨z, hz⟩ := hne
   exact ⟨(f z).toReal, hz.2.2.symm.trans (hf.coe_toReal hz.1).symm⟩
 
-/-- Approximate solutions with vanishing nonnegative tolerances are bounded. All cluster
-points solve the limiting problem, so uniqueness gives convergence of the whole sequence.
-The inequality is required only eventually; once it holds, its upper bound suffices. -/
 theorem EpiConverges.approximateMinimizers (h : EpiConverges F f) (hF : ∀ n, IsProperFunction (F n))
     (hFc : ∀ n, LowerSemicontinuous (F n)) (hf : IsProperFunction f)
     (hfc : LowerSemicontinuous f) (hb : EventuallyLevelBounded F)

@@ -8,15 +8,6 @@ public import Optimlib.Variational.NormalCone
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 
-/-!
-# A local error bound for a smooth preimage
-
-At a feasible point, assume that the derivative range and the Clarke tangent cone together
-cover the target space. A moving-base tangent then gives a uniform decrease estimate for
-the distance to the target set. Minimizing a penalized distance on a small closed ball
-turns this estimate into a feasible correction.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,7 +21,6 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
   {S : Set Y} {F : X → Y} {x : X}
 
-/-- Strict differentiability controls secants whose two endpoints both move. -/
 private theorem tendsto_preimage_secant {D : X →L[ℝ] Y} (hD : HasStrictFDerivAt F D x)
     {u : ℕ → X} {t : ℕ → ℝ} (hu : Tendsto u atTop (𝓝 x)) (ht : Tendsto t atTop (𝓝 0))
     (hp : ∀ n, 0 < t n) (d : X) :
@@ -47,9 +37,6 @@ private theorem tendsto_preimage_secant {D : X →L[ℝ] Y} (hD : HasStrictFDeri
   simp only [Function.comp_apply, sub_sub_cancel, map_smul, smul_sub,
     inv_smul_smul₀ (hp n).ne', sub_add_cancel]
 
-/-- Along a convergent sequence of unit residuals, correct the derivative part in the
-source and the Clarke tangent part in the target. The remaining error is of smaller order
-than the original residual. -/
 private theorem preimage_descent_along {D : X →L[ℝ] Y} (hD : HasStrictFDerivAt F D x)
     {K : Set X} (hK : K ∈ 𝓝 x) {u : ℕ → X} {z : ℕ → Y} {t ε : ℕ → ℝ}
     (hu : Tendsto u atTop (𝓝 x)) (hz : Tendsto z atTop (𝓝 (F x))) (hS : ∀ n, z n ∈ S)
@@ -79,7 +66,6 @@ private theorem preimage_descent_along {D : X →L[ℝ] Y} (hD : HasStrictFDeriv
 
 variable [FiniteDimensional ℝ Y]
 
-/-- Compactness of the unit sphere makes the decrease uniform over nearby infeasible points. -/
 private theorem exists_preimage_descent (hS : IsClosed S) (hx : F x ∈ S)
     {D : X →L[ℝ] Y} (hD : HasStrictFDerivAt F D x)
     (hnd : ∀ w : Y, ∃ d : X, ∃ l ∈ clarkeTangentConeAt S (F x), w = D d + l)
@@ -120,8 +106,6 @@ private theorem exists_preimage_descent (hS : IsClosed S) (hx : F x ∈ S)
   obtain ⟨n, hn⟩ := hstep.exists
   exact hbad (φ n) hn
 
-/-- A local error bound for `F u ∈ S` under the range condition with the Clarke tangent cone.
-The constant is uniform over all nearby base points `a` and all comparison points `b ∈ S`. -/
 theorem exists_preimage_error_bound [FiniteDimensional ℝ X] {S : Set Y} {F : X → Y} {x : X}
     (hS : IsClosed S) (hx : F x ∈ S) (hF : ContDiffAt ℝ 1 F x)
     (hnd : ∀ z : Y, ∃ d : X, ∃ l ∈ clarkeTangentConeAt S (F x), z = fderiv ℝ F x d + l) :
@@ -139,7 +123,6 @@ theorem exists_preimage_error_bound [FiniteDimensional ℝ X] {S : Set Y} {F : X
   obtain ⟨u, _, hmin⟩ := (isCompact_closedBall x r).exists_isMinOn ⟨a, ha⟩ hcont
   rw [isMinOn_iff] at hmin
   have hu : F u ∈ S := by
-    -- Comparison with the feasible point `x` keeps the minimizer in the descent region.
     have hux := hmin x (mem_closedBall_self hr.le)
     simp only [infDist_zero_of_mem hx, zero_add] at hux
     have hua := le_of_mul_le_mul_left ((le_add_of_nonneg_left infDist_nonneg).trans hux) hε

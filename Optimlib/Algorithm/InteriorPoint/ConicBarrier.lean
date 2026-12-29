@@ -8,14 +8,6 @@ public import Optimlib.Algorithm.EqualityConstrainedNewton
 public import Optimlib.Analysis.LocalHessian
 public import Optimlib.Problem.ConicProgram
 
-/-!
-# A dual certificate from one equality-constrained Newton solve
-
-For the objective `t • c` plus a barrier, the Newton multiplier has the
-opposite sign to the conic dual variable. The certificate uses the direction
-at the *current* point; taking a primal step is not necessary.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,9 +21,6 @@ noncomputable section
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-- A barrier for a proper cone, with the extra identities needed to convert
-a local norm estimate to a dual cone certificate. No rank assumption on a
-constraint operator or initial point is part of this predicate. -/
 structure ConicBarrier (K : ProperCone ℝ E) (φ : E → ℝ) (H : E → E →L[ℝ] E)
     (ν : ℝ) : Prop where
   one_le : 1 ≤ ν
@@ -43,7 +32,6 @@ structure ConicBarrier (K : ProperCone ℝ E) (φ : E → ℝ) (H : E → E →L
   degree : ∀ x ∈ interior (K : Set E), -⟪gradient φ x, x⟫ = ν
   cone_bound : ∀ x ∈ interior (K : Set E), ∀ z ∈ K, localNorm (H x) z ≤ -⟪gradient φ x, z⟫
 
-/-- The pair is specified only at points where the block system is solvable. -/
 def pathPair (A : E →L[ℝ] F) (c : E) (φ : E → ℝ) (H : E → E →L[ℝ] E)
     (t : ℝ) (x : E) : E × F :=
   Classical.epsilon fun p : E × F =>
@@ -53,7 +41,6 @@ def pathDecrement (A : E →L[ℝ] F) (c : E) (φ : E → ℝ) (H : E → E →L
     (t : ℝ) (x : E) : ℝ :=
   localNorm (H x) (pathPair A c φ H t x).1
 
-/-- Opposite sign to the multiplier of `EqualityNewtonDirection`. -/
 def pathDual (A : E →L[ℝ] F) (c : E) (φ : E → ℝ) (H : E → E →L[ℝ] E)
     (t : ℝ) (x : E) : F :=
   -(t⁻¹ • (pathPair A c φ H t x).2)
@@ -88,7 +75,6 @@ theorem gradient_bound (hx : x ∈ interior (K : Set E)) (d : E) :
   simpa only [h.radial x hx, inner_neg_left, abs_neg, h.radial_norm hx] using
     h.hessian.cauchy_schwarz hx x d
 
-/-- In particular the sign of the multiplier is fixed by the conic slack. -/
 theorem slack (hA : Function.Surjective A) (hx : x ∈ interior (K : Set E))
     (ht : 0 < t) (c : E) :
     t • (c - A.adjoint (pathDual A c φ H t x)) =
@@ -112,7 +98,6 @@ theorem dual_feasible (hA : Function.Surjective A) (hx : x ∈ interior (K : Set
       localNorm (H x) (pathPair A c φ H t x).1 ≤ 1 from hl)))
   linarith only [hle, h.cone_bound x hx z hz]
 
-/-- The correction to the central gap is a signed linear term. -/
 theorem gap_eq (hA : Function.Surjective A) (hx : x ∈ interior (K : Set E))
     (hb : A x = b) (ht : 0 < t) (c : E) :
     t * (⟪c, x⟫ - ⟪b, pathDual A c φ H t x⟫) =
@@ -123,7 +108,6 @@ theorem gap_eq (hA : Function.Surjective A) (hx : x ∈ interior (K : Set E))
     real_inner_comm (gradient φ x) (pathPair A c φ H t x).1]
   linarith only [h.degree x hx]
 
-/-- A computable upper bound on suboptimality, without primal attainment. -/
 theorem gap_bounds (hA : Function.Surjective A) (hx : x ∈ interior (K : Set E))
     (hb : A x = b) (ht : 0 < t) (hl : pathDecrement A c φ H t x ≤ 1) :
     0 ≤ ⟪c, x⟫ - ⟪b, pathDual A c φ H t x⟫ ∧

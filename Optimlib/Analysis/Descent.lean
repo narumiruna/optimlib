@@ -11,13 +11,6 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
-/-!
-# First-order bounds and gradient descent
-
-Convexity gives a lower bound from the derivative at one point. The descent lemma gives
-an upper bound using only differentiability and a Lipschitz gradient on the segment.
--/
-
 public section
 
 set_option autoImplicit false
@@ -27,7 +20,6 @@ open scoped NNReal RealInnerProductSpace
 
 namespace Optimlib
 
-/-- The Fréchet derivative at a point of a convex domain gives a supporting affine function. -/
 theorem add_fderiv_le_of_convexOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {s : Set E} {f : E → ℝ} {x y : E} {f' : E →L[ℝ] ℝ}
     (hc : ConvexOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s) (hd : HasFDerivAt f f' x) :
@@ -40,14 +32,12 @@ theorem add_fderiv_le_of_convexOn {E : Type*} [NormedAddCommGroup E] [NormedSpac
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 variable {s : Set H} {f : H → ℝ} {x y : H}
 
-/-- The supporting affine function written using the gradient. -/
 theorem add_inner_gradient_le_of_convexOn (hc : ConvexOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s)
     (hd : DifferentiableAt ℝ f x) :
     f x + ⟪gradient f x, y - x⟫ ≤ f y := by
   rw [inner_gradient_left]
   exact add_fderiv_le_of_convexOn hc hx hy hd.hasFDerivAt
 
-/-- Strong convexity adds a quadratic term to the first-order lower bound. -/
 theorem add_inner_gradient_add_sq_le_of_strongConvexOn {m : ℝ} (hc : StrongConvexOn s m f)
     (hx : x ∈ s) (hy : y ∈ s) (hd : DifferentiableAt ℝ f x) :
     f x + ⟪gradient f x, y - x⟫ + m / 2 * ‖y - x‖ ^ 2 ≤ f y := by
@@ -59,12 +49,9 @@ theorem add_inner_gradient_add_sq_le_of_strongConvexOn {m : ℝ} (hc : StrongCon
 
 variable {L : ℝ≥0}
 
-/-- A Lipschitz gradient on the segment from `x` to `y` gives a quadratic upper bound.
-The function need not be convex. -/
 theorem descent_lemma (hd : ∀ z ∈ segment ℝ x y, DifferentiableAt ℝ f z)
     (hL : LipschitzOnWith L (gradient f) (segment ℝ x y)) :
     f y ≤ f x + ⟪gradient f x, y - x⟫ + (L : ℝ) / 2 * ‖y - x‖ ^ 2 := by
-  -- Subtract the quadratic term before applying the mean value theorem.
   let g (t : ℝ) := f (lineMap x y t) - (L : ℝ) / 2 * ‖y - x‖ ^ 2 * t ^ 2
   let g' (t : ℝ) := ⟪gradient f (lineMap x y t), y - x⟫ - (L : ℝ) * ‖y - x‖ ^ 2 * t
   have hg (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : HasDerivAt g (g' t) t := by
@@ -86,8 +73,6 @@ theorem descent_lemma (hd : ∀ z ∈ segment ℝ x y, DifferentiableAt ℝ f z)
   simp [g, g', lineMap_apply_module', -inner_gradient_left] at heq
   linarith only [hb, heq]
 
-/-- One gradient step with arbitrary real step size `t`. For a positive step with
-`L * t < 2`, the bound gives strict descent whenever the gradient is nonzero. -/
 theorem gradient_step_le {t : ℝ}
     (hd : ∀ z ∈ segment ℝ x (x - t • gradient f x), DifferentiableAt ℝ f z)
     (hL : LipschitzOnWith L (gradient f) (segment ℝ x (x - t • gradient f x))) :
