@@ -176,7 +176,7 @@ is $\langle s,x\rangle$. Zero gap certifies both optimizers.
 - [Second-order cone programs](Optimlib/Cone/SecondOrder/ConicProgram.lean)
   include product cones, the norm epigraph and rotated quadratic constraints.
   For [semidefinite programs](Optimlib/Cone/PositiveSemidefinite/ConicProgram.lean)
-  the gap is $\operatorname{tr}(XS)$. With both sides feasible, it vanishes
+  the gap is the trace of $XS$. With both sides feasible, it vanishes
   exactly when $XS=0$.
 
 ## First-order methods
