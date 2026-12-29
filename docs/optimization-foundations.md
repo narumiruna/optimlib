@@ -69,6 +69,151 @@ omitting nonzero `D` can fail. The `D=0` boundary check is algebraic.
 [FenchelCertificate](../Examples/FenchelCertificate.lean) checks a common full gap,
 not common iterates, for dual gradient and PDHG on `‖x−b‖²/2+λ‖Ax‖₁`, `λ>0`.
 
+## Proximal backtracking
+
+Use [the composite model](convex-analysis.md#proximal-gradient-and-restart)
+F = f+g, a minimizer p, any x₀, M₀ > 0 and β > 1.
+[ProximalBacktracking](../Optimlib/Algorithm/ProximalBacktracking.lean)
+tries M = Mₖβʲ in increasing order of j ≥ 0. Set z = prox of g at
+y−∇f(y)/M with step 1/M. Accept the first trial satisfying
+
+> f(z) ≤ f(y) + ⟪∇f(y),z−y⟫ + M‖z−y‖²/2.
+
+Keep xₖ₊₁ = z and Mₖ₊₁ = M. This tests f, not g at y. For any feasible u,
+`ProximalModelAccepts.step_le` gives
+F(z)−F(u) ≤ M(‖y−u‖²−‖z−u‖²)/2.
+[One axis of an anisotropic quadratic](../OptimlibTest/ProximalBacktracking.lean)
+accepts M=1 although the global Lipschitz constant L is 4.
+
+The algorithm does not read L. For the bound let M̄ = max(M₀,βL).
+The accepted curvatures never decrease and are at most M̄.
+`ProximalBacktracking.trials_le` bounds the total number of prox calls
+for N updates by N+J, with J the least j such that M₀βʲ ≥ L.
+If M₀ ≥ L, including L=0, the method uses the fixed step 1/M₀.
+This adapts curvature, not the [restart interval](convex-analysis.md#restart).
+
+- [ISTA](../Optimlib/Algorithm/BacktrackingISTA.lean) takes y=xₖ.
+  Iterates converge to a minimizer. For N ≥ 1, `ista_gap_le_sum`
+  bounds F(x_N)−F(p) by ‖x₀−p‖² divided by twice the sum of 1/Mᵢ for
+  i=1,…,N, hence by M̄‖x₀−p‖²/(2N).
+- [FISTA](../Optimlib/Algorithm/BacktrackingFISTA.lean) uses
+  `acceleratedExtrapolate` with momentum (k−1)/(k+2) after the initial
+  step, rather than the recursive momentum of Beck and Teboulle (2009).
+  The potential starts at ‖x₀−p‖² and does not increase.
+  `fista_gap_le` gives 2M_N‖x₀−p‖²/(N+1)² for N ≥ 1.
+  For ε > 0 it suffices that N+1 ≥ √(2M̄‖x₀−p‖²/ε).
+  [BacktrackingFISTA](../OptimlibTest/BacktrackingFISTA.lean) checks
+  infeasible extrapolation and a nonmonotone objective.
+
+In the [2×3 example](../Examples/MatrixCompletion.lean), observe only
+entry (0,2), with value 3. Set λ=1 and start at zero. Both methods
+reject curvatures 1/4 and 1/2, then accept 1.
+The resulting rank-one matrix has entry 2 and satisfies the optimality
+condition. The two error bounds specialize to 4/N and 16/(N+1)².
+
+## Coordinate descent
+
+Use F = f + ∑ᵢ gᵢ on m ≥ 1 nonoverlapping blocks. Start at a feasible x₀.
+Use convex differentiable f with L-Lipschitz gradient, proper closed convex
+gᵢ, a minimizer p, and a common step t > 0 with Lt ≤ 1. Write e(x)=F(x)−F(p).
+[blockCoordinateStep](../Optimlib/Algorithm/BlockCoordinate.lean) changes
+only xᵢ, to the prox of gᵢ at xᵢ−t∇ᵢf(x) with step t. It preserves feasibility
+and decreases F by at least ‖x⁺−x‖²/(2t). A point is optimal if **all**
+blocks are fixed. [One fixed block](../OptimlibTest/BlockCoordinate.lean)
+does not suffice.
+
+For [exact scalar Lasso minimization](../Optimlib/Algorithm/LassoCoordinate.lean),
+use column aⱼ, residual r = Bw−b and λ>0. A zero column gives wⱼ⁺=0.
+Otherwise `lassoCoordinateValue` thresholds wⱼ−⟪aⱼ,r⟫/‖aⱼ‖² at λ/‖aⱼ‖².
+Add (wⱼ⁺−wⱼ)aⱼ to r. [Unequal column lengths](../OptimlibTest/LassoCoordinate.lean)
+can rule out a single t that reproduces every exact step. The rates below
+are for the common step, not this column-dependent choice.
+
+### Sweeps versus random draws
+
+- [Cyclic](../Optimlib/Algorithm/CyclicCoordinate.lean): each sweep uses
+  a fixed permutation and the latest point, not simultaneous updates.
+  For C = 1/t+√m L, `cyclicSweep_subgradient` bounds a subgradient norm
+  at the end by C times the distance between the two endpoints.
+  If distance to the solution set is at most R throughout the initial
+  sublevel, `cyclicCoordinate_gap_le` bounds the error after k sweeps by
+  max(e(x₀),4tC²R²)/(k+1). With [quadratic growth](convex-analysis.md#polyhedral-growth)
+  α>0 on that sublevel, the factor per sweep is 1/(1+α/(4tC²)), without
+  R. [CyclicCoordinate](../OptimlibTest/CyclicCoordinate.lean) tests a
+  rank-deficient design and the effect of missing a block.
+- [Randomized](../Optimlib/Algorithm/RandomizedCoordinate.lean): draw one
+  block uniformly with replacement. Summing the
+  [one-block model changes](../Optimlib/Algorithm/BlockCoordinateModel.lean)
+  recovers the full model change. After N ≥ 1 draws, `randomizedCoordinate_gap_le`
+  bounds the expected error by m(e(x₀)+‖x₀−p‖²/(2t))/N. With proximal PL
+  coefficient μ on the initial sublevel and 0 < tμ ≤ 1, the bound becomes
+  (1−tμ/m)ᴺe(x₀). For Lasso use `lasso_randomizedCoordinate_gap_le`.
+  [BlockCoordinateModel](../OptimlibTest/BlockCoordinateModel.lean) checks
+  the sum identity. [RandomizedCoordinate](../OptimlibTest/RandomizedCoordinate.lean)
+  counts repeated draws: a single path may make no progress.
+
+These are fixed-order and uniform common-step variants of the block
+methods studied by Tseng (2001) and Nesterov (2012). One sweep takes
+m block updates. A random draw is one update, not one sweep.
+
+## Variance reduction
+
+[FiniteSumModel](../Optimlib/Analysis/FiniteSumVariance.lean) uses the
+mean F of n ≥ 1 convex functions with L-Lipschitz gradients gᵢ.
+Only F must be μ-strongly convex, 0 < μ ≤ L. Let p minimize F and
+e(x)=F(x)−F(p). There is no nonsmooth term or uniform gradient bound.
+Sample uniformly with replacement. At each draw, x and the table a
+must depend only on previous draws. [FiniteSampling](../Optimlib/Analysis/FiniteSampling.lean)
+models this with `PrefixAdapted` and resampling on finite histories.
+
+The estimate vᵢ=gᵢ(x)−aᵢ+mean(a) has conditional mean ∇F(x) and
+conditional second moment at most 4L e(x)+2A, where
+A=meanᵢ ‖aᵢ−gᵢ(p)‖². Individual gᵢ(p) need not vanish.
+[FiniteSumVariance](../OptimlibTest/FiniteSumVariance.lean) gives an
+example where writing the new entry **before** forming vᵢ changes
+the expected estimate at p from 0 to 1/2.
+
+### SVRG
+
+[SVRG](../Optimlib/Algorithm/SVRG.lean) starts each epoch at its snapshot s
+and uses aᵢ=gᵢ(s) for m ≥ 1 updates x⁺=x−ηvᵢ. The next snapshot is
+the mean of the m **inputs**, not the final point or a randomly selected
+iterate. This is an averaging variant of Johnson and Zhang (2013).
+For η>0 and 2Lη<1 set ρ=(1/(μηm)+2Lη)/(1−2Lη).
+[FiniteSumModel.svrgOrbit_le](../Optimlib/Algorithm/SVRGEpoch.lean) bounds
+expected error after K epochs by ρᴷe(s₀). It gives a geometric decrease
+only for ρ<1. Taking η=1/(8L) and m≥32L/μ gives ρ≤2/3. For m=1 the
+snapshot does not change. See [SVRG tests](../OptimlibTest/SVRG.lean).
+The counted run uses at most K(n+2m) component gradient evaluations:
+one full mean per epoch and two queries per draw.
+
+### SAGA
+
+[SAGA](../Optimlib/Algorithm/SAGATable.lean) starts at x₀ with
+aᵢ=gᵢ(x₀). Use the old table and mean to take x⁺=x−ηvᵢ, then store
+gᵢ(x), not gᵢ(x⁺). Add (gᵢ(x)−aᵢ)/n to the old mean. The history costs
+n+N component gradients for N draws. For this smooth version of Defazio,
+Bach and Lacoste-Julien (2014), take 0<η≤1/(6L). Set
+V=‖x−p‖²+4nη²A and ρ=1−min(μη,1/(2n)).
+[SAGA.expected_distance](../Optimlib/Algorithm/SAGA.lean) bounds the
+expected **squared** distance at N by ρᴺV₀. The expected objective error
+is at most (L/2)ρᴺV₀. [SAGA tests](../OptimlibTest/SAGA.lean) check
+repeated indices and why x=p alone does not force vᵢ=0.
+
+For a bound Cρᵏ with 0<ρ<1 and target ε>0, zero steps suffice for C≤ε.
+Otherwise take at least ⌈log(ε/C)/log ρ⌉ steps. Count **epochs** for
+`svrgEpochCount` and **draws** for `SAGA.sufficientSteps`.
+
+### What does one sample select?
+
+[FiniteSumMethods](../Examples/FiniteSumMethods.lean) averages u²+v
+and v²−v. From (1,1), with step 1/16, a sampled **component** gives
+the same first SVRG or SAGA point as full gradient descent: (15/16,15/16).
+A sampled **coordinate** changes just one entry. The example enumerates
+all four two-draw histories, including repeated draws. For L=2 and μ=1,
+the SVRG bound has factor 2/3 per 64-draw epoch and the SAGA bound
+has factor 15/16 per draw. These factors use different work units.
+
 ## Frank-Wolfe methods
 
 On a nonempty compact convex set `C` in a real Hilbert space, take convex `f`
@@ -125,6 +270,18 @@ the violation measurement on nonzero **nonnegative** residuals.
 | [Mixed inequalities and equalities](../Optimlib/Variational/Hoffman.lean) | `Mixed.exists_hoffman B A` selects one positive constant **before** `d,b`. If `Bx ≤ d, Ax = b` is consistent, a feasible repair has distance at most this constant times `‖(Bx − d)⁺‖ + ‖Ax − b‖`. `Mixed.exists_hoffman_infDist` gives the distance bound. `Mixed.exists_hoffman_rhs` also compares two consistent right-hand sides. | [Hoffman](../OptimlibTest/Hoffman.lean): the distance is `√5` with violation 2. Repeated rows and empty systems are allowed; inconsistent rows admit no repair. A coefficient tending to zero rules out a universal constant. |
 | [Sharp LP bounds and exact penalties](../Optimlib/Problem/ExactPenalty.lean) · applications | With finite LP value, `exists_lp_infDist_le_gap` adds a cost row to bound distance to the optimal face. For a globally Lipschitz objective and a nonempty polyhedron, `Mixed.optimalValue_penalty` requires penalty weight at least `L H`. Equality of minimizer sets uses a strict inequality. | [ExactPenalty](../OptimlibTest/ExactPenalty.lean): at the threshold an infeasible minimizer can appear. No linear gap bound holds for the quadratic on the half-line. |
 | [Most violated half-space](../Optimlib/Algorithm/HalfspaceCorrection.lean) · application | With at least one inequality and a consistent system, `Mixed.exists_halfspaceCorrection_rate` gives one geometric bound for **squared distance to the set**, not distance to a prescribed feasible point. Ties are allowed. | [HalfspaceCorrection](../OptimlibTest/HalfspaceCorrection.lean): from `(−2,−1)` the orthant example takes two steps. Always choosing a fixed row can stall. |
+
+For [polyhedral composite objectives](../Optimlib/Convex/PolyhedralGrowth.lean)
+F(x) = h(Bx)+g(x), use a differentiable μ-strongly convex h (μ > 0),
+proper polyhedral g and a minimizer p. For x in the domain, set
+r = g(x)−g(p)+⟪∇h(Bp),B(x−p)⟫ ≥ 0. The solution set is exactly
+Bx=Bp and r=0 in the domain. Describe g there by m affine rows.
+Each residual's positive part is at most r, so the vector norm is at
+most √m r. With the equality residual, Hoffman gives
+dist(x,argmin F) ≤ K(‖B(x−p)‖+r). The objective error controls
+μ‖B(x−p)‖²/2 + r. This yields [quadratic growth on each sublevel](convex-analysis.md#polyhedral-growth),
+not a global linear error bound. [PolyhedralGrowth](../OptimlibTest/PolyhedralGrowth.lean)
+tests redundant rows and lower-dimensional domains.
 
 ## Convex functions and sets
 

@@ -252,6 +252,12 @@ compares a standard, away and pairwise step with a projected gradient step.
 All four stay feasible. At a solution the Frank-Wolfe gap and gradient
 mapping both vanish.
 
+[Coordinate descent](docs/optimization-foundations.md#coordinate-descent)
+updates one block. [SVRG and SAGA](docs/optimization-foundations.md#variance-reduction)
+sample a component of a finite sum and update the full vector. The
+[two-component example](Examples/FiniteSumMethods.lean) checks the
+first steps and enumerates all four histories of two independent draws.
+
 ## Composite objectives and splitting
 
 For proper lower semicontinuous convex $g$ on a finite-dimensional real
@@ -269,6 +275,18 @@ For $t>0$, $Lt\le1$ and $k\ge1$:
   without extrapolation, then uses momentum $(k-1)/(k+2)$ for the next step.
   The bound becomes $2\lVert x_0-p\rVert^2/(t(k+1)^2)$. The potential decreases;
   the objective need not. Setting $g=0$ gives the smooth method.
+
+[Backtracking ISTA and FISTA](docs/optimization-foundations.md#proximal-backtracking)
+choose each step by checking the smooth part at the trial point. The
+[rectangular matrix example](Examples/MatrixCompletion.lean) uses
+[singular value thresholding](docs/convex-analysis.md#singular-value-thresholding)
+and verifies two rejections before the first accepted update.
+
+[Sparse models](docs/convex-analysis.md#sparse-proximal-steps) use scalar
+or block thresholding. In [Lasso](Examples/Lasso.lean) the objective error
+and the distance to the **solution set** decay geometrically even with
+repeated columns. The [screening test](docs/convex-analysis.md#finite-screening)
+uses the current gap, not the unknown optimum or the rate constant.
 
 [Proximal gradient and restart](docs/convex-analysis.md#proximal-gradient-and-restart)
 connect the gradient mapping to error bounds and convergence. The adaptive
