@@ -21,6 +21,97 @@ and the Minty correspondence do not require finite dimension.
 | [Douglas–Rachford](../Optimlib/Algorithm/DouglasRachford.lean) | `IsMaximalMonotoneGraph.douglasRachford_tendsto` assumes a zero of the sum. The first resolvent, applied to the limiting state, gives a solution. `douglasRachford_prox_tendsto` takes a subgradient split rather than an ambient continuity assumption. | [Quadratic plus linear](../Examples/BauschkeCombettes2017.lean): from zero the state tends to 2 and the shadow to 1. [Parallel lines](../OptimlibTest/DouglasRachford.lean) give unbounded drift. |
 | [ADMM dual iteration](../Optimlib/Algorithm/ADMMSplitting.lean) · [Eckstein and Bertsekas (1992)](https://doi.org/10.1007/BF01581204) | For an exact orbit and a saddle point, `ADMMProblem.IsOrbit.tendsto_dual` gives convergence of the unscaled multiplier. The dual state is `y − ρ Bz`; the Douglas–Rachford recurrence starts **after the first step**. The block images converge. Injectivity suffices to recover convergence of the corresponding block. | [ADMMSplitting](../OptimlibTest/ADMMSplitting.lean): at penalty 1 the actual first state is 2/3, not the predicted 5/9. Zero residuals can coexist with oscillating primal blocks. |
 
+## Primal-dual methods
+
+In finite-dimensional real inner product spaces, take linear `A`, proper closed
+convex `f,g` and real convex `h` with `L`-Lipschitz gradient.
+On `dom f × dom g*`, set `ℒ(x,y) = f(x)+h(x)+⟪Ax,y⟫−g*(y)`.
+[isFenchelSaddle_iff](../Optimlib/Duality/SaddleGap.lean) tests
+`−∇h(x)−A*y ∈ ∂f(x)` and `Ax ∈ ∂g*(y)`. The restricted gap
+`sup_{a∈X,b∈Y}(ℒ(x,b)−ℒ(a,y))` is nonnegative if `X×Y` contains a saddle.
+On the full domains, `restrictedSaddleGap_eq_fenchelGap` gives
+`fenchelGap` for `(f+h,g,A)`. [SaddleGap](../OptimlibTest/SaddleGap.lean) shows
+zero gap on a singleton saddle test but infinite full gap.
+
+Start anywhere with `τ,σ>0`. Write `P(F,t,r) = prox F t r`.
+The **primal-first** scheme specializes
+[Condat (2013)](https://doi.org/10.1007/s10957-012-0245-9)
+and [Vũ (2013)](https://doi.org/10.1007/s10444-011-9254-8) to one map,
+exact steps and no relaxation. For `h=0` it gives PDHG. Acceleration uses
+the **dual-first** order of [Chambolle and Pock (2011)](https://doi.org/10.1007/s10851-010-0251-1).
+
+| Result | Conditions and bound | Replay |
+| --- | --- | --- |
+| [Fixed steps](../Optimlib/Algorithm/PrimalDualSplitting.lean) | `x⁺ = P(f,τ,x−τ(∇h(x)+A*y))`, then `y⁺ = P(g*,σ,y+σA(2x⁺−x))`. `isPrimalDualStep_self_iff` identifies fixed points with saddles. | [PrimalDualSplitting](../OptimlibTest/PrimalDualSplitting.lean): `A=0` recovers proximal gradient; Moreau uses `1/σ`. |
+| [Last iterates](../Optimlib/Algorithm/PrimalDualConvergence.lean) | With a saddle and `δ = τ⁻¹−σ‖A‖² > L/2`, `IsPrimalDualOrbit.tendsto` gives norm convergence to some saddle. The energy `E(u,v) = ‖u‖²/τ+‖v‖²/σ−2⟪Au,v⟫` relative to a saddle is nonincreasing and equivalent to the squared product norm. Increments vanish. | [PrimalDualConvergence](../OptimlibTest/PrimalDualConvergence.lean): for `f=h=0`, `g=δ_{0}`, `A=I`, `(x₀,y₀)=(1,0)`, steps `(2,1)` give divergence. |
+| [Output averages](../Optimlib/Algorithm/PrimalDualErgodic.lean) | For `δ > L`, average **outputs 1 through N**, `N≥1`. `primalDual_average_le` bounds each comparison by `E(x₀−a,y₀−b)/(2N)`. For nonempty bounded domain subsets `X,Y`, `primalDual_restrictedSaddleGap_le` bounds the supremum by `((τ⁻¹+‖A‖) diam(X∪{x₀})² + (σ⁻¹+‖A‖) diam(Y∪{y₀})²)/(2N)`. | [PrimalDualErgodic](../OptimlibTest/PrimalDualErgodic.lean): with steps `(1/4,1)`, `[0,1]×{0}`, `N=7`, the last gap exceeds the restricted average bound `5/14`. The average’s full gap is infinite. |
+| [Accelerated PDHG](../Optimlib/Algorithm/AcceleratedPDHG.lean) | Take `h=0`, `μ`-strongly convex `f`, `μ>0`, `z₀=x₀`. Compute `y⁺ = P(g*,σ,y+σAz)`, then `x⁺ = P(f,τ,x−τA*y⁺)`. Set `θ = 1/√(1+2μτ)`, `(τ⁺,σ⁺) = (θτ,σ/θ)`, `z⁺ = x⁺+θ(x⁺−x)`. For a saddle `(p,q)` and `τ₀σ₀‖A‖²<1`, `IsAcceleratedPDHGOrbit.energy_le` shows that `(σ/τ)(‖x−p‖²+‖z−x‖²)+‖y−q‖²+2σ⟪A(z−x),y−q⟫` is nonincreasing. `IsAcceleratedPDHGOrbit.norm_sub_sq_le` gives `‖xₖ−p‖² ≤ (‖x₀−p‖² + (τ₀/σ₀)‖y₀−q‖²) / (1+k(√(1+2μτ₀)−1))²` for `k≥0`. | [AcceleratedPDHG](../OptimlibTest/AcceleratedPDHG.lean): `τₖσₖ=3/4`, `xₖ²≤19/(1+k)²`, infinite first full gap. |
+
+**ADMM alignment.** For fixed PDHG with `τσ‖A‖²≤1`, use penalty `σ`, unscaled
+multiplier `u` for `Ax−z=0` and update `z⁺ = P(g,1/σ,Ax+u/σ)` first.
+[LinearizedADMM.isPrimalDualOrbit_iff](../Optimlib/Algorithm/PrimalDualADMM.lean)
+aligns `y = P(g*,σ,u+σAx) = u+σ(Ax−z⁺)` **from index zero**. The
+proximal correction `τ⁻¹I−σA*A` gives `x⁺ = P(f,τ,x−τA*y)` and `u⁺ = y+σA(x⁺−x)`.
+[PrimalDualADMM](../OptimlibTest/PrimalDualADMM.lean) checks two steps:
+`u₀=2` cannot replace `y₀=1`.
+
+Compare [O’Connor and Vandenberghe (2020)](https://doi.org/10.1007/s10107-018-1321-1).
+`LinearizedADMM.exists_liftFactor` supplies `D*D = (τσ)⁻¹I−A*A`
+via a [positive square root](../Optimlib/Analysis/OperatorSquareRoot.lean)
+([OperatorPolar](../OptimlibTest/OperatorPolar.lean)).
+Add zero-cost `w=Dx`. Ordinary ADMM updates `(z,w)` before `x`.
+[LinearizedADMM.drPoint_eq_iterate](../Optimlib/Algorithm/LiftedADMM.lean)
+identifies `(yₖ−σAxₖ,−σDxₖ)` with the lifted dual point at **step k+1**,
+after `k` Douglas–Rachford iterations from step one.
+[LiftedADMM](../OptimlibTest/LiftedADMM.lean) shows why starting earlier or
+omitting nonzero `D` can fail. The `D=0` boundary check is algebraic.
+
+[FenchelCertificate](../Examples/FenchelCertificate.lean) checks a common full gap,
+not common iterates, for dual gradient and PDHG on `‖x−b‖²/2+λ‖Ax‖₁`, `λ>0`.
+
+## Frank-Wolfe methods
+
+On a nonempty compact convex set `C` in a real Hilbert space, take convex `f`
+differentiable at each point. Start at `x₀∈C`. Choose any minimizer `s`
+of `⟪∇f(x),·⟫` over `C` (`exists_linearMinOracle`).
+Following [Jaggi, *Revisiting Frank-Wolfe: Projection-Free Sparse Convex
+Optimization* (2013)](https://proceedings.mlr.press/v28/jaggi13.html),
+[frankWolfeGap_certificate](../Optimlib/Algorithm/FrankWolfe.lean) gives
+`0 ≤ e(x) = f(x)−min_C f ≤ G(x) = ⟪∇f(x),x−s⟫`. Ties preserve
+`G`; `frankWolfeGap_eq_zero_iff` characterizes optimality.
+
+Use `x⁺ = x+γ(s−x)`, `γ = 2/(k+2)`. Require
+`f(x+γ(s−x)) ≤ f(x)+γ⟪∇f(x),s−x⟫+γ²C_f/2` for all `x,s∈C`,
+`γ∈[0,1]`, `C_f≥0`. An `L`-Lipschitz gradient allows
+`C_f = L diam(C)²`. `IsFrankWolfeOrbit.objective_le` gives
+`e(xₖ) ≤ 2C_f/(k+2)` for `k≥1`. For `N≥2`,
+`IsFrankWolfeOrbit.exists_gap_le` gives `G(xₖ) ≤ 12C_f/N` for **some**
+`⌊N/2⌋ ≤ k < N`. [FrankWolfe](../OptimlibTest/FrankWolfe.lean) checks simplex
+ties, one-step linear minimization and a positive gap after zero.
+Slope one on `ℝ` has no minimizer.
+
+Compare [Lacoste-Julien and Jaggi, *On the Global Linear Convergence of
+Frank-Wolfe Optimization Variants* (2015)](https://arxiv.org/abs/1511.05932).
+Here Hoffman’s bound replaces pyramidal width. Names below are relative to
+`Optimlib.FrankWolfe`. In finite dimension take the hull `C` of `m≥1` indexed
+atoms. Require `μ`-strong convexity (`μ>0`) and `L`-Lipschitz gradient on `C`.
+Take `B>0`, `B ≥ L diam(C)²`, `γ = min(γ_max,−⟪∇f(x),d⟫/B)`.
+[IsSmoothModel.decrease](../Optimlib/Algorithm/FrankWolfeRate.lean) covers
+extrapolation without assuming chord curvature there. For `eₖ=e(xₖ)`
+and `N≥0`, the exponents count guaranteed contractions.
+
+| Result | Conditions and bound | Replay |
+| --- | --- | --- |
+| [Weights](../Optimlib/Algorithm/FrankWolfeVariants.lean) | Start with probability weights `a`. Updates preserve feasibility and move the barycenter by `γd`. For the linearization, `s` minimizes over all atoms; `v` maximizes over active (positive-weight) atoms. | [FrankWolfeVariants](../OptimlibTest/FrankWolfeVariants.lean): ties, repeated atoms and excluded zero weights. |
+| [Geometry](../Optimlib/Algorithm/FrankWolfeGeometry.lean) | `exists_weight_correction` represents minimizer `p` by `b` with `‖a−b‖₁ ≤ K‖x−p‖` for uniform `K>0`. `exists_geometric_bound` gives `⟪∇f(x),v−s⟫² ≥ 2μ_A e(x)` with `μ_A = 4μ/K²`. | [FrankWolfeGeometry](../OptimlibTest/FrankWolfeGeometry.lean): arbitrary representations fail at a diamond’s center. |
+| [Away steps](../Optimlib/Algorithm/AwayStep.lean) | Choose greater descent: `s−x` (cap 1, wins ties) or `x−v` (cap `aᵥ/(1−aᵥ)`, disabled on singleton support). For support size `rₖ`, `D` capped away steps (drops) and `J` support increases, `IsAwayStepOrbit.drop_count_le` gives `D+r_N ≤ r₀+J`, `D+J ≤ N`. `IsAwayStepOrbit.linear_rate` gives `e_N ≤ (1−min(1/2,μ_A/(4B)))^⌊max(0,N+1−r₀)/2⌋ e₀`. | [AwayStep](../OptimlibTest/AwayStep.lean): full forward steps are not drops. Away step: `1/3` instead of `15/16`. |
+| [Pairwise steps](../Optimlib/Algorithm/PairwiseFrankWolfe.lean) | Use `d = s−v`, cap `aᵥ`. Consecutive full transfers strictly decrease `f` while moving or merging the run’s starting masses. With `m^m` possible assignments, `IsPairwiseOrbit.transfer_count_lt` gives **fewer than** `m^m` consecutive transfers. `IsPairwiseOrbit.linear_rate` gives `e_N ≤ (1−min(1/2,μ_A/B))^⌊N/(m^m)⌋ e₀`. | [PairwiseFrankWolfe](../OptimlibTest/PairwiseFrankWolfe.lean): a swap preserves support size before a merge. |
+
+[SimplexAlgorithms](../Examples/SimplexAlgorithms.lean) checks feasible first
+steps from uniform weights for all three methods and projected gradient
+on a simplex quadratic. At `(1/2,1/2,0)` the Frank-Wolfe gap and gradient
+mapping both vanish.
+
 ## Linear error bounds
 
 [Hoffman (1952), §2, p. 263](https://nvlpubs.nist.gov/nistpubs/jres/049/4/V49.N04.A05.pdf)

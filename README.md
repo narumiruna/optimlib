@@ -80,9 +80,20 @@ right directional derivative.
 
 To check a candidate without knowing the optimum, see
 [Fenchel stopping certificates](docs/convex-analysis.md#fenchel-stopping-certificates)
-and the [ℓ₁-regularized least squares example](Examples/FenchelCertificate.lean).
+and the [dual recovery and screening rules](docs/convex-analysis.md#dual-recovery-and-safe-screening).
+The location of the linear map matters:
+
+- For $\|x-b\|^2/2+\lambda\|Ax\|_1$, the [certificate example](Examples/FenchelCertificate.lean)
+  bounds the distance to the unique primal solution. It derives feasible
+  certificates from both dual gradient and primal-dual updates.
+- For $\|Bw-b\|^2/2+\lambda\|w\|_1$, the [Lasso example](Examples/Lasso.lean)
+  bounds the distance to the unique **dual** solution. It can certify a zero
+  coordinate for every primal minimizer before the iteration converges.
+
 For multiple minimizers, use [distance to the solution set](docs/convex-analysis.md#error-bounds-and-linear-convergence)
-rather than distance to a chosen solution.
+rather than distance to a chosen solution. See [Attouch's theorem](docs/convex-analysis.md#attouch-convergence)
+for changing objectives and [finite identification](docs/convex-analysis.md#finite-identification)
+for the support, active face or rank of a fixed problem.
 
 Use [`convexSubdiff`](Optimlib/Convex/Conjugate.lean) for an extended-real
 objective. A proper function never takes the value `⊥` and is finite somewhere.
@@ -235,6 +246,12 @@ constructs an orbit with this bound. You need not provide subgradients.
 The [absolute-value example](OptimlibTest/Subgradient.lean) starts at 2
 and compares the average with the minimizer 0.
 
+When a linear minimization oracle is available, [Frank-Wolfe methods](docs/optimization-foundations.md#frank-wolfe-methods)
+avoid projections. The [simplex example](Examples/SimplexAlgorithms.lean)
+compares a standard, away and pairwise step with a projected gradient step.
+All four stay feasible. At a solution the Frank-Wolfe gap and gradient
+mapping both vanish.
+
 ## Composite objectives and splitting
 
 For proper lower semicontinuous convex $g$ on a finite-dimensional real
@@ -252,6 +269,14 @@ For $t>0$, $Lt\le1$ and $k\ge1$:
   without extrapolation, then uses momentum $(k-1)/(k+2)$ for the next step.
   The bound becomes $2\lVert x_0-p\rVert^2/(t(k+1)^2)$. The potential decreases;
   the objective need not. Setting $g=0$ gives the smooth method.
+
+[Proximal gradient and restart](docs/convex-analysis.md#proximal-gradient-and-restart)
+connect the gradient mapping to error bounds and convergence. The adaptive
+rule checks both the objective and the residual. Its work bound includes
+rejected blocks. For an objective with a linear coupling, see the
+[primal-dual methods](docs/optimization-foundations.md#primal-dual-methods).
+A bound for the restricted gap of an average need not hold for the last
+iterate or for the full Fenchel gap.
 
 [Douglas–Rachford](Optimlib/Variational/Monotone.lean) uses reflected resolvents.
 A fixed point gives a solution after applying the first resolvent. For two

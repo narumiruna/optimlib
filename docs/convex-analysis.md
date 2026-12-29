@@ -14,6 +14,10 @@ For algorithms and applications, start with a question:
 - [When does a Bregman projection or mirror step exist?](#legendre-functions-and-bregman-projections)
 - [What does a multiplier say about the value?](#marginal-values-and-sensitivity)
 - [What converges when minimizers are not unique?](#error-bounds-and-linear-convergence)
+- [Which variables can I safely remove?](#dual-recovery-and-safe-screening)
+- [When should I restart acceleration?](#proximal-gradient-and-restart)
+- [Which limits survive a change of objective?](#attouch-convergence)
+- [When do the support, active face or rank stop changing?](#finite-identification)
 
 ## How to use this guide
 
@@ -448,3 +452,262 @@ radius. This keeps the [corrected point](#inexact-steps-and-exact-subgradients)
 inside it too. [SubdiffErrorBound](../OptimlibTest/SubdiffErrorBound.lean)
 checks a line indicator and absolute value: growth near zero need not
 extend to the whole line.
+
+## Dual recovery and safe screening
+
+Let f and g be proper closed convex functions, with f μ-strongly convex (μ > 0).
+For `P(x) = f(x)+g(Ax)`, minimize `Q(y) = h(y)+g*(y) = −fenchelDual(y)`
+on `dom g*`, where `h(y) = f*(−A*y)`.
+[Dual recovery](../Optimlib/Algorithm/DualRecovery.lean)
+gives `x(y) = ∇f*(−A*y)`, the unique minimizer of f(x) + ⟪y,Ax⟫.
+Then ∇h(y) = −Ax(y) is L-Lipschitz, L = ‖A‖²/μ.
+
+Start at any y₀. With t > 0, tL ≤ 1, apply
+[dualGradientStep](../Optimlib/Algorithm/DualGradient.lean),
+`y ↦ prox g* t (y + t Ax(y))`, at yᵢ or at `acceleratedExtrapolate y i`.
+For k ≥ 1, yₖ ∈ `dom g*`. Let y⋆ minimize Q and set R = ‖y₀−y⋆‖.
+
+| Dual error δₖ = Q(yₖ)−Q(y⋆) ≤ B/s² | B | s |
+| --- | --- | --- |
+| `IsDualGradientData.dualGradient_gap_le` | R²/(2t) | √k |
+| `IsDualGradientData.acceleratedDualGradient_gap_le` | 2R²/t | k+1 |
+
+For recovery, assume zero gap at (p,y⋆). A primal minimizer p and a point
+a ∈ ri dom f with Aa ∈ ri dom g suffice to obtain such a pair (`exists_fenchelGap_eq_zero_of_ri`).
+`IsDualGradientData.dualRecovery_sq_le` gives μ‖x(yₖ)−p‖²/2 ≤ δₖ.
+[DualGradient](../OptimlibTest/DualGradient.lean) checks
+`f(x)=x²/2, g=δ_{0}, A=I, t=1/2, y₀=1`. Although δₖ → 0, x(yₖ) = −2⁻ᵏ
+stays infeasible: the **full gap** Δₖ = P(x(yₖ))+Q(yₖ) = ⊤.
+
+For everywhere finite M-Lipschitz g, set C(u) = u+2M‖A‖√(2u/μ).
+`IsDualGradientData.fenchelGap_dualRecovery_le` gives Δₖ ≤ C(δₖ),
+hence Δₖ ≤ C(B)/s. For ε > 0, s ≥ C(B)/ε suffices.
+Even without Lipschitz g, a **measured** gap ≤ ε bounds
+both objective errors by ε and primal distance by √(2ε/μ)
+(`IsDualGradientData.certificate`).
+
+### Which ℓ₁ term?
+
+- [FenchelCertificate](../Examples/FenchelCertificate.lean): for
+  ‖x−b‖²/2 + λ‖Ax‖₁, λ > 0, project onto ‖y‖∞ ≤ λ.
+  For feasible y and `x = b − A*y`, Δ = λ‖Ax‖₁ − ⟪y,Ax⟫.
+  With A=I, b=2, λ=t=1, y₀=0, Δ₁=0.
+- [Lasso](../Examples/Lasso.lean): for P(w) = ‖Bw−b‖²/2 + λ‖w‖₁,
+  λ > 0, minimizers exist. Strong convexity of the conjugate loss makes
+  y⋆ = Bw⋆−b unique, not necessarily w⋆. For r = Bw−b,
+  `lassoScaledResidual_feasible` certifies `y = r/max(1,‖B*r‖∞/λ)` even at r=0.
+  Whenever `‖B*y‖∞ ≤ λ`, Δ = P(w) + ‖y‖²/2 + ⟪y,b⟫ and
+  ‖y−y⋆‖ ≤ √(2Δ). For aⱼ = B eⱼ,
+  [lasso_gap_safe](../Optimlib/Duality/GapSafe.lean) proves w⋆ⱼ=0 for
+  **every** minimizer if ∣⟪aⱼ,y⟫∣ + ‖aⱼ‖√(2Δ) < λ.
+  This specializes Ndiaye et al., [Gap Safe Screening Rules for Sparsity
+  Enforcing Penalties](https://www.jmlr.org/papers/v18/16-577.html) (2017),
+  with y = −λθ. [GapSafe](../OptimlibTest/GapSafe.lean) checks repeated
+  columns. Equality is unsafe: B=I, b=2, λ=w⋆=1, y=−1 gives Δ=0.
+
+## Proximal gradient and restart
+
+Let F = f+g with f convex, ∇f globally L-Lipschitz, g proper closed
+convex, t > 0, tL ≤ 1. Write S = argmin F ≠ ∅, d(x) = dist(x,S),
+e(x) = F(x)−min F. Set `Tx = prox g t (x − t∇f(x))`,
+[G(x) = (x − Tx)/t](../Optimlib/Algorithm/GradientMapping.lean)
+and r(x) = ‖G(x)‖. Then G(x)=0 iff Tx=x iff x ∈ S.
+For feasible x, t r(x)²/2 ≤ F(x)−F(Tx) and G(x)+∇f(Tx)−∇f(x) ∈ ∂F(Tx).
+Iterating the 2/3-averaged T from any x₀ gives square-summable increments
+and convergence to **some** solution (`proximalGradient_tendsto`).
+[GradientMapping](../OptimlibTest/GradientMapping.lean) has
+(2⁻ᵏ,1) → (0,1), not (0,0), for f(u,v)=u²/2, g=0.
+
+### Growth and error bounds
+
+On F ≤ c, use the [model](../Optimlib/Algorithm/ProximalPL.lean)
+`mₓ(z) = f(x)+⟪∇f(x),z−x⟫+‖z−x‖²/(2t)+g(z)`.
+Model PL requires D = 2(F(x)−mₓ(Tx))/t ≥ 2μe(x).
+For F(x₀) ≤ c and 0 < tμ ≤ 1,
+`HasProximalPLOn.proximalGradient_gap_le` gives e(xₖ) ≤ qᵏe(x₀),
+q = 1−tμ. Although D ≥ r², replacing D by r² fails near zero
+for [g(x)=∣x∣](../OptimlibTest/ProximalPL.lean), f=0, t=1.
+
+- [Quadratic growth](../Optimlib/Algorithm/ProximalErrorBound.lean)
+  e ≥ αd²/2 (α > 0) gives μ = min(1,αt/2)/(2t).
+  Conversely, `HasProximalPLOn.compositeQuadraticGrowth` gives α = (1−√q)²/t.
+- The [Luo–Tseng (1993)](https://doi.org/10.1007/BF02096261) variant
+  `HasLuoTsengErrorBound` uses the scaled residual: d ≤ κr for F ≤ c,
+  r ≤ η.
+  Growth gives κ = t+2/α. Conversely, for κ,η > 0 the bound gives
+  α = t/κ² on F ≤ min(c,min F+tη²/2). Near one solution the same
+  constants relate `HasLocalQuadraticGrowth` to `MetricSubregularAt` for G.
+  [ProximalErrorBound](../OptimlibTest/ProximalErrorBound.lean) shows
+  ∣x∣ admits no common κ across levels with t=η=1.
+
+### Inexact steps
+
+Require (xᵢ−xᵢ₊₁)/t−∇f(xᵢ) ∈ ∂εᵢg(xᵢ₊₁) for 0 ≤ i < N.
+A [model value error](../OptimlibTest/InexactProximalGradient.lean)
+is insufficient even for g=0. For N ≥ 1,
+[inexactProximalGradient_average_le_infDist](../Optimlib/Algorithm/InexactProximalGradient.lean)
+bounds e at the feasible **average of x₁ through x_N** by
+`(d(x₀)²/(2t) + ∑ᵢ εᵢ)/N`. A constant error ε adds ε to the exact
+average bound, not ε/N. For feasible x₀, 0 < tμ ≤ 1 and model PL at every input,
+`HasProximalPLOn.inexact_gap_le` expands e(xᵢ₊₁) ≤ qe(xᵢ)+εᵢ into the
+**last iterate** bound
+`e(x_N) ≤ q^N e(x₀) + ∑ᵢ εᵢ q^(N−1−i)`.
+
+### Restart
+
+Unlike the original FISTA recurrence of [Beck–Teboulle (2009)](https://doi.org/10.1137/080716542),
+[acceleratedExtrapolate](../Optimlib/Algorithm/AcceleratedGradient.lean)
+uses zero initial momentum then (i−1)/(i+2) for i ≥ 1.
+[Objectives can increase](../OptimlibTest/AcceleratedGradient.lean).
+[Fixed restart](../Optimlib/Algorithm/RestartedFISTA.lean) resets momentum
+and keeps the better endpoint. With growth α on F ≤ c and F(x₀) ≤ c,
+`HasCompositeQuadraticGrowth.restartedFISTA_gap_le` bounds e after k blocks
+of m ≥ 1 steps by `[4/(αt(m+1)²)]^k e(x₀)`.
+[RestartedFISTA](../OptimlibTest/RestartedFISTA.lean) checks halving at
+α=2, t=1/4, m=3.
+
+[AdaptiveRestart](../Optimlib/Algorithm/AdaptiveRestart.lean) starts feasible
+with length m ≥ 1. Stop at r=0. Keep trial z and length ℓ iff
+F(z) ≤ F(x) and r(z) ≤ r(x)/2. Otherwise retry from x, doubling ℓ
+instead of halving a growth estimate as in
+[Fercoq–Qu (2019)](https://doi.org/10.1093/imanum/drz007).
+For analysis assume d ≤ κr at every block start (κ>0).
+Luo–Tseng suffices if F(x₀)≤c and r(x₀)≤η. Then
+r(z) ≤ 2κr(x)/(t(ℓ+1)), so t(ℓ+1) ≥ 4κ guarantees acceptance.
+
+After a acceptances and b rejections, ℓ=m·2ᵇ, r ≤ r₀/2ᵃ, d ≤ κr₀/2ᵃ,
+where r₀=r(x₀). For a ≥ 1, `e ≤ 2(κr₀/2^(a−1))²/(t(m+1)²)`.
+For ε > 0 take the least integers R,N ≥ 0 with t(m·2ᴿ+1) ≥ 4κ and
+r₀/2ᴺ ≤ ε. Then b ≤ R. `AdaptiveRestart.complexity` gives N acceptances
+or earlier termination within N+R trials: at most (N+1)m·2ᴿ−m iterations
+including failures, plus 1+N+R residual evaluations.
+[AdaptiveRestart](../OptimlibTest/AdaptiveRestart.lean)
+checks f(x)=x², g=0, x₀=m=1, t=1/6. The rule rejects 2/3 despite the
+decrease and accepts 4/9 after a retry. The two trials cost three iterations
+and three residual evaluations.
+
+## Attouch convergence
+
+If all the proximal maps converge, do the objectives converge? Not without
+a value to fix the additive constant. For proper lower semicontinuous convex
+functions on a finite-dimensional real inner product space, the following
+conditions are equivalent. Fix any t > 0.
+
+1. The functions Fₙ epi-converge to f.
+2. The graphs of ∂Fₙ converge to the graph of ∂f and
+   `HasSubdiffValueAnchor F f` holds. This means that one sequence of graph
+   points (xₙ,uₙ) tends to a graph point (x,u) with Fₙ(xₙ) → f(x).
+3. For every center z, proxₜ Fₙ(z) → proxₜ f(z), and for **one** center the
+   Moreau envelope values converge at the same step t.
+
+See [Attouch's theorem](../Optimlib/Variational/Attouch.lean),
+`epiConverges_iff_graphConverges_convexSubdiff` and
+`epiConverges_iff_tendsto_prox`. This finite-dimensional version of
+Rockafellar and Wets, *Variational Analysis* (1998), Theorem 12.35,
+uses sequences. It does not require pointwise convergence of Fₙ, even at a
+finite boundary point with an empty subdifferential.
+
+Without a value anchor, `graphConverges_convexSubdiff_iff_tendsto_prox`
+relates graph convergence to pointwise convergence of the prox alone.
+Convergence at one fixed positive step implies it at every positive step.
+
+[Proximal stability](../Optimlib/Variational/AttouchProx.lean) separates two
+uses of boundedness:
+
+- `EpiConverges.tendsto_prox_moreauEnvelope` allows zₙ → z. Adding the
+  positive quadratic term gives eventually bounded sublevels, even for an
+  affine objective. The prox points, the envelopes and the original values
+  at the prox points converge. For any fixed positive step,
+  [value normalization](../Optimlib/Variational/AttouchValue.lean) gives
+  uniform convergence on compact sets of the prox, the envelope and its
+  gradient.
+- For **unregularized** minima, `EpiConverges.minimizer_stability` uses
+  `EventuallyLevelBounded` and an eventual choice of minimizers. The minimum
+  values converge and each cluster point minimizes f. A unique limiting
+  minimizer gives convergence of the chosen points.
+
+[Attouch tests](../OptimlibTest/Attouch.lean) use a moving singleton, center 3
+and t = 2. They also check two failures: Fₙ = f + 1 preserves every prox but
+not the anchor; Fₙ(x) = (x/(n+1) − 1)² epi-converges to 1 while its minimum
+is 0 at x = n+1.
+
+## Finite identification
+
+For a **fixed** function g, identification means that all sufficiently late
+iterates belong to a specified set M. It does not bound the first such index.
+The convex results below use the geometric conditions of Lewis (2002),
+*Active Sets, Nonsmoothness, and Sensitivity*, and Hare and Lewis (2004),
+*Identifying Active Constraints via Partial Smoothness and Prox-Regularity*.
+They use convex subgradients, not the full nonconvex theory.
+
+[Partial smoothness](../Optimlib/Variational/PartialSmoothness.lean)
+`IsPartlySmoothAt g M p` requires a local C² chart at p, a finite C² restriction,
+inner and outer continuity of ∂g along M, and equality of the normal space
+with the span of subgradient differences. `IsPartlySmoothAt.identifies` proves
+eventual membership from zₖ → p, uₖ → u, uₖ ∈ ∂g(zₖ) eventually and
+**u ∈ ri ∂g(p)**. [Chart tests](../OptimlibTest/PartialSmoothness.lean)
+include a parabola, a point and a full-dimensional set.
+
+- For [proximal gradient](../Optimlib/Algorithm/ProximalIdentification.lean),
+  use a fixed positive step t and a Lipschitz gradient. If xₖ → p,
+  the subgradient Gₜ(xₖ) − ∇f(xₖ) at **xₖ₊₁** tends to −∇f(p).
+  `proximalGradient_tendsto_identifies` obtains the limit under the
+  [convex convergence assumptions](#proximal-gradient-and-restart) and tests
+  nondegeneracy at that limit. In the [boundary example](../OptimlibTest/ProximalIdentification.lean),
+  f(x) = (x−1)²/2 and g(x) = |x|. With x₀ > 0 and 0 < t < 1 the iterates
+  (1−t)ᵏx₀ never equal zero.
+- For a [moving kink](../OptimlibTest/MovingKink.lean), gₙ(x) = |x−1/(n+1)|,
+  all three Attouch conditions hold. The points zₙ = 1/(n+1) have zero
+  subgradients but never enter the limiting set {0}.
+
+### What becomes constant?
+
+| Model | Sufficient condition and conclusion | Replay |
+| --- | --- | --- |
+| [Lasso](../Optimlib/Variational/LassoIdentification.lean), λ > 0 | At the limit p require absolute correlation strictly below λ on each zero coordinate. `lasso_identifies` fixes the entire sign pattern, hence the support. Unlike Gap Safe, this is an eventual result, not a deletion rule for the current point. | [Signs and support](../OptimlibTest/LassoIdentification.lean) · [screening and rates](../Examples/Lasso.lean) |
+| [Polyhedral indicator](../Optimlib/Variational/PolyhedralIdentification.lean) | For C = {x : Bx ≤ d, Ax = b}, require −∇f(p) ∈ ri N_C(p). `Mixed.proximalGradient_identifies` gives membership in the relative interior of the minimal face, equality of minimal faces and equality of the tight inequality indices. Multipliers need not be unique. | [Redundant rows and lower dimension](../OptimlibTest/PolyhedralIdentification.lean) |
+| [Nuclear penalty](../Optimlib/Algorithm/RankIdentification.lean), λ > 0 | Given convergence to P, `proximalGradient_identifies_rank` uses −∇f(P) = λUV* + W, U*W = 0, WV = 0 and ‖W‖op < λ. It fixes rank, not singular vectors. | [Rectangular 2 × 3 example](../OptimlibTest/RankIdentification.lean): at equality, rank-one iterates converge to zero without a rank change. |
+
+Real rectangular matrices use [Frobenius coordinates](../Optimlib/Analysis/Frobenius.lean)
+and [thin SVD](../Optimlib/Convex/ThinSVD.lean) P = UΣV* with positive
+singular values only. [Nuclear norm](../Optimlib/Convex/NuclearNorm.lean)
+is their sum and the dual of the operator norm. For the
+[subdifferential](../Optimlib/Convex/NuclearSubdiff.lean) use ≤ instead of <
+in the table. The strict test characterizes the relative interior.
+Replay [coordinates](../OptimlibTest/Frobenius.lean),
+[zero and repeated singular values](../OptimlibTest/ThinSVD.lean),
+[duality](../OptimlibTest/NuclearNorm.lean) and
+[complementary blocks](../OptimlibTest/NuclearSubdiff.lean).
+
+The [fixed-rank chart](../Optimlib/Variational/FixedRank.lean) has tangent
+directions T with T(ker P) contained in the range of P.
+The [positive square root](../Optimlib/Analysis/OperatorSquareRoot.lean) and
+[polar factor](../Optimlib/Analysis/OperatorPolar.lean) give
+[restricted smoothness](../Optimlib/Variational/NuclearSmoothness.lean)
+without differentiating individual singular vectors. The
+[polar test](../OptimlibTest/OperatorPolar.lean) shows a discontinuity at
+a change of rank.
+
+### Rates after identification
+
+Let F = f + g with f convex and differentiable, ∇f L-Lipschitz, and g proper,
+closed and convex. Take a proximal gradient orbit with t > 0 and Lt ≤ 1.
+Suppose xₖ tends to a minimizer p, eventually stays in M, and
+F(x) − F(p) ≥ α‖x − p‖²/2 on nearby feasible
+points of M for α > 0. Then
+[`proximalGradient_identified_rate`](../Optimlib/Algorithm/IdentifiedConvergence.lean)
+gives some N ≥ 1 such that for every n ≥ 0, with q = 1/(1+αt/4) and
+`δ = F(x_N) − F(p)`,
+
+- `F(x_{N+n}) − F(p) ≤ qⁿδ`;
+- `‖x_{N+n} − p‖ ≤ (√q)ⁿ√(2δ/α)`.
+
+A [positive definite Hessian in local coordinates](../Optimlib/Analysis/RestrictedGrowth.lean)
+suffices when the restricted objective is C² and locally finite at the
+minimum. The [curved example](../OptimlibTest/RestrictedGrowth.lean)
+restricts a linear height function to a parabola. For Lasso, independence
+of the active columns suffices. The proof uses growth and descent rather than a spectral rate for a linearized
+iteration. Compare Liang, Fadili and Peyré (2017), *Activity Identification
+and Local Linear Convergence of Forward–Backward-type Methods*.
+[Rate tests](../OptimlibTest/IdentifiedConvergence.lean) include the
+proximal iteration for x⁴: identification alone gives no geometric rate.
