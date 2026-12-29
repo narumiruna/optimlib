@@ -41,6 +41,51 @@ theorem robustAffineBall_scaled (b : ℝ) :
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
+/-- For `(u,v) ↦ (v,0)`, using the map instead of its adjoint would accept bound zero. -/
+theorem robustAffineBall_adjointDirection :
+    let x : Plane := !₂[1, 0]
+    let P : Plane →L[ℝ] Plane := (EuclideanSpace.proj 1).smulRight x
+    (∀ z, P z = !₂[z 1, 0]) ∧ ‖P.adjoint x‖ = 1 ∧ ‖P x‖ = 0 ∧
+      ∀ b : ℝ, (∀ u : Plane, ‖u‖ ≤ 1 → ⟪P u, x⟫ ≤ b) ↔ 1 ≤ b := by
+  intro x P
+  have hP (z : Plane) : P z = !₂[z 1, 0] := by
+    ext j
+    fin_cases j <;> simp [P, x]
+  have ha : P.adjoint x = !₂[0, 1] := by
+    apply ext_inner_left ℝ
+    intro z
+    rw [P.adjoint_inner_right, hP]
+    simp [x, PiLp.inner_apply, Fin.sum_univ_two]
+  have hn : ‖P.adjoint x‖ = 1 := by
+    rw [ha, EuclideanSpace.norm_eq]
+    norm_num [Fin.sum_univ_two]
+  refine ⟨hP, hn, ?_, fun b => ?_⟩
+  · simp [P, x]
+  · simpa [Metric.mem_closedBall, hn] using robustAffineBall_iff_soc 0 P x b zero_le_one
+
+/-- A zero perturbation map leaves the nominal coefficient unchanged. -/
+theorem robustAffineBall_zeroMap (a x b : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+    (∀ u ∈ Metric.closedBall 0 r, ⟪a + (0 : Plane →L[ℝ] ℝ) u, x⟫ ≤ b) ↔ ⟪a, x⟫ ≤ b := by
+  rw [robustAffineBall_iff _ _ _ _ hr]
+  simp
+
+/-- A zero radius also recovers the nominal row, even for a rectangular map. -/
+theorem robustAffineBall_zeroRadius (P : Plane →L[ℝ] ℝ) (a x b : ℝ) :
+    (∀ u ∈ Metric.closedBall 0 0, ⟪a + P u, x⟫ ≤ b) ↔ ⟪a, x⟫ ≤ b := by
+  rw [robustAffineBall_iff_soc _ _ _ _ le_rfl]
+  simp
+
+/-- With a negative radius the ball is empty but the SOC constraint can fail. -/
+theorem robustAffineBall_negativeRadius :
+    let P := ContinuousLinearMap.id ℝ ℝ
+    (∀ u ∈ Metric.closedBall 0 (-1), ⟪0 + P u, (1 : ℝ)⟫ ≤ -2) ∧
+      WithLp.toLp 2 (-2 - ⟪(0 : ℝ), (1 : ℝ)⟫, (-1 : ℝ) • P.adjoint 1) ∉ secondOrderCone ℝ := by
+  intro P
+  constructor
+  · rw [Metric.closedBall_eq_empty.mpr (by norm_num)]
+    simp
+  · norm_num [P]
+
 /-- The perturbation `(3,4)` uses the entire radius 5 and attains the bound 28. -/
 theorem robustBall_worstDirection :
     let a : Plane := !₂[1, 0]
@@ -159,6 +204,8 @@ end Optimlib.Examples
 #print axioms Optimlib.closedBall_worstCoefficient
 #print axioms Optimlib.supportFunction_closedBall
 #print axioms Optimlib.robustClosedBall_iff
+#print axioms Optimlib.robustAffineBall_iff
+#print axioms Optimlib.affineBall_subset_halfspace_iff
 #print axioms Optimlib.coefficientBox
 #print axioms Optimlib.boxWorstCoefficient
 #print axioms Optimlib.coefficientBox_worstCoefficient
@@ -171,6 +218,11 @@ end Optimlib.Examples
 #print axioms Optimlib.robustBox_optimalValue
 #print axioms Optimlib.robustClosedBall_iff_soc
 #print axioms Optimlib.robustAffineBall_iff_soc
+#print axioms Optimlib.ellipsoidSOCPFeasible
+#print axioms Optimlib.robustFeasible_affineBall
+#print axioms Optimlib.robustAffineBall_values
+#print axioms Optimlib.robustAffineBall_optimalValue
+#print axioms Optimlib.robustAffineBall_minimizers
 #print axioms Optimlib.ballSOCPFeasible
 #print axioms Optimlib.robustFeasible_closedBall
 #print axioms Optimlib.robustClosedBall_values
@@ -178,6 +230,10 @@ end Optimlib.Examples
 #print axioms Optimlib.Examples.robustBall_zeroRadius
 #print axioms Optimlib.Examples.robustBall_zeroDirection
 #print axioms Optimlib.Examples.robustAffineBall_scaled
+#print axioms Optimlib.Examples.robustAffineBall_adjointDirection
+#print axioms Optimlib.Examples.robustAffineBall_zeroMap
+#print axioms Optimlib.Examples.robustAffineBall_zeroRadius
+#print axioms Optimlib.Examples.robustAffineBall_negativeRadius
 #print axioms Optimlib.Examples.robustBall_worstDirection
 #print axioms Optimlib.Examples.robustBall_socp_value
 #print axioms Optimlib.Examples.robustBall_sampleFeasible_notRobust

@@ -1,17 +1,31 @@
 module
 
 public import Optimlib.Problem.Basic
+public import Optimlib.Problem.Reformulation
+public import Optimlib.Problem.LinearFractional
 public import Optimlib.Problem.Existence
 public import Optimlib.Problem.NearestPoint
+public import Optimlib.Problem.NormApproximation
 public import Optimlib.Problem.LinearProgram
 public import Optimlib.Problem.QuadraticProgram
 public import Optimlib.Problem.ConicProgram
 public import Optimlib.Problem.Robust
+public import Optimlib.Problem.ChebyshevCenter
+public import Optimlib.Problem.Ellipsoid
 public import Optimlib.Problem.IntegerProgram
 public import Optimlib.Problem.Pareto
+public import Optimlib.Problem.MaximumEntropy
+public import Optimlib.Problem.GeometricProgram
+public import Optimlib.Problem.WaterFilling
 public import Optimlib.Problem.QuadraticControl
 
 public import Optimlib.Convex.Minimizers
+public import Optimlib.Convex.PointwiseSup
+public import Optimlib.Convex.PartialMinimization
+public import Optimlib.Convex.Perspective
+public import Optimlib.Convex.LogDet
+public import Optimlib.Convex.Entropy
+public import Optimlib.Convex.LogSumExp
 public import Optimlib.Convex.Conjugate
 public import Optimlib.Convex.Biconjugate
 public import Optimlib.Convex.SubdiffSum
@@ -24,6 +38,9 @@ public import Optimlib.Analysis.FiniteSampling
 public import Optimlib.Analysis.Descent
 public import Optimlib.Analysis.Jordan
 public import Optimlib.Analysis.QuadraticModel
+public import Optimlib.Analysis.QuadraticRange
+public import Optimlib.Analysis.LocalHessian
+public import Optimlib.Analysis.SelfConcordance
 public import Optimlib.Analysis.QuadraticObjective
 public import Optimlib.Analysis.TangentSet
 public import Optimlib.Analysis.TangentSetDistance
@@ -33,6 +50,9 @@ public import Optimlib.Analysis.RightExpansion
 
 public import Optimlib.Duality.Lagrange
 public import Optimlib.Duality.Slater
+public import Optimlib.Duality.AffineBound
+public import Optimlib.Duality.AffineSlater
+public import Optimlib.Duality.SProcedure
 public import Optimlib.Duality.Fenchel
 public import Optimlib.Duality.Minimax
 public import Optimlib.Duality.Conic
@@ -49,6 +69,7 @@ public import Optimlib.Complementarity.Problem
 public import Optimlib.Optimality.ConstraintQualification
 public import Optimlib.Optimality.FirstOrder
 public import Optimlib.Optimality.Convex
+public import Optimlib.Optimality.DomainKKT
 public import Optimlib.Optimality.CriticalCone
 public import Optimlib.Optimality.SecondOrder
 public import Optimlib.Optimality.QuadraticGrowth
@@ -62,6 +83,9 @@ public import Optimlib.Algorithm.Proximal
 public import Optimlib.Algorithm.ProximalGradient
 public import Optimlib.Algorithm.AcceleratedGradient
 public import Optimlib.Algorithm.Newton
+public import Optimlib.Algorithm.EqualityConstrainedNewton
+public import Optimlib.Algorithm.SelfConcordantNewton
+public import Optimlib.Algorithm.DampedNewton
 public import Optimlib.Algorithm.LineSearch
 public import Optimlib.Variational.Monotone
 public import Optimlib.Algorithm.ADMM
@@ -75,8 +99,14 @@ public import Optimlib.Algorithm.GlobalSearch
 public import Optimlib.Algorithm.QuadraticControl
 public import Optimlib.Algorithm.InteriorPoint.LinearProgram
 public import Optimlib.Algorithm.InteriorPoint.ShortStep
+public import Optimlib.Algorithm.InteriorPoint.ConicBarrier
+public import Optimlib.Algorithm.InteriorPoint.PathFollowing
 public import Optimlib.Algorithm.InteriorPoint.SecondOrder
 public import Optimlib.Algorithm.InteriorPoint.Semidefinite
+public import Optimlib.Algorithm.InteriorPoint.OrthantBarrier
+public import Optimlib.Algorithm.InteriorPoint.LorentzBarrier
+public import Optimlib.Algorithm.InteriorPoint.LogDetDerivative
+public import Optimlib.Algorithm.InteriorPoint.LogDetBarrier
 
 public import Optimlib.Cone.Projection
 public import Optimlib.Cone.Moreau
@@ -84,6 +114,7 @@ public import Optimlib.Cone.Product
 public import Optimlib.Cone.Farkas
 public import Optimlib.Cone.PositiveSemidefinite.Basic
 public import Optimlib.Cone.PositiveSemidefinite.Spectral
+public import Optimlib.Cone.PositiveSemidefinite.MatrixFractional
 public import Optimlib.Cone.PositiveSemidefinite.Jordan
 public import Optimlib.Cone.PositiveSemidefinite.ConicProgram
 public import Optimlib.Cone.SecondOrder.Basic
@@ -106,6 +137,7 @@ public import Optimlib.Cone.SecondOrder.MeritPairing
 public import Optimlib.Cone.SecondOrder.MeritStationarity
 public import Optimlib.Cone.SecondOrder.NearestPoint
 public import Optimlib.Cone.SecondOrder.ConicProgram
+public import Optimlib.Cone.SecondOrder.NormApproximation
 public import Optimlib.Cone.SecondOrder.Robust
 public import Optimlib.Cone.SecondOrder.ProjectionDerivative
 public import Optimlib.Cone.SecondOrder.TangentCriterion
