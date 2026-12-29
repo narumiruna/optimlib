@@ -8,7 +8,7 @@
 
 ## Comments
 
-- Use Lean comments, including module and declaration docstrings, only for literature citations.
+- Do not add comments or docstrings to Lean code except for literature citations.
 
 ## Repository structure
 
