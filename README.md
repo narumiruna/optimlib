@@ -72,6 +72,12 @@ a nonempty closed feasible set in finite dimensions.
 
 ## Convex analysis
 
+The [convex analysis guide](docs/convex-analysis.md) gives the hypotheses,
+public declarations and counterexamples for each topic. The
+[interval distance example](Examples/Rockafellar1970.lean) computes an
+endpoint subdifferential by two methods, then uses it to evaluate every
+right directional derivative.
+
 Use [`convexSubdiff`](Optimlib/Convex/Conjugate.lean) for an extended-real
 objective. A proper function never takes the value `⊥` and is finite somewhere.
 At a finite base point, the subgradient inequality characterizes equality
@@ -216,6 +222,12 @@ bounds the objective gap at the **average of the first $N$ sampled points** by
 $RG/\sqrt{N}$. Here $R$ bounds the initial distance to a solution and $G$ bounds
 the sampled subgradient norms. For positive bounds use the step $R/(G\sqrt{N})$;
 for a zero bound the stationary update suffices. The average need not be the last iterate.
+
+For a globally $G$-Lipschitz convex function on a finite-dimensional real
+inner product space, [`exists_subgradient_average_rate_of_lipschitzWith`](Optimlib/Algorithm/Subgradient.lean)
+constructs an orbit with this bound. You need not provide subgradients.
+The [absolute-value example](OptimlibTest/Subgradient.lean) starts at 2
+and compares the average with the minimizer 0.
 
 ## Composite objectives and splitting
 

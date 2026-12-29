@@ -37,6 +37,11 @@ the violation measurement on nonzero **nonnegative** residuals.
 
 ## Convex functions and sets
 
+See the [convex analysis guide](convex-analysis.md) for the full topic index,
+including the distinction between relative and ordinary interior, the
+subdifferential rules for maxima and suprema, and the duality between
+strong convexity and smoothness.
+
 [Rockafellar, *Convex Analysis* (1970)](https://press.princeton.edu/books/ebook/9781400873173/convex-analysis-pdf)
 uses extended values. `effectiveDomain` excludes `⊤`; properness also rules out
 `⊥` and requires a nonempty domain. The recession cone of the empty set is the

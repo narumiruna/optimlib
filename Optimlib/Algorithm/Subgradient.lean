@@ -6,7 +6,7 @@ module
 
 public import Mathlib.Analysis.Convex.Jensen
 public import Optimlib.Analysis.Convergence
-public import Optimlib.Convex.Conjugate
+public import Optimlib.Convex.SubdiffInterior
 
 @[expose] public section
 
@@ -17,11 +17,6 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {f : H → ℝ} {x g : ℕ → H} {t R G : ℝ} {p : H} {N : ℕ}
-
-theorem mem_convexSubdiff_coe_iff {u z : H} :
-    u ∈ convexSubdiff (fun y => (f y : EReal)) z ↔ ∀ y, f z + ⟪u, y - z⟫ ≤ f y := by
-  simp only [mem_convexSubdiff, EReal.coe_ne_top, EReal.coe_ne_bot, ne_eq,
-    not_false_eq_true, true_and, ← EReal.coe_add, EReal.coe_le_coe_iff]
 
 theorem exists_subgradient_orbit (a : H) (t : ℝ)
     (h : ∀ z, ∃ u ∈ convexSubdiff (fun y => (f y : EReal)) z, ‖u‖ ≤ G) :
@@ -95,5 +90,20 @@ theorem subgradient_average_rate (hf : ConvexOn ℝ Set.univ f) (hN : 0 < N)
     field_simp
     rw [hsqrt]
     ring
+
+open scoped NNReal in
+theorem exists_subgradient_average_rate_of_lipschitzWith [FiniteDimensional ℝ H]
+    {K : ℝ≥0} {a : H} (hf : ConvexOn ℝ Set.univ f) (hK : LipschitzWith K f)
+    (hN : 0 < N) (hr : ‖a - p‖ ≤ R) :
+    ∃ x g : ℕ → H, x 0 = a ∧
+      (∀ i, g i ∈ convexSubdiff (fun y => (f y : EReal)) (x i) ∧
+        ‖g i‖ ≤ K ∧ x (i + 1) = x i - (R / (K * Real.sqrt N)) • g i) ∧
+      f (iterateAverage x N) - f p ≤ R * K / Real.sqrt N := by
+  have hex (z : H) : ∃ u ∈ convexSubdiff (fun y => (f y : EReal)) z, ‖u‖ ≤ K := by
+    obtain ⟨u, hu⟩ := convexSubdiff_coe_nonempty hf z
+    exact ⟨u, hu, norm_le_of_mem_convexSubdiff_coe hK hu⟩
+  obtain ⟨x, g, hx, hs⟩ := exists_subgradient_orbit a (R / (K * Real.sqrt N)) hex
+  exact ⟨x, g, hx, hs, subgradient_average_rate hf hN (hx.symm ▸ hr : ‖x 0 - p‖ ≤ R)
+    (fun i _ => (hs i).1) (fun i _ => (hs i).2.1) (fun i _ => (hs i).2.2)⟩
 
 end Optimlib

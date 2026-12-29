@@ -21,7 +21,7 @@ variable {X : Type*} [AddCommGroup X] [Module ℝ X] {S : Set X} {f : X → ℝ}
 def perspectiveDomain (S : Set X) : Set (X × ℝ) :=
   {p | 0 < p.2 ∧ p.2⁻¹ • p.1 ∈ S}
 
-noncomputable def perspective (f : X → ℝ) (p : X × ℝ) : ℝ :=
+@[expose] noncomputable def perspective (f : X → ℝ) (p : X × ℝ) : ℝ :=
   p.2 * f (p.2⁻¹ • p.1)
 
 @[simp] theorem mem_perspectiveDomain {p : X × ℝ} :

@@ -42,4 +42,12 @@ theorem convexOn_of_iSup_eq_coe {S : Set X} {f : ι → X → ℝ} {g : X → �
   rw [he]
   exact (hS.prod convex_univ).inter (convex_iInter fun i => (hf i).convex_epigraph)
 
+theorem convexOn_ciSup_of_bddAbove {ι : Type*} [Nonempty ι] {f : ι → X → ℝ}
+    (hc : ∀ i, ConvexOn ℝ Set.univ (f i)) (hb : ∀ x, BddAbove (Set.range fun i => f i x)) :
+    ConvexOn ℝ Set.univ (fun x => ⨆ i, f i x) := by
+  refine ⟨convex_univ, fun x hx y hy a b ha hb' hab => ciSup_le fun i => ?_⟩
+  exact ((hc i).2 hx hy ha hb' hab).trans
+    (add_le_add (smul_le_smul_of_nonneg_left (le_ciSup (hb x) i) ha)
+      (smul_le_smul_of_nonneg_left (le_ciSup (hb y) i) hb'))
+
 end Optimlib

@@ -4,6 +4,7 @@ Released under the MIT license as described in the file LICENSE.
 -/
 module
 
+public import Optimlib.Convex.Epigraph
 public import Optimlib.Convex.RelativeInterior
 public import Optimlib.Convex.SubdiffSum
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
@@ -22,29 +23,6 @@ namespace Optimlib
 variable {H K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup K] [InnerProductSpace ℝ K]
   {f : H → EReal} {g : K → EReal} {x u : H}
-
-private theorem convex_realEpigraph_iff_on_domain (hf : IsProperFunction f) :
-    Convex ℝ (realEpigraph f) ↔ ConvexOn ℝ (effectiveDomain f) (fun z => (f z).toReal) := by
-  rw [convexOn_iff_convex_epigraph]
-  apply iff_of_eq
-  congr 1
-  ext ⟨z, t⟩
-  constructor
-  · intro h
-    exact ⟨mem_effectiveDomain_iff_exists_mem_realEpigraph.mpr ⟨t, h⟩,
-      EReal.coe_le_coe_iff.mp ((EReal.coe_toReal_le (hf.ne_bot z)).trans h)⟩
-  · rintro ⟨hz, ht⟩
-    exact (EReal.le_coe_toReal hz).trans (EReal.coe_le_coe ht)
-
-private theorem subgradient_of_support_on_domain (hf : IsProperFunction f)
-    (hx : x ∈ effectiveDomain f)
-    (h : ∀ z ∈ effectiveDomain f, (f x).toReal + ⟪u, z - x⟫ ≤ (f z).toReal) :
-    u ∈ convexSubdiff f x := by
-  refine ⟨hx, hf.ne_bot x, fun z => ?_⟩
-  by_cases hz : f z = ⊤
-  · rw [hz]; exact le_top
-  rw [← hf.coe_toReal hx, ← hf.coe_toReal hz, ← EReal.coe_add]
-  exact EReal.coe_le_coe (h z hz)
 
 variable [FiniteDimensional ℝ H] [FiniteDimensional ℝ K]
 
