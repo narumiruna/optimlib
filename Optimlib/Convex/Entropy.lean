@@ -36,12 +36,42 @@ theorem isClosed_probabilitySimplex (ι : Type*) [Fintype ι] : IsClosed (probab
     isClosed_le continuous_const (PiLp.continuous_apply 2 _ i)).inter
     (isClosed_eq (continuous_finsetSum _ fun i _ => PiLp.continuous_apply 2 _ i) continuous_const)
 
+theorem probabilitySimplex_apply_mem_Icc (hp : p ∈ probabilitySimplex ι) (i : ι) :
+    p i ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨hp.1 i, (Finset.single_le_sum (fun j _ => hp.1 j) (Finset.mem_univ i)).trans_eq hp.2⟩
+
+theorem isCompact_probabilitySimplex (ι : Type*) [Fintype ι] : IsCompact (probabilitySimplex ι) := by
+  have hk : IsCompact (Set.Icc (0 : ι → ℝ) 1) := isCompact_Icc
+  refine (hk.image (PiLp.continuous_toLp 2 (fun _ : ι => ℝ))).of_isClosed_subset
+    (isClosed_probabilitySimplex ι) ?_
+  intro x hx
+  exact ⟨x.ofLp, ⟨hx.1, fun i => (probabilitySimplex_apply_mem_Icc hx i).2⟩, rfl⟩
+
 theorem probabilitySimplex_nonempty (ι : Type*) [Fintype ι] [Nonempty ι] :
     (probabilitySimplex ι).Nonempty := by
   classical
   obtain ⟨i⟩ := ‹Nonempty ι›
   refine ⟨WithLp.toLp 2 (fun j => if j = i then 1 else 0), ?_⟩
   simp [mem_probabilitySimplex, apply_ite]
+
+theorem hasDerivAt_mul_log_sub_half_sq {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (fun s => s * log s - s ^ 2 / 2) (log x + 1 - x) x := by
+  have h : HasDerivAt (fun s => s ^ 2 / 2) x x := by
+    simpa using ((hasDerivAt_id' x).fun_pow 2).div_const 2
+  exact (hasDerivAt_mul_log hx.ne').fun_sub h
+
+theorem convexOn_mul_log_sub_half_sq :
+    ConvexOn ℝ (Set.Icc (0 : ℝ) 1) (fun s => s * log s - s ^ 2 / 2) := by
+  refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Icc _ _)
+    (f' := fun s => log s + 1 - s) (f'' := fun s => s⁻¹ - 1)
+    (continuous_mul_log.sub ((continuous_id.pow 2).div_const 2)).continuousOn ?_ ?_ ?_
+  · rw [interior_Icc]
+    exact fun _ hx => (hasDerivAt_mul_log_sub_half_sq hx.1).hasDerivWithinAt
+  · rw [interior_Icc]
+    exact fun x hx => (((hasDerivAt_log hx.1.ne').add_const 1).fun_sub
+      (hasDerivAt_id' x)).hasDerivWithinAt
+  · rw [interior_Icc]
+    exact fun _ hx => sub_nonneg.mpr ((one_le_inv₀ hx.1).mpr hx.2.le)
 
 noncomputable def negEntropy (p : EuclideanSpace ℝ ι) : ℝ := ∑ i, p i * log (p i)
 

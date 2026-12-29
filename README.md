@@ -78,6 +78,12 @@ public declarations and counterexamples for each topic. The
 endpoint subdifferential by two methods, then uses it to evaluate every
 right directional derivative.
 
+To check a candidate without knowing the optimum, see
+[Fenchel stopping certificates](docs/convex-analysis.md#fenchel-stopping-certificates)
+and the [ℓ₁-regularized least squares example](Examples/FenchelCertificate.lean).
+For multiple minimizers, use [distance to the solution set](docs/convex-analysis.md#error-bounds-and-linear-convergence)
+rather than distance to a chosen solution.
+
 Use [`convexSubdiff`](Optimlib/Convex/Conjugate.lean) for an extended-real
 objective. A proper function never takes the value `⊥` and is finite somewhere.
 At a finite base point, the subgradient inequality characterizes equality

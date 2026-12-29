@@ -15,14 +15,6 @@ open Filter Topology
 
 namespace Optimlib
 
-theorem isCompact_probabilitySimplex (ι : Type*) [Fintype ι] : IsCompact (probabilitySimplex ι) := by
-  have hk : IsCompact (Set.Icc (0 : ι → ℝ) 1) := isCompact_Icc
-  refine (hk.image (PiLp.continuous_toLp 2 (fun _ : ι => ℝ))).of_isClosed_subset
-    (isClosed_probabilitySimplex ι) ?_
-  intro x hx
-  refine ⟨x.ofLp, ⟨hx.1, fun i => ?_⟩, rfl⟩
-  exact (Finset.single_le_sum (fun j _ => hx.1 j) (Finset.mem_univ i)).trans hx.2.le
-
 private theorem probability_eq_of_le {ι : Type*} [Fintype ι] {x y : EuclideanSpace ℝ ι}
     (hx : x ∈ probabilitySimplex ι) (hy : y ∈ probabilitySimplex ι) (h : ∀ i, x i ≤ y i) :
     x = y := by

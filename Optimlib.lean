@@ -37,6 +37,7 @@ public import Optimlib.Convex.Epigraph
 public import Optimlib.Convex.ConvexOperations
 public import Optimlib.Convex.PointwiseSup
 public import Optimlib.Convex.PartialMinimization
+public import Optimlib.Convex.Marginal
 public import Optimlib.Convex.Perspective
 public import Optimlib.Convex.LogDet
 public import Optimlib.Convex.Entropy
@@ -69,12 +70,20 @@ public import Optimlib.Convex.ConjugatePower
 public import Optimlib.Convex.ConjugateExp
 public import Optimlib.Convex.SubdiffMax
 public import Optimlib.Convex.EpsilonSubdiff
+public import Optimlib.Convex.SubdiffApproximation
 public import Optimlib.Convex.SubdiffSup
 public import Optimlib.Convex.Danskin
 public import Optimlib.Convex.GradientCriteria
 public import Optimlib.Convex.Smoothness
 public import Optimlib.Convex.StrongSubdiff
 public import Optimlib.Convex.StrongConjugate
+public import Optimlib.Convex.NesterovSmoothing
+public import Optimlib.Convex.EntropySmoothing
+public import Optimlib.Convex.Huber
+public import Optimlib.Convex.Legendre
+public import Optimlib.Convex.BregmanProjection
+public import Optimlib.Convex.RelativeSmoothness
+public import Optimlib.Convex.ErrorBound
 public import Optimlib.Convex.Polyhedron
 public import Optimlib.Convex.PolyhedralImage
 public import Optimlib.Convex.PolyhedralFunction
@@ -132,6 +141,8 @@ public import Optimlib.Duality.AffineBound
 public import Optimlib.Duality.AffineSlater
 public import Optimlib.Duality.SProcedure
 public import Optimlib.Duality.Fenchel
+public import Optimlib.Duality.FenchelGap
+public import Optimlib.Duality.Perturbation
 public import Optimlib.Duality.Minimax
 public import Optimlib.Duality.Conic
 public import Optimlib.Duality.FacialReduction
@@ -168,10 +179,13 @@ public import Optimlib.Optimality.SemismoothKKT
 
 public import Optimlib.Algorithm.ProjectedGradient
 public import Optimlib.Algorithm.GradientDescent
+public import Optimlib.Algorithm.PLGradientDescent
 public import Optimlib.Algorithm.Subgradient
 public import Optimlib.Algorithm.Proximal
+public import Optimlib.Algorithm.InexactProximal
 public import Optimlib.Algorithm.ProximalGradient
 public import Optimlib.Algorithm.AcceleratedGradient
+public import Optimlib.Algorithm.AcceleratedSmoothing
 public import Optimlib.Algorithm.Newton
 public import Optimlib.Algorithm.SemismoothNewtonFamily
 public import Optimlib.Algorithm.SemismoothNewton
@@ -204,6 +218,7 @@ public import Optimlib.Variational.NonconvexSubdiff
 public import Optimlib.Variational.NormalIntersection
 public import Optimlib.Variational.SubdiffCalculus
 public import Optimlib.Variational.MetricRegularity
+public import Optimlib.Variational.SubdiffErrorBound
 public import Optimlib.Variational.AubinNormal
 public import Optimlib.Variational.AubinCriterion
 public import Optimlib.Variational.SecondSubderivative
@@ -213,6 +228,7 @@ public import Optimlib.Algorithm.DouglasRachford
 public import Optimlib.Algorithm.ADMMSplitting
 public import Optimlib.Algorithm.Extragradient
 public import Optimlib.Algorithm.MirrorProx
+public import Optimlib.Algorithm.MirrorDescent
 public import Optimlib.Algorithm.EntropyMirrorProx
 public import Optimlib.Algorithm.HalfspaceCorrection
 public import Optimlib.Algorithm.PowerPenalty
