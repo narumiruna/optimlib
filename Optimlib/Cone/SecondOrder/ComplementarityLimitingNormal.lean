@@ -8,16 +8,6 @@ public import Optimlib.Cone.SecondOrder.ComplementarityNormal
 public import Optimlib.Cone.SecondOrder.LimitingCoderivative
 public import Optimlib.Cone.SecondOrder.VertexCoderivative
 
-/-!
-# Limiting normals to the SOC complementarity set
-
-Pull back the projection coderivative through `(x,y) ↦ (x-y,x)`. At a single
-nonzero boundary point the two smooth limits supplement the regular normals.
-At the vertex the union also includes every mixed weight in `[0,1]`. No convex
-hull is taken. The formulas include zero spatial dimension: then there is no
-unit spatial direction and only the open axes and the vertex occur.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -36,8 +26,7 @@ local notation "Ω" => socComplementaritySet E
 local notation "Ω₂" => socComplementarityPairs E
 local notation "pair" => (WithLp.toLp 2 : V × V → WithLp 2 (V × V))
 
-/-- The two axes, the negative product cone, and the mixed and two boundary
-families from Outrata and Sun (2008), equation (2.10), in normal coordinates. -/
+/-- Outrata and Sun (2008), equation (2.10). -/
 def socComplementarityVertexNormal (a b : V) : Prop :=
   a = 0 ∨ b = 0 ∨ (-a ∈ secondOrderCone E ∧ -b ∈ secondOrderCone E) ∨
     ∃ w : E, ‖w‖ = 1 ∧
@@ -48,7 +37,6 @@ def socComplementarityVertexNormal (a b : V) : Prop :=
 private theorem complementary_zero {x : V} (hx : ‖x.snd‖ ≤ x.fst) : (x, 0) ∈ Ω :=
   ⟨(mem_secondOrderCone _).mpr hx, (secondOrderCone E).zero_mem, inner_zero_right _⟩
 
-/-- The weight-one derivative removes exactly the component on the minimum frame. -/
 private theorem mixed_one_iff {w : E} (hw : ‖w‖ = 1) (a b : V) :
     -b = socProjectionMixedDeriv w 1 (-b - a) ↔
       ⟪b, socFrameMin w⟫ = 0 ∧ ∃ τ : ℝ, a = τ • socFrameMin w := by
@@ -86,7 +74,6 @@ private theorem mixed_one_reflect_iff {x : V} (hx : x.fst = ‖x.snd‖) (hp : 0
 
 variable [FiniteDimensional ℝ E]
 
-/-- A normal `(a,b)` corresponds to coderivative input `-b-a` and output `-b`. -/
 theorem mem_limitingNormalConeAt_socComplementarityPairs_iff_coderivative {x y : V}
     (hxy : (x, y) ∈ Ω) (a b : V) :
     pair (a, b) ∈ limitingNormalConeAt Ω₂ (pair (x, y)) ↔
@@ -124,7 +111,6 @@ theorem mem_limitingNormalConeAt_socComplementarityPairs_interior_right {y : V}
   rw [mem_limitingNormalConeAt_socComplementarityPairs_swap (complementary_zero hy.le),
     mem_limitingNormalConeAt_socComplementarityPairs_interior_left hy]
 
-/-- The difference lies in the smooth mixed region. The derivative is self-adjoint. -/
 theorem mem_limitingNormalConeAt_socComplementarityPairs_both {x y : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst) (a b : V) :
     pair (a, b) ∈ limitingNormalConeAt Ω₂ (pair (x, y)) ↔
@@ -137,7 +123,6 @@ theorem mem_limitingNormalConeAt_socComplementarityPairs_both {x y : V} (hxy : (
     show x.fst - y.fst + (x.fst + y.fst) = 2 * x.fst by ring,
     mul_div_mul_left _ _ two_ne_zero]
 
-/-- The interior limit, the mixed limit and the regular normals, respectively. -/
 theorem mem_limitingNormalConeAt_socComplementarityPairs_left {x : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (a b : V) :
     pair (a, b) ∈ limitingNormalConeAt Ω₂ (pair (x, 0)) ↔
@@ -158,7 +143,6 @@ theorem mem_limitingNormalConeAt_socComplementarityPairs_right {y : V}
   rw [mem_limitingNormalConeAt_socComplementarityPairs_swap (complementary_zero hy.ge),
     mem_limitingNormalConeAt_socComplementarityPairs_left hy hp]
 
-/-- At the vertex the projection input and output give the exact union, not its hull. -/
 theorem mem_limitingNormalConeAt_socComplementarityPairs_zero (a b : V) :
     pair (a, b) ∈ limitingNormalConeAt Ω₂ (pair (0, 0)) ↔ socComplementarityVertexNormal a b := by
   rw [mem_limitingNormalConeAt_socComplementarityPairs_iff_coderivative

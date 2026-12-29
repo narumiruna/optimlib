@@ -7,15 +7,7 @@ module
 public import Optimlib.Variational.AubinNormal
 
 /-!
-# The Aubin criterion and exact modulus
-
-On a locally closed graph in finite dimensions, absence of nonzero horizontal limiting
-normals characterizes the Aubin property. The outer norm of the limiting coderivative
-is the exact modulus (Rockafellar and Wets, Theorem 9.40).
-
-Minimize a weighted sum of an input distance and a smoothed output distance on a compact
-piece of the graph. A quadratic estimate gives a forbidden regular normal unless the
-minimizer has the prescribed input. Compactness removes the smoothing error.
+Rockafellar and Wets, Theorem 9.40.
 -/
 
 @[expose] public section
@@ -27,8 +19,6 @@ open scoped Topology ENNReal RealInnerProductSpace
 
 namespace Optimlib
 
-/-- The inequality from squaring the difference of two smoothed norms. This works for
-both the input term (`c = 0`) and the output term (`c = δ²`). -/
 private theorem smoothed_norm_estimate {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (x z a : H) {A B c L : ℝ} (hA : 0 < A) (hL : 0 ≤ L)
     (hx : A ^ 2 = ‖x - a‖ ^ 2 + c) (hz : B ^ 2 = ‖z - a‖ ^ 2 + c) :
@@ -41,7 +31,6 @@ private theorem smoothed_norm_estimate {H : Type*} [NormedAddCommGroup H]
   rw [mul_add, ← mul_assoc _ A, div_mul_cancel₀ _ hA.ne', mul_neg] at h
   rwa [real_inner_smul_left, neg_mul]
 
-/-- A quadratic upper error is enough for Fréchet normality. -/
 private theorem regularNormal_of_quadratic {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {S : Set H} {p w : H} {C : ℝ} (hp : p ∈ S) (hC : 0 < C)
     (h : ∀ q ∈ S, ⟪w, q - p⟫ ≤ C * ‖q - p‖ ^ 2) : w ∈ regularNormalConeAt S p := by
@@ -60,8 +49,6 @@ variable {F : X → Set Y} {x : X} {y : Y} {K : ℝ}
 private noncomputable def graphPenalty (K δ : ℝ) (a : X) (b : Y) (p : WithLp 2 (X × Y)) : ℝ :=
   K * dist p.fst a + √(dist p.snd b ^ 2 + δ ^ 2)
 
-/-- At a minimizer with the wrong input, the negative gradient has input norm `K`
-and output norm at most one. -/
 private theorem graphPenalty_normal {S : Set (WithLp 2 (X × Y))} {p : WithLp 2 (X × Y)}
     {a : X} {b : Y} {δ : ℝ} (hk : 0 < K) (hδ : 0 < δ) (hp : p ∈ S)
     (hmin : IsMinOn (graphPenalty K δ a b) S p) (hne : p.fst ≠ a) :
@@ -97,7 +84,6 @@ private theorem graphPenalty_normal {S : Set (WithLp 2 (X × Y))} {p : WithLp 2 
       div_mul_eq_mul_div, one_mul, div_le_one hB]
     exact Real.le_sqrt_of_sq_le (le_add_of_nonneg_right (sq_nonneg _))
 
-/-- Send the positive tolerance to zero while retaining the prescribed coordinate. -/
 private theorem compact_remove_tolerance {P Z : Type*} [MetricSpace P] [MetricSpace Z]
     {S : Set P} {f : P → Z} {g : P → ℝ} {a : Z} {D : ℝ} (hc : IsCompact S)
     (hf : Continuous f) (hg : Continuous g)
@@ -114,8 +100,6 @@ private theorem compact_remove_tolerance {P Z : Type*} [MetricSpace P] [MetricSp
 
 variable [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y]
 
-/-- Every strict upper bound on the coderivative norm is a local Aubin constant. The
-compact graph used in the proof is just a truncation around the reference point. -/
 theorem aubinWithAt_of_limitingCoderivativeNorm_lt (hy : y ∈ F x)
     (hc : IsLocallyClosedAt (setValuedGraph F) (WithLp.toLp 2 (x, y)))
     (hK : limitingCoderivativeNorm F x y < ENNReal.ofReal K) : AubinWithAt F x y K := by
@@ -152,7 +136,6 @@ theorem aubinWithAt_of_limitingCoderivativeNorm_lt (hy : y ∈ F x)
   have hi : K * dist p.fst a' + dist p.snd b ≤ K * dist a a' + δ := by linarith
   have hnonneg : 0 ≤ K * dist p.fst a' := by positivity
   refine ⟨p, hp, ?_, by rw [dist_comm]; linarith⟩
-  -- Comparison with the starting point keeps the minimizer off the truncation boundary.
   have hnear : dist p z ≤ ρ * (5 + 3 * K) := by
     have hbound : K * dist p.fst a' + dist p.snd b < K * (3 * ρ) := by
       have hstep : dist a a' < 2 * ρ := by linarith [dist_triangle_right a a' x]
@@ -172,7 +155,7 @@ theorem aubinWithAt_of_limitingCoderivativeNorm_lt (hy : y ∈ F x)
     (regularNormalConeAt_subset_limitingNormalConeAt _ _ hw) hw₀
   exact hlt.not_ge ((mul_le_of_le_one_right hk.le ho).trans hf.ge)
 
-/-- Rockafellar–Wets 9.40: the zero direction detects the Aubin property. -/
+/-- Rockafellar–Wets 9.40. -/
 theorem aubinAt_iff_limitingCoderivative_zero (hy : y ∈ F x)
     (hc : IsLocallyClosedAt (setValuedGraph F) (WithLp.toLp 2 (x, y))) :
     AubinAt F x y ↔ limitingCoderivative F x y 0 = {0} := by
@@ -181,8 +164,6 @@ theorem aubinAt_iff_limitingCoderivative_zero (hy : y ∈ F x)
     (limitingCoderivativeNorm_lt_top_of_zero hz)
   exact ⟨K, aubinWithAt_of_limitingCoderivativeNorm_lt hy hc hK⟩
 
-/-- The exact modulus is the coderivative norm, including the case `∞`. This equality
-does not assert that the infimum of the local constants is admissible. -/
 theorem aubinModulus_eq_limitingCoderivativeNorm (hy : y ∈ F x)
     (hc : IsLocallyClosedAt (setValuedGraph F) (WithLp.toLp 2 (x, y))) :
     aubinModulus F x y = limitingCoderivativeNorm F x y := by
@@ -191,8 +172,6 @@ theorem aubinModulus_eq_limitingCoderivativeNorm (hy : y ∈ F x)
   obtain ⟨K, _, hK, hlt⟩ := ENNReal.lt_iff_exists_real_btwn.mp h
   exact hlt.not_ge (aubinWithAt_of_limitingCoderivativeNorm_lt hy hc hK).aubinModulus_le
 
-/-- At a locally closed graph point one can keep the exact positive constant when
-passing from metric regularity to inverse witnesses. -/
 theorem metricRegularAt_iff_aubinWithAt_inverse (hk : 0 < K)
     (hc : IsLocallyClosedAt (setValuedGraph F) (WithLp.toLp 2 (x, y))) :
     MetricRegularAt F x y K ↔ AubinWithAt (fun b => {a | b ∈ F a}) y x K := by

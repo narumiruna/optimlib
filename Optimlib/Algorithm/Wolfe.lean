@@ -9,14 +9,6 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
-/-!
-# Wolfe steps and the Zoutendijk bound
-
-A strong Wolfe step exists on a differentiable ray bounded below. Weak curvature
-and a Lipschitz gradient give the lower bound on step length used to sum the
-squared gradient projections. A uniform angle bound then controls the full gradients.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,8 +20,6 @@ namespace Optimlib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- A positive step satisfying Armijo decrease and weak Wolfe curvature.
-Both gradients are taken at differentiability points. -/
 structure Wolfe (f : E → ℝ) (x d : E) (c₁ c₂ t : ℝ) : Prop where
   pos : 0 < t
   start : DifferentiableAt ℝ f x
@@ -37,7 +27,6 @@ structure Wolfe (f : E → ℝ) (x d : E) (c₁ c₂ t : ℝ) : Prop where
   armijo : Armijo f x d c₁ t
   curvature : c₂ * ⟪gradient f x, d⟫ ≤ ⟪gradient f (x + t • d), d⟫
 
-/-- The strong Wolfe curvature test also bounds positive slopes at the endpoint. -/
 structure StrongWolfe (f : E → ℝ) (x d : E) (c₁ c₂ t : ℝ) : Prop where
   pos : 0 < t
   start : DifferentiableAt ℝ f x
@@ -47,12 +36,9 @@ structure StrongWolfe (f : E → ℝ) (x d : E) (c₁ c₂ t : ℝ) : Prop where
 
 variable {f : E → ℝ} {x d : E} {c₁ c₂ t b : ℝ}
 
-/-- A strong Wolfe step is also a weak Wolfe step. -/
 theorem StrongWolfe.wolfe (h : StrongWolfe f x d c₁ c₂ t) : Wolfe f x d c₁ c₂ t :=
   ⟨h.pos, h.start, h.finish, h.armijo, by simpa using (abs_le.mp h.curvature).1⟩
 
-/-- On a ray bounded below, differentiability at each point suffices for existence.
-The directional derivative need not be continuous. -/
 theorem exists_strongWolfe
     (hd : ∀ t : ℝ, 0 ≤ t → DifferentiableAt ℝ f (x + t • d))
     (hb : ∀ t : ℝ, 0 ≤ t → b ≤ f (x + t • d))
@@ -69,7 +55,6 @@ theorem exists_strongWolfe
     rw [← inner_gradient_left] at hf
     refine (hf.fun_sub ((hasDerivAt_id' t).const_mul m)).congr_deriv ?_
     rw [mul_one]
-  -- The affine tilt forces the right endpoint above the initial value.
   obtain ⟨T, hT⟩ := exists_gt (max 0 ((f x - b) / -m))
   obtain ⟨hT₀, hT'⟩ := max_lt_iff.mp hT
   have hright : f x < F T := by
@@ -78,7 +63,6 @@ theorem exists_strongWolfe
   have hcont : ContinuousOn F (Icc 0 T) :=
     fun u hu => (hF u hu.1).continuousAt.continuousWithinAt
   obtain ⟨t, ht, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hT₀.le) hcont
-  -- Armijo with the larger coefficient c₂ gives strict decrease of F near zero.
   have hx : DifferentiableAt ℝ f x := by simpa using hd 0 le_rfl
   have hI : ∀ᶠ u in 𝓝[>] (0 : ℝ), u ∈ Ioo 0 T := Ioo_mem_nhdsGT hT₀
   obtain ⟨u, hu, ha⟩ := (hI.and (eventually_armijo hx hdir hc₂)).exists
@@ -99,7 +83,6 @@ theorem exists_strongWolfe
 
 variable {L : ℝ≥0}
 
-/-- Weak Wolfe curvature puts a lower bound on the step along a descent direction. -/
 theorem Wolfe.step_lower_bound (h : Wolfe f x d c₁ c₂ t)
     (hL : LipschitzWith L (gradient f)) (hL₀ : 0 < L) (hdir : ⟪gradient f x, d⟫ < 0) :
     (1 - c₂) * (-⟪gradient f x, d⟫) / (L * ‖d‖ ^ 2) ≤ t := by
@@ -115,8 +98,6 @@ theorem Wolfe.step_lower_bound (h : Wolfe f x d c₁ c₂ t)
 
 variable {x d : ℕ → E} {t : ℕ → ℝ}
 
-/-- The squared projections of the gradients along weak Wolfe directions have a
-uniform prefix bound. Only a lower bound along the given orbit is needed. -/
 theorem zoutendijk_sum_le (hL : LipschitzWith L (gradient f)) (hL₀ : 0 < L)
     (hb : ∀ i, b ≤ f (x i)) (hc₁ : 0 < c₁) (hc₂ : c₂ < 1)
     (hdir : ∀ i, ⟪gradient f (x i), d i⟫ < 0)
@@ -141,7 +122,6 @@ theorem zoutendijk_sum_le (hL : LipschitzWith L (gradient f)) (hL₀ : 0 < L)
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (sub_le_sub_left (hb k) _)
       L.coe_nonneg) hc.le
 
-/-- Zoutendijk summability for a given sequence of weak Wolfe steps. -/
 theorem zoutendijk_summable (hL : LipschitzWith L (gradient f)) (hL₀ : 0 < L)
     (hb : ∀ i, b ≤ f (x i)) (hc₁ : 0 < c₁) (hc₂ : c₂ < 1)
     (hdir : ∀ i, ⟪gradient f (x i), d i⟫ < 0)
@@ -152,8 +132,6 @@ theorem zoutendijk_summable (hL : LipschitzWith L (gradient f)) (hL₀ : 0 < L)
     (zoutendijk_sum_le hL hL₀ hb hc₁ hc₂ hdir hw hstep)
 
 omit [CompleteSpace E] in
-/-- If the cosine with the negative gradient is uniformly positive, summability
-of the squared projections implies convergence of the full gradient norms. -/
 theorem zoutendijk_tendsto_norm_gradient {g : ℕ → E} {a : ℝ}
     (hsum : Summable fun i => ⟪g i, d i⟫ ^ 2 / ‖d i‖ ^ 2)
     (hdir : ∀ i, ⟪g i, d i⟫ < 0) (ha : 0 < a)

@@ -15,8 +15,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib
 
-/-- Real symmetric matrices. A separate type fixes the Frobenius norm without choosing
-one of the competing matrix norms for all matrices. -/
 def SymmetricMatrix (ι : Type*) := ↥(selfAdjoint.submodule ℝ (Matrix ι ι ℝ))
   deriving AddCommGroup, Module ℝ
 
@@ -24,10 +22,8 @@ namespace SymmetricMatrix
 
 variable {ι : Type*}
 
-/-- The underlying real matrix. -/
 def toMatrix (x : SymmetricMatrix ι) : Matrix ι ι ℝ := x.val
 
-/-- Bundle a real symmetric matrix using Mathlib's Hermitian predicate. -/
 def ofMatrix (A : Matrix ι ι ℝ) (hA : A.IsHermitian) : SymmetricMatrix ι := ⟨A, hA⟩
 
 theorem isHermitian (x : SymmetricMatrix ι) : x.toMatrix.IsHermitian := x.property
@@ -85,7 +81,6 @@ noncomputable instance : InnerProductSpace ℝ (SymmetricMatrix ι) where
 
 instance : CompleteSpace (SymmetricMatrix ι) := FiniteDimensional.completeSpace ℝ _
 
-/-- The Frobenius inner product reduces to the trace of the product by symmetry. -/
 theorem inner_eq_trace (x y : SymmetricMatrix ι) :
     ⟪x, y⟫ = (x.toMatrix * y.toMatrix).trace := rfl
 
@@ -99,12 +94,10 @@ end SymmetricMatrix
 
 variable (ι : Type*) [Fintype ι]
 
-/-- The positive semidefinite matrices form a closed set in the Frobenius norm. -/
 theorem isClosed_positiveSemidefiniteCone :
     IsClosed {x : SymmetricMatrix ι | x.toMatrix.PosSemidef} :=
   isClosed_setOfPred_posSemidef.preimage SymmetricMatrix.continuous_toMatrix
 
-/-- The positive semidefinite cone in the space of real symmetric matrices. -/
 def positiveSemidefiniteCone : ProperCone ℝ (SymmetricMatrix ι) where
   carrier := {x | x.toMatrix.PosSemidef}
   zero_mem' := Matrix.PosSemidef.zero
@@ -121,14 +114,11 @@ variable {ι}
 @[simp] theorem mem_positiveSemidefiniteCone (x : SymmetricMatrix ι) :
     x ∈ positiveSemidefiniteCone ι ↔ x.toMatrix.PosSemidef := Iff.rfl
 
-/-- A real symmetric matrix belongs to the cone exactly when all eigenvalues are nonnegative. -/
 theorem mem_positiveSemidefiniteCone_iff_eigenvalues_nonneg [DecidableEq ι]
     (x : SymmetricMatrix ι) :
     x ∈ positiveSemidefiniteCone ι ↔ ∀ i, 0 ≤ x.isHermitian.eigenvalues i :=
   x.isHermitian.posSemidef_iff_eigenvalues_nonneg
 
-/-- In an eigenbasis of `B`, the trace pairs its eigenvalues with the diagonal entries
-of a positive semidefinite matrix. The product itself need not be symmetric. -/
 theorem trace_mul_nonneg_of_posSemidef {A B : Matrix ι ι ℝ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) : 0 ≤ (A * B).trace := by
   classical
@@ -141,7 +131,6 @@ theorem trace_mul_nonneg_of_posSemidef {A B : Matrix ι ι ℝ}
 
 variable (ι)
 
-/-- Outer products `v vᵀ` test all quadratic forms in the reverse implication. -/
 theorem mem_positiveSemidefiniteCone_iff_inner_nonneg (x : SymmetricMatrix ι) :
     x ∈ positiveSemidefiniteCone ι ↔ ∀ y ∈ positiveSemidefiniteCone ι, 0 ≤ ⟪x, y⟫ := by
   simp only [mem_positiveSemidefiniteCone, SymmetricMatrix.inner_eq_trace]
@@ -154,7 +143,6 @@ theorem mem_positiveSemidefiniteCone_iff_inner_nonneg (x : SymmetricMatrix ι) :
     rwa [SymmetricMatrix.toMatrix_ofMatrix, Matrix.mul_vecMulVec, Matrix.trace_vecMulVec,
       dotProduct_comm] at h
 
-/-- The positive semidefinite cone is self-dual for the Frobenius inner product. -/
 theorem innerDual_positiveSemidefiniteCone :
     ProperCone.innerDual (positiveSemidefiniteCone ι : Set (SymmetricMatrix ι)) =
       positiveSemidefiniteCone ι := by

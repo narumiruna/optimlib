@@ -8,12 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Convex.Deriv
 
 /-!
-# Scalar smoothing of the negative part
-
-`IsNegSmoothing` states Assumption 2.1(a) of Nguyen, Alcantara, Hao and Chen (2025, p. 42).
-Part (b) as printed asks for a decreasing derivative. Even a nonincreasing derivative
-is incompatible with (a). The square-root example instead has nonincreasing function
-values, as used in the paper's argument.
+Nguyen, Alcantara, Hao and Chen (2025, p. 42), Assumption 2.1(a) and (b).
 -/
 
 @[expose] public section
@@ -26,14 +21,11 @@ open Filter Topology
 
 namespace Optimlib
 
-/-- A positive, jointly continuously differentiable smoothing of the negative part. -/
 structure IsNegSmoothing (φ : ℝ → ℝ → ℝ) : Prop where
   positive : ∀ μ, 0 < μ → ∀ t, 0 < φ μ t
   smooth : ∀ p : ℝ × ℝ, 0 < p.1 → ContDiffAt ℝ 1 (fun q : ℝ × ℝ => φ q.1 q.2) p
   tendsto : ∀ t, Tendsto (fun μ => φ μ t) (𝓝[>] 0) (𝓝 (max (-t) 0))
 
-/-- An antitone derivative would give concavity for every positive parameter.
-The midpoint inequality at `-1` and `1` fails in the limit. -/
 theorem IsNegSmoothing.not_antitone_deriv {φ : ℝ → ℝ → ℝ} (h : IsNegSmoothing φ) :
     ¬ ∀ μ, 0 < μ → Antitone (deriv (φ μ)) := by
   intro ha
@@ -52,16 +44,13 @@ theorem IsNegSmoothing.not_antitone_deriv {φ : ℝ → ℝ → ℝ} (h : IsNegS
     (h.tendsto 0) hmid
   norm_num at hle
 
-/-- Square-root smoothing of the negative part. -/
 def sqrtNegSmoothing (μ t : ℝ) : ℝ :=
   (Real.sqrt (t ^ 2 + 4 * μ ^ 2) - t) / 2
 
-/-- At the kink the smoothing error equals the parameter. -/
 theorem sqrtNegSmoothing_zero (μ : ℝ) (hμ : 0 < μ) : sqrtNegSmoothing μ 0 = μ := by
   simp [sqrtNegSmoothing, show 4 * μ ^ 2 = (2 * μ) ^ 2 by ring,
     Real.sqrt_sq (by positivity : 0 ≤ 2 * μ)]
 
-/-- The approximation lies above the negative part with uniform error at most `μ`. -/
 theorem sqrtNegSmoothing_bounds (μ : ℝ) (hμ : 0 < μ) (t : ℝ) :
     max (-t) 0 ≤ sqrtNegSmoothing μ t ∧ sqrtNegSmoothing μ t ≤ max (-t) 0 + μ := by
   have hlo : |t| ≤ Real.sqrt (t ^ 2 + 4 * μ ^ 2) := by
@@ -75,7 +64,6 @@ theorem sqrtNegSmoothing_bounds (μ : ℝ) (hμ : 0 < μ) (t : ℝ) :
   unfold sqrtNegSmoothing
   constructor <;> linarith only [hlo, hhi, heq]
 
-/-- Square-root smoothing satisfies positivity, joint smoothness and the right limit. -/
 theorem isNegSmoothing_sqrtNegSmoothing : IsNegSmoothing sqrtNegSmoothing where
   positive μ hμ t := by
     refine div_pos (sub_pos.mpr (Real.lt_sqrt_of_sq_lt ?_)) two_pos
@@ -91,7 +79,6 @@ theorem isNegSmoothing_sqrtNegSmoothing : IsNegSmoothing sqrtNegSmoothing where
     obtain ⟨hlo, hhi⟩ := eventually_and.mp (hpos.mono fun μ hμ => sqrtNegSmoothing_bounds μ hμ t)
     exact tendsto_const_nhds.squeeze' ht hlo hhi
 
-/-- For each positive parameter the function values are antitone in the scalar argument. -/
 theorem antitone_sqrtNegSmoothing (μ : ℝ) (hμ : 0 < μ) : Antitone (sqrtNegSmoothing μ) := by
   intro x y hxy
   have hx := isNegSmoothing_sqrtNegSmoothing.positive μ hμ x

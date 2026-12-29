@@ -8,14 +8,6 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import Optimlib.Variational.ConvexNormal
 
-/-!
-# Coderivatives and linear changes of coordinates
-
-A coderivative pairs the input normal `u` with the negative output covector `-v`.
-The product uses the sum inner product. Under a change of coordinates, points move by
-the given equivalence and normals move by the adjoint of its inverse.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,7 +19,6 @@ namespace Optimlib
 
 variable {X Y : Type*}
 
-/-- The graph of a set-valued map in input-first order. -/
 def setValuedGraph (F : X → Set Y) : Set (WithLp 2 (X × Y)) :=
   {p | p.snd ∈ F p.fst}
 
@@ -41,7 +32,6 @@ section Coderivatives
 
 variable {F : X → Set Y} {x u : X} {y v : Y}
 
-/-- The regular coderivative uses Fréchet normals to the graph. -/
 def regularCoderivative (F : X → Set Y) (x : X) (y v : Y) : Set X :=
   {u | WithLp.toLp 2 (u, -v) ∈ regularNormalConeAt (setValuedGraph F) (WithLp.toLp 2 (x, y))}
 
@@ -49,7 +39,6 @@ theorem mem_regularCoderivative_iff : u ∈ regularCoderivative F x y v ↔
     WithLp.toLp 2 (u, -v) ∈ regularNormalConeAt (setValuedGraph F) (WithLp.toLp 2 (x, y)) :=
   Iff.rfl
 
-/-- The limiting coderivative uses Mordukhovich normals to the graph. -/
 def limitingCoderivative (F : X → Set Y) (x : X) (y v : Y) : Set X :=
   {u | WithLp.toLp 2 (u, -v) ∈ limitingNormalConeAt (setValuedGraph F) (WithLp.toLp 2 (x, y))}
 
@@ -69,7 +58,6 @@ section Hilbert
 
 variable [CompleteSpace X] [CompleteSpace Y]
 
-/-- On a linear graph the normal inequality tests `u - A.adjoint v` in every direction. -/
 theorem regularCoderivative_continuousLinearMap (A : X →L[ℝ] Y) (x : X) (v : Y) :
     regularCoderivative (fun z => {A z}) x (A x) v = {A.adjoint v} := by
   ext u
@@ -149,7 +137,6 @@ private theorem push_limitingNormal (e : X ≃L[ℝ] Y) (hu : u ∈ limitingNorm
     (e.symm.toContinuousLinearMap.adjoint.continuous.tendsto u).comp hw,
     fun n => push_regularNormal e (hreg n)⟩
 
-/-- To test a normal in the new coordinates, pull it back by the adjoint. -/
 theorem mem_regularNormalConeAt_image_iff (e : X ≃L[ℝ] Y) :
     v ∈ regularNormalConeAt (e '' S) (e x) ↔ e.toContinuousLinearMap.adjoint v ∈
       regularNormalConeAt S x := by
@@ -170,7 +157,6 @@ theorem mem_limitingNormalConeAt_image_iff (e : X ≃L[ℝ] Y) :
   · intro hv
     simpa only [adjoint_symm_adjoint] using push_limitingNormal e hv
 
-/-- Regular normals transform by the inverse adjoint, without a convexity assumption. -/
 theorem regularNormalConeAt_image (e : X ≃L[ℝ] Y) (S : Set X) (x : X) :
     regularNormalConeAt (e '' S) (e x) = e.symm.toContinuousLinearMap.adjoint ''
       regularNormalConeAt S x := by

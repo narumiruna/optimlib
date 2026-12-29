@@ -15,8 +15,6 @@ open scoped Topology
 
 namespace Optimlib
 
-/-- A Clarke direction can be added to a contingent direction: use the feasible
-points for the latter as moving base points for the former. -/
 theorem add_mem_posTangentConeAt_of_mem_clarkeTangentConeAt {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {S : Set F} {x d v : F}
     (hd : d ∈ posTangentConeAt S x) (hv : v ∈ clarkeTangentConeAt S x) :

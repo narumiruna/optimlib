@@ -8,14 +8,6 @@ public import Optimlib.Cone.SecondOrder.JordanProduct
 public import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Tactic.Module
 
-/-!
-# Spectral calculus for the second-order cone
-
-The two spectral values are ordered. The frame follows the direction of the vector
-coordinate, so the frame reverses when a scalar function reverses the order. On the
-scalar axis the values coincide and the formula does not need a unit vector in `E`.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -28,19 +20,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- The smaller spectral value. -/
 def socLambdaMin (x : V) : ℝ := x.fst - ‖x.snd‖
 
-/-- The larger spectral value. -/
 def socLambdaMax (x : V) : ℝ := x.fst + ‖x.snd‖
 
-/-- The frame element for the smaller value when `w` is a unit vector. -/
 def socFrameMin (w : E) : V := (1 / 2 : ℝ) • WithLp.toLp 2 (1, -w)
 
-/-- The frame element for the larger value when `w` is a unit vector. -/
 def socFrameMax (w : E) : V := (1 / 2 : ℝ) • WithLp.toLp 2 (1, w)
 
-/-- Apply a scalar function to both spectral values in the frame of `x`. -/
 def socSpectralMap (f : ℝ → ℝ) (x : V) : V :=
   f (socLambdaMin x) • socFrameMin (normalize x.snd) +
   f (socLambdaMax x) • socFrameMax (normalize x.snd)
@@ -74,7 +61,6 @@ theorem norm_socFrameMax_sq {w : E} (hw : ‖w‖ = 1) : ‖socFrameMax w‖ ^ 2
 theorem norm_socFrameMin_sq {w : E} (hw : ‖w‖ = 1) : ‖socFrameMin w‖ ^ 2 = 1 / 2 :=
   norm_socFrameMax_sq ((norm_neg w).trans hw)
 
-/-- Convert a linear combination in a fixed frame to scalar-first coordinates. -/
 theorem socFrame_linear_combination (w : E) (a b : ℝ) :
     a • socFrameMin w + b • socFrameMax w =
       WithLp.toLp 2 ((a + b) / 2, ((b - a) / 2) • w) := by
@@ -104,7 +90,6 @@ theorem socSquare_socFrameMax {w : E} (hw : ‖w‖ = 1) :
     socSquare (socFrameMax w) = socFrameMax w := by
   simpa using socSquare_socFrameMin ((norm_neg w).trans hw)
 
-/-- Equal weights give a point on the scalar axis, independently of the direction. -/
 theorem socFrame_eq_weights (w : E) (t : ℝ) :
     t • socFrameMin w + t • socFrameMax w = WithLp.toLp 2 (t, (0 : E)) := by
   rw [socFrame_linear_combination, add_self_div_two, sub_self, zero_div, zero_smul]
@@ -131,7 +116,6 @@ theorem socSpectralMap_id (x : V) : socSpectralMap id x = x := by
     norm_smul_normalize]
   rfl
 
-/-- Spectral decomposition, including the repeated-value case. -/
 theorem soc_spectral_decomposition (x : V) :
     x = socLambdaMin x • socFrameMin (normalize x.snd) +
         socLambdaMax x • socFrameMax (normalize x.snd) :=
@@ -149,7 +133,6 @@ private theorem socSpectralMap_frame_of_lt (f : ℝ → ℝ) {w : E} (hw : ‖w�
   rw [show (a + b) / 2 - (b - a) / 2 = a by ring,
       show (a + b) / 2 + (b - a) / 2 = b by ring]
 
-/-- A fixed unit frame works even when its coefficients are equal or in reverse order. -/
 theorem socSpectralMap_frame (f : ℝ → ℝ) {w : E} (hw : ‖w‖ = 1) (a b : ℝ) :
     socSpectralMap f (a • socFrameMin w + b • socFrameMax w) =
       f a • socFrameMin w + f b • socFrameMax w := by
@@ -167,7 +150,6 @@ theorem socSpectralMap_comp (f g : ℝ → ℝ) (x : V) :
     rfl
   · exact socSpectralMap_frame f (norm_normalize hx) _ _
 
-/-- Squaring both spectral values computes the Jordan square. -/
 theorem socSpectralMap_sq (x : V) : socSpectralMap (fun t => t ^ 2) x = socSquare x := by
   rw [socSpectralMap, socFrame_linear_combination, socLambdaMin, socLambdaMax]
   apply WithLp.ofLp_injective 2

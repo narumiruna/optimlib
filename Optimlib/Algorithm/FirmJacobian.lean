@@ -8,14 +8,6 @@ public import Optimlib.Analysis.Averaged
 public import Optimlib.Analysis.Semismooth
 public import Optimlib.Algorithm.Newton
 
-/-!
-# Newton matrices from firm maps
-
-Firm nonexpansiveness passes to the entire Clarke Jacobian. In particular the
-linearization of `x ↦ x - T (p - x)` is uniformly invertible, even if the
-Lipschitz estimate for `T` alone gives no strict contraction.
--/
-
 @[expose] public section
 
 set_option autoImplicit false

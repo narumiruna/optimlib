@@ -7,14 +7,6 @@ module
 public import Optimlib.Convex.ClosedLinearImage
 public import Optimlib.Convex.RecessionFunction
 
-/-!
-# Infimal convolution
-
-Strict upper bounds give decompositions even when the infimum is not attained.
-A recession condition on two closed convex inputs makes the epigraph sum closed
-and gives an exact decomposition at every finite value.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,21 +19,17 @@ section Values
 
 variable {E : Type*} [AddCommGroup E] {f g : E → EReal} {x : E}
 
-/-- Infimum of the combined cost over all decompositions of `x`. -/
 noncomputable def infimalConvolution (f g : E → EReal) (x : E) : EReal :=
   ⨅ y, f y + g (x - y)
 
-/-- Any particular split gives an upper bound. -/
 theorem infimalConvolution_le_add (f g : E → EReal) (y z : E) :
     infimalConvolution f g (y + z) ≤ f y + g z := by
   simpa only [infimalConvolution, add_sub_cancel_left] using iInf_le (fun w => f w + g (y + z - w)) y
 
-/-- A strict upper bound has a witness, including when the value is `⊥`. -/
 theorem infimalConvolution_lt_iff {r : EReal} :
     infimalConvolution f g x < r ↔ ∃ y, f y + g (x - y) < r :=
   iInf_lt_iff
 
-/-- The effective domain is the Minkowski sum, including points with value `⊥`. -/
 theorem effectiveDomain_infimalConvolution (hf : IsProperFunction f) (hg : IsProperFunction g) :
     effectiveDomain (infimalConvolution f g) = effectiveDomain f + effectiveDomain g := by
   ext x
@@ -53,7 +41,6 @@ theorem effectiveDomain_infimalConvolution (hf : IsProperFunction f) (hg : IsPro
   · rintro ⟨y, hy, z, hz, rfl⟩
     exact ⟨y, by rw [add_sub_cancel_left]; exact (EReal.add_ne_top hy hz).lt_top⟩
 
-/-- Adding epigraph points gives an epigraph point without any attainment assumption. -/
 theorem realEpigraph_add_subset_infimalConvolution (f g : E → EReal) :
     realEpigraph f + realEpigraph g ⊆ realEpigraph (infimalConvolution f g) := by
   rintro _ ⟨⟨y, s⟩, hy, ⟨z, t⟩, hz, rfl⟩
@@ -61,8 +48,6 @@ theorem realEpigraph_add_subset_infimalConvolution (f g : E → EReal) :
   rw [EReal.coe_add]
   exact (infimalConvolution_le_add f g y z).trans (add_le_add hy hz)
 
-/-- The epigraph consists of the points whose every positive vertical translate
-belongs to the sum of the two epigraphs. -/
 theorem mem_realEpigraph_infimalConvolution_iff (hf : IsProperFunction f)
     (hg : IsProperFunction g) {p : E × ℝ} :
     p ∈ realEpigraph (infimalConvolution f g) ↔
@@ -87,7 +72,6 @@ theorem mem_realEpigraph_infimalConvolution_iff (hf : IsProperFunction f)
       (h (r - t) (sub_pos.mpr (EReal.coe_lt_coe_iff.mp hr)))
     rwa [add_sub_cancel] at hp
 
-/-- Mixing approximate splits proves convexity without a minimizer. -/
 theorem convex_realEpigraph_infimalConvolution [Module ℝ E] (hf : IsProperFunction f)
     (hg : IsProperFunction g) (hfc : Convex ℝ (realEpigraph f)) (hgc : Convex ℝ (realEpigraph g)) :
     Convex ℝ (realEpigraph (infimalConvolution f g)) := by
@@ -97,7 +81,6 @@ theorem convex_realEpigraph_infimalConvolution [Module ℝ E] (hf : IsProperFunc
   have h := hfc.add hgc (hp ε hε) (hq ε hε) ha hb hab
   rwa [smul_add, smul_add, add_add_add_comm, Convex.combo_self hab] at h
 
-/-- Equality of epigraphs gives a minimizing split at every finite value. -/
 theorem exists_infimalConvolution_eq_of_realEpigraph
     (he : realEpigraph (infimalConvolution f g) = realEpigraph f + realEpigraph g)
     (hx : x ∈ effectiveDomain (infimalConvolution f g)) (hb : infimalConvolution f g x ≠ ⊥) :
@@ -118,7 +101,6 @@ end Values
 
 variable {H : Type*} [NormedAddCommGroup H] {f g : H → EReal}
 
-/-- Closedness of the sum turns positive-tolerance splits into exact epigraph membership. -/
 theorem realEpigraph_infimalConvolution_of_isClosed (hf : IsProperFunction f)
     (hg : IsProperFunction g) (hs : IsClosed (realEpigraph f + realEpigraph g)) :
     realEpigraph (infimalConvolution f g) = realEpigraph f + realEpigraph g := by
@@ -132,8 +114,6 @@ theorem realEpigraph_infimalConvolution_of_isClosed (hf : IsProperFunction f)
 
 variable [InnerProductSpace ℝ H]
 
-/-- The conjugate of the infimum is the sum of the conjugates. Neither convexity
-nor attainment of the infimum is necessary. -/
 theorem fenchelConjugate_infimalConvolution (hf : IsProperFunction f) (hg : IsProperFunction g) :
     fenchelConjugate (infimalConvolution f g) = fenchelConjugate f + fenchelConjugate g := by
   funext u
@@ -158,8 +138,6 @@ theorem fenchelConjugate_infimalConvolution (hf : IsProperFunction f) (hg : IsPr
 
 variable [FiniteDimensional ℝ H]
 
-/-- Strict growth for opposite directions closes the epigraph sum and rules out
-any ray of decreasing heights at a fixed point. -/
 theorem isClosed_add_realEpigraph_of_recessionFunction (hf : IsProperFunction f)
     (hg : IsProperFunction g) (hfc : Convex ℝ (realEpigraph f)) (hgc : Convex ℝ (realEpigraph g))
     (hfl : LowerSemicontinuous f) (hgl : LowerSemicontinuous g)
@@ -178,7 +156,6 @@ theorem isClosed_add_realEpigraph_of_recessionFunction (hf : IsProperFunction f)
   have hc : IsClosed C := (lowerSemicontinuous_iff_isClosed_realEpigraph.mp hfl).prod
     (lowerSemicontinuous_iff_isClosed_realEpigraph.mp hgl)
   have hv : Convex ℝ C := hfc.prod hgc
-  -- A lift of a nonpositive vertical direction must vanish in both factors.
   have hzero : ∀ w ∈ recessionCone C, (L w).1 = 0 → (L w).2 ≤ 0 → w = 0 := by
     rintro ⟨⟨d, s⟩, ⟨e, t⟩⟩ hw hde hst
     change d + e = 0 at hde
@@ -212,8 +189,6 @@ theorem isClosed_add_realEpigraph_of_recessionFunction (hf : IsProperFunction f)
   rw [h, map_zero] at he
   exact neg_ne_zero.mpr one_ne_zero (congrArg Prod.snd he).symm
 
-/-- Under strict growth for opposite directions, the convolution is proper, closed and
-convex, its epigraph is the epigraph sum, and all finite infima are attained. -/
 theorem infimalConvolution_of_recessionFunction (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hfc : Convex ℝ (realEpigraph f)) (hgc : Convex ℝ (realEpigraph g))
     (hfl : LowerSemicontinuous f) (hgl : LowerSemicontinuous g)

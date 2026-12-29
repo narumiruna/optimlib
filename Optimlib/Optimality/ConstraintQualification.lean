@@ -11,14 +11,6 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Implicit
 import Mathlib.Analysis.Calculus.TangentCone.Deriv
 
-/-!
-# Constraint qualifications for smooth nonlinear programs
-
-The constraints are `g i x ≤ 0` and `h j x = 0`. Multipliers for inequalities are
-nonnegative. The gradient conditions below are algebraic; applications to optimality
-require differentiability separately.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,35 +22,26 @@ namespace Optimlib.NLP
 
 variable {X ι κ : Type*}
 
-/-- Points satisfying every inequality and equality. -/
 def feasibleSet (g : ι → X → ℝ) (h : κ → X → ℝ) : Set X :=
   {x | (∀ i, g i x ≤ 0) ∧ ∀ j, h j x = 0}
 
-/-- Indices of inequalities tight at `x`. -/
 def activeSet (g : ι → X → ℝ) (x : X) : Set ι := {i | g i x = 0}
 
 variable [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
 
-/-- Directions satisfying the linearized equalities and active inequalities. -/
 def linearizedCone (g : ι → X → ℝ) (h : κ → X → ℝ) (x : X) : Set X :=
   {d | (∀ i ∈ activeSet g x, ⟪gradient (g i) x, d⟫ ≤ 0) ∧
     ∀ j, ⟪gradient (h j) x, d⟫ = 0}
 
-/-- Linear independence constraint qualification, with indices retained so that
-repeated active constraints count separately. -/
 def LICQ (g : ι → X → ℝ) (h : κ → X → ℝ) (x : X) : Prop :=
   LinearIndependent ℝ (Sum.elim (fun i : activeSet g x => gradient (g i) x)
     (fun j => gradient (h j) x))
 
-/-- Mangasarian–Fromovitz constraint qualification: the equality derivative is onto
-and some direction in its kernel strictly decreases every active inequality. -/
 def MFCQ (g : ι → X → ℝ) (h : κ → X → ℝ) (x : X) : Prop :=
   Function.Surjective (fun d : X => fun j => ⟪gradient (h j) x, d⟫) ∧
     ∃ d : X, (∀ i ∈ activeSet g x, ⟪gradient (g i) x, d⟫ < 0) ∧
       ∀ j, ⟪gradient (h j) x, d⟫ = 0
 
-/-- The Karush–Kuhn–Tucker conditions for minimization with inequality multipliers `μ`
-and unrestricted equality multipliers `ν`. -/
 structure KKT [Fintype ι] [Fintype κ] (f : X → ℝ) (g : ι → X → ℝ) (h : κ → X → ℝ)
     (x : X) (μ : ι → ℝ) (ν : κ → ℝ) : Prop where
   feasible : x ∈ feasibleSet g h
@@ -78,14 +61,12 @@ private theorem exists_inner_eq {v : ι → X} (hv : LinearIndependent ℝ v) (a
   rw [b.constr_basis, show b i = _ from Module.Basis.span_apply hv i] at hi
   exact hi
 
-/-- LICQ lets us prescribe all active and equality directional derivatives at once. -/
 theorem LICQ.exists_direction (hq : LICQ g h x) (a : ι → ℝ) (b : κ → ℝ) :
     ∃ d : X, (∀ i ∈ activeSet g x, ⟪gradient (g i) x, d⟫ = a i) ∧
       ∀ j, ⟪gradient (h j) x, d⟫ = b j := by
   obtain ⟨d, hd⟩ := exists_inner_eq hq (Sum.elim (fun i : activeSet g x => a i) b)
   exact ⟨d, fun i hi => hd (.inl ⟨i, hi⟩), fun j => hd (.inr j)⟩
 
-/-- Linear independence implies the Mangasarian–Fromovitz condition. -/
 theorem LICQ.mfcq (hq : LICQ g h x) : MFCQ g h x := by
   constructor
   · intro b
@@ -94,7 +75,6 @@ theorem LICQ.mfcq (hq : LICQ g h x) : MFCQ g h x := by
   · obtain ⟨d, hd, he⟩ := hq.exists_direction (fun _ => -1) 0
     exact ⟨d, fun i hi => (hd i hi).trans_lt neg_one_lt_zero, he⟩
 
-/-- At a feasible point, linearization is an outer bound on the positive tangent cone. -/
 theorem posTangentConeAt_subset_linearizedCone (hx : x ∈ feasibleSet g h)
     (hg : ∀ i, DifferentiableAt ℝ (g i) x) (hh : ∀ j, DifferentiableAt ℝ (h j) x) :
     posTangentConeAt (feasibleSet g h) x ⊆ linearizedCone g h x := by
@@ -115,7 +95,6 @@ theorem posTangentConeAt_subset_linearizedCone (hx : x ∈ feasibleSet g h)
     exact le_antisymm (hm.isLocalMaxOn.hasFDerivWithinAt_nonpos hj hd)
       (hn.isLocalMinOn.hasFDerivWithinAt_nonneg hj hd)
 
-/-- Parameterize the level set by the kernel of the derivative and follow a line in it. -/
 private theorem exists_level_curve {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [FiniteDimensional ℝ Y] {H : X → Y} {D : X →L[ℝ] Y} {d : X}
     (hD : HasStrictFDerivAt H D x) (hs : Function.Surjective D) (hd : D d = 0) :
@@ -140,8 +119,6 @@ private theorem eventually_nonpos_of_deriv_neg {φ : ℝ → ℝ} {r : ℝ}
 
 variable [Fintype ι] [Fintype κ]
 
-/-- A direction that strictly decreases all active inequalities can be realized on a
-feasible curve when the equality derivative is onto. -/
 private theorem mem_posTangentConeAt_of_strict (hx : x ∈ feasibleSet g h)
     (hg : ∀ i, DifferentiableAt ℝ (g i) x) (hh : ∀ j, ContDiffAt ℝ 1 (h j) x)
     (hs : Function.Surjective (fun d : X => fun j => ⟪gradient (h j) x, d⟫))
@@ -172,8 +149,6 @@ private theorem mem_posTangentConeAt_of_strict (hx : x ∈ feasibleSet g h)
   filter_upwards [hγg, hγH.filter_mono nhdsWithin_le_nhds] with t ht heq
   exact ⟨ht, fun j => (congr_fun heq j).trans (hx.2 j)⟩
 
-/-- Under MFCQ the linearized cone is exact. Perturb a linearized direction by
-positive multiples of a strict direction, then use closedness of the tangent cone. -/
 theorem MFCQ.posTangentConeAt_eq_linearizedCone (hq : MFCQ g h x) (hx : x ∈ feasibleSet g h)
     (hg : ∀ i, DifferentiableAt ℝ (g i) x) (hh : ∀ j, ContDiffAt ℝ 1 (h j) x) :
     posTangentConeAt (feasibleSet g h) x = linearizedCone g h x := by

@@ -21,7 +21,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib
 
-/-- Real heights suffice to test lower semicontinuity, even at infinite values. -/
 theorem lowerSemicontinuous_iff_isClosed_realEpigraph {X : Type*} [TopologicalSpace X]
     {f : X → EReal} : LowerSemicontinuous f ↔ IsClosed (realEpigraph f) := by
   constructor
@@ -42,7 +41,6 @@ theorem lowerSemicontinuous_iff_isClosed_realEpigraph {X : Type*} [TopologicalSp
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {f : H → EReal}
 
-/-- The biconjugate never exceeds a proper function. -/
 theorem fenchelConjugate_fenchelConjugate_le (hf : IsProperFunction f) (x : H) :
     fenchelConjugate (fenchelConjugate f) x ≤ f x := by
   apply iSup_le
@@ -50,8 +48,6 @@ theorem fenchelConjugate_fenchelConjugate_le (hf : IsProperFunction f) (x : H) :
   rw [real_inner_comm]
   exact EReal.sub_le_of_le_add (fenchelYoung hf x u)
 
-/-- A separator below the epigraph can be chosen with a strictly negative height
-coefficient. The point being separated need not lie over the effective domain. -/
 private theorem exists_epigraph_separator (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hcl : IsClosed (realEpigraph f))
     {p : H × ℝ} (hp : p ∉ realEpigraph f) :
@@ -62,7 +58,6 @@ private theorem exists_epigraph_separator (hf : IsProperFunction f)
   let z := (y, (f y).toReal)
   let v : H × ℝ := (0, 1)
   have hz : z ∈ realEpigraph f := (hf.coe_toReal hy).ge
-  -- The upward ray from z rules out a positive height coefficient.
   have hFv : F v ≤ 0 := by
     by_contra! hpos
     let t := (b - F z) / F v
@@ -75,7 +70,6 @@ private theorem exists_epigraph_separator (hf : IsProperFunction f)
     rw [map_add, map_smul, smul_eq_mul, show t * F v = b - F z from
       div_mul_cancel₀ _ hpos.ne', add_sub_cancel] at h
     exact lt_irrefl _ h
-  -- At a finite value, separation one unit below the graph gives a strict sign.
   have hout : z - v ∉ realEpigraph f := by
     simp only [z, v, Prod.mk_sub_mk, sub_zero, mem_realEpigraph, not_le]
     exact (EReal.coe_lt_coe_iff.mpr (sub_lt_self _ zero_lt_one)).trans_eq (hf.coe_toReal hy)
@@ -83,7 +77,6 @@ private theorem exists_epigraph_separator (hf : IsProperFunction f)
   have hGv : G v < 0 := by
     rw [map_sub] at hcG
     linarith only [hG z hz, hcG]
-  -- A small positive multiple of G preserves the strict gap at p.
   obtain ⟨ε, hε, hgap⟩ := exists_pos_mul_lt (sub_pos.mpr hb) (c - G p)
   refine ⟨F + ε • G, b + ε * c, add_neg_of_nonpos_of_neg hFv (mul_neg_of_pos_of_neg hε hGv),
     fun a ha => add_lt_add (hF a ha) (mul_lt_mul_of_pos_left (hG a ha) hε), ?_⟩
@@ -92,8 +85,6 @@ private theorem exists_epigraph_separator (hf : IsProperFunction f)
 
 variable [FiniteDimensional ℝ H]
 
-/-- Every point strictly below the closed convex epigraph of a proper function lies
-strictly below some affine minorant. This includes points where `f x = ⊤`. -/
 theorem exists_affine_minorant_of_lt (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f)
     {x : H} {r : ℝ} (hr : (r : EReal) < f x) :
@@ -120,8 +111,6 @@ theorem exists_affine_minorant_of_lt (hf : IsProperFunction f)
   rw [← sub_nonpos, hrepr]
   exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h.le) hd.le
 
-/-- Fenchel–Moreau: a proper lower semicontinuous convex function equals its
-biconjugate everywhere, including outside its effective domain. -/
 theorem fenchelMoreau (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) : fenchelConjugate (fenchelConjugate f) = f := by
   funext x

@@ -7,11 +7,7 @@ module
 public import Optimlib.Cone.SecondOrder.ProjectionGraph
 
 /-!
-# Regular coderivative of the second-order cone projection
-
-Outrata and Sun (2008), Theorem 1, in scalar-first coordinates. The two nonzero
-boundaries reduce to the same inequality for a frame element of squared norm `1/2`.
-At the vertex self-duality suffices, including when the cone is a ray.
+Outrata and Sun (2008), Theorem 1.
 -/
 
 @[expose] public section
@@ -29,9 +25,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- In the region of opposite spectral signs, `w` is the unit spatial direction
-and `t` is the weight of the spatial component perpendicular to `w`. We include
-both endpoint weights to describe limits from this region. -/
 def socProjectionMixedDeriv (w : E) (t : ℝ) (v : V) : V :=
   (v.fst + ⟪w, v.snd⟫) • socFrameMax w +
     WithLp.toLp 2 (0, t • (v.snd - ⟪w, v.snd⟫ • w))
@@ -46,7 +39,6 @@ theorem two_mul_inner_socFrameMin (w : E) (v : V) :
     2 * ⟪v, socFrameMin w⟫ = v.fst - ⟪w, v.snd⟫ := by
   rw [← socFrameMax_neg, two_mul_inner_socFrameMax, inner_neg_left, sub_eq_add_neg]
 
-/-- The mixed derivative acts as its own adjoint. -/
 theorem socProjectionMixedDeriv_inner (w : E) (t : ℝ) (u v : V) :
     ⟪socProjectionMixedDeriv w t u, v⟫ = ⟪u, socProjectionMixedDeriv w t v⟫ := by
   rw [socProjectionMixedDeriv, socProjectionMixedDeriv, inner_add_left, inner_add_right,
@@ -62,13 +54,11 @@ theorem socProjectionMixedDeriv_inner (w : E) (t : ℝ) (u v : V) :
       real_inner_comm w u.snd]
     ring
 
-/-- At weight zero only the maximum frame component remains. -/
 theorem socProjectionMixedDeriv_zero (w : E) (v : V) :
     socProjectionMixedDeriv w 0 v = (2 * ⟪v, socFrameMax w⟫) • socFrameMax w := by
   rw [socProjectionMixedDeriv, zero_smul, two_mul_inner_socFrameMax]
   exact add_zero _
 
-/-- At weight one only the minimum frame component is removed. -/
 theorem socProjectionMixedDeriv_one (w : E) (v : V) :
     socProjectionMixedDeriv w 1 v = v - (2 * ⟪v, socFrameMin w⟫) • socFrameMin w := by
   rw [socProjectionMixedDeriv, one_smul, two_mul_inner_socFrameMin, eq_sub_iff_add_eq,
@@ -99,8 +89,6 @@ private theorem forall_inner_le_iff_eq (u v : V) :
   · rintro rfl d
     exact le_rfl
 
-/-- The scalar positive part along a frame element gives an interval on its ray.
-Testing the residual orthogonal to `c` forces membership in the span of `c`. -/
 private theorem frame_ineq_iff {c : V} (hc : ‖c‖ ^ 2 = 1 / 2) (u v : V) :
     (∀ d : V, ⟪u, d⟫ ≤ max (2 * ⟪d, c⟫) 0 * ⟪v, c⟫) ↔
       (∃ a : ℝ, 0 ≤ a ∧ u = a • c) ∧ 0 ≤ ⟪v - u, c⟫ := by
@@ -137,20 +125,17 @@ private theorem frame_ineq_iff {c : V} (hc : ‖c‖ ^ 2 = 1 / 2) (u v : V) :
 
 variable [FiniteDimensional ℝ E]
 
-/-- In the open cone the projection is locally the identity. -/
 theorem mem_socProjectionRegularCoderivative_interior {z : V} (hz : ‖z.snd‖ < z.fst)
     (u v : V) : u ∈ socProjectionRegularCoderivative z v ↔ u = v := by
   rw [mem_socProjectionRegularCoderivative_iff]
   simp only [socProjectionDirectionalDeriv, hz, ↓reduceIte, forall_inner_le_iff_eq]
 
-/-- In the open negative cone the projection is locally zero. -/
 theorem mem_socProjectionRegularCoderivative_neg_interior {z : V} (hz : z.fst < -‖z.snd‖)
     (u v : V) : u ∈ socProjectionRegularCoderivative z v ↔ u = 0 := by
   have h : ¬‖z.snd‖ < z.fst := by linarith [norm_nonneg z.snd]
   rw [mem_socProjectionRegularCoderivative_iff, ← forall_inner_le_iff_eq]
   simp only [socProjectionDirectionalDeriv, h, hz, ↓reduceIte, inner_zero_left, inner_zero_right]
 
-/-- Opposite spectral signs give a singleton with the mixed derivative weight. -/
 theorem mem_socProjectionRegularCoderivative_middle {z : V}
     (hl : -‖z.snd‖ < z.fst) (hu : z.fst < ‖z.snd‖) (u v : V) :
     u ∈ socProjectionRegularCoderivative z v ↔
@@ -159,7 +144,7 @@ theorem mem_socProjectionRegularCoderivative_middle {z : V}
   simp only [socProjectionDirectionalDeriv_middle hl hu, ← socProjectionMixedDeriv_inner,
     forall_inner_le_iff_eq]
 
-/-- Outrata and Sun, Theorem 1(i): off the two frontiers the adjoint equals the derivative. -/
+/-- Outrata and Sun, Theorem 1(i). -/
 theorem mem_socProjectionRegularCoderivative_smooth {z : V}
     (hp : z.fst ≠ ‖z.snd‖) (hn : z.fst ≠ -‖z.snd‖) (u v : V) :
     u ∈ socProjectionRegularCoderivative z v ↔ u = socProjectionDirectionalDeriv z v := by
@@ -172,7 +157,7 @@ theorem mem_socProjectionRegularCoderivative_smooth {z : V}
   · rw [mem_socProjectionRegularCoderivative_interior hu, socProjectionDirectionalDeriv,
       ite_eq_left hu]
 
-/-- Outrata and Sun, Theorem 1(ii): the gap lies on the minimum frame ray. -/
+/-- Outrata and Sun, Theorem 1(ii). -/
 theorem mem_socProjectionRegularCoderivative_boundary {z : V}
     (hz : z.fst = ‖z.snd‖) (hp : 0 < z.fst) (u v : V) :
     u ∈ socProjectionRegularCoderivative z v ↔
@@ -191,7 +176,7 @@ theorem mem_socProjectionRegularCoderivative_boundary {z : V}
   rw [neg_sub_neg, two_mul_inner_socFrameMin, inner_sub_left,
     neg_add_eq_sub, le_sub_iff_add_le, add_comm, ← sub_eq_add_neg]
 
-/-- Outrata and Sun, Theorem 1(iii): the input normal lies on the maximum frame ray. -/
+/-- Outrata and Sun, Theorem 1(iii). -/
 theorem mem_socProjectionRegularCoderivative_neg_boundary {z : V}
     (hz : z.fst = -‖z.snd‖) (hp : z.fst < 0) (u v : V) :
     u ∈ socProjectionRegularCoderivative z v ↔
@@ -205,7 +190,7 @@ theorem mem_socProjectionRegularCoderivative_neg_boundary {z : V}
     ite_eq_right (not_lt.mpr hz.ge), ite_eq_right hr.ne', ite_eq_right (hp.trans hr).ne,
     ite_eq_left hz, real_inner_smul_right, two_mul_inner_socFrameMax]
 
-/-- Outrata and Sun, Theorem 1(iv): the vertex formula is a cone order interval. -/
+/-- Outrata and Sun, Theorem 1(iv). -/
 theorem mem_socProjectionRegularCoderivative_zero (u v : V) :
     u ∈ socProjectionRegularCoderivative 0 v ↔
       u ∈ secondOrderCone E ∧ v - u ∈ secondOrderCone E := by

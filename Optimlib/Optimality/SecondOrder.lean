@@ -10,15 +10,6 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
-/-!
-# Second-order necessity under LICQ
-
-Turn the inequalities with positive multipliers into equalities. LICQ gives MFCQ
-for this modified system, so each critical direction is tangent to a feasible set
-on which the Lagrangian equals the objective. Stationarity and two applications of
-the mean value theorem then give the Hessian condition.
--/
-
 public section
 
 set_option autoImplicit false
@@ -39,8 +30,6 @@ private theorem exists_nonneg_deriv {φ ψ : ℝ → ℝ} {t : ℝ} (ht : 0 < t)
     (fun s hs => h s (Set.Ioo_subset_Icc_self hs))
   exact ⟨s, hs, (div_nonneg (sub_nonneg.mpr hle) (sub_nonneg.mpr ht.le)).trans_eq he.symm⟩
 
-/-- On a segment from a stationary point, a nonnegative increment forces nonnegative
-curvature somewhere on the segment. -/
 private theorem exists_nonneg_curvature {t : ℝ} (ht : 0 < t) (h₀ : fderiv ℝ f x = 0)
     (hf : ∀ s ∈ Set.Icc 0 t, ContDiffAt ℝ 2 f (x + s • d)) (hle : f x ≤ f (x + t • d)) :
     ∃ s ∈ Set.Ioo 0 t, 0 ≤ directionalSecond f (x + s • d) d := by
@@ -62,8 +51,6 @@ private theorem exists_nonneg_curvature {t : ℝ} (ht : 0 < t) (h₀ : fderiv �
   obtain ⟨s, hs, he⟩ := exists_nonneg_deriv hu.1 hq (by simpa [p, l, h₀] using hpu)
   exact ⟨s, ⟨hs.1, hs.2.trans hu.2⟩, he⟩
 
-/-- At a stationary local minimum on an arbitrary set the Hessian is nonnegative
-on the positive tangent cone. -/
 private theorem nonneg_directionalSecond_of_tangent {S : Set X} (hx : x ∈ S)
     (hmin : IsLocalMinOn f S x) (hf : ContDiffAt ℝ 2 f x) (h₀ : fderiv ℝ f x = 0)
     (hd : d ∈ posTangentConeAt S x) : 0 ≤ directionalSecond f x d := by
@@ -98,8 +85,6 @@ private theorem nonneg_directionalSecond_of_tangent {S : Set X} (hx : x ∈ S)
 variable [FiniteDimensional ℝ X] [Fintype ι] [Fintype κ]
   {g : ι → X → ℝ} {h : κ → X → ℝ} {μ : ι → ℝ} {ν : κ → ℝ}
 
-/-- Under LICQ every critical direction can be approached by feasible steps that
-preserve complementarity with the given multipliers. -/
 theorem LICQ.criticalCone_subset_posTangentConeAt (hq : LICQ g h x) (hk : KKT f g h x μ ν)
     (hg : ∀ i, ContDiffAt ℝ 1 (g i) x) (hh : ∀ j, ContDiffAt ℝ 1 (h j) x) :
     criticalCone f g h x ⊆ posTangentConeAt
@@ -155,7 +140,6 @@ theorem LICQ.criticalCone_subset_posTangentConeAt (hq : LICQ g h x) (hk : KKT f 
   · exact hk.inner_gradient_eq_zero_of_pos hd i.2
   · exact hd.1.2 j
 
-/-- The second-order necessary condition for the KKT multipliers at an LICQ local minimum. -/
 theorem LICQ.lagrangianHessian_nonneg (hq : LICQ g h x) (hk : KKT f g h x μ ν)
     (hmin : IsLocalMinOn f (feasibleSet g h) x) (hf : ContDiffAt ℝ 2 f x)
     (hg : ∀ i, ContDiffAt ℝ 2 (g i) x) (hh : ∀ j, ContDiffAt ℝ 2 (h j) x)
@@ -171,7 +155,6 @@ theorem LICQ.lagrangianHessian_nonneg (hq : LICQ g h x) (hk : KKT f g h x μ ν)
   filter_upwards [self_mem_nhdsWithin] with y hy
   exact hy.2.symm
 
-/-- LICQ gives KKT multipliers and nonnegative Lagrangian curvature on every critical direction. -/
 theorem LICQ.exists_kkt_lagrangianHessian_nonneg (hq : LICQ g h x) (hx : x ∈ feasibleSet g h)
     (hmin : IsLocalMinOn f (feasibleSet g h) x) (hf : ContDiffAt ℝ 2 f x)
     (hg : ∀ i, ContDiffAt ℝ 2 (g i) x) (hh : ∀ j, ContDiffAt ℝ 2 (h j) x) :

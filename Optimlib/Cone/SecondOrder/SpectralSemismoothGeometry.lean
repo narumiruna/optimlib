@@ -9,13 +9,6 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.Module
 
-/-!
-# Scalar slices and local Lipschitz bounds for SOC spectral maps
-
-On the scalar axis no unit vector is needed. Near that axis the difference
-between the two function values cancels the singularity of normalization.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -51,18 +44,15 @@ private theorem norm_lambda_sub (y z : V) :
     exact (norm_add_le _ _).trans (add_le_add h₁ h₂)
 
 omit [InnerProductSpace ℝ E] in
-/-- A dimension-independent Lipschitz bound for the smaller spectral value. -/
 theorem lipschitzWith_socLambdaMin : LipschitzWith 2 (socLambdaMin (E := E)) := by
   refine lipschitzWith_iff_norm_sub_le.mpr fun y z => ?_
   simpa using (norm_lambda_sub y z).1
 
 omit [InnerProductSpace ℝ E] in
-/-- A dimension-independent Lipschitz bound for the larger spectral value. -/
 theorem lipschitzWith_socLambdaMax : LipschitzWith 2 (socLambdaMax (E := E)) := by
   refine lipschitzWith_iff_norm_sub_le.mpr fun y z => ?_
   simpa using (norm_lambda_sub y z).2
 
-/-- Off the axis, the two spectral values and the corresponding frames are smooth. -/
 theorem contDiffAt_socSpectralData (hx : x.snd ≠ 0) {n : WithTop ℕ∞} :
     ContDiffAt ℝ n socLambdaMin x ∧ ContDiffAt ℝ n socLambdaMax x ∧
       ContDiffAt ℝ n (fun y : V => socFrameMin (normalize y.snd)) x ∧
@@ -81,7 +71,6 @@ theorem contDiffAt_socSpectralData (hx : x.snd ≠ 0) {n : WithTop ℕ∞} :
   exact ⟨ht.sub hr, ht.add hr, hh.smul (hp.contDiffAt.comp x (hc.prodMk hu.neg)),
     hh.smul (hp.contDiffAt.comp x (hc.prodMk hu))⟩
 
-/-- From an axial point, the frame along a positive ray is fixed. -/
 theorem socSpectralMap_axis_add_smul (f : ℝ → ℝ) (hx : x.snd = 0)
     (d : V) {t : ℝ} (ht : 0 < t) :
     socSpectralMap f (x + t • d) =
@@ -92,8 +81,6 @@ theorem socSpectralMap_axis_add_smul (f : ℝ → ℝ) (hx : x.snd = 0)
     Real.norm_of_nonneg ht.le, normalize_smul_of_pos ht, mul_sub, mul_add, ← add_sub_assoc,
     ← add_assoc]
 
-/-- Vary a single spectral value along a line. On the axis use the scalar
-direction, which also works when the vector space is zero-dimensional. -/
 theorem exists_socSpectralMap_slice (f : ℝ → ℝ) {a : ℝ}
     (ha : a = socLambdaMin x ∨ a = socLambdaMax x) :
     ∃ u : V, u.fst ≠ 0 ∧ ‖u‖ ≤ 1 ∧ ∀ t : ℝ,
@@ -130,8 +117,6 @@ theorem exists_socSpectralMap_slice (f : ℝ → ℝ) {a : ℝ}
     dsimp [w]
     module
 
-/-- Differentiability of the spectral map forces differentiability at each
-scalar value, including an eigenvalue of multiplicity two. -/
 theorem differentiableAt_of_socSpectralMap (hd : DifferentiableAt ℝ (socSpectralMap f) x)
     {a : ℝ} (ha : a = socLambdaMin x ∨ a = socLambdaMax x) : DifferentiableAt ℝ f a := by
   obtain ⟨u, hu, _, h⟩ := exists_socSpectralMap_slice f ha
@@ -152,7 +137,6 @@ private theorem norm_unit_le (v : E) : ‖normalize v‖ ≤ 1 := by
   · simp [hv]
   exact (norm_normalize hv).le
 
-/-- Combining the two possibly repeated values does not enlarge their sum norm. -/
 theorem norm_socFrame_combination_le (v : E) (a b : ℝ) :
     ‖a • socFrameMin (normalize v) + b • socFrameMax (normalize v)‖ ≤ ‖a‖ + ‖b‖ := by
   have hb (w : E) (hw : ‖w‖ ≤ 1) : ‖socFrameMax w‖ ≤ 1 := by
@@ -229,8 +213,6 @@ private theorem exists_spectral_gap_bound
       rw [div_mul_cancel₀ _ hp.ne']
       exact lt_add_one _)).mono fun _ h => h.le
 
-/-- Lipschitz neighborhoods of the two values suffice, even if they are
-disjoint. No global bound is imposed on the scalar function. -/
 theorem exists_lipschitzOnWith_socSpectralMap
     (hmin : LipschitzOnWith K f s) (hs : s ∈ 𝓝 (socLambdaMin x))
     (hmax : LipschitzOnWith L f t) (ht : t ∈ 𝓝 (socLambdaMax x)) :

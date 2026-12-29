@@ -13,15 +13,6 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.FDeriv.Affine
 
-/-!
-# Convex nonlinear programs
-
-An affine equality is expressed by its exact first-order expansion at the candidate.
-KKT suffices for global optimality without a constraint qualification. Under Slater's
-condition the converse holds even for dependent equalities: perturb each linearized
-direction towards a strictly feasible point, staying in the equality space.
--/
-
 public section
 
 set_option autoImplicit false
@@ -33,7 +24,6 @@ namespace Optimlib.NLP
 
 variable {X ι κ : Type*} {f : X → ℝ} {g : ι → X → ℝ} {h : κ → X → ℝ} {x : X}
 
-/-- A solution satisfies every constraint and minimizes the objective among such points. -/
 theorem mem_minimizers_feasibleSet_iff :
     x ∈ minimizers f (feasibleSet g h) ↔
       (∀ i, g i x ≤ 0) ∧ (∀ j, h j x = 0) ∧
@@ -41,7 +31,6 @@ theorem mem_minimizers_feasibleSet_iff :
   rw [mem_minimizers_iff, isMinOn_iff]
   simp only [feasibleSet, mem_ofPred_eq, and_assoc, and_imp]
 
-/-- Replacing functional constraints by an equivalent set preserves all minimizers. -/
 theorem minimizers_feasibleSet_eq {S : Set X}
     (hS : ∀ y, ((∀ i, g i y ≤ 0) ∧ ∀ j, h j y = 0) ↔ y ∈ S) :
     minimizers f (feasibleSet g h) = minimizers f S :=
@@ -49,7 +38,6 @@ theorem minimizers_feasibleSet_eq {S : Set X}
 
 variable [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
 
-/-- Continuous affine maps satisfy the exact expansion used for equality constraints. -/
 theorem affine_eq_add_inner_gradient (a : X →ᴬ[ℝ] ℝ) (x y : X) :
     a y = a x + ⟪gradient a x, y - x⟫ := by
   rw [inner_gradient_left, a.hasFDerivAt.fderiv, ← sub_eq_iff_eq_add']
@@ -57,8 +45,6 @@ theorem affine_eq_add_inner_gradient (a : X →ᴬ[ℝ] ℝ) (x y : X) :
 
 variable [Fintype ι] [Fintype κ]
 
-/-- A KKT certificate for a convex objective, convex inequalities and affine equalities
-proves global optimality. Only differentiability at the candidate is required. -/
 theorem KKT.mem_minimizers {μ : ι → ℝ} {ν : κ → ℝ} (hk : KKT f g h x μ ν)
     (hf : ConvexOn ℝ univ f) (hg : ∀ i, ConvexOn ℝ univ (g i))
     (hh : ∀ j y, h j y = h j x + ⟪gradient (h j) x, y - x⟫)
@@ -94,8 +80,6 @@ private theorem tendsto_directional_quotient (df : DifferentiableAt ℝ f x) (d 
   simpa using h.tendsto_slope_zero_right
 
 omit [Fintype κ] in
-/-- A direction strictly decreasing the active inequalities is feasible for small positive
-steps if it preserves the affine equalities. -/
 private theorem nonneg_of_strict_direction (hx : x ∈ localMinimizers f (feasibleSet g h))
     (hh : ∀ j y, h j y = h j x + ⟪gradient (h j) x, y - x⟫)
     (df : DifferentiableAt ℝ f x) (dg : ∀ i, DifferentiableAt ℝ (g i) x) {d : X}
@@ -117,8 +101,6 @@ private theorem nonneg_of_strict_direction (hx : x ∈ localMinimizers f (feasib
   filter_upwards [self_mem_nhdsWithin, hfeas.eventually hx.2] with t (ht' : 0 < t) hf
   exact mul_nonneg (inv_nonneg.mpr ht'.le) (sub_nonneg.mpr hf)
 
-/-- Slater's condition yields KKT multipliers at a local minimizer. Neither independence
-of the affine equalities nor convexity of the objective is needed for necessity. -/
 theorem exists_kkt_of_slater (hx : x ∈ localMinimizers f (feasibleSet g h))
     (hg : ∀ i, ConvexOn ℝ univ (g i))
     (hh : ∀ j y, h j y = h j x + ⟪gradient (h j) x, y - x⟫)
@@ -127,7 +109,6 @@ theorem exists_kkt_of_slater (hx : x ∈ localMinimizers f (feasibleSet g h))
     ∃ μ ν, KKT f g h x μ ν := by
   obtain ⟨z, hz, he⟩ := hs
   refine exists_kkt_of_linearizedCone hx.1 fun d hd => ?_
-  -- Perturb towards the Slater point, then let the perturbation tend to zero.
   apply ge_of_tendsto (tendsto_const_nhds.inner (tendsto_ray d (z - x)))
   filter_upwards [self_mem_nhdsWithin] with t (ht' : 0 < t)
   refine nonneg_of_strict_direction hx hh df dg ?_ ?_
@@ -142,7 +123,6 @@ theorem exists_kkt_of_slater (hx : x ∈ localMinimizers f (feasibleSet g h))
       simpa only [he, hx.1.2, zero_add] using (hh j z).symm
     rw [inner_add_right, real_inner_smul_right, hd.2, hj, mul_zero, add_zero]
 
-/-- Under Slater's condition, the global solutions are precisely the KKT points. -/
 theorem mem_minimizers_iff_exists_kkt_of_slater (hf : ConvexOn ℝ univ f)
     (hg : ∀ i, ConvexOn ℝ univ (g i))
     (hh : ∀ j y, h j y = h j x + ⟪gradient (h j) x, y - x⟫)

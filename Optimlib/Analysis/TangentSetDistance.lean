@@ -7,14 +7,6 @@ module
 public import Optimlib.Analysis.TangentSet
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 
-/-!
-# Distance criteria for second-order tangent sets
-
-The distance residual is divided by the square of the step, not by half its square.
-Membership of the base point rules out the empty set, whose real-valued infimum
-distance is zero. No closedness or nearest point is needed.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -47,8 +39,6 @@ private theorem exists_secondOrder_approx {S : Set F} (hS : S.Nonempty) (y p : F
   have hle := div_le_div_of_nonneg_right hdist.le (sq_nonneg t)
   rwa [add_div, pow_succ t 2, mul_div_cancel_left₀ _ (pow_ne_zero 2 ht.ne')] at hle
 
-/-- Along a given sequence of positive steps, the distance criterion is equivalent to
-the existence of convergent accelerations for which the points are eventually feasible. -/
 theorem exists_tendsto_secondOrder_iff_tendsto_infDist {S : Set F} {x d p : F}
     {h : ℕ → ℝ} (hx : x ∈ S) (hh : Tendsto h atTop (𝓝[>] 0)) :
     (∃ v : ℕ → F, Tendsto v atTop (𝓝 p) ∧
@@ -73,7 +63,6 @@ theorem exists_tendsto_secondOrder_iff_tendsto_infDist {S : Set F} {x d p : F}
     rw [zero_add, zero_mul] at hbound
     exact squeeze_zero' (.of_forall fun _ => dist_nonneg) (hpos.mono hdist) hbound
 
-/-- The outer second-order tangent set uses a distance limit along some positive steps. -/
 theorem mem_secondOrderTangentSet_iff_exists_tendsto_infDist {S : Set F} {x d p : F}
     (hx : x ∈ S) :
     p ∈ secondOrderTangentSet S x d ↔
@@ -83,7 +72,6 @@ theorem mem_secondOrderTangentSet_iff_exists_tendsto_infDist {S : Set F} {x d p 
   exists_congr fun _ => and_congr_right fun hh =>
     exists_tendsto_secondOrder_iff_tendsto_infDist hx hh
 
-/-- The inner second-order tangent set uses the full right-hand distance limit. -/
 theorem mem_innerSecondOrderTangentSet_iff_tendsto_infDist {S : Set F} {x d p : F}
     (hx : x ∈ S) :
     p ∈ innerSecondOrderTangentSet S x d ↔
@@ -93,7 +81,6 @@ theorem mem_innerSecondOrderTangentSet_iff_tendsto_infDist {S : Set F} {x d p : 
   exact forall_congr' fun _ => forall_congr' fun hh =>
     exists_tendsto_secondOrder_iff_tendsto_infDist hx hh
 
-/-- A sequence tending to zero from above has a strictly decreasing positive subsequence. -/
 theorem exists_strictAnti_subseq_of_tendsto_nhdsGT_zero {h : ℕ → ℝ}
     (hh : Tendsto h atTop (𝓝[>] 0)) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ StrictAnti (h ∘ φ) ∧ ∀ i, 0 < h (φ i) := by
@@ -104,7 +91,6 @@ theorem exists_strictAnti_subseq_of_tendsto_nhdsGT_zero {h : ℕ → ℝ}
   intro i j hij
   exact (inv_lt_inv₀ (hp (ψ i)) (hp (ψ j))).mp (hi hij)
 
-/-- Requiring strictly decreasing positive steps gives the same outer distance criterion. -/
 theorem mem_secondOrderTangentSet_iff_exists_strictAnti_tendsto_infDist
     {S : Set F} {x d p : F} (hx : x ∈ S) :
     p ∈ secondOrderTangentSet S x d ↔

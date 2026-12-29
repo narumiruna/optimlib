@@ -19,8 +19,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Only the two products in the gradient need to be unique at a singular root.
-A convergent subsequence of the bounded auxiliary vectors recovers both products. -/
 private theorem continuous_socFBGrad :
     Continuous (fun p : V × V => (socFBGradX p.1 p.2, socFBGradY p.1 p.2)) := by
   have hj : Continuous (fun p : V × V => socJordanProduct p.1 p.2) := by
@@ -35,7 +33,6 @@ private theorem continuous_socFBGrad :
   have hp := hu.comp hσ.tendsto_atTop
   have hz := (continuous_socFBRoot.tendsto p).comp hp
   have hφ := hz.sub (hp.fst_nhds.add hp.snd_nhds)
-  -- The subsequential limit still solves the auxiliary equation at p.
   have he : socJordanProduct (socFBRoot p.1 p.2) h = socFischerBurmeister p.1 p.2 :=
     tendsto_nhds_unique_of_eventuallyEq ((hj.tendsto _).comp (hz.prodMk_nhds hh)) hφ
       (Eventually.of_forall fun n => (socFBAux_spec (u (σ n)).1 (u (σ n)).2).1)
@@ -54,8 +51,7 @@ theorem continuous_socFBGradY :
     Continuous (fun p : V × V => socFBGradY p.1 p.2) :=
   continuous_socFBGrad.snd
 
-/-- The Fischer–Burmeister merit is continuously differentiable everywhere,
-including the singular boundary and the origin (Chen and Tseng, Proposition 2). -/
+/-- Chen and Tseng, Proposition 2. -/
 theorem contDiff_socFBMerit :
     ContDiff ℝ 1 (fun p : V × V => socFBMerit p.1 p.2) := by
   refine contDiff_one_iff_hasFDerivAt.mpr ⟨_, ?_, fun p => hasFDerivAt_socFBMerit p.1 p.2⟩

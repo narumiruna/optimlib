@@ -9,11 +9,7 @@ public import Optimlib.Variational.TangentAddition
 import Mathlib.Tactic.Module
 
 /-!
-# Clarke tangents to the second-order cone complementarity set
-
-The six cases of Chen, Ye, Zhang and Zhou (2019), Proposition 5.1. To perturb a
-moving base pair near a nonzero boundary point, we keep the slack of the first
-cone constraint fixed and rescale the reflected ray of the second point.
+Chen, Ye, Zhang and Zhou (2019), Proposition 5.1.
 -/
 
 @[expose] public section
@@ -41,7 +37,6 @@ private theorem swap_clarke {x y d w : V} (h : (d, w) ∈ clarkeTangentConeAt Ω
   exact huS.mono fun n hn => (mem_socComplementaritySet_swap
     ((z n).2 + t n • (u n).1) ((z n).1 + t n • (u n).2)).mpr hn
 
-/-- Swapping both coordinates preserves Clarke tangency. -/
 theorem mem_clarkeTangentConeAt_socComplementaritySet_swap (x y d w : V) :
     (w, d) ∈ clarkeTangentConeAt Ω (y, x) ↔ (d, w) ∈ clarkeTangentConeAt Ω (x, y) :=
   ⟨swap_clarke, swap_clarke⟩
@@ -52,7 +47,6 @@ private theorem interior_zero {x y : V} (h : (x, y) ∈ Ω) (hx : ‖x.snd‖ < 
   exact hx.ne' (socComplementarity_boundary h ((norm_nonneg _).trans_lt hx)
     (soc_pos_of_ne_zero h.2.1 hy)).1
 
--- Rationalizing the norm increment gives a velocity continuous even at step zero.
 private def slackVelocity (a d : V) (t : ℝ) : V :=
   WithLp.toLp 2 ((2 * ⟪a.snd, d.snd⟫ + t * ‖d.snd‖ ^ 2) /
     (‖a.snd + t • d.snd‖ + ‖a.snd‖), d.snd)
@@ -142,7 +136,6 @@ private theorem clarke_boundary_velocity {x y d : V} (h : (x, y) ∈ Ω)
 
 variable [CompleteSpace E]
 
-/-- Near an interior point paired with zero, the first component is free. -/
 theorem mem_clarkeTangentConeAt_socComplementaritySet_interior_left {x : V}
     (hx : ‖x.snd‖ < x.fst) (d w : V) :
     (d, w) ∈ clarkeTangentConeAt Ω (x, 0) ↔ w = 0 := by
@@ -162,14 +155,12 @@ theorem mem_clarkeTangentConeAt_socComplementaritySet_interior_left {x : V}
   rw [hy, smul_zero, add_zero]
   exact ⟨hn', (secondOrderCone E).zero_mem, inner_zero_right _⟩
 
-/-- Near zero paired with an interior point, the second component is free. -/
 theorem mem_clarkeTangentConeAt_socComplementaritySet_interior_right {y : V}
     (hy : ‖y.snd‖ < y.fst) (d w : V) :
     (d, w) ∈ clarkeTangentConeAt Ω (0, y) ↔ d = 0 := by
   rw [mem_clarkeTangentConeAt_socComplementaritySet_swap y 0 w d,
     mem_clarkeTangentConeAt_socComplementaritySet_interior_left hy]
 
-/-- At two nonzero points every contingent direction is a Clarke direction. -/
 theorem mem_clarkeTangentConeAt_socComplementaritySet_both {x y : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst) (d w : V) :
     (d, w) ∈ clarkeTangentConeAt Ω (x, y) ↔
@@ -194,9 +185,6 @@ theorem mem_clarkeTangentConeAt_socComplementaritySet_both {x y : V} (hxy : (x, 
   rw [hw]
   exact clarke_boundary_velocity hxy hxb hx hd _
 
-/-- At a nonzero boundary point paired with zero, Clarke directions move only
-along the boundary. The two branches of the contingent cone exclude each
-other's transverse directions. -/
 theorem mem_clarkeTangentConeAt_socComplementaritySet_left {x : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (d w : V) :
     (d, w) ∈ clarkeTangentConeAt Ω (x, 0) ↔ ⟪socReflect x, d⟫ = 0 ∧ w = 0 := by
@@ -227,7 +215,6 @@ theorem mem_clarkeTangentConeAt_socComplementaritySet_left {x : V}
       ⟨(mem_secondOrderCone _).mpr hx.ge, (secondOrderCone E).zero_mem, inner_zero_right _⟩
     simpa using clarke_boundary_velocity h hx hp hd 0
 
-/-- The reflected hyperplane criterion with the first point at zero. -/
 theorem mem_clarkeTangentConeAt_socComplementaritySet_right {y : V}
     (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst) (d w : V) :
     (d, w) ∈ clarkeTangentConeAt Ω (0, y) ↔ ⟪socReflect y, w⟫ = 0 ∧ d = 0 := by
@@ -246,7 +233,6 @@ private theorem zero_clarke_snd {d w : V} (h : (d, w) ∈ clarkeTangentConeAt Ω
   apply interior_zero hw
   simpa [socUnit] using (lt_add_of_pos_of_le one_pos ((mem_secondOrderCone d).mp hd.1))
 
-/-- At the vertex no nonzero direction works from both interior axes. -/
 theorem mem_clarkeTangentConeAt_socComplementaritySet_zero (d w : V) :
     (d, w) ∈ clarkeTangentConeAt Ω (0, 0) ↔ d = 0 ∧ w = 0 := by
   constructor
@@ -256,8 +242,6 @@ theorem mem_clarkeTangentConeAt_socComplementaritySet_zero (d w : V) :
     fun z _ hmem _ _ => ⟨fun _ => 0, tendsto_const_nhds, .of_forall fun n => ?_⟩⟩
   simpa using hmem n
 
-/-- For a feasible SOC complementarity pair the Clarke tangent consists exactly
-of the contingent directions whose negatives are also contingent. -/
 theorem clarkeTangentConeAt_socComplementaritySet {x y : V} (hxy : (x, y) ∈ Ω) :
     clarkeTangentConeAt Ω (x, y) =
       {d | d ∈ posTangentConeAt Ω (x, y) ∧ -d ∈ posTangentConeAt Ω (x, y)} := by

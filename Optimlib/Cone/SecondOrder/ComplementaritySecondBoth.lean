@@ -8,14 +8,6 @@ public import Optimlib.Cone.SecondOrder.ComplementarityTangent
 public import Optimlib.Cone.SecondOrder.SecondOrderTangent
 import Mathlib.Tactic.Module
 
-/-!
-# Second-order tangency at a pair of nonzero complementary points
-
-Both points use the same moving unit vector, with opposite signs. The mixed
-projection formula determines its acceleration. Eliminating that acceleration
-leaves two scalar curvature conditions and one vector coupling condition.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -39,9 +31,6 @@ private theorem frame_add_eq_iff (r : ℝ) (n k : E) (p : V) :
   rw [mul_one, add_zero]
   exact and_congr_right fun h => by rw [h, eq_comm]
 
-/-- Eliminate the common angular acceleration `j`. Its normal component is
-fixed by the unit length constraint, while its tangential part cancels in
-the weighted sum `A • Q + B • P`. -/
 private theorem mixed_acceleration_iff {A B a b c f γ : ℝ} {n g j P Q : E}
     (hR : 0 < A + B) (hn : ‖n‖ = 1) (hg : ⟪n, g⟫ = 0)
     (hγ : γ = ⟪n, P - Q⟫ + (A + B) * ‖g‖ ^ 2)
@@ -78,7 +67,6 @@ private theorem mixed_acceleration_iff {A B a b c f γ : ℝ} {n g j P Q : E}
         module
       _ = _ := by module
 
-/-- Read both velocities from the mixed branch of the first derivative. -/
 private theorem mixed_velocities {A B : ℝ} {z d w : V}
     (ht : z.fst = A - B) (hr : ‖z.snd‖ = A + B)
     (hl : -‖z.snd‖ < z.fst) (hu : z.fst < ‖z.snd‖)
@@ -112,7 +100,6 @@ private theorem mixed_velocities {A B : ℝ} {z d w : V}
 
 variable [CompleteSpace E]
 
-/-- Recover the angular velocity and the scalar curvature test on one cone. -/
 private theorem frontier_in_frame {x d : V} {n g : E}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (hnx : normalize x.snd = n)
     (hn : ‖n‖ = 1) (hg : ⟪n, g⟫ = 0) (hd : d.snd = d.fst • n + x.fst • g) (p : V) :
@@ -130,9 +117,7 @@ private theorem frontier_in_frame {x d : V} {n g : E}
   rw [mem_frontier_secondOrderTangentSet_soc_boundary_radial hx hp htan, radialSecond, hnx,
     ← hx, hu, eq_comm]
 
-/-- Chen, Ye, Zhang and Zhou (2019), Theorem 4.5 (iii). When both complementary
-points are nonzero, both accelerations must be on their respective second-order
-frontiers and satisfy the vector coupling equation. -/
+/-- Chen, Ye, Zhang and Zhou (2019), Theorem 4.5 (iii). -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_both {x y d w : V}
     (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (hy : 0 < y.fst)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) (p q : V) :

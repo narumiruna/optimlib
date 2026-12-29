@@ -7,14 +7,6 @@ module
 public import Optimlib.Cone.SecondOrder.ProjectionSecondFormula
 import Mathlib.Tactic.Module
 
-/-!
-# Parabolic second right derivative of the SOC projection
-
-At the positive boundary, expand the correction to the identity from the smaller
-spectral value. Below that boundary only the larger spectral value can contribute.
-This leaves just one positive part to expand at either nonzero boundary.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -159,7 +151,6 @@ private theorem expansion_below (z d p : V) (hl : -‖z.snd‖ ≤ z.fst) (hu : 
 
 variable [CompleteSpace E]
 
-/-- Difference quotient for the parabolic right derivative with fixed acceleration. -/
 theorem tendsto_socProjection_second (z d p : V) :
     Tendsto (fun t : ℝ => (t ^ 2 / 2)⁻¹ •
       (coneProjection (secondOrderCone E) (z + t • d + (t ^ 2 / 2) • p) -
@@ -197,8 +188,6 @@ theorem tendsto_socProjection_second (z d p : V) :
     exact expansion_boundary z d p he hpos
   exact expansion_below z d p (le_of_not_gt hn) hlt
 
-/-- Parabolic Hadamard limit: the direction is fixed but the acceleration may vary as
-the positive step tends to zero. -/
 theorem tendsto_socProjection_second_hadamard (z d p : V) :
     Tendsto (fun u : ℝ × V => (u.1 ^ 2 / 2)⁻¹ •
       (coneProjection (secondOrderCone E) (z + u.1 • d + (u.1 ^ 2 / 2) • u.2) -

@@ -6,15 +6,6 @@ module
 
 public import Optimlib.Problem.IntegralFlow
 
-/-!
-# Bipartite assignment as a unit flow
-
-Orient pairs from left to right. Use capacity one on allowed edges and zero
-on the other coordinates. This keeps all assignments in one Euclidean space
-when the allowed set changes. Integer feasible points correspond bijectively
-to perfect matchings. Real feasibility suffices for an optimal matching.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,14 +18,11 @@ open IntegerPolyhedron
 
 variable {L R : Type*}
 
-/-- A perfect matching is a bijection of the two sides using only allowed pairs. -/
 def IsPerfectMatching (E : Set (L × R)) (σ : L ≃ R) : Prop := ∀ i, (i, σ i) ∈ E
 
-/-- Send one unit along each matched edge. -/
 def matchingVector [DecidableEq R] (σ : L ≃ R) : L × R → ℤ :=
   fun e => if σ e.1 = e.2 then 1 else 0
 
-/-- The selected edges determine the matching uniquely. -/
 theorem matchingVector_injective [DecidableEq R] :
     Function.Injective (matchingVector (L := L) (R := R)) := by
   intro σ τ h
@@ -57,22 +45,18 @@ private theorem exists_indicator_of_sum_one {α : Type*} [Fintype α] [Decidable
 
 variable [Fintype L] [Fintype R] [DecidableEq R]
 
-/-- The linear cost of the matching flow is the sum over its selected edges. -/
 theorem inner_matchingVector (c : EuclideanSpace ℝ (L × R)) (σ : L ≃ R) :
     ⟪c, ι (matchingVector σ)⟫ = ∑ i, c (i, σ i) := by
   simp [PiLp.inner_apply, Fintype.sum_prod_type, matchingVector]
 
 variable [DecidableEq L]
 
-/-- Left vertices have net inflow `-1`, right vertices `+1`. -/
 noncomputable def assignmentFeasible (E : Set (L × R)) : Set (EuclideanSpace ℝ (L × R)) :=
   flowFeasible (fun e => Sum.inl e.1) (fun e => Sum.inr e.2)
     (Sum.elim (fun _ => -1) (fun _ => 1)) (E.indicator (fun _ => 1))
 
 variable {E : Set (L × R)} {x : EuclideanSpace ℝ (L × R)}
 
-/-- Flow balance is exactly the two unit marginals. Nonnegativity then gives
-capacity one, so only the forbidden coordinates need an explicit bound. -/
 theorem mem_assignmentFeasible_iff : x ∈ assignmentFeasible E ↔
     0 ≤ x ∧ (∀ i, ∑ j, x (i, j) = 1) ∧ (∀ j, ∑ i, x (i, j) = 1) ∧ ∀ e ∉ E, x e = 0 := by
   rw [assignmentFeasible, mem_flowFeasible_iff, funext_iff, Sum.forall]
@@ -95,12 +79,10 @@ theorem mem_assignmentFeasible_iff : x ∈ assignmentFeasible E ↔
       simpa [integerPoint, he, hl] using h
     · simp [integerPoint, he, hz _ he]
 
-/-- With all edges allowed the feasible matrices are doubly stochastic. -/
 theorem mem_assignmentFeasible_univ_iff : x ∈ assignmentFeasible Set.univ ↔
     0 ≤ x ∧ (∀ i, ∑ j, x (i, j) = 1) ∧ (∀ j, ∑ i, x (i, j) = 1) := by
   simp [mem_assignmentFeasible_iff]
 
-/-- Every allowed perfect matching supplies a feasible integer flow. -/
 theorem IsPerfectMatching.matchingVector_mem {σ : L ≃ R} (hσ : IsPerfectMatching E σ) :
     matchingVector σ ∈ Z (assignmentFeasible E) := by
   rw [mem_Z_iff, mem_assignmentFeasible_iff]
@@ -115,8 +97,6 @@ theorem IsPerfectMatching.matchingVector_mem {σ : L ≃ R} (hσ : IsPerfectMatc
     have h : σ i ≠ j := fun hij => he (hij ▸ hσ i)
     simp [matchingVector, h]
 
-/-- Every integer assignment selects one edge at each vertex. The column
-selections are the inverse of the row selections. -/
 theorem mem_Z_assignmentFeasible_iff {z : L × R → ℤ} :
     z ∈ Z (assignmentFeasible E) ↔ ∃! σ : L ≃ R, IsPerfectMatching E σ ∧ z = matchingVector σ := by
   constructor
@@ -140,17 +120,14 @@ theorem mem_Z_assignmentFeasible_iff {z : L × R → ℤ} :
   · rintro ⟨σ, ⟨hσ, rfl⟩, _⟩
     exact hσ.matchingVector_mem
 
-/-- Integrality holds for every set of allowed pairs, even when it admits no matching. -/
 theorem integral_assignmentFeasible (E : Set (L × R)) : Integral (assignmentFeasible E) :=
   integral_flowFeasible _ _ _ _
 
-/-- The assignment LP and IP have the same extended value at any real cost. -/
 theorem assignment_optimalValue_eq_integer (E : Set (L × R)) (c : EuclideanSpace ℝ (L × R)) :
     optimalValue (fun x => ⟪c, x⟫) (assignmentFeasible E) =
       optimalValue (fun z => ⟪c, ι z⟫) (Z (assignmentFeasible E)) :=
   optimalValue_eq_integer_of_integral (integral_assignmentFeasible E) c
 
-/-- The LP value is also the minimum cost over allowed bijections, or `⊤` if none exist. -/
 theorem assignment_optimalValue_eq_perfectMatching (E : Set (L × R))
     (c : EuclideanSpace ℝ (L × R)) :
     optimalValue (fun x => ⟪c, x⟫) (assignmentFeasible E) =
@@ -165,7 +142,6 @@ theorem assignment_optimalValue_eq_perfectMatching (E : Set (L × R))
     rw [inner_matchingVector]
     exact optimalValue_le _ hσ
 
-/-- A feasible fractional assignment implies attainment by a perfect matching. -/
 theorem exists_perfectMatching_minimizer (c : EuclideanSpace ℝ (L × R))
     (hne : (assignmentFeasible E).Nonempty) :
     ∃ σ : L ≃ R, IsPerfectMatching E σ ∧
@@ -174,7 +150,6 @@ theorem exists_perfectMatching_minimizer (c : EuclideanSpace ℝ (L × R))
   obtain ⟨σ, ⟨hσ, rfl⟩, _⟩ := mem_Z_assignmentFeasible_iff.mp hz
   exact ⟨σ, hσ, hm⟩
 
-/-- Real feasibility and the existence of an allowed bijection are equivalent. -/
 theorem assignmentFeasible_nonempty_iff :
     (assignmentFeasible E).Nonempty ↔ ∃ σ : L ≃ R, IsPerfectMatching E σ := by
   constructor

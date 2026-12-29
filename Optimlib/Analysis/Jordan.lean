@@ -14,8 +14,6 @@ namespace Optimlib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A unital Jordan product compatible with the given real inner product. Commutativity
-makes linearity in the first argument sufficient. We do not assume associativity. -/
 structure IsJordanProduct (prod : E → E → E) (unit : E) : Prop where
   add_left (x y z : E) : prod (x + y) z = prod x z + prod y z
   smul_left (a : ℝ) (x y : E) : prod (a • x) y = a • prod x y
@@ -33,7 +31,6 @@ include h
 theorem inner_unit (x y : E) : ⟪prod x y, unit⟫ = ⟪x, y⟫ := by
   rw [h.inner, h.unit_right]
 
-/-- Pairing a Jordan square with the unit recovers the squared norm. -/
 theorem inner_square_unit (x : E) : ⟪prod x x, unit⟫ = ‖x‖ ^ 2 := by
   rw [h.inner_unit, real_inner_self_eq_norm_sq]
 

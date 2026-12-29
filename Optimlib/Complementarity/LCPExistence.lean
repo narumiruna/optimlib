@@ -7,14 +7,6 @@ module
 public import Optimlib.Complementarity.Linear
 public import Optimlib.Variational.VIExistence
 
-/-!
-# Existence for a P-matrix linear complementarity problem
-
-On a sufficiently large box the VI cannot attain an upper bound. Tests toward
-zero control the size of the candidate, then tests upward give dual feasibility.
-No symmetry of the matrix or strong monotonicity of the field is needed.
--/
-
 @[expose] public section
 
 set_option autoImplicit false

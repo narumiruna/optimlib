@@ -21,7 +21,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Jordan multiplication by a fixed vector as a continuous linear map. -/
 def socJordanMul (x : V) : V →L[ℝ] V where
   toFun := socJordanProduct x
   map_add' := socJordanProduct_add_right x
@@ -51,15 +50,12 @@ private theorem abs_inner_socFischerBurmeister_le (x y v : V) :
   linarith only [bound (socFBRoot x y), (bound x).trans hx, (bound y).trans hy,
     abs_add_le ⟪x, v⟫ ⟪y, v⟫]
 
-/-- The auxiliary equation for the merit gradient has a uniformly bounded solution,
-even when multiplication by the cone square root is singular. -/
 theorem exists_socFBRoot_mul_eq [FiniteDimensional ℝ E] (x y : V) :
     ∃ h : V, socJordanProduct (socFBRoot x y) h = socFischerBurmeister x y ∧ ‖h‖ ≤ 3 := by
   let L := (socJordanMul (socFBRoot x y)).toLinearMap
   have hsymm (u v : V) : ⟪L u, v⟫ = ⟪u, L v⟫ := socJordanProduct_inner_right _ _ _
   have hφ (v : V) : |⟪socFischerBurmeister x y, v⟫| ≤ 3 * ‖L v‖ :=
     abs_inner_socFischerBurmeister_le x y v
-  -- Solve in the range of L by testing against the orthogonal complement of its square.
   have hmem : socFischerBurmeister x y ∈ LinearMap.range (L.comp L) := by
     rw [← Submodule.orthogonal_orthogonal (LinearMap.range (L.comp L)),
       Submodule.mem_orthogonal']
@@ -76,7 +72,6 @@ theorem exists_socFBRoot_mul_eq [FiniteDimensional ℝ E] (x y : V) :
   · simp [hz]
   exact le_of_mul_le_mul_right h (norm_pos_iff.mpr hz)
 
-/-- The two products used in the gradient do not depend on the auxiliary solution. -/
 theorem socFBRoot_mul_unique {x y h k : V}
     (hh : socJordanProduct (socFBRoot x y) h = socFischerBurmeister x y)
     (hk : socJordanProduct (socFBRoot x y) k = socFischerBurmeister x y) :

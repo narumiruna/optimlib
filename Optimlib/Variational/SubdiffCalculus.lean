@@ -7,14 +7,6 @@ module
 public import Optimlib.Variational.NonconvexSubdiff
 public import Optimlib.Variational.NormalIntersection
 
-/-!
-# A sum rule for limiting subgradients
-
-Lift the two epigraphs to a common base with independent heights. Lower semicontinuity
-forces both heights to converge along a sequence recovering the sum. The horizon condition
-excludes opposite normals to the lifted epigraphs, so the intersection rule splits the slope.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,7 +21,6 @@ variable {f g : H → EReal} {x v : H}
 
 namespace SubdiffCalculus
 
-/-- Lower semicontinuity gives a lower estimate on each sequence of real heights. -/
 private theorem eventually_lt_height (hf : IsProperFunction f) (hl : LowerSemicontinuous f)
     (hx : x ∈ effectiveDomain f) {y : ℕ → H} (hy : Tendsto y atTop (𝓝 x))
     (hm : ∀ n, y n ∈ effectiveDomain f) (a : ℝ) (ha : a < (f x).toReal) :
@@ -39,8 +30,6 @@ private theorem eventually_lt_height (hf : IsProperFunction f) (hl : LowerSemico
   rw [← EReal.coe_lt_coe_iff, hf.coe_toReal (hm n)]
   exact hn
 
-/-- If the sum of finite values converges to its value at the limit, a drop in one
-height cannot compensate for an increase in the other. -/
 private theorem tendsto_heights (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hlf : LowerSemicontinuous f) (hlg : LowerSemicontinuous g)
     (hfx : x ∈ effectiveDomain f) (hgx : x ∈ effectiveDomain g)
@@ -88,7 +77,6 @@ private def second : Space H →ₗ[ℝ] WithLp 2 (H × ℝ) where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- The regular lower bound for the sum tests both epigraph inequalities at once. -/
 private theorem lift_regular (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hfx : x ∈ effectiveDomain f) (hgx : x ∈ effectiveDomain g)
     (hv : v ∈ regularSubdiff (f + g) x) :
@@ -130,8 +118,6 @@ private theorem lift_limiting (hf : IsProperFunction f) (hg : IsProperFunction g
 
 variable [FiniteDimensional ℝ H]
 
-/-- A normal to a cylinder vanishes in the free directions. Lifting tangent sequences by
-an isometric right inverse shows that the remaining coordinates form a normal to the base. -/
 private theorem cylinder_normal {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {S : Set H} {p u : E} (P : E →ₗ[ℝ] H) (R : H → E)
     (hR : Continuous R) (hPR : ∀ y, P (R y) = y)
@@ -183,7 +169,6 @@ private theorem second_normal {p u : Space H}
       rfl) hu
   exact ⟨congrArg (fun q : Space H => q.snd.fst) he, hn⟩
 
-/-- Opposite cylinder normals must be horizontal in both heights. -/
 private theorem cylinder_qualification (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hfx : x ∈ effectiveDomain f) (hgx : x ∈ effectiveDomain g)
     (hcq : horizonSubdiff f x ∩ -horizonSubdiff g x = {0}) :
@@ -216,8 +201,6 @@ open SubdiffCalculus
 
 variable [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
 
-/-- The limiting subdifferential of a sum is contained in the sum of the limiting
-subdifferentials when no nonzero horizon subgradients cancel. No convexity is required. -/
 theorem limitingSubdiff_add_subset (hf : IsProperFunction f) (hg : IsProperFunction g)
     (hlf : LowerSemicontinuous f) (hlg : LowerSemicontinuous g)
     (hfx : x ∈ effectiveDomain f) (hgx : x ∈ effectiveDomain g)

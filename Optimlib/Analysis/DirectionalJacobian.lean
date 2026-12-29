@@ -9,15 +9,6 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
-/-!
-# Right derivatives and the Clarke Jacobian
-
-For a locally Lipschitz map, every right derivative is the action of a Clarke
-Jacobian in that direction. The segment itself may contain no differentiability
-points. We integrate scalar bounds along parallel segments and use continuity
-at the endpoints. This gives directional tests for the semismooth remainders.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -33,7 +24,6 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {x d : E}
   {s : Set E} {K : ℝ≥0} {ℓ : F →L[ℝ] ℝ} {c : ℝ}
 
-/-- Integrate on a segment where the ambient derivative exists almost everywhere. -/
 private theorem increment_le_on_good_line (hl : LipschitzOnWith K f s)
     (hseg : MapsTo (fun t : ℝ => x + t • d) (Icc 0 1) s)
     (hd : ∀ᵐ t : ℝ, x + t • d ∈ s → DifferentiableAt ℝ f (x + t • d))
@@ -64,7 +54,6 @@ private theorem increment_le_on_good_line (hl : LipschitzOnWith K f s)
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
-/-- Rademacher and Fubini give a dense set of base points for each fixed direction. -/
 private theorem dense_good_lines (hl : LipschitzOnWith K f s) (hs : IsOpen s) (d : E) :
     Dense {z : E | ∀ᵐ t : ℝ, z + t • d ∈ s → DifferentiableAt ℝ f (z + t • d)} := by
   let : MeasurableSpace E := borel E
@@ -85,8 +74,6 @@ private theorem dense_good_lines (hl : LipschitzOnWith K f s) (hs : IsOpen s) (d
   by_contra h
   exact ht (hB h)
 
-/-- A bound on the scalar action of the derivative at differentiability points controls
-increments on every parallel segment in an open convex set. -/
 theorem linear_increment_le_of_fderiv_le (hl : LipschitzOnWith K f s) (hs : IsOpen s)
     (hc : Convex ℝ s) (hx : x ∈ s) (hxd : x + d ∈ s)
     (hb : ∀ y ∈ s, DifferentiableAt ℝ f y → ℓ (fderiv ℝ f y d) ≤ c) :
@@ -105,8 +92,6 @@ theorem linear_increment_le_of_fderiv_le (hl : LipschitzOnWith K f s) (hs : IsOp
 
 variable {v : F} {ρ : ℝ}
 
-/-- Each existing right derivative of a locally Lipschitz map is the action of some
-Clarke Jacobian. The selection can depend on the direction. -/
 theorem HasRightDerivative.exists_mem_clarkeJacobian (hd : HasRightDerivative f x d v)
     (hl : LocallyLipschitzAt f x) : ∃ V ∈ clarkeJacobian f x, V d = v := by
   obtain ⟨K, s, hs, hK⟩ := hl
@@ -116,7 +101,6 @@ theorem HasRightDerivative.exists_mem_clarkeJacobian (hd : HasRightDerivative f 
   have hc := (convex_clarkeJacobian f x).linear_image A.toLinearMap
   have hk := (isCompact_clarkeJacobian hK hs).image A.continuous
   obtain ⟨ℓ, c, hsep, hv⟩ := geometric_hahn_banach_closed_point hc hk.isClosed h
-  -- The strict separation persists on all nearby classical derivatives.
   let T := (ℓ.comp A) ⁻¹' Iio c
   have ho : IsOpen T := isOpen_Iio.preimage (ℓ.comp A).continuous
   have hb : bJacobian f x ⊆ T := fun V hV =>
@@ -127,7 +111,6 @@ theorem HasRightDerivative.exists_mem_clarkeJacobian (hd : HasRightDerivative f 
   have hline : Tendsto (fun t : ℝ => x + t • d) (𝓝[>] 0) (𝓝 x) := by
     have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
     simpa using (ht.smul (tendsto_const_nhds (x := d))).const_add x
-  -- Thus each sufficiently short positive secant has scalar slope at most c.
   apply hv.not_ge
   apply le_of_tendsto ((ℓ.continuous.tendsto v).comp hd)
   filter_upwards [eventually_mem_nhdsWithin, hline.eventually (ball_mem_nhds x hr)]
@@ -139,9 +122,6 @@ theorem HasRightDerivative.exists_mem_clarkeJacobian (hd : HasRightDerivative f 
   rw [map_smul, map_smul, smul_eq_mul]
   exact mul_le_mul_of_nonneg_left hy'.le ht.le
 
-/-- With any continuous error bound, it suffices to test the radial right derivative
-at displaced points where it exists. At differentiability points this is the usual
-derivative, so the reverse implication follows by closure and convexity. -/
 theorem clarkeJacobian_remainder_iff_rightDerivative (hl : LocallyLipschitzAt f x)
     {r : E → ℝ} (hr : Continuous r) :
     (∀ᶠ y in 𝓝 x, ∀ V ∈ clarkeJacobian f y, ‖f y - f x - V (y - x)‖ ≤ r y) ↔
@@ -155,7 +135,6 @@ theorem clarkeJacobian_remainder_iff_rightDerivative (hl : LocallyLipschitzAt f 
     apply clarkeJacobian_remainder_of_fderiv hl hr
     filter_upwards [h] with y hy hdy using hy _ (hasRightDerivative_fderiv hdy _)
 
-/-- First-order directional remainder criterion for semismoothness. -/
 theorem semismoothAt_iff_rightDerivative (hl : LocallyLipschitzAt f x)
     (hd : RightDifferentiableAt f x) :
     SemismoothAt f x ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ y in 𝓝 x, ∀ v, HasRightDerivative f y (y - x) v →
@@ -165,7 +144,6 @@ theorem semismoothAt_iff_rightDerivative (hl : LocallyLipschitzAt f x)
   exact ⟨fun h ε hε => (he ε).mp (h.remainder ε hε),
     fun h => ⟨hl, hd, fun ε hε => (he ε).mpr (h ε hε)⟩⟩
 
-/-- Directional remainder criterion for semismoothness of any positive order. -/
 theorem semismoothOrderAt_iff_rightDerivative (hp : 0 < ρ) (hl : LocallyLipschitzAt f x)
     (hd : RightDifferentiableAt f x) :
     SemismoothOrderAt f x ρ ↔ ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x, ∀ v,
@@ -181,7 +159,6 @@ theorem semismoothOrderAt_iff_rightDerivative (hp : 0 < ρ) (hl : LocallyLipschi
   · rintro ⟨C, hC, hb⟩
     exact ⟨hp, hl, hd, C, hC, (he C).mpr hb⟩
 
-/-- The strong directional criterion uses the ordinary square. -/
 theorem stronglySemismoothAt_iff_rightDerivative (hl : LocallyLipschitzAt f x)
     (hd : RightDifferentiableAt f x) :
     StronglySemismoothAt f x ↔ ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x, ∀ v,
@@ -204,8 +181,6 @@ private theorem eventually_rightDerivative_iff_exists (hd : ∀ᶠ y in 𝓝 x, 
     obtain ⟨w, hw, hle⟩ := hy
     rwa [tendsto_nhds_unique hv hw]
 
-/-- If right derivatives exist nearby, the first-order test uses one such value at
-each displaced point. -/
 theorem semismoothAt_iff_exists_rightDerivative (hl : LocallyLipschitzAt f x)
     (hd : ∀ᶠ y in 𝓝 x, RightDifferentiableAt f y) :
     SemismoothAt f x ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ y in 𝓝 x, ∃ v, HasRightDerivative f y (y - x) v ∧
@@ -214,8 +189,6 @@ theorem semismoothAt_iff_exists_rightDerivative (hl : LocallyLipschitzAt f x)
   exact forall_congr' fun ε => forall_congr' fun _ =>
     eventually_rightDerivative_iff_exists hd (fun y => ε * ‖y - x‖)
 
-/-- If right derivatives exist nearby, the positive-order test uses one such value at
-each displaced point. -/
 theorem semismoothOrderAt_iff_exists_rightDerivative (hp : 0 < ρ) (hl : LocallyLipschitzAt f x)
     (hd : ∀ᶠ y in 𝓝 x, RightDifferentiableAt f y) :
     SemismoothOrderAt f x ρ ↔ ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x, ∃ v,

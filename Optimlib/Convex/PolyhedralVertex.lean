@@ -10,14 +10,6 @@ public import Optimlib.Convex.Polyhedron
 public import Optimlib.Problem.IntegerProgram
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
-/-!
-# Vertices of polyhedra
-
-A feasible point is extreme exactly when the equalities and tight inequalities
-have trivial common kernel. The active set determines the vertex. In finite
-dimension one can select a nonsingular square block from these rows.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -34,8 +26,6 @@ variable {κ τ : Type*} [Fintype κ]
   {B : X →L[ℝ] EuclideanSpace ℝ κ} {d : EuclideanSpace ℝ κ}
   {A : X →L[ℝ] EuclideanSpace ℝ τ} {b : EuclideanSpace ℝ τ} {x : X}
 
-/-- A direction in the active kernel preserves feasibility for all sufficiently
-small steps of either sign. Only the strictly slack inequalities limit the step. -/
 theorem eventually_mem_polyhedron_of_activeKer (hx : x ∈ polyhedron B d A b) {v : X}
     (hA : A v = 0) (hB : ∀ i, B x i = d i → B v i = 0) :
     ∀ᶠ t : ℝ in 𝓝 0, x + t • v ∈ polyhedron B d A b := by
@@ -52,8 +42,6 @@ theorem eventually_mem_polyhedron_of_activeKer (hx : x ∈ polyhedron B d A b) {
     exact ht
   · rw [map_add, map_smul, hA, smul_zero, add_zero, hx.2]
 
-/-- At a feasible point, extremality is equivalent to a trivial common kernel
-of the equality rows and the tight inequality rows. -/
 theorem mem_extremePoints_iff_activeKer (hx : x ∈ polyhedron B d A b) :
     x ∈ (polyhedron B d A b).extremePoints ℝ ↔
       ∀ v : X, A v = 0 → (∀ i, B x i = d i → B v i = 0) → v = 0 := by
@@ -77,8 +65,6 @@ theorem mem_extremePoints_iff_activeKer (hx : x ∈ polyhedron B d A b) :
       rw [map_sub, PiLp.sub_apply, hi, sub_le_self_iff] at h₂
       exact le_antisymm h₁ h₂
 
-/-- There are only finitely many vertices: two vertices with the same tight
-inequality rows have a difference in the active kernel. -/
 theorem finite_extremePoints (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ) :
     ((polyhedron B d A b).extremePoints ℝ).Finite := by
@@ -94,19 +80,13 @@ theorem finite_extremePoints (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : Euclid
 
 end Mixed
 
-/-- Polyhedra in real inner product spaces have finitely many extreme points,
-without boundedness or a full-dimensionality assumption. -/
 theorem IsPolyhedralSet.finite_extremePoints {P : Set X} (hP : IsPolyhedralSet P) :
     (P.extremePoints ℝ).Finite := by
   obtain ⟨κ, τ, _, _, B, d, A, b, rfl⟩ := isPolyhedralSet_iff_exists_polyhedron.mp hP
   exact Mixed.finite_extremePoints B d A b
 
-/-! ## Choosing a basis of rows -/
-
 variable {n : Type*} [Fintype n]
 
-/-- A family of linear forms with trivial common kernel contains a basis of the
-dual. Evaluating the selected rows on any given basis gives an invertible block. -/
 theorem exists_nonsingular_block_of_trivial_ker {E ι : Type*} [AddCommGroup E] [Module ℝ E]
     [DecidableEq n] (e : Module.Basis n ℝ E) (L : ι → Module.Dual ℝ E)
     (hker : ∀ v, (∀ i, L i v = 0) → v = 0) :
@@ -133,8 +113,6 @@ theorem exists_nonsingular_block_of_trivial_ker {E ι : Type*} [AddCommGroup E] 
     rw [he, det_transpose, ← Module.Basis.det_apply]
     exact (e.dualBasis.isUnit_det g).ne_zero
 
-/-- Select a nonsingular square block at a vertex in any coordinates. The left
-indices are tight inequalities and the right indices are equalities. -/
 theorem Mixed.exists_active_block {κ τ : Type*} [Fintype κ] [Fintype τ] [DecidableEq n]
     {B : X →L[ℝ] EuclideanSpace ℝ κ} {d : EuclideanSpace ℝ κ}
     {A : X →L[ℝ] EuclideanSpace ℝ τ} {b : EuclideanSpace ℝ τ} {x : X}
@@ -156,17 +134,13 @@ theorem Mixed.exists_active_block {κ τ : Type*} [Fintype κ] [Fintype τ] [Dec
   rw [Matrix.of_apply, Matrix.of_apply]
   cases r i <;> rfl
 
-/-! ## Coordinate inequalities -/
-
 variable {m : Type*} [Fintype m]
 
-/-- Matrix inequalities in Euclidean coordinates are polyhedral. -/
 theorem isPolyhedralSet_mulVec_le (A : Matrix m n ℝ) (b : m → ℝ) :
     IsPolyhedralSet {y : EuclideanSpace ℝ n | A *ᵥ y.ofLp ≤ b} := by
   classical
   exact IsPolyhedralSet.le A.toEuclideanLin.toContinuousLinearMap (WithLp.toLp 2 b)
 
-/-- The active-kernel criterion in coordinates, with unrestricted variables. -/
 theorem mem_extremePoints_iff_mulVec_activeKer {A : Matrix m n ℝ} {b : m → ℝ}
     {x : EuclideanSpace ℝ n} (hx : A *ᵥ x.ofLp ≤ b) :
     x ∈ ({y : EuclideanSpace ℝ n | A *ᵥ y.ofLp ≤ b}).extremePoints ℝ ↔
@@ -186,8 +160,6 @@ theorem mem_extremePoints_iff_mulVec_activeKer {A : Matrix m n ℝ} {b : m → �
   · intro hk v _ hv
     exact (WithLp.ofLp_injective 2) (hk v.ofLp hv)
 
-/-- A vertex of a finite real inequality system solves a nonsingular subsystem
-of tight rows, including the empty block in dimension zero. -/
 theorem exists_active_submatrix_real [DecidableEq n] {A : Matrix m n ℝ} {b : m → ℝ}
     {x : EuclideanSpace ℝ n}
     (hx : x ∈ ({y : EuclideanSpace ℝ n | A *ᵥ y.ofLp ≤ b}).extremePoints ℝ) :
@@ -203,8 +175,6 @@ theorem exists_active_submatrix_real [DecidableEq n] {A : Matrix m n ℝ} {b : m
   ext i j
   simp [L, Pi.basisFun_apply]
 
-/-- For integer data, nonsingularity holds over the integers and the selected
-right-hand side is integral. Nonnegativity can be encoded by appending `-I`. -/
 theorem exists_active_submatrix [DecidableEq n] {A : Matrix m n ℤ} {b : m → ℤ}
     {x : EuclideanSpace ℝ n}
     (hx : x ∈ ({y : EuclideanSpace ℝ n |

@@ -6,14 +6,6 @@ module
 
 public import Optimlib.Variational.NormalLimit
 
-/-!
-# Limiting normals to an intersection
-
-A small step along a regular normal gives a local projection estimate. A squared penalty
-for the difference of two points then gives separate normals with approximately the desired
-sum. Normalizing before taking limits rules out unbounded cancellation under the qualification.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,8 +18,6 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {S T : Set H} {x v : H}
 
-/-- Each one-point minimization in the penalty problem gives a quadratic upper bound
-on the normal pairing. -/
 private theorem regular_of_min_quadratics {a b u : H} {c : ℝ} (ha : a ∈ S)
     (h : ∀ z ∈ S, c * ‖u - a‖ ^ 2 + ‖b - a‖ ^ 2 ≤ c * ‖u - z‖ ^ 2 + ‖b - z‖ ^ 2) :
     c • (u - a) + (b - a) ∈ regularNormalConeAt S a := by
@@ -43,8 +33,6 @@ private theorem regular_of_min_quadratics {a b u : H} {c : ℝ} (ha : a ∈ S)
   linarith [mul_le_mul_of_nonneg_right hz.le (norm_nonneg (z - a)),
     mul_nonneg hε.le (norm_nonneg (z - a))]
 
-/-- As the projection weight tends to zero, a subsequence of minimizing pairs converges
-to a diagonal pair that does at least as well as the competitor `(x, x)`. -/
 private theorem exists_penalty_pair (hS : IsCompact S) (hT : IsCompact T) (hx : x ∈ S ∩ T)
     {u : H} {ρ : ℝ}
     (hclose : ∀ z ∈ S ∩ T, ‖u - z‖ ^ 2 ≤ ‖u - x‖ ^ 2 → ‖z - x‖ < ρ) :
@@ -93,7 +81,6 @@ private theorem exists_penalty_pair (hS : IsCompact S) (hT : IsCompact T) (hx : 
     _, smul_mem_regularNormalConeAt hpos hw, ?_⟩⟩
   rw [← smul_add, add_assoc, sub_add_sub_cancel, sub_self, add_zero, inv_smul_smul₀ (hc n).ne']
 
-/-- Every competitor no farther than `x` from the shifted point lies within `t * ε` of `x`. -/
 private theorem exists_projection_step (hv : v ∈ regularNormalConeAt S x) {ε : ℝ} (hε : 0 < ε) :
     ∃ t : ℝ, 0 < t ∧ t < 1 ∧ ∀ z ∈ S,
       ‖x + t • v - z‖ ^ 2 ≤ ‖x + t • v - x‖ ^ 2 → ‖z - x‖ < t * ε := by
@@ -117,8 +104,6 @@ private theorem exists_projection_step (hv : v ∈ regularNormalConeAt S x) {ε 
   linarith [mul_le_mul_of_nonneg_left (h hnear hz) ht.le,
     mul_le_mul_of_nonneg_right hfar hpos.le, sq_pos_of_pos hpos]
 
-/-- Approximate a regular normal to an intersection by a sum at nearby, possibly distinct,
-base points. This step does not yet require a qualification. -/
 private theorem exists_nearby_normal_sum (hS : IsCompact S) (hT : IsCompact T)
     (hv : v ∈ regularNormalConeAt (S ∩ T) x) {ε : ℝ} (hε : 0 < ε) :
     ∃ a b u w : H, u ∈ regularNormalConeAt S a ∧ w ∈ regularNormalConeAt T b ∧
@@ -137,8 +122,6 @@ private theorem exists_nearby_normal_sum (hS : IsCompact S) (hT : IsCompact T)
 
 variable [FiniteDimensional ℝ H]
 
-/-- Normalize one summand and the sum together. A zero limiting scale would produce
-opposite limiting normals, the first of norm one. -/
 private theorem mem_normal_sum_of_tendsto (hx : x ∈ S ∩ T)
     (hcq : limitingNormalConeAt S x ∩ -limitingNormalConeAt T x = {0})
     {a b u w : ℕ → H} (ha : Tendsto a atTop (𝓝 x)) (hb : Tendsto b atTop (𝓝 x))
@@ -188,8 +171,6 @@ private theorem exists_compact_germ (hS : IsLocallyClosedAt S x) :
   filter_upwards [Metric.closedBall_mem_nhds x hr] with y hy
   exact and_iff_left hy
 
-/-- Limiting normals to an intersection split into limiting normals to the factors
-if the sets are locally closed and have no nonzero opposite limiting normals. -/
 theorem limitingNormalConeAt_inter_subset (hS : IsLocallyClosedAt S x) (hT : IsLocallyClosedAt T x)
     (hcq : limitingNormalConeAt S x ∩ -limitingNormalConeAt T x = {0}) :
     limitingNormalConeAt (S ∩ T) x ⊆ limitingNormalConeAt S x + limitingNormalConeAt T x := by

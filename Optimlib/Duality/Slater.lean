@@ -10,15 +10,6 @@ public import Optimlib.Duality.Lagrange
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.LocallyConvex.Separation
 
-/-!
-# Slater's condition for cone inequalities
-
-Strict feasibility makes the upper image in the perturbation and objective
-variables full-dimensional. Separating its interior gives a multiplier for every
-finite lower bound, even if the infimum is not attained. The primal domain may
-itself lie in an affine subspace.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,7 +21,6 @@ namespace Optimlib
 variable {X Y : Type*} [AddCommGroup X] [Module ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 
-/-- Convexity of `g` on `S` in the order induced by `K`. -/
 def ConeConvexOn (K : ProperCone ℝ Y) (S : Set X) (g : X → Y) : Prop :=
   Convex ℝ S ∧ ∀ x ∈ S, ∀ z ∈ S, ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b = 1 →
     a • g x + b • g z - g (a • x + b • z) ∈ K
@@ -47,8 +37,6 @@ private theorem convex_lagrangeUpperImage (hf : ConvexOn ℝ S f) (hg : ConeConv
 
 variable [CompleteSpace Y]
 
-/-- Normalize a separator at `(0, v)` using a point directly above it in the
-interior. The resulting affine lower bound holds on all of `A`. -/
 private theorem exists_upperImage_support {A : Set (Y × ℝ)} {r : ℝ} (hc : Convex ℝ A)
     (hs : ((0 : Y), r) ∈ interior A) (hr : v < r) (hl : ∀ t, ((0 : Y), t) ∈ A → v ≤ t) :
     ∃ y : Y, ∀ p ∈ A, v ≤ p.2 + ⟪p.1, y⟫ := by
@@ -83,8 +71,6 @@ private theorem exists_upperImage_support {A : Set (Y × ℝ)} {r : ℝ} (hc : C
     ← sub_le_iff_le_add', le_div_iff₀ hd, sub_mul]
   exact sub_le_iff_le_add'.mpr h
 
-/-- Slater's condition turns every finite lower bound on the feasible objective
-into a Lagrangian lower bound on `S`. For example, `S` can enforce affine equalities. -/
 theorem exists_lagrangeMultiplier_of_slater (hf : ConvexOn ℝ S f) (hg : ConeConvexOn K S g)
     (hs : ∃ x ∈ S, -g x ∈ interior (K : Set Y)) (hv : ∀ x ∈ S, -g x ∈ K → v ≤ f x) :
     ∃ y ∈ ProperCone.innerDual (K : Set Y), ∀ x ∈ S, v ≤ lagrangian f g x y := by
@@ -107,7 +93,6 @@ theorem exists_lagrangeMultiplier_of_slater (hf : ConvexOn ℝ S f) (hg : ConeCo
     (h₀.trans_lt (lt_add_one _)) hl
   refine ⟨y, ProperCone.mem_innerDual.mpr ?_, fun x hx =>
     hy (g x, f x) ⟨x, hx, by simp, le_rfl⟩⟩
-  -- No cone ray can decrease the supporting affine function without bound.
   intro k hk
   by_contra! hneg
   let t := (v - f x₀ - 1) / ⟪k, y⟫
@@ -119,8 +104,6 @@ theorem exists_lagrangeMultiplier_of_slater (hf : ConvexOn ℝ S f) (hg : ConeCo
   rw [real_inner_smul_left, show t * ⟪k, y⟫ = v - f x₀ - 1 from div_mul_cancel₀ _ hneg.ne] at h
   linarith
 
-/-- A finite primal infimum and strict feasibility imply equal values and dual
-attainment. No primal minimizer is needed. -/
 theorem lagrangeStrongDuality_of_slater (hf : ConvexOn ℝ Set.univ f)
     (hg : ConeConvexOn K Set.univ g) (hs : ∃ x, -g x ∈ interior (K : Set Y))
     (hv : optimalValue f (lagrangeFeasible K g) = (v : EReal)) :
@@ -138,7 +121,6 @@ theorem lagrangeStrongDuality_of_slater (hf : ConvexOn ℝ Set.univ f)
     fun z hz => (lagrangeDualFunction_le_optimalValue f g hz).trans he,
     le_antisymm (lagrangeDualFunction_le_optimalValue f g hy) he⟩
 
-/-- Under Slater's condition every primal minimizer belongs to a saddle pair. -/
 theorem exists_lagrangian_saddlePoint_of_slater (hf : ConvexOn ℝ Set.univ f)
     (hg : ConeConvexOn K Set.univ g) (hs : ∃ x, -g x ∈ interior (K : Set Y))
     {x : X} (hx : x ∈ minimizers f (lagrangeFeasible K g)) :

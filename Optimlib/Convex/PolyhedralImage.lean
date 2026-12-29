@@ -6,22 +6,12 @@ module
 
 public import Optimlib.Convex.Polyhedron
 
-/-!
-# Linear images of polyhedra
-
-Fourier–Motzkin elimination removes one scalar at a time. A projection eliminates
-all the directions of a basis. Applying it to a restricted linear graph gives the
-image theorem without any condition on recession directions in the kernel.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
 
 namespace Optimlib.IsPolyhedralSet
 
-/-- If there are no lower bounds, take the least upper bound in the finite list,
-or zero if both lists are empty. Otherwise take the largest lower bound. -/
 private theorem exists_between_bounds {ι κ : Type*} [Finite ι] [Finite κ]
     (lo : ι → ℝ) (hi : κ → ℝ) (h : ∀ i j, lo i ≤ hi j) :
     ∃ t : ℝ, (∀ i, lo i ≤ t) ∧ ∀ j, t ≤ hi j := by
@@ -36,8 +26,6 @@ private theorem exists_between_bounds {ι κ : Type*} [Finite ι] [Finite κ]
     obtain ⟨i, hi⟩ := Finite.exists_max lo
     exact ⟨lo i, hi, h i⟩
 
-/-- Zero coefficients impose constraints independent of the variable. Every negative
-coefficient gives a lower bound to compare with all the upper bounds. -/
 private theorem exists_scalar_iff {ι : Type*} [Finite ι] (a c : ι → ℝ) :
     (∃ t : ℝ, ∀ i, t * a i ≤ c i) ↔
       (∀ i : {i // a i = 0}, 0 ≤ c i) ∧
@@ -63,7 +51,6 @@ private theorem exists_scalar_iff {ι : Type*} [Finite ι] (a c : ι → ℝ) :
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- Eliminate one scalar translation along `v` from a polyhedral system. -/
 theorem exists_add_smul {C : Set E} (hC : IsPolyhedralSet C) (v : E) :
     IsPolyhedralSet {x | ∃ t : ℝ, x + t • v ∈ C} := by
   obtain ⟨ι, _, a, b, rfl⟩ := hC
@@ -83,7 +70,6 @@ theorem exists_add_smul {C : Set E} (hC : IsPolyhedralSet C) (v : E) :
   simp only [div_eq_inv_mul, mul_sub, sub_le_sub_iff]
   rw [add_comm]
 
-/-- Project away a finite-dimensional first factor by eliminating its basis directions. -/
 theorem snd [FiniteDimensional ℝ E] {C : Set (E × F)} (hC : IsPolyhedralSet C) :
     IsPolyhedralSet (Prod.snd '' C) := by
   let S (s : Set E) := {p : E × F | ∃ v ∈ Submodule.span ℝ s, (p.1 + v, p.2) ∈ C}
@@ -104,7 +90,6 @@ theorem snd [FiniteDimensional ℝ E] {C : Set (E × F)} (hC : IsPolyhedralSet C
   change y ∈ Prod.snd '' C ↔ ∃ v ∈ Submodule.span ℝ (Set.range b), (0 + v, y) ∈ C
   simp [b.span_eq, Set.mem_image, Prod.exists]
 
-/-- Project away a finite-dimensional second factor. -/
 theorem fst [FiniteDimensional ℝ F] {C : Set (E × F)} (hC : IsPolyhedralSet C) :
     IsPolyhedralSet (Prod.fst '' C) := by
   let swap := (ContinuousLinearMap.snd ℝ F E).prod (ContinuousLinearMap.fst ℝ F E)
@@ -113,14 +98,12 @@ theorem fst [FiniteDimensional ℝ F] {C : Set (E × F)} (hC : IsPolyhedralSet C
   rw [← Set.image_swap_eq_preimage_swap, Set.image_image]
   rfl
 
-/-- The graph of a continuous linear map into a finite-dimensional space is polyhedral. -/
 theorem graph [FiniteDimensional ℝ F] (L : E →L[ℝ] F) :
     IsPolyhedralSet {p : E × F | L p.1 = p.2} := by
   convert eq (L.comp (ContinuousLinearMap.fst ℝ E F) - ContinuousLinearMap.snd ℝ E F) 0 using 1
   ext p
   exact sub_eq_zero.symm
 
-/-- Linear images of polyhedral sets in finite dimensions are polyhedral. -/
 theorem image [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] {C : Set E}
     (hC : IsPolyhedralSet C) (L : E →L[ℝ] F) : IsPolyhedralSet (L '' C) := by
   convert ((hC.preimage (ContinuousLinearMap.fst ℝ E F)).inter (graph L)).snd using 1

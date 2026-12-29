@@ -8,14 +8,6 @@ public import Mathlib.Data.EReal.Inv
 public import Optimlib.Convex.ConjugateClosed
 public import Optimlib.Convex.Recession
 
-/-!
-# Recession functions and bounded sublevels
-
-For a proper closed convex function, the largest unit increment is the support of
-its conjugate domain. Its epigraph is the recession cone of the original epigraph.
-Horizontal slices then characterize bounded sublevels and give attainment.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,11 +19,9 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] {f : H → EReal} {x d : H} {r : ℝ}
 
-/-- The supremum of the increments in direction `d` from points in the effective domain. -/
 noncomputable def recessionFunction (f : H → EReal) (d : H) : EReal :=
   ⨆ x ∈ effectiveDomain f, f (x + d) - f x
 
-/-- A real upper bound controls every unit step, including steps leaving the domain. -/
 theorem recessionFunction_le_coe_iff :
     recessionFunction f d ≤ (r : EReal) ↔ ∀ x ∈ effectiveDomain f, f (x + d) ≤ f x + r := by
   simp only [recessionFunction, iSup₂_le_iff,
@@ -40,7 +30,6 @@ theorem recessionFunction_le_coe_iff :
 
 variable [InnerProductSpace ℝ H]
 
-/-- Iterate the increment bound along a ray. No affine minorant can grow faster. -/
 private theorem support_le_of_recessionFunction_le (hf : IsProperFunction f)
     (h : recessionFunction f d ≤ (r : EReal)) :
     supportFunction (effectiveDomain (fenchelConjugate f)) d ≤ (r : EReal) := by
@@ -74,7 +63,6 @@ private theorem convex_real_sublevel (hc : Convex ℝ (realEpigraph f)) (r : ℝ
 
 variable [FiniteDimensional ℝ H]
 
-/-- Conversely the slope bound preserves every half-space of the biconjugate epigraph. -/
 private theorem mem_recessionCone_of_support_le (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f)
     (h : supportFunction (effectiveDomain (fenchelConjugate f)) d ≤ (r : EReal)) :
@@ -91,7 +79,6 @@ private theorem mem_recessionCone_of_support_le (hf : IsProperFunction f)
   rw [inner_add_left, real_inner_smul_left]
   linarith only [mul_le_mul_of_nonneg_left (h u hu) ht]
 
-/-- A direction and height preserve the epigraph iff the height bounds the recession value. -/
 theorem mem_recessionCone_realEpigraph_iff (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) {p : H × ℝ} :
     p ∈ recessionCone (realEpigraph f) ↔ recessionFunction f p.1 ≤ (p.2 : EReal) := by
@@ -103,14 +90,12 @@ theorem mem_recessionCone_realEpigraph_iff (hf : IsProperFunction f)
   simpa only [one_smul, Prod.mk_add_mk, mem_realEpigraph, EReal.coe_add, hf.coe_toReal hx]
     using h _ hp 1 zero_le_one
 
-/-- The epigraph of the recession function consists of all epigraph recession directions. -/
 theorem realEpigraph_recessionFunction (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) :
     realEpigraph (recessionFunction f) = recessionCone (realEpigraph f) := by
   ext p
   exact (mem_recessionCone_realEpigraph_iff hf hc hl).symm
 
-/-- The recession function is the support function of the conjugate's effective domain. -/
 theorem recessionFunction_eq_supportFunction (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) :
     recessionFunction f = supportFunction (effectiveDomain (fenchelConjugate f)) := by
@@ -120,7 +105,6 @@ theorem recessionFunction_eq_supportFunction (hf : IsProperFunction f)
   exact (mem_recessionCone_realEpigraph_iff hf hc hl (p := (d, r))).mp
     (mem_recessionCone_of_support_le hf hc hl hr.le)
 
-/-- The zero direction has zero recession value. -/
 theorem recessionFunction_zero (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) :
     recessionFunction f 0 = 0 := by
@@ -131,7 +115,6 @@ theorem recessionFunction_zero (hf : IsProperFunction f)
     le_iSup₂ (f := fun v _ => (⟪(0 : H), v⟫ : EReal)) u hu
   simpa using h
 
-/-- Infinite upward growth is possible, but the recession value is never `⊥`. -/
 theorem recessionFunction_ne_bot (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) (d : H) :
     recessionFunction f d ≠ ⊥ := by
@@ -140,8 +123,6 @@ theorem recessionFunction_ne_bot (hf : IsProperFunction f)
   exact ne_bot_of_le_ne_bot (EReal.coe_ne_bot ⟪d, u⟫)
     (le_iSup₂ (f := fun v _ => (⟪d, v⟫ : EReal)) u hu)
 
-/-- At any finite base point, take the supremum of all positive-step difference quotients.
-The quotient stays in `EReal` so that steps leaving the domain contribute `⊤`. -/
 theorem recessionFunction_eq_iSup_div (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f)
     (hx : x ∈ effectiveDomain f) (d : H) :
@@ -166,8 +147,6 @@ theorem recessionFunction_eq_iSup_div (hf : IsProperFunction f)
   exact le_antisymm (EReal.le_of_forall_lt_iff_le.mp fun r hr => (hiff r).mpr hr.le)
     (EReal.le_of_forall_lt_iff_le.mp fun r hr => (hiff r).mp hr.le)
 
-/-- Every nonempty real sublevel has the same recession directions: those with
-nonpositive recession value. -/
 theorem recessionCone_sublevel (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f)
     (hne : {x | f x ≤ (r : EReal)}.Nonempty) :
@@ -183,7 +162,6 @@ theorem recessionCone_sublevel (hf : IsProperFunction f)
     mem_recessionCone_iff_of_mem (lowerSemicontinuous_iff_isClosed_realEpigraph.mp hl) hc hp]
   simp only [Prod.smul_mk, smul_zero, Prod.mk_add_mk, add_zero, mem_realEpigraph, Set.mem_ofPred_eq]
 
-/-- A nonempty sublevel is bounded exactly when every nonzero direction has positive growth. -/
 theorem isBounded_sublevel_iff_recessionFunction_pos (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f)
     (hne : {x | f x ≤ (r : EReal)}.Nonempty) :
@@ -196,7 +174,6 @@ theorem isBounded_sublevel_iff_recessionFunction_pos (hf : IsProperFunction f)
   by_contra hne
   exact (h d hne).not_ge hd
 
-/-- The boundedness criterion also covers all levels at once, including empty levels. -/
 theorem forall_isBounded_sublevel_iff_recessionFunction_pos (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) :
     (∀ r : ℝ, IsBounded {x | f x ≤ (r : EReal)}) ↔ ∀ d ≠ 0, 0 < recessionFunction f d := by
@@ -210,7 +187,6 @@ theorem forall_isBounded_sublevel_iff_recessionFunction_pos (hf : IsProperFuncti
   rw [Set.not_nonempty_iff_eq_empty.mp hne]
   exact isBounded_empty
 
-/-- It suffices to find just one level that is both nonempty and bounded. -/
 theorem exists_isBounded_sublevel_iff_recessionFunction_pos (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f) :
     (∃ r : ℝ, {x | f x ≤ (r : EReal)}.Nonempty ∧ IsBounded {x | f x ≤ (r : EReal)}) ↔
@@ -223,7 +199,6 @@ theorem exists_isBounded_sublevel_iff_recessionFunction_pos (hf : IsProperFuncti
   obtain ⟨r, hr⟩ := mem_effectiveDomain_iff_exists_mem_realEpigraph.mp hx
   exact ⟨r, ⟨x, hr⟩, (forall_isBounded_sublevel_iff_recessionFunction_pos hf hc hl).mpr h r⟩
 
-/-- Positive growth in every nonzero direction gives a finite global minimum. -/
 theorem exists_isMinOn_of_recessionFunction_pos (hf : IsProperFunction f)
     (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f)
     (h : ∀ d ≠ 0, 0 < recessionFunction f d) :

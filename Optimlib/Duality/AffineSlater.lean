@@ -7,14 +7,6 @@ module
 public import Optimlib.Duality.AffineBound
 public import Optimlib.Duality.Slater
 
-/-!
-# Refined Slater condition
-
-The common domain stays in the dual infimum. Only the nonlinear rows require
-strict feasibility. The affine rows have separate multipliers, even when some
-inequalities are equalities on the entire feasible set.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -32,20 +24,16 @@ variable (D : Set X) (f : X → ℝ) (g : ι → X → ℝ)
   (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
   (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ)
 
-/-- Domain, affine constraints and nonlinear inequalities. -/
 def feasibleSet : Set X := {x | x ∈ D ∧ x ∈ polyhedron B d A b ∧ ∀ i, g i x ≤ 0}
 
-/-- The equality multiplier has no sign restriction. -/
 noncomputable def lagrangian (l : EuclideanSpace ℝ ι) (μ : EuclideanSpace ℝ κ)
     (ν : EuclideanSpace ℝ τ) (x : X) : ℝ :=
   f x + ∑ i, l i * g i x + ⟪μ, B x - d⟫ + ⟪ν, A x - b⟫
 
-/-- Relax every row, but not the domain. -/
 noncomputable def dualFunction (l : EuclideanSpace ℝ ι) (μ : EuclideanSpace ℝ κ)
     (ν : EuclideanSpace ℝ τ) : EReal :=
   optimalValue (lagrangian f g B d A b l μ ν) D
 
-/-- Supremum over the three multiplier blocks. -/
 noncomputable def dualValue : EReal :=
   ⨆ l ≥ 0, ⨆ μ ≥ 0, ⨆ ν, dualFunction D f g B d A b l μ ν
 
@@ -68,7 +56,6 @@ private theorem lagrangian_le_perturbed {x : X} {u : EuclideanSpace ℝ ι}
     (add_le_add_right (Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hg i) (hl i)) _)
     (Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hi j) (hμ j))) _
 
-/-- Weak duality for each feasible multiplier triple. -/
 theorem dualFunction_le_optimalValue (hl : 0 ≤ l) (hμ : 0 ≤ μ) :
     dualFunction D f g B d A b l μ ν ≤ optimalValue f (feasibleSet D g B d A b) := by
   refine le_optimalValue_iff.mpr fun x hx =>
@@ -76,12 +63,9 @@ theorem dualFunction_le_optimalValue (hl : 0 ≤ l) (hμ : 0 ≤ μ) :
   simpa using lagrangian_le_perturbed (f := f) (ν := ν) (u := 0) (d := d) (w := 0)
     (b := b) (v := 0) (B := B) (A := A) (x := x) (g := g) hl hμ (by simpa using hx.2.1) hx.2.2
 
-/-- Weak duality also covers an empty feasible set and a value of `⊥`. -/
 theorem weak_duality : dualValue D f g B d A b ≤ optimalValue f (feasibleSet D g B d A b) :=
   iSup₂_le fun _ hl => iSup₂_le fun _ hμ => iSup_le fun _ => dualFunction_le_optimalValue hl hμ
 
-/-- Support the perturbed optimal value with the negatives of all three
-multipliers. An infeasible perturbation has value `⊤`. -/
 theorem rhs_support (hl : 0 ≤ l) (hμ : 0 ≤ μ)
     (hp : dualFunction D f g B d A b l μ ν = (p : EReal))
     (u : EuclideanSpace ℝ ι) (w : EuclideanSpace ℝ κ) (v : EuclideanSpace ℝ τ) :
@@ -103,8 +87,6 @@ private theorem mem_interior_orthant {z : EuclideanSpace ℝ ι} (hz : ∀ i, 0 
 
 variable [FiniteDimensional ℝ X]
 
-/-- Slater on `D ∩ P` first produces the nonlinear multipliers. The affine
-bound then removes `P` without changing the domain or the lower bound. -/
 theorem exists_multipliers (hf : ConvexOn ℝ D f) (hg : ∀ i, ConvexOn ℝ D (g i))
     (hs : ∃ x ∈ intrinsicInterior ℝ D, x ∈ polyhedron B d A b ∧ ∀ i, g i x < 0)
     (hp : ∀ x ∈ feasibleSet D g B d A b, p ≤ f x) :
@@ -134,8 +116,6 @@ theorem exists_multipliers (hf : ConvexOn ℝ D f) (hg : ∀ i, ConvexOn ℝ D (
   refine ⟨l, μ, ν, (mem_nonnegOrthant _).mp hl, hμ, fun x hx => ?_⟩
   simpa [lagrangian, Optimlib.lagrangian, G, PiLp.inner_apply] using hb x hx
 
-/-- Finite primal value implies equality of values and dual attainment, with
-no assumption that any primal point attains the infimum. -/
 theorem strong_duality (hf : ConvexOn ℝ D f) (hg : ∀ i, ConvexOn ℝ D (g i))
     (hs : ∃ x ∈ intrinsicInterior ℝ D, x ∈ polyhedron B d A b ∧ ∀ i, g i x < 0)
     (hp : optimalValue f (feasibleSet D g B d A b) = (p : EReal)) :

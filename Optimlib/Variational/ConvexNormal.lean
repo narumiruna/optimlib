@@ -8,14 +8,6 @@ public import Optimlib.Convex.Conjugate
 public import Optimlib.Problem.NearestPoint
 public import Optimlib.Variational.NormalCone
 
-/-!
-# Normal cones of convex sets
-
-Convexity turns the local normal conditions into a global variational inequality. The
-characterizations do not require closedness. Closedness and completeness ensure that every
-point has a projection onto a nonempty convex set.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -25,7 +17,6 @@ open scoped Topology RealInnerProductSpace
 
 namespace Optimlib
 
-/-- From each moving base point take a short step toward the same feasible endpoint. -/
 theorem sub_mem_clarkeTangentConeAt_of_convex {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {S : Set E} {x z : E} (hc : Convex ℝ S) (hx : x ∈ S) (hz : z ∈ S) :
     z - x ∈ clarkeTangentConeAt S x := by
@@ -37,14 +28,12 @@ theorem sub_mem_clarkeTangentConeAt_of_convex {E : Type*} [NormedAddCommGroup E]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {S : Set H} {x v : H}
 
-/-- A global supporting inequality implies the Fréchet estimate even without convexity. -/
 theorem mem_regularNormalConeAt_of_inner_nonpos (hx : x ∈ S)
     (h : ∀ y ∈ S, ⟪v, y - x⟫ ≤ 0) : v ∈ regularNormalConeAt S x := by
   refine ⟨hx, fun ε hε => ?_⟩
   filter_upwards [self_mem_nhdsWithin] with y hy
   exact (h y hy).trans (mul_nonneg hε.le (norm_nonneg _))
 
-/-- On a convex set even the largest of the three normal cones contains only regular normals. -/
 theorem clarkeNormalConeAt_eq_regularNormalConeAt (hc : Convex ℝ S) (x : H) :
     clarkeNormalConeAt S x = regularNormalConeAt S x := by
   refine Set.Subset.antisymm (fun v hv => ?_)
@@ -59,7 +48,6 @@ theorem limitingNormalConeAt_eq_regularNormalConeAt (hc : Convex ℝ S) (x : H) 
   rw [← clarkeNormalConeAt_eq_regularNormalConeAt hc]
   exact limitingNormalConeAt_subset_clarkeNormalConeAt S x
 
-/-- The outward normal has nonpositive pairing with every feasible displacement. -/
 theorem mem_regularNormalConeAt_iff_of_convex (hc : Convex ℝ S) :
     v ∈ regularNormalConeAt S x ↔ x ∈ S ∧ ∀ y ∈ S, ⟪v, y - x⟫ ≤ 0 := by
   refine ⟨fun hv => ⟨hv.1, fun _ hy => ?_⟩, fun h => mem_regularNormalConeAt_of_inner_nonpos h.1 h.2⟩
@@ -74,7 +62,6 @@ theorem mem_clarkeNormalConeAt_iff_of_convex (hc : Convex ℝ S) :
     v ∈ clarkeNormalConeAt S x ↔ x ∈ S ∧ ∀ y ∈ S, ⟪v, y - x⟫ ≤ 0 := by
   rw [clarkeNormalConeAt_eq_regularNormalConeAt hc, mem_regularNormalConeAt_iff_of_convex hc]
 
-/-- The indicator subgradient inequality restricts to feasible comparison points. -/
 theorem mem_convexSubdiff_convexIndicator_iff :
     v ∈ convexSubdiff (convexIndicator S) x ↔ x ∈ S ∧ ∀ y ∈ S, ⟪v, y - x⟫ ≤ 0 := by
   by_cases hx : x ∈ S
@@ -95,7 +82,6 @@ theorem convexSubdiff_convexIndicator (hc : Convex ℝ S) (x : H) :
   ext
   rw [mem_convexSubdiff_convexIndicator_iff, mem_regularNormalConeAt_iff_of_convex hc]
 
-/-- The projection residual points outward, from the nearest point to the original point. -/
 theorem mem_minimizers_halfSquaredDist_iff_mem_regularNormalConeAt (hc : Convex ℝ S) (z p : H) :
     p ∈ minimizers (halfSquaredDist z) S ↔ z - p ∈ regularNormalConeAt S p := by
   rw [mem_minimizers_halfSquaredDist_iff hc, mem_regularNormalConeAt_iff_of_convex hc,
@@ -104,7 +90,6 @@ theorem mem_minimizers_halfSquaredDist_iff_mem_regularNormalConeAt (hc : Convex 
 
 variable [CompleteSpace H]
 
-/-- At the cone vertex the outward sign gives the polar, not the positive dual. -/
 theorem regularNormalConeAt_zero_eq_conePolar (K : ProperCone ℝ H) :
     regularNormalConeAt (K : Set H) 0 = (conePolar (K : Set H) : Set H) := by
   have hzero : (0 : H) ∈ (K : Set H) := K.zero_mem

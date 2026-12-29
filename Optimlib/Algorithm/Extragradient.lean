@@ -6,13 +6,6 @@ module
 
 public import Optimlib.Variational.NaturalResidual
 
-/-!
-# Extragradient for monotone variational inequalities
-
-Both projections start from `x`. Only the field evaluation moves to the predictor.
-The descent estimate needs a solution but no boundedness of the feasible set.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -65,7 +58,6 @@ theorem extragradient_decrease (hm : IsStronglyMonotoneOn C F 0) (hl : Lipschitz
     exact (hp.2 y hy).trans (sub_nonneg.mp h)
   · simpa only [dist_eq_norm] using hl.dist_le_mul _ hx _ hy
 
-/-- Both the iterates and the predictor points converge to the same solution. -/
 theorem extragradient_tendsto [FiniteDimensional ℝ H]
     (hm : IsStronglyMonotoneOn C F 0) (hl : LipschitzOnWith L F C)
     (ht : 0 < t) (hs : t * L < 1) {p : H} (hp : IsVISolution C F p) {x : H} (hx : x ∈ C) :

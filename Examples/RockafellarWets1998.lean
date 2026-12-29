@@ -5,11 +5,8 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Stability of a quadratic program under perturbation of a bound
-
-An application of Rockafellar and Wets, *Variational Analysis*, Theorems 7.33
-and 9.40. The example uses a moving feasible set, not pointwise convergence
-of the objectives. It illustrates the perturbation viewpoint of Bonnans and Shapiro.
+Rockafellar and Wets, *Variational Analysis*, Theorems 7.33 and 9.40.
+Bonnans and Shapiro.
 -/
 
 set_option autoImplicit false
@@ -21,7 +18,6 @@ namespace Optimlib.Examples.RockafellarWets1998
 
 open LowerBoundQuadratic
 
-/-- The indicator formulation and the original problem have the same solutions and value. -/
 theorem reformulation (p : ℝ) :
     argmin (cost p) = minimizers (fun x : ℝ => x ^ 2) (Ici p) ∧
     (⨅ x, cost p x) = optimalValue (fun x : ℝ => x ^ 2) (Ici p) :=
@@ -63,7 +59,6 @@ theorem sharp {L : ℝ} (h : AubinWithAt response 0 0 L) : 1 ≤ L := by
   rw [h0, Real.dist_eq, sub_zero, abs_of_pos hpos] at hb
   exact (mul_le_mul_iff_left₀ hpos).mp (by simpa using hb)
 
-/-- At the corner neither classical differentiability nor a smaller constant holds. -/
 theorem modulus :
     ¬ DifferentiableAt ℝ (fun p : ℝ => max p 0) 0 ∧
     aubinModulus response 0 0 = 1 ∧ limitingCoderivativeNorm response 0 0 = 1 := by

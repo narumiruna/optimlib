@@ -8,14 +8,6 @@ public import Optimlib.Cone.Moreau
 public import Optimlib.Duality.AffineBound
 public import Optimlib.Problem.NearestPoint
 
-/-!
-# Hoffman's global error bound
-
-One constant works for every consistent choice of right-hand sides of a fixed mixed
-linear system. Project onto the polyhedron, then bound the displacement in the polar
-of the homogeneous active system. There are only finitely many active sets.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,17 +20,13 @@ namespace Optimlib.Mixed
 variable {X κ τ : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [Fintype κ] [Fintype τ]
 
-/-- The inequality residual counts only positive violations. Each block has the
-Euclidean norm; the two block norms are added. -/
 noncomputable def violation (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ) (x : X) : ℝ :=
   ‖(B x - d)⁺‖ + ‖A x - b‖
 
 omit [Fintype κ] in
-/-- Positive part acts coordinatewise. -/
 theorem posPart_apply (v : EuclideanSpace ℝ κ) (i : κ) : v⁺ i = max (v i) 0 := rfl
 
-/-- The squared norm of positive violations is a sum, not a maximum. -/
 theorem norm_posPart_sq (v : EuclideanSpace ℝ κ) :
     ‖v⁺‖ ^ 2 = ∑ i, (max (v i) 0) ^ 2 :=
   EuclideanSpace.real_norm_sq_eq _
@@ -49,38 +37,32 @@ private theorem norm_posPart_le_of_le {v w : EuclideanSpace ℝ κ} (h : v ≤ w
   rw [abs_of_nonneg (posPart_nonneg v), posPart_def]
   exact sup_le (h.trans (le_abs_self w)) (abs_nonneg w)
 
-/-- Removing negative components does not increase the norm. -/
 theorem norm_posPart_le (v : EuclideanSpace ℝ κ) : ‖v⁺‖ ≤ ‖v‖ :=
   norm_posPart_le_of_le le_rfl
 
 omit [Fintype κ] in
-/-- Positive scaling commutes with the positive part, including at scale zero. -/
 theorem posPart_smul {t : ℝ} (ht : 0 ≤ t) (v : EuclideanSpace ℝ κ) :
     (t • v)⁺ = t • v⁺ := by
   ext i
   simp only [posPart_apply, PiLp.smul_apply, smul_eq_mul, mul_max_of_nonneg _ _ ht, mul_zero]
 
-/-- The violation is nonnegative, whether or not the system is consistent. -/
 theorem violation_nonneg (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ) (x : X) :
     0 ≤ violation B d A b x :=
   add_nonneg (norm_nonneg _) (norm_nonneg _)
 
-/-- The residual is continuous even as the set of violated rows changes. -/
 theorem continuous_violation (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ) :
     Continuous (violation B d A b) :=
   (continuous_posPart.comp (B.continuous.sub continuous_const)).norm.add
     (A.continuous.sub continuous_const).norm
 
-/-- Simultaneously scaling the point and both right-hand sides scales the violation. -/
 theorem violation_smul (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (b : EuclideanSpace ℝ τ) (x : X) {t : ℝ}
     (ht : 0 ≤ t) : violation B (t • d) A (t • b) (t • x) = t * violation B d A b x := by
   rw [violation, violation, map_smul, map_smul, ← smul_sub, ← smul_sub, posPart_smul ht,
     norm_smul_of_nonneg ht, norm_smul_of_nonneg ht, mul_add]
 
-/-- Specialization to inequalities only. -/
 @[simp] theorem violation_zero_eq (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpace ℝ κ)
     (x : X) : violation B d (0 : X →L[ℝ] EuclideanSpace ℝ τ) 0 x = ‖(B x - d)⁺‖ := by
   simp [violation]
@@ -88,30 +70,23 @@ theorem violation_smul (B : X →L[ℝ] EuclideanSpace ℝ κ) (d : EuclideanSpa
 variable {B : X →L[ℝ] EuclideanSpace ℝ κ} {d : EuclideanSpace ℝ κ}
   {A : X →L[ℝ] EuclideanSpace ℝ τ} {b : EuclideanSpace ℝ τ} {x p : X}
 
-/-- A point is feasible exactly when its violation is zero. -/
 theorem violation_eq_zero_iff : violation B d A b x = 0 ↔ x ∈ polyhedron B d A b := by
   rw [violation, add_eq_zero_iff_of_nonneg_left (norm_nonneg _) (norm_nonneg _),
     norm_eq_zero, norm_eq_zero, posPart_eq_zero, sub_nonpos, sub_eq_zero]
   rfl
 
-/-- The feasible set of a mixed linear system is closed. -/
 theorem isClosed_polyhedron : IsClosed (polyhedron B d A b) :=
   (isClosed_le B.continuous continuous_const).inter (isClosed_eq A.continuous continuous_const)
 
-/-! ## Homogeneous systems on selected rows -/
-
-/-- Keep the rows in `I` and replace every other coordinate by zero. -/
 noncomputable def mask (I : Set κ) (v : EuclideanSpace ℝ κ) : EuclideanSpace ℝ κ :=
   WithLp.toLp 2 (I.indicator v.ofLp)
 
 omit [Fintype κ] in
-/-- Masking commutes with scalar multiplication. -/
 theorem mask_smul (I : Set κ) (t : ℝ) (v : EuclideanSpace ℝ κ) :
     mask I (t • v) = t • mask I v := by
   ext i
   by_cases hi : i ∈ I <;> simp [mask, hi]
 
-/-- Deleting rows cannot increase the Euclidean norm. -/
 theorem norm_mask_le (I : Set κ) (v : EuclideanSpace ℝ κ) : ‖mask I v‖ ≤ ‖v‖ := by
   apply norm_le_norm_of_abs_le_abs
   intro i
@@ -128,23 +103,19 @@ private theorem continuous_mask (I : Set κ) : Continuous (mask I) := by
   · simp only [Set.indicator_of_notMem hi]
     exact continuous_const
 
-/-- Directions that preserve the equalities and do not increase the selected rows. -/
 def activeDirections (B : X →L[ℝ] EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (I : Set κ) : Set X :=
   {u | A u = 0 ∧ ∀ i ∈ I, B u i ≤ 0}
 
-/-- Residual of the homogeneous active system, independent of the right-hand sides. -/
 noncomputable def activeViolation (B : X →L[ℝ] EuclideanSpace ℝ κ)
     (A : X →L[ℝ] EuclideanSpace ℝ τ) (I : Set κ) (u : X) : ℝ :=
   ‖mask I (B u)⁺‖ + ‖A u‖
 
-/-- Homogeneity holds for every selection of inequality rows. -/
 theorem activeViolation_smul (I : Set κ) (u : X) {t : ℝ} (ht : 0 ≤ t) :
     activeViolation B A I (t • u) = t * activeViolation B A I u := by
   rw [activeViolation, activeViolation, map_smul, map_smul, posPart_smul ht, mask_smul,
     norm_smul_of_nonneg ht, norm_smul_of_nonneg ht, mul_add]
 
-/-- Only the selected rows and the equalities must be satisfied. -/
 theorem activeViolation_eq_zero_iff {I : Set κ} {u : X} :
     activeViolation B A I u = 0 ↔ u ∈ activeDirections B A I := by
   rw [activeViolation, add_eq_zero_iff_of_nonneg_left (norm_nonneg _) (norm_nonneg _),
@@ -166,7 +137,6 @@ theorem activeViolation_eq_zero_iff {I : Set κ} {u : X} :
 
 variable [FiniteDimensional ℝ X]
 
-/-- A nonzero vector in the polar cannot satisfy the active system. -/
 theorem activeViolation_pos {I : Set κ} {u : X}
     (hu : u ∈ conePolar (activeDirections B A I)) (hne : u ≠ 0) :
     0 < activeViolation B A I u := by
@@ -174,8 +144,6 @@ theorem activeViolation_pos {I : Set κ} {u : X}
   exact hne (real_inner_self_nonpos.mp
     (mem_conePolar.mp hu u (activeViolation_eq_zero_iff.mp h.symm)))
 
-/-- Compactness gives a positive minimum on the unit section of a closed cone.
-If the section is empty, the cone has no nonzero elements. -/
 private theorem exists_norm_le_mul_on_cone (K : ProperCone ℝ X) (f : X → ℝ)
     (hc : Continuous f) (hn : ∀ u, 0 ≤ f u)
     (hs : ∀ (t : ℝ), 0 ≤ t → ∀ u, f (t • u) = t * f u)
@@ -203,7 +171,6 @@ private theorem exists_norm_le_mul_on_cone (K : ProperCone ℝ X) (f : X → ℝ
     rw [h, norm_zero, one_mul]
     exact hn _
 
-/-- One bound on the polar works simultaneously for every active set. -/
 theorem exists_active_bound (B : X →L[ℝ] EuclideanSpace ℝ κ) (A : X →L[ℝ] EuclideanSpace ℝ τ) :
     ∃ H : ℝ, 0 < H ∧ ∀ I, ∀ u ∈ conePolar (activeDirections B A I),
       ‖u‖ ≤ H * activeViolation B A I u := by
@@ -218,11 +185,7 @@ theorem exists_active_bound (B : X →L[ℝ] EuclideanSpace ℝ κ) (A : X →L[
   exact ⟨H J, hH J, fun I u hu =>
     (hbound I u hu).trans (mul_le_mul_of_nonneg_right (hmax I) (hn I u))⟩
 
-/-! ## Projection and the global estimate -/
-
 omit [FiniteDimensional ℝ X] [Fintype τ] in
-/-- Each active direction admits one positive step satisfying *all* rows.
-The inactive inequalities hold strictly at the base point. -/
 theorem exists_step_mem_polyhedron (hp : p ∈ polyhedron B d A b) {u : X}
     (hu : u ∈ activeDirections B A {i | B p i = d i}) :
     ∃ t : ℝ, 0 < t ∧ p + t • u ∈ polyhedron B d A b := by
@@ -242,7 +205,6 @@ theorem exists_step_mem_polyhedron (hp : p ∈ polyhedron B d A b) {u : X}
   · rw [map_add, map_smul, hu.1, smul_zero, add_zero, hp.2]
 
 omit [Fintype τ] in
-/-- The displacement from a nearest point pairs nonpositively with each active direction. -/
 theorem sub_mem_polar_activeDirections
     (hp : p ∈ minimizers (halfSquaredDist x) (polyhedron B d A b)) :
     x - p ∈ conePolar (activeDirections B A {i | B p i = d i}) := by
@@ -254,8 +216,6 @@ theorem sub_mem_polar_activeDirections
     ← neg_sub x p, inner_neg_left, neg_nonneg] at h
 
 omit [FiniteDimensional ℝ X] in
-/-- On active rows the displaced homogeneous residual is exact. Dropping the
-remaining rows can only decrease its norm. -/
 theorem activeViolation_sub_le (hp : p ∈ polyhedron B d A b) (x : X) :
     activeViolation B A {i | B p i = d i} (x - p) ≤ violation B d A b x := by
   let I := {i | B p i = d i}
@@ -268,8 +228,6 @@ theorem activeViolation_sub_le (hp : p ∈ polyhedron B d A b) (x : X) :
   rw [activeViolation, h, map_sub, hp.2, violation]
   exact add_le_add_left (norm_mask_le _ _) _
 
-/-- Hoffman's theorem with a feasible witness. The same positive constant works
-for all consistent right-hand sides, including lower-dimensional polyhedra. -/
 theorem exists_hoffman (B : X →L[ℝ] EuclideanSpace ℝ κ) (A : X →L[ℝ] EuclideanSpace ℝ τ) :
     ∃ H : ℝ, 0 < H ∧ ∀ d b, (polyhedron B d A b).Nonempty → ∀ x,
       ∃ p ∈ polyhedron B d A b, ‖x - p‖ ≤ H * violation B d A b x := by
@@ -280,21 +238,18 @@ theorem exists_hoffman (B : X →L[ℝ] EuclideanSpace ℝ κ) (A : X →L[ℝ] 
     (mul_le_mul_of_nonneg_left (activeViolation_sub_le hp.1 x) hH.le)⟩
 
 omit [FiniteDimensional ℝ X] in
-/-- A witness bounds the distance with the very same constant. -/
 theorem infDist_le_of_hoffman {H : ℝ}
     (h : ∃ p ∈ polyhedron B d A b, ‖x - p‖ ≤ H * violation B d A b x) :
     Metric.infDist x (polyhedron B d A b) ≤ H * violation B d A b x := by
   obtain ⟨p, hp, hle⟩ := h
   exact (Metric.infDist_le_dist_of_mem hp).trans (by rwa [dist_eq_norm])
 
-/-- Uniform distance bound on nonempty polyhedra. -/
 theorem exists_hoffman_infDist (B : X →L[ℝ] EuclideanSpace ℝ κ) (A : X →L[ℝ] EuclideanSpace ℝ τ) :
     ∃ H : ℝ, 0 < H ∧ ∀ d b, (polyhedron B d A b).Nonempty → ∀ x,
       Metric.infDist x (polyhedron B d A b) ≤ H * violation B d A b x := by
   obtain ⟨H, hH, h⟩ := exists_hoffman B A
   exact ⟨H, hH, fun d b hne x => infDist_le_of_hoffman (h d b hne x)⟩
 
-/-- The operator norms give the converse estimate. -/
 theorem violation_le_infDist (hne : (polyhedron B d A b).Nonempty) (x : X) :
     violation B d A b x ≤ (‖B‖ + ‖A‖) * Metric.infDist x (polyhedron B d A b) := by
   obtain ⟨p, hp, he⟩ := isClosed_polyhedron.exists_infDist_eq_dist hne x
@@ -305,8 +260,6 @@ theorem violation_le_infDist (hne : (polyhedron B d A b).Nonempty) (x : X) :
   exact B.le_opNorm _
 
 omit [FiniteDimensional ℝ X] in
-/-- Moving the right-hand sides moves every feasible point by at most the
-original Hoffman constant times the sum of the perturbation norms. -/
 theorem hoffman_rhs {H : ℝ} (hH : 0 ≤ H)
     (h : ∀ d b, (polyhedron B d A b).Nonempty → ∀ x,
       ∃ p ∈ polyhedron B d A b, ‖x - p‖ ≤ H * violation B d A b x)
@@ -318,15 +271,12 @@ theorem hoffman_rhs {H : ℝ} (hH : 0 ≤ H)
   rw [violation, hx.2]
   exact add_le_add_left (norm_posPart_le_of_le (sub_le_sub_right hx.1 _)) _
 
-/-- Uniform right-hand-side stability, with no boundedness assumption on either set. -/
 theorem exists_hoffman_rhs (B : X →L[ℝ] EuclideanSpace ℝ κ) (A : X →L[ℝ] EuclideanSpace ℝ τ) :
     ∃ H : ℝ, 0 < H ∧ ∀ d b d' b', (polyhedron B d' A b').Nonempty →
       ∀ x ∈ polyhedron B d A b, ∃ p ∈ polyhedron B d' A b',
         ‖x - p‖ ≤ H * (‖d - d'‖ + ‖b - b'‖) := by
   obtain ⟨H, hH, h⟩ := exists_hoffman B A
   exact ⟨H, hH, fun _ _ _ _ hne _ hx => hoffman_rhs hH.le h hne hx⟩
-
-/-! ## Positively homogeneous measurements -/
 
 private theorem exists_le_mul_norm (f : X → ℝ) (hc : Continuous f) (hn : ∀ x, 0 ≤ f x)
     (hs : ∀ (t : ℝ), 0 ≤ t → ∀ x, f (t • x) = t * f x) :
@@ -347,9 +297,6 @@ private theorem exists_le_mul_norm (f : X → ℝ) (hc : Continuous f) (hn : ∀
   have hle := hmax _ hu
   rwa [hs _ (by positivity), inv_mul_le_iff₀ (norm_pos_iff.mpr h), mul_comm] at hle
 
-/-- Hoffman's measurement form for weak inequalities. Unlike the original
-hypotheses, strict positivity is needed only for the residual measurement on
-nonzero nonnegative vectors. Neither measurement has to be monotone. -/
 theorem exists_hoffman_measurement (B : X →L[ℝ] EuclideanSpace ℝ κ) (f : X → ℝ)
     (g : EuclideanSpace ℝ κ → ℝ)
     (hf : Continuous f) (hfn : ∀ x, 0 ≤ f x)

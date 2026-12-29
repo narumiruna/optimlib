@@ -9,14 +9,6 @@ public import Mathlib.Data.EReal.Operations
 public import Mathlib.Order.SaddlePoint
 public import Optimlib.Problem.Basic
 
-/-!
-# Lagrange duality for cone inequalities
-
-We minimize `f` subject to `-g x ∈ K`. A multiplier belongs to the positive dual
-of `K`. The dual function can be `⊥`, even when the primal minimum is finite.
-Neither weak duality nor the saddle point tests require convexity.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,18 +19,14 @@ namespace Optimlib
 
 variable {X Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 
-/-- Feasibility for the cone inequality `g x ≤ 0` in the order induced by `K`. -/
 def lagrangeFeasible (K : ProperCone ℝ Y) (g : X → Y) : Set X := {x | -g x ∈ K}
 
-/-- The Lagrangian uses a plus sign for a nonpositive constraint. -/
 noncomputable def lagrangian (f : X → ℝ) (g : X → Y) (x : X) (y : Y) : ℝ :=
   f x + ⟪g x, y⟫
 
-/-- The infimum over all primal points, without imposing the cone constraint. -/
 noncomputable def lagrangeDualFunction (f : X → ℝ) (g : X → Y) (y : Y) : EReal :=
   optimalValue (fun x => lagrangian f g x y) Set.univ
 
-/-- The gap at a candidate pair. Nonnegativity requires feasibility on both sides. -/
 noncomputable def primalDualGap (f : X → ℝ) (g : X → Y) (x : X) (y : Y) : EReal :=
   f x - lagrangeDualFunction f g y
 
@@ -62,8 +50,6 @@ theorem primalDualGap_eq_zero_iff :
 
 variable [CompleteSpace Y]
 
-/-- The supremum over dual feasible multipliers. Equality with the primal value
-alone does not assert that either extremum is attained. -/
 noncomputable def lagrangeDualValue (K : ProperCone ℝ Y) (f : X → ℝ) (g : X → Y) : EReal :=
   ⨆ y ∈ ProperCone.innerDual (K : Set Y), lagrangeDualFunction f g y
 
@@ -83,7 +69,6 @@ theorem lagrangeDualFunction_le_dualValue (f : X → ℝ) (g : X → Y)
     lagrangeDualFunction f g y ≤ lagrangeDualValue K f g := by
   apply le_iSup₂ y hy
 
-/-- Weak duality, including infeasible and unbounded problems. -/
 theorem lagrangeWeakDuality (K : ProperCone ℝ Y) (f : X → ℝ) (g : X → Y) :
     lagrangeDualValue K f g ≤ optimalValue f (lagrangeFeasible K g) :=
   iSup₂_le fun _ => lagrangeDualFunction_le_optimalValue f g
@@ -93,7 +78,6 @@ theorem primalDualGap_nonneg (f : X → ℝ) (hx : x ∈ lagrangeFeasible K g)
   (EReal.sub_nonneg (.inl (EReal.coe_ne_top _)) (.inl (EReal.coe_ne_bot _))).mpr
     ((lagrangeDualFunction_le_optimalValue f g hy).trans (optimalValue_le f hx))
 
-/-- A feasible pair has zero gap precisely when both sides attain equal values. -/
 theorem primalDualGap_eq_zero_iff_optimal (hx : x ∈ lagrangeFeasible K g)
     (hy : y ∈ ProperCone.innerDual (K : Set Y)) :
     primalDualGap f g x y = 0 ↔ x ∈ minimizers f (lagrangeFeasible K g) ∧
@@ -113,8 +97,6 @@ theorem primalDualGap_eq_zero_iff_optimal (hx : x ∈ lagrangeFeasible K g)
     rw [← hp', ← hv]
     exact le_antisymm hd (iSup₂_le fun _ hz => hm hz)
 
-/-- In a saddle pair, maximization over the dual cone forces primal feasibility.
-Only membership of the multiplier must be supplied separately. -/
 theorem lagrangian_isSaddlePointOn_iff (hy : y ∈ ProperCone.innerDual (K : Set Y)) :
     IsSaddlePointOn Set.univ (ProperCone.innerDual (K : Set Y) : Set Y) (lagrangian f g) x y ↔
       x ∈ lagrangeFeasible K g ∧ primalDualGap f g x y = 0 := by
@@ -134,8 +116,6 @@ theorem lagrangian_isSaddlePointOn_iff (hy : y ∈ ProperCone.innerDual (K : Set
   · rintro ⟨hx, he⟩ u _ z hz
     exact (lagrangian_le_of_feasible f hx hz).trans (le_lagrangeDualFunction_iff.mp he.ge u)
 
-/-- With feasibility on both sides the zero-gap test reduces to complementarity
-and unconstrained minimization of the Lagrangian. -/
 theorem primalDualGap_eq_zero_iff_complementary (hx : x ∈ lagrangeFeasible K g)
     (hy : y ∈ ProperCone.innerDual (K : Set Y)) :
     primalDualGap f g x y = 0 ↔ ⟪g x, y⟫ = 0 ∧
@@ -151,8 +131,6 @@ theorem primalDualGap_eq_zero_iff_complementary (hx : x ∈ lagrangeFeasible K g
       (show x ∈ minimizers (fun u => lagrangian f g u y) Set.univ from ⟨Set.mem_univ _, hm⟩)).2
     simpa [lagrangeDualFunction, lagrangian, hc] using h
 
-/-- Relax the constraint to `g x ≤ b`. A multiplier attaining the primal value
-supports the perturbed value from below with slope `-y`. -/
 theorem lagrange_rhs_support (hy : y ∈ ProperCone.innerDual (K : Set Y))
     (hv : lagrangeDualFunction f g y = optimalValue f (lagrangeFeasible K g)) (b : Y) :
     optimalValue f (lagrangeFeasible K g) - (⟪b, y⟫ : EReal) ≤

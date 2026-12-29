@@ -10,15 +10,6 @@ import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Module.HahnBanach
 
-/-!
-# Semismooth calculus
-
-Composition with a smooth inner map gives a uniform remainder for every product
-linearization. The directional test then proves semismoothness of the composite
-without identifying its Clarke Jacobian with a family of products. For linear
-combinations, bounds on short secants allow cancellation between nonsmooth terms.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -31,7 +22,6 @@ namespace Optimlib
 variable {E F G : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
   [NormedAddCommGroup G] {x d : E}
 
-/-- Local Lipschitz bounds compose on a sufficiently small common neighborhood. -/
 theorem LocallyLipschitzAt.comp {f : F → G} {g : E → F} (hf : LocallyLipschitzAt f (g x))
     (hg : LocallyLipschitzAt g x) : LocallyLipschitzAt (f ∘ g) x := by
   obtain ⟨K, s, hs, hK⟩ := hf
@@ -76,13 +66,11 @@ private theorem fderiv_remainder_quadratic (hf : ContDiffAt ℝ 1 f x)
   rw [mul_assoc, ← sq]
   exact mul_le_mul_of_nonneg_right (lt_add_one _).le (sq_nonneg _)
 
-/-- Every `C¹` map is semismooth. -/
 theorem semismoothAt_of_contDiffAt (hf : ContDiffAt ℝ 1 f x) : SemismoothAt f x := by
   refine SemismoothAt.of_fderiv hf.exists_lipschitzOnWith
     (fun d => ⟨_, hasRightDerivative_fderiv (hf.differentiableAt one_ne_zero) d⟩) ?_
   exact fun ε hε => (fderiv_remainder hf ε hε).mono fun _ hy _ => hy
 
-/-- A locally Lipschitz derivative gives the strong form, with a quadratic error. -/
 theorem stronglySemismoothAt_of_contDiffAt (hf : ContDiffAt ℝ 1 f x)
     (hl : LocallyLipschitzAt (fderiv ℝ f) x) : StronglySemismoothAt f x := by
   obtain ⟨C, hC, hb⟩ := fderiv_remainder_quadratic hf hl
@@ -95,8 +83,6 @@ section Composition
 
 variable {f : F → G} {g : E → F} {u : F} {v : G}
 
-/-- The two paths differ by `o(t)`. Thus the composite has a right derivative exactly
-when the outer map has that derivative along the velocity of the inner map. -/
 theorem hasRightDerivative_comp_iff (hg : HasRightDerivative g x d u)
     (hl : LocallyLipschitzAt f (g x)) :
     HasRightDerivative (f ∘ g) x d v ↔ HasRightDerivative f (g x) u v := by
@@ -134,8 +120,6 @@ private theorem comp_remainder_le {a b : G} {c e : F} {K r s : ℝ} (V : F →L[
   exact add_le_add hf ((V.le_of_opNorm_le hV _).trans
     (mul_le_mul_of_nonneg_left hg ((norm_nonneg _).trans hV)))
 
-/-- Every product with a Clarke linearization of the outer map gives a uniform
-first-order remainder when the inner map is `C¹`. -/
 theorem SemismoothAt.comp_remainder (hf : SemismoothAt f (g x)) (hg : ContDiffAt ℝ 1 g x) :
     ∀ ε : ℝ, 0 < ε → ∀ᶠ y in 𝓝 x, ∀ V ∈ clarkeJacobian f (g y),
       ‖f (g y) - f (g x) - V (fderiv ℝ g y (y - x))‖ ≤ ε * ‖y - x‖ := by
@@ -155,8 +139,6 @@ theorem SemismoothAt.comp_remainder (hf : SemismoothAt f (g x)) (hg : ContDiffAt
   exact (mul_le_mul_of_nonneg_left (lt_add_one _).le hδ.le).trans_eq
     (div_mul_cancel₀ _ (by positivity))
 
-/-- A locally Lipschitz derivative of the inner map and a strong outer estimate
-give a quadratic remainder for the whole product family. -/
 theorem StronglySemismoothAt.comp_remainder (hf : StronglySemismoothAt f (g x))
     (hg : ContDiffAt ℝ 1 g x) (hl : LocallyLipschitzAt (fderiv ℝ g) x) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x, ∀ V ∈ clarkeJacobian f (g y),
@@ -194,8 +176,6 @@ private theorem fderiv_comp_action (hf : SemismoothAt f (g x)) (hg : ContDiffAt 
     (hasRightDerivative_fderiv hd _)
   exact hv.exists_mem_clarkeJacobian hl
 
-/-- The composite itself is semismooth. Only the action on the displacement needs
-to agree with a product; arbitrary products need not be Clarke selections. -/
 theorem SemismoothAt.comp_contDiffAt (hf : SemismoothAt f (g x)) (hg : ContDiffAt ℝ 1 g x) :
     SemismoothAt (f ∘ g) x := by
   refine SemismoothAt.of_fderiv (hf.lipschitz.comp hg.exists_lipschitzOnWith)
@@ -205,7 +185,6 @@ theorem SemismoothAt.comp_contDiffAt (hf : SemismoothAt f (g x)) (hg : ContDiffA
   rw [← he]
   exact hy V hV
 
-/-- Strong semismoothness is preserved by a `C¹` inner map with locally Lipschitz derivative. -/
 theorem StronglySemismoothAt.comp_contDiffAt (hf : StronglySemismoothAt f (g x))
     (hg : ContDiffAt ℝ 1 g x) (hl : LocallyLipschitzAt (fderiv ℝ g) x) :
     StronglySemismoothAt (f ∘ g) x := by
@@ -247,8 +226,6 @@ private theorem rightDifferentiableAt_linearCombination (hf : RightDifferentiabl
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
-/-- A strict ball bound on Jacobian actions at `x` gives a closed ball bound on
-all sufficiently short positive secants, even if a directional derivative is absent. -/
 theorem eventually_slope_bound_of_clarkeJacobian (hl : LocallyLipschitzAt f x)
     {a : F} {r : ℝ} (h : ∀ V ∈ clarkeJacobian f x, ‖a - V d‖ < r) :
     ∀ᶠ t : ℝ in 𝓝[>] 0, ‖a - t⁻¹ • (f (x + t • d) - f x)‖ ≤ r := by
@@ -282,8 +259,6 @@ theorem eventually_slope_bound_of_clarkeJacobian (hl : LocallyLipschitzAt f x)
 
 variable [FiniteDimensional ℝ G]
 
--- The derivative of a sum can exist without either summand having a derivative.
--- Pass to the limit only after adding the two secants, at a common step.
 private theorem linearCombination_bound (hf : LocallyLipschitzAt f x)
     (hg : LocallyLipschitzAt g x) (A : F →L[ℝ] H) (B : G →L[ℝ] H)
     {a : F} {b : G} {r s : ℝ} {v : H}
@@ -308,7 +283,6 @@ private theorem linearCombination_bound (hf : LocallyLipschitzAt f x)
     ((A.le_opNorm _).trans (mul_le_mul_of_nonneg_left ht (norm_nonneg _)))
     ((B.le_opNorm _).trans (mul_le_mul_of_nonneg_left hu (norm_nonneg _))))
 
-/-- Linear combinations with fixed continuous linear coefficients preserve semismoothness. -/
 theorem SemismoothAt.linearCombination (hf : SemismoothAt f x) (hg : SemismoothAt g x)
     (A : F →L[ℝ] H) (B : G →L[ℝ] H) : SemismoothAt (fun z => A (f z) + B (g z)) x := by
   refine SemismoothAt.of_fderiv
@@ -325,7 +299,6 @@ theorem SemismoothAt.linearCombination (hf : SemismoothAt f x) (hg : SemismoothA
   exact (mul_le_mul_of_nonneg_right (lt_add_one _).le hδ.le).trans_eq
     (mul_div_cancel₀ _ (by positivity))
 
-/-- A common positive order is preserved under linear combinations. -/
 theorem SemismoothOrderAt.linearCombination (hf : SemismoothOrderAt f x ρ)
     (hg : SemismoothOrderAt g x ρ) (A : F →L[ℝ] H) (B : G →L[ℝ] H) :
     SemismoothOrderAt (fun z => A (f z) + B (g z)) x ρ := by
@@ -346,34 +319,28 @@ end LinearCombination
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] {f g : E → F} {ρ : ℝ}
 
-/-- Pointwise addition preserves semismoothness. -/
 theorem SemismoothAt.add (hf : SemismoothAt f x) (hg : SemismoothAt g x) :
     SemismoothAt (fun y => f y + g y) x :=
   hf.linearCombination hg (ContinuousLinearMap.id ℝ F) (ContinuousLinearMap.id ℝ F)
 
-/-- Pointwise addition preserves any common positive order. -/
 theorem SemismoothOrderAt.add (hf : SemismoothOrderAt f x ρ) (hg : SemismoothOrderAt g x ρ) :
     SemismoothOrderAt (fun y => f y + g y) x ρ :=
   hf.linearCombination hg (ContinuousLinearMap.id ℝ F) (ContinuousLinearMap.id ℝ F)
 
-/-- Pointwise subtraction preserves semismoothness. -/
 theorem SemismoothAt.sub (hf : SemismoothAt f x) (hg : SemismoothAt g x) :
     SemismoothAt (fun y => f y - g y) x := by
   simp only [sub_eq_add_neg]
   exact hf.linearCombination hg (ContinuousLinearMap.id ℝ F) (-ContinuousLinearMap.id ℝ F)
 
-/-- Pointwise subtraction preserves any common positive order. -/
 theorem SemismoothOrderAt.sub (hf : SemismoothOrderAt f x ρ) (hg : SemismoothOrderAt g x ρ) :
     SemismoothOrderAt (fun y => f y - g y) x ρ := by
   simp only [sub_eq_add_neg]
   exact hf.linearCombination hg (ContinuousLinearMap.id ℝ F) (-ContinuousLinearMap.id ℝ F)
 
-/-- Multiplication by a fixed scalar preserves semismoothness. -/
 theorem SemismoothAt.const_smul (hf : SemismoothAt f x) (c : ℝ) :
     SemismoothAt (fun y => c • f y) x := by
   simpa using hf.linearCombination hf (c • ContinuousLinearMap.id ℝ F) 0
 
-/-- Multiplication by a fixed scalar preserves any positive order. -/
 theorem SemismoothOrderAt.const_smul (hf : SemismoothOrderAt f x ρ) (c : ℝ) :
     SemismoothOrderAt (fun y => c • f y) x ρ := by
   simpa using hf.linearCombination hf (c • ContinuousLinearMap.id ℝ F) 0

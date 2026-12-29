@@ -17,13 +17,11 @@ namespace Optimlib
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- The quadratic objective with Hessian `A` when `A` is symmetric. -/
 noncomputable def quadraticObjective (A : H →L[ℝ] H) (b x : H) : ℝ :=
   1 / 2 * ⟪A x, x⟫ - ⟪b, x⟫
 
 variable {A : H →L[ℝ] H}
 
-/-- A symmetric quadratic has affine gradient `A x - b`. -/
 theorem hasGradientAt_quadraticObjective (hs : ∀ u v, ⟪A u, v⟫ = ⟪u, A v⟫) (b x : H) :
     HasGradientAt (quadraticObjective A b) (A x - b) x := by
   rw [hasGradientAt_iff_hasFDerivAt]

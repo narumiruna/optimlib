@@ -10,14 +10,6 @@ public import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import Optimlib.Variational.GraphLimit
 
-/-!
-# Bouligand and Clarke generalized Jacobians
-
-The Bouligand graph is the closure of the graph of genuine derivatives. Clarke
-convexification is fiberwise. In finite dimensions, a local Lipschitz bound gives
-compact, nonempty fibers and controls both families on the same neighborhood.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -31,16 +23,12 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   {f : E → F} {x : E} {V : E →L[ℝ] F} {s : Set E} {K : ℝ≥0}
 
-/-- Limits in operator norm of derivatives at differentiability points approaching `x`.
-In particular, `fderiv` at a nondifferentiability point is not used. -/
 def bJacobian (f : E → F) (x : E) : Set (E →L[ℝ] F) :=
   {V | (x, V) ∈ closure {p : E × (E →L[ℝ] F) | HasFDerivAt f p.2 p.1}}
 
-/-- The Clarke generalized Jacobian is the convex hull of the Bouligand fiber. -/
 def clarkeJacobian (f : E → F) (x : E) : Set (E →L[ℝ] F) :=
   convexHull ℝ (bJacobian f x)
 
-/-- Exact approximation by a sequence of genuine derivatives, allowing constant sequences. -/
 theorem mem_bJacobian_iff : V ∈ bJacobian f x ↔
     ∃ y : ℕ → E, (∀ n, DifferentiableAt ℝ f (y n)) ∧ Tendsto y atTop (𝓝 x) ∧
       Tendsto (fun n => fderiv ℝ f (y n)) atTop (𝓝 V) := by
@@ -52,56 +40,45 @@ theorem mem_bJacobian_iff : V ∈ bJacobian f x ↔
   · rintro ⟨y, hd, hy, hV⟩
     exact ⟨fun n => (y n, fderiv ℝ f (y n)), fun n => (hd n).hasFDerivAt, hy.prodMk_nhds hV⟩
 
-/-- A derivative at the base point itself is admissible. -/
 theorem mem_bJacobian_of_hasFDerivAt (hd : HasFDerivAt f V x) : V ∈ bJacobian f x :=
   subset_closure hd
 
-/-- The `fderiv` version requires differentiability. -/
 theorem fderiv_mem_bJacobian (hd : DifferentiableAt ℝ f x) : fderiv ℝ f x ∈ bJacobian f x :=
   mem_bJacobian_of_hasFDerivAt hd.hasFDerivAt
 
-/-- Every Bouligand selection is a Clarke selection. -/
 theorem bJacobian_subset_clarkeJacobian (f : E → F) (x : E) :
     bJacobian f x ⊆ clarkeJacobian f x := subset_convexHull ℝ _
 
-/-- Clarke fibers are convex by construction. -/
 theorem convex_clarkeJacobian (f : E → F) (x : E) : Convex ℝ (clarkeJacobian f x) :=
   convex_convexHull ℝ _
 
-/-- Bouligand selections pass to joint limits, with no regularity assumption. -/
 theorem mem_bJacobian_of_tendsto {u : ℕ → E} {W : ℕ → E →L[ℝ] F}
     (hu : Tendsto u atTop (𝓝 x)) (hW : Tendsto W atTop (𝓝 V))
     (hm : ∀ᶠ n in atTop, W n ∈ bJacobian f (u n)) : V ∈ bJacobian f x :=
   isClosed_closure.mem_of_tendsto (hu.prodMk_nhds hW) hm
 
-/-- Outer semicontinuity of the Bouligand Jacobian at every point. -/
 theorem outerSemicontinuousAt_bJacobian (f : E → F) (x : E) :
     OuterSemicontinuousAt (bJacobian f) x := by
   rintro u hu V ⟨φ, hφ, W, hm, hW⟩
   exact mem_bJacobian_of_tendsto (hu.comp hφ.tendsto_atTop) hW (.of_forall hm)
 
-/-- The whole Bouligand graph is closed, even when some fibers are empty. -/
 theorem isClosed_setValuedGraph_bJacobian (f : E → F) : IsClosed (setValuedGraph (bJacobian f)) :=
   forall_outerSemicontinuousAt_iff_isClosed_setValuedGraph.mp (outerSemicontinuousAt_bJacobian f)
 
-/-- Each Bouligand fiber is closed. -/
 theorem isClosed_bJacobian (f : E → F) (x : E) : IsClosed (bJacobian f x) :=
   isClosed_closure.preimage (continuous_const.prodMk continuous_id)
 
-/-- Closed constraints satisfied by all nearby genuine derivatives persist under limits. -/
 theorem bJacobian_subset_of_eventually {T : Set (E →L[ℝ] F)} (hT : IsClosed T)
     (h : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y → fderiv ℝ f y ∈ T) : bJacobian f x ⊆ T := by
   intro V hV
   obtain ⟨y, hd, hy, ht⟩ := mem_bJacobian_iff.mp hV
   exact hT.mem_of_tendsto ht ((hy.eventually h).mono fun n hn => hn (hd n))
 
-/-- Closed convex constraints on nearby genuine derivatives persist under convexification. -/
 theorem clarkeJacobian_subset_of_eventually {T : Set (E →L[ℝ] F)} (hT : IsClosed T)
     (hc : Convex ℝ T) (h : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y → fderiv ℝ f y ∈ T) :
     clarkeJacobian f x ⊆ T :=
   convexHull_min (bJacobian_subset_of_eventually hT h) hc
 
-/-- A neighborhood Lipschitz bound controls every Bouligand operator norm. -/
 theorem bJacobian_norm_le (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x)
     (hV : V ∈ bJacobian f x) : ‖V‖ ≤ K := by
   rw [← mem_closedBall_zero_iff]
@@ -109,19 +86,16 @@ theorem bJacobian_norm_le (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x)
   filter_upwards [eventually_eventually_nhds.mpr hs] with y hy hd
   exact mem_closedBall_zero_iff.mpr (hd.hasFDerivAt.le_of_lipschitzOn hy hf)
 
-/-- Convexification preserves the same operator norm bound. -/
 theorem clarkeJacobian_norm_le (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x)
     (hV : V ∈ clarkeJacobian f x) : ‖V‖ ≤ K := by
   rw [← mem_closedBall_zero_iff]
   exact convexHull_min (fun _ h => mem_closedBall_zero_iff.mpr (bJacobian_norm_le hf hs h))
     (convex_closedBall _ _) hV
 
-/-- One common bound works on all nearby Bouligand fibers. -/
 theorem eventually_bJacobian_norm_le (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     ∀ᶠ y in 𝓝 x, ∀ V ∈ bJacobian f y, ‖V‖ ≤ K := by
   filter_upwards [eventually_eventually_nhds.mpr hs] with y hy V hV using bJacobian_norm_le hf hy hV
 
-/-- One common bound works on all nearby Clarke fibers. -/
 theorem eventually_clarkeJacobian_norm_le (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     ∀ᶠ y in 𝓝 x, ∀ V ∈ clarkeJacobian f y, ‖V‖ ≤ K := by
   filter_upwards [eventually_eventually_nhds.mpr hs] with y hy V hV using
@@ -130,8 +104,6 @@ theorem eventually_clarkeJacobian_norm_le (hf : LipschitzOnWith K f s) (hs : s �
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
 open MeasureTheory in
-/-- Rademacher's theorem gives differentiability points arbitrarily near `x`.
-The auxiliary Haar measure only needs the Borel structure. -/
 theorem mem_closure_differentiableAt_of_lipschitzOnWith (hf : LipschitzOnWith K f s)
     (hs : s ∈ 𝓝 x) : x ∈ closure {y | DifferentiableAt ℝ f y} := by
   let : MeasurableSpace E := borel E
@@ -145,7 +117,6 @@ theorem mem_closure_differentiableAt_of_lipschitzOnWith (hf : LipschitzOnWith K 
     (inter_mem ht (ball_mem_nhds x hr))
   exact ⟨y, hyt, (hy hyb).differentiableAt (isOpen_ball.mem_nhds hyb)⟩
 
-/-- A bounded sequence of nearby derivatives has a convergent subsequence. -/
 theorem bJacobian_nonempty (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     (bJacobian f x).Nonempty := by
   obtain ⟨y, hd, hy⟩ := mem_closure_iff_seq_limit.mp
@@ -156,19 +127,15 @@ theorem bJacobian_nonempty (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
   obtain ⟨V, _, φ, hφ, hV⟩ := (isCompact_closedBall _ _).tendsto_subseq' hb.frequently
   exact ⟨V, mem_bJacobian_iff.mpr ⟨y ∘ φ, fun n => hd (φ n), hy.comp hφ.tendsto_atTop, hV⟩⟩
 
-/-- Local Lipschitz continuity guarantees a Clarke selection. -/
 theorem clarkeJacobian_nonempty (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     (clarkeJacobian f x).Nonempty :=
   (bJacobian_nonempty hf hs).mono (bJacobian_subset_clarkeJacobian f x)
 
-/-- Local Lipschitz continuity makes the Bouligand fiber compact. -/
 theorem isCompact_bJacobian (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     IsCompact (bJacobian f x) :=
   (isCompact_closedBall 0 (K : ℝ)).of_isClosed_subset (isClosed_bJacobian f x)
     fun _ hV => mem_closedBall_zero_iff.mpr (bJacobian_norm_le hf hs hV)
 
-/-- Carathéodory representation with a fixed index set. Unused indices have weight zero
-and repeat a genuine Bouligand operator, not a default derivative. -/
 theorem mem_clarkeJacobian_iff : V ∈ clarkeJacobian f x ↔
     ∃ (w : Fin (Module.finrank ℝ (E →L[ℝ] F) + 1) → ℝ)
       (z : Fin (Module.finrank ℝ (E →L[ℝ] F) + 1) → E →L[ℝ] F),
@@ -211,8 +178,6 @@ theorem mem_clarkeJacobian_iff : V ∈ clarkeJacobian f x ↔
     exact (convex_clarkeJacobian f x).sum_mem (fun i _ => hw i) hw1
       fun i _ => bJacobian_subset_clarkeJacobian f x (hz i)
 
-/-- Local closed-graph criterion: Lipschitz continuity is required only near the limit input.
-Weights and all operators in a fixed-size convex representation converge along one subsequence. -/
 theorem mem_clarkeJacobian_of_tendsto (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x)
     {u : ℕ → E} {W : ℕ → E →L[ℝ] F} (hu : Tendsto u atTop (𝓝 x))
     (hW : Tendsto W atTop (𝓝 V)) (hm : ∀ᶠ n in atTop, W n ∈ clarkeJacobian f (u n)) :
@@ -237,13 +202,11 @@ theorem mem_clarkeJacobian_of_tendsto (hf : LipschitzOnWith K f s) (hs : s ∈ �
       tendsto_finsetSum _ fun i _ => (hw' i).smul (hz' i)
     exact tendsto_nhds_unique_of_eventuallyEq hlim (hW.comp ht') (.of_forall fun n => hsum (ψ n))
 
-/-- The Clarke family is outer semicontinuous at any point of local Lipschitz continuity. -/
 theorem outerSemicontinuousAt_clarkeJacobian (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     OuterSemicontinuousAt (clarkeJacobian f) x := by
   rintro u hu V ⟨φ, hφ, W, hm, hW⟩
   exact mem_clarkeJacobian_of_tendsto hf hs (hu.comp hφ.tendsto_atTop) hW (.of_forall hm)
 
-/-- Local Lipschitz continuity at every input suffices for a globally closed Clarke graph. -/
 theorem isClosed_setValuedGraph_clarkeJacobian (hf : LocallyLipschitz f) :
     IsClosed (setValuedGraph (clarkeJacobian f)) := by
   apply forall_outerSemicontinuousAt_iff_isClosed_setValuedGraph.mp
@@ -251,14 +214,12 @@ theorem isClosed_setValuedGraph_clarkeJacobian (hf : LocallyLipschitz f) :
   obtain ⟨K, s, hs, hK⟩ := hf x
   exact outerSemicontinuousAt_clarkeJacobian hK hs
 
-/-- No closure operation is needed after convexification in finite dimensions. -/
 theorem isCompact_clarkeJacobian (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     IsCompact (clarkeJacobian f x) := by
   refine (isCompact_closedBall 0 (K : ℝ)).of_isClosed_subset (IsSeqClosed.isClosed ?_)
     fun _ hV => mem_closedBall_zero_iff.mpr (clarkeJacobian_norm_le hf hs hV)
   exact fun _ _ hm hW => mem_clarkeJacobian_of_tendsto hf hs tendsto_const_nhds hW (.of_forall hm)
 
-/-- Nearby Bouligand fibers lie in every open neighborhood of the base fiber. -/
 theorem upperHemicontinuousAt_bJacobian (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     UpperHemicontinuousAt (bJacobian f) x := by
   refine UpperHemicontinuousAt.of_sequences (isCompact_closedBall 0 (K : ℝ)).isSeqCompact ?_
@@ -266,7 +227,6 @@ theorem upperHemicontinuousAt_bJacobian (hf : LipschitzOnWith K f s) (hs : s ∈
   filter_upwards [eventually_bJacobian_norm_le hf hs] with y hy V hV using
     mem_closedBall_zero_iff.mpr (hy V hV)
 
-/-- Nearby Clarke fibers lie in every open neighborhood of the base fiber. -/
 theorem upperHemicontinuousAt_clarkeJacobian (hf : LipschitzOnWith K f s) (hs : s ∈ 𝓝 x) :
     UpperHemicontinuousAt (clarkeJacobian f) x := by
   refine UpperHemicontinuousAt.of_sequences (isCompact_closedBall 0 (K : ℝ)).isSeqCompact ?_

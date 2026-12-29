@@ -6,14 +6,6 @@ module
 
 public import Optimlib.Cone.SecondOrder.SecondSupport
 
-/-!
-# Second-order support at two nonzero complementary points
-
-The tangent cone here is a subspace. Testing the regular normal on coupled
-velocities eliminates the free part of each acceleration, leaving the curvature
-of the first cone and the angular term from the coupling equation.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -44,8 +36,6 @@ private theorem reflect_adjoint (a b : V) : ⟪a, socReflect b⟫ = ⟪socReflec
 
 variable [FiniteDimensional ℝ E]
 
-/-- Remove the scalar curvature component of `r` before testing the normal
-on the resulting velocity and its scaled reflection. -/
 private theorem coupled_normal_identity (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (hy : 0 < y.fst)
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (x, y))) (r : V) :
     x.fst * ⟪u, r⟫ + y.fst * ⟪socReflect v, r⟫ =
@@ -67,7 +57,6 @@ private theorem coupled_normal_identity (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (
     show (socReflect v).fst = v.fst from rfl] at hz
   linarith only [hz]
 
-/-- The second normal component is perpendicular to its base ray. -/
 private theorem coupled_normal_ray (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (hy : 0 < y.fst)
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (x, y))) :
     ⟪v.snd, x.snd⟫ = x.fst * v.fst ∧ ⟪v.snd, y.snd⟫ = -(y.fst * v.fst) := by
@@ -84,8 +73,7 @@ private theorem coupled_normal_ray (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (hy : 
   · rw [soc_inner] at hv
     linarith only [hv]
 
-/-- Equation (38) of Chen, Ye, Zhang and Zhou (2019), before multiplication
-by `x.fst * w.fst - y.fst * d.fst`. -/
+/-- Equation (38) of Chen, Ye, Zhang and Zhou (2019). -/
 private theorem coupled_angular_inner (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (hy : 0 < y.fst)
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (x, y)))
     (hd : ⟪socReflect x, d⟫ = 0) (hw : ⟪socReflect y, w⟫ = 0) :
@@ -103,8 +91,6 @@ private theorem coupled_angular_inner (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (hy
   field_simp
   linarith only [hu]
 
-/-- Every acceleration gives the same pairing: the regular normal annihilates
-the homogeneous part of the second-order coupling equation. -/
 private theorem coupled_acceleration_inner (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (hy : 0 < y.fst)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y))
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (x, y))) (p q : V)
@@ -134,8 +120,7 @@ private theorem coupled_acceleration_inner (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst
   · linarith only [hu, h]
   · field_simp
 
-/-- Chen, Ye, Zhang and Zhou (2019), Proposition 5.5, both points nonzero.
-Orthogonality to the velocity follows from regular normality in this case. -/
+/-- Chen, Ye, Zhang and Zhou (2019), Proposition 5.5. -/
 theorem socSecondSupport_both (hxy : (x, y) ∈ Ω) (hx : 0 < x.fst) (hy : 0 < y.fst)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y))
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (x, y))) :

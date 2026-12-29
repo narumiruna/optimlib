@@ -7,14 +7,6 @@ module
 public import Optimlib.Duality.Slater
 public import Optimlib.Problem.ConicProgram
 
-/-!
-# Strict feasibility and conic duality
-
-The two Slater conditions have different consequences. A strictly feasible primal
-point gives dual attainment; a strictly feasible dual slack gives primal attainment.
-The values are finite hypotheses, not assertions of primal or dual attainment.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -35,7 +27,6 @@ private theorem slope_eq_zero_of_bdd {m a v : ℝ} (h : ∀ t : ℝ, v ≤ a + t
 variable [FiniteDimensional ℝ X] [CompleteSpace Y]
   {K : ProperCone ℝ X} {A : X →L[ℝ] Y} {c : X} {b : Y} {v : ℝ}
 
-/-- Strict primal feasibility ensures that the finite primal value is attained on the dual side. -/
 theorem conic_dual_attainment (hs : ∃ x, A x = b ∧ x ∈ interior (K : Set X))
     (hv : optimalValue (fun x => ⟪c, x⟫) (conicFeasible K A b) = (v : EReal)) :
     ∃ y ∈ conicDualFeasible K A c, ⟪b, y⟫ = v ∧ IsMaxOn (fun w => ⟪b, w⟫) (conicDualFeasible K A c) y := by
@@ -77,8 +68,6 @@ theorem conic_dual_attainment (hs : ∃ x, A x = b ∧ x ∈ interior (K : Set X
   rw [← hy, ContinuousLinearMap.adjoint_inner_left, he, real_inner_comm] at hlo'
   exact ⟨y, hfeas, (hub y hfeas).antisymm hlo', fun w hw => (hub w hw).trans hlo'⟩
 
-/-- A strictly feasible dual slack gives a primal optimizer. The dual is written
-as minimization of the negative objective, so its optimal value here is `-v`. -/
 theorem conic_primal_attainment
     (hs : ∃ y, c - A.adjoint y ∈ interior (ProperCone.innerDual (K : Set X) : Set X))
     (hv : optimalValue (fun y => -⟪b, y⟫) (conicDualFeasible K A c) = ((-v : ℝ) : EReal)) :

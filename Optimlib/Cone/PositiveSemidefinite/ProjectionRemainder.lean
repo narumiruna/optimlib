@@ -6,17 +6,6 @@ module
 
 public import Optimlib.Cone.PositiveSemidefinite.AbsDerivative
 
-/-!
-# Uniform quadratic remainder for the spectral absolute value
-
-Compare eigenframes at a fixed `X` and a nonsingular `Y`. Each overlap between
-an eigenvector of `Y` and one of `X`, multiplied by their eigenvalue difference,
-is an entry of `Y - X` in mixed coordinates. In a divided difference away from
-zero we subtract the intercept of the chord, using orthogonality. Near zero we
-keep the homogeneous formula: zero eigenvalues of `X` contribute nothing and
-both overlaps with nonzero eigenvalues are small. Only `X` needs a fixed scale.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -43,8 +32,6 @@ private theorem exists_spectral_scale {ι : Type*} [Finite ι] (d : ι → ℝ) 
   have hp : ∀ᶠ δ : ℝ in 𝓝[>] 0, 0 < δ := self_mem_nhdsWithin
   exact (hp.and h).exists
 
-/-- A common shift for the whole sum over the fixed spectrum. On a diagonal
-entry it vanishes by homogeneity, and off the diagonal its total weight is zero. -/
 private def chordShift (δ a b : ℝ) : ℝ :=
   if δ ≤ |a| + |b| then |a| - absDD a b * a else 0
 
@@ -58,7 +45,6 @@ private theorem absDD_mul_self (a : ℝ) : absDD a a * a = |a| := by
 private theorem chordShift_self (δ a : ℝ) : chordShift δ a a = 0 := by
   rw [chordShift, absDD_mul_self, sub_self, ite_self]
 
-/-- After shifting, the numerator is a difference of two products of increments. -/
 private theorem chord_error_le {a b x : ℝ} (ha : a ≠ 0) :
     |(|a| - absDD a b * a + absDD a b * x - |x|)| * (|a| + |b|) ≤
       2 * (|a - x| * |b - x|) := by
@@ -132,8 +118,6 @@ private theorem overlap_mul_inFrame (U V : Matrix.unitaryGroup ι ℝ) (X : Symm
   rw [toMatrix_inFrame, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc _ V.val,
     V.property.2, Matrix.mul_one]
 
-/-- An overlap times the eigenvalue difference is a mixed-frame entry of the
-perturbation. The bound does not require either eigenvalue to be simple. -/
 theorem spectral_overlap_le (hU : (inFrame U Y).toMatrix = diagonal μ)
     (hV : (inFrame V X).toMatrix = diagonal d) (i k : ι) :
     |(μ i - d k) * (star U.val * V.val) i k| ≤ ‖Y - X‖ := by
@@ -227,9 +211,6 @@ private theorem remainder_frobenius_le (hU : (inFrame U Y).toMatrix = diagonal �
   exact remainder_summand_le hδ ((differentiableAt_spectralAbs_iff_of_frame hU).mp hY i)
     (hd k) (spectral_overlap_le hU hV i k) (spectral_overlap_le hU hV j k)
 
-/-- A single quadratic bound at a fixed base point works for *all* nonsingular
-endpoints. It does not depend on gaps in the perturbed spectrum. The base may
-have a kernel, repeated roots, or even an empty spectrum. -/
 theorem spectralAbs_quadratic_remainder (X : SymmetricMatrix ι) :
     ∃ C : ℝ, 0 < C ∧ ∀ Y : SymmetricMatrix ι, Y.toMatrix.det ≠ 0 →
       ‖Y.spectralAbs - X.spectralAbs - fderiv ℝ spectralAbs Y (Y - X)‖ ≤ C * ‖Y - X‖ ^ 2 := by

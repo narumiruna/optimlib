@@ -8,13 +8,6 @@ public import Optimlib.Convex.LogSumExp
 public import Optimlib.Duality.Minimax
 public import Optimlib.Problem.Basic
 
-/-!
-# Maximum entropy with a prescribed moment
-
-A finite multiplier whose softmax has the right moment certifies the unique optimizer.
-The certificate does not assume that every feasible moment admits such a multiplier.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -25,15 +18,12 @@ namespace Optimlib
 
 variable {ι H : Type*} [Fintype ι] [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Taking coordinates identifies probability vectors with mixed strategies. -/
 theorem mem_probabilitySimplex_iff_mem_mixedStrategies {p : EuclideanSpace ℝ ι} :
     p ∈ probabilitySimplex ι ↔ p.ofLp ∈ mixedStrategies ι := Iff.rfl
 
-/-- Distributions for which the expectation of the feature vector `a` equals `b`. -/
 def momentSimplex (a : ι → H) (b : H) : Set (EuclideanSpace ℝ ι) :=
   {p ∈ probabilitySimplex ι | ∑ i, p i • a i = b}
 
-/-- Scores for the exponential family with feature vectors `a` and parameter `u`. -/
 noncomputable def momentScores (a : ι → H) (u : H) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i => ⟪u, a i⟫
 
@@ -48,8 +38,6 @@ theorem inner_momentScores_of_mem {p : EuclideanSpace ℝ ι} (hp : p ∈ moment
 
 variable [Nonempty ι]
 
-/-- Matching the moment suffices for unique maximum entropy, expressed by minimizing
-negative entropy. The second conclusion gives the real objective at this distribution. -/
 theorem maximumEntropy_certificate
     (hm : ∑ i, softmax (momentScores a u) i • a i = b) :
     minimizers negEntropy (momentSimplex a b) = {softmax (momentScores a u)} ∧

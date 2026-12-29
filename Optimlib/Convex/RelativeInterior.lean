@@ -6,13 +6,6 @@ module
 
 public import Mathlib.Analysis.Convex.Intrinsic
 
-/-!
-# Linear images and intersections of relative interiors
-
-A segment to a point of the relative interior can be extended past that point.
-For convex sets we can transport these segments through a linear map in either direction.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,7 +17,6 @@ namespace Optimlib
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {C D : Set E} {x y : E}
 
-/-- The relative interior uses neighborhoods within the affine span, not the ambient space. -/
 theorem mem_intrinsicInterior_iff_nhdsWithin :
     x ∈ intrinsicInterior ℝ C ↔ x ∈ C ∧ C ∈ 𝓝[↑(affineSpan ℝ C)] x := by
   constructor
@@ -38,7 +30,6 @@ theorem mem_intrinsicInterior_iff_nhdsWithin :
     refine mem_intrinsicInterior.mpr ⟨z, mem_interior_iff_mem_nhds.mpr ?_, rfl⟩
     rwa [← mem_map, map_nhds_subtypeVal]
 
-/-- From any point of a set the segment to a relative interior point extends into the set. -/
 theorem exists_openSegment_of_mem_intrinsicInterior (hx : x ∈ intrinsicInterior ℝ C) (hy : y ∈ C) :
     ∃ z ∈ C, x ∈ openSegment ℝ y z := by
   obtain ⟨hxC, h⟩ := mem_intrinsicInterior_iff_nhdsWithin.mp hx
@@ -54,8 +45,6 @@ theorem exists_openSegment_of_mem_intrinsicInterior (hx : x ∈ intrinsicInterio
   rw [← homothety_eq_lineMap, ← homothety_mul_apply, inv_mul_cancel₀ ht₀.ne', homothety_one]
   rfl
 
-/-- Linear images commute with the relative interior of a finite-dimensional convex set.
-The map need not be injective or surjective. -/
 theorem intrinsicInterior_image_linear [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
     (L : E →L[ℝ] F) (hC : Convex ℝ C) :
     intrinsicInterior ℝ (L '' C) = L '' intrinsicInterior ℝ C := by
@@ -81,7 +70,6 @@ theorem intrinsicInterior_image_linear [FiniteDimensional ℝ E] [FiniteDimensio
     rw [← him]
     exact mem_image_of_mem L hseg
 
-/-- Relative interiors commute with intersection when they have a common point. -/
 theorem intrinsicInterior_inter (hC : Convex ℝ C) (hD : Convex ℝ D)
     (h : (intrinsicInterior ℝ C ∩ intrinsicInterior ℝ D).Nonempty) :
     intrinsicInterior ℝ (C ∩ D) = intrinsicInterior ℝ C ∩ intrinsicInterior ℝ D := by

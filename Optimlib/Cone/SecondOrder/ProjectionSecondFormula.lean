@@ -8,14 +8,6 @@ public import Optimlib.Analysis.RightExpansion
 public import Optimlib.Cone.SecondOrder.ProjectionDerivative
 import Mathlib.Tactic.Module
 
-/-!
-# Formula for the parabolic second directional derivative of the SOC projection
-
-The coefficients correspond to the path `z + h • d + (h^2/2) • p`, for positive `h`.
-At a nonzero boundary point the first-order coefficient determines whether the
-second-order coefficient must be truncated.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -28,13 +20,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Second coefficient when only the larger spectral value survives. -/
 def socProjectionSecondMixed (z d p : V) : V :=
   (p.fst + radialSecond z.snd d.snd p.snd) • socFrameMax (normalize z.snd) +
     WithLp.toLp 2 (0, (d.fst + radialFirst z.snd d.snd) • unitFirst z.snd d.snd +
       ((z.fst + ‖z.snd‖) / 2) • unitSecond z.snd d.snd p.snd)
 
-/-- Parabolic second right directional derivative of the second-order cone projection. -/
 def socProjectionSecondDirectionalDeriv (z d p : V) : V :=
   let r := ‖z.snd‖
   if r < z.fst then p
@@ -102,8 +92,6 @@ theorem socProjectionSecondDirectionalDeriv_of_boundary_tangent
       p + max (radialSecond z.snd d.snd p.snd - p.fst) 0 • socFrameMin (normalize z.snd) := by
   simp [socProjectionSecondDirectionalDeriv, hz, hr.ne', hd, show ¬ ‖z.snd‖ < -‖z.snd‖ by linarith]
 
-/-- At the positive boundary the mixed coefficient separates into the acceleration,
-a normal correction and the first-order change of the frame. -/
 theorem socProjectionSecondMixed_of_boundary :
     socProjectionSecondMixed z d p =
       p + (radialSecond z.snd d.snd p.snd - p.fst) • socFrameMin (normalize z.snd) +

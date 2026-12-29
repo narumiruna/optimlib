@@ -10,14 +10,6 @@ import Optimlib.Analysis.Convergence
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
-/-!
-# Method of multipliers for affine equalities
-
-The multiplier of `A x - b` enters with a plus sign. After each exact solve, the
-same sign in the update gives stationarity with the new multiplier. For a convex
-objective the residuals tend to zero, without uniqueness of the primal solves.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,7 +22,6 @@ namespace Optimlib
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
-/-- Augment the quadratic penalty for `A x = b` with the unscaled multiplier `y`. -/
 noncomputable def augmentedLagrangian (f : E → ℝ) (A : E →L[ℝ] F) (b : F) (ρ : ℝ)
     (y : F) (x : E) : ℝ :=
   quadraticPenalty f (fun v => A v - b) ρ x + ⟪y, A x - b⟫
@@ -38,7 +29,6 @@ noncomputable def augmentedLagrangian (f : E → ℝ) (A : E →L[ℝ] F) (b : F
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
   {f : E → ℝ} {A : E →L[ℝ] F} {b y y' : F} {ρ : ℝ} {u : E} {p : E × F}
 
-/-- Differentiating the squared residual adds `ρ • (A u - b)` to the multiplier. -/
 theorem hasGradientAt_augmentedLagrangian (A : E →L[ℝ] F) (b : F) (ρ : ℝ) (y : F)
     (hd : DifferentiableAt ℝ f u) :
     HasGradientAt (augmentedLagrangian f A b ρ y)
@@ -54,7 +44,6 @@ theorem hasGradientAt_augmentedLagrangian (A : E →L[ℝ] F) (b : F) (ρ : ℝ)
     real_inner_smul_left]
   ring
 
-/-- An exact solve satisfies the ordinary stationarity equation at the updated multiplier. -/
 theorem augmentedLagrangian_stationarity (hd : DifferentiableAt ℝ f u)
     (hu : IsMinOn (augmentedLagrangian f A b ρ y) univ u) :
     gradient f u + A.adjoint (y + ρ • (A u - b)) = 0 := by
@@ -62,7 +51,6 @@ theorem augmentedLagrangian_stationarity (hd : DifferentiableAt ℝ f u)
   exact (map_eq_zero_iff _ (InnerProductSpace.toDual ℝ E).injective).mp
     ((hu.isLocalMin univ_mem).hasFDerivAt_eq_zero hg.hasFDerivAt)
 
-/-- The decrease in squared distance to a KKT multiplier pays for the squared update. -/
 theorem multiplier_descent (hρ : 0 < ρ) (hc : ConvexOn ℝ univ f) (hd : Differentiable ℝ f)
     (hp : kktResidual A b f p = 0) (hu : IsMinOn (augmentedLagrangian f A b ρ y) univ u)
     (hy : y' = y + ρ • (A u - b)) :
@@ -82,8 +70,6 @@ theorem multiplier_descent (hρ : 0 < ρ) (hc : ConvexOn ℝ univ f) (hd : Diffe
     Real.norm_of_nonneg hρ.le, mul_pow]
   linarith only [mul_nonpos_of_nonneg_of_nonpos hρ.le hm]
 
-/-- Along any trajectory of exact solves at one fixed positive weight, the primal
-residual tends to zero. The initial multiplier is arbitrary. -/
 theorem multiplier_residual_tendsto (hρ : 0 < ρ) (hc : ConvexOn ℝ univ f)
     (hd : Differentiable ℝ f) (hp : kktResidual A b f p = 0) {u : ℕ → E} {y : ℕ → F}
     (hu : ∀ n, IsMinOn (augmentedLagrangian f A b ρ (y n)) univ (u n))

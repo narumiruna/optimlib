@@ -18,13 +18,11 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {f : H → ℝ} {x g : ℕ → H} {t R G : ℝ} {p : H} {N : ℕ}
 
-/-- Subgradients of an everywhere finite objective, in real arithmetic. -/
 theorem mem_convexSubdiff_coe_iff {u z : H} :
     u ∈ convexSubdiff (fun y => (f y : EReal)) z ↔ ∀ y, f z + ⟪u, y - z⟫ ≤ f y := by
   simp only [mem_convexSubdiff, EReal.coe_ne_top, EReal.coe_ne_bot, ne_eq,
     not_false_eq_true, true_and, ← EReal.coe_add, EReal.coe_le_coe_iff]
 
-/-- A bounded subgradient selection suffices to construct an orbit, without uniqueness. -/
 theorem exists_subgradient_orbit (a : H) (t : ℝ)
     (h : ∀ z, ∃ u ∈ convexSubdiff (fun y => (f y : EReal)) z, ‖u‖ ≤ G) :
     ∃ x g : ℕ → H, x 0 = a ∧ ∀ i, g i ∈ convexSubdiff (fun y => (f y : EReal)) (x i) ∧
@@ -34,7 +32,6 @@ theorem exists_subgradient_orbit (a : H) (t : ℝ)
   let x := fun i => step^[i] a
   exact ⟨x, u ∘ x, rfl, fun i => ⟨hu _, hG _, Function.iterate_succ_apply' step i a⟩⟩
 
-/-- Average of the `N` points at which subgradients are sampled, starting at index zero. -/
 noncomputable def iterateAverage (x : ℕ → H) (N : ℕ) : H :=
   (N : ℝ)⁻¹ • ∑ i ∈ range N, x i
 
@@ -46,7 +43,6 @@ theorem map_iterateAverage_le (hf : ConvexOn ℝ Set.univ f) (hN : 0 < N) (x : �
     hf.map_sum_le (t := range N) (p := x) (w := fun _ => (N : ℝ)⁻¹)
       (fun _ _ => by positivity) (by simp [nsmul_eq_mul, hn.ne']) (fun _ _ => Set.mem_univ _)
 
-/-- The subgradient method with a constant step, compared with any point `p`. -/
 theorem subgradient_average_le (hf : ConvexOn ℝ Set.univ f) (hN : 0 < N) (ht : 0 < t)
     (hr : ‖x 0 - p‖ ≤ R) (hg : ∀ i < N, g i ∈ convexSubdiff (fun y => (f y : EReal)) (x i))
     (hG : ∀ i < N, ‖g i‖ ≤ G) (hs : ∀ i < N, x (i + 1) = x i - t • g i) :
@@ -67,8 +63,6 @@ theorem subgradient_average_le (hf : ConvexOn ℝ Set.univ f) (hN : 0 < N) (ht :
   nlinarith only [hsum, pow_le_pow_left₀ (norm_nonneg _) hr 2, sq_nonneg ‖x N - p‖,
     mul_le_mul_of_nonneg_left (map_iterateAverage_le hf hN x) ht.le]
 
-/-- With the horizon-dependent step the objective gap is at most `RG / √N`.
-When `R` or `G` is zero, Lean's division by zero gives a stationary orbit. -/
 theorem subgradient_average_rate (hf : ConvexOn ℝ Set.univ f) (hN : 0 < N)
     (hr : ‖x 0 - p‖ ≤ R) (hg : ∀ i < N, g i ∈ convexSubdiff (fun y => (f y : EReal)) (x i))
     (hG : ∀ i < N, ‖g i‖ ≤ G)

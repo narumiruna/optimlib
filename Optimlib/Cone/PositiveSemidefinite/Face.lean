@@ -9,13 +9,6 @@ public import Optimlib.Cone.PositiveSemidefinite.FaceMap
 import Optimlib.Cone.PositiveSemidefinite.Jordan
 import Optimlib.Algorithm.InteriorPoint.Semidefinite
 
-/-!
-# Faces of the positive semidefinite cone
-
-An orthonormal column frame gives an exposed face. Conversely the positive eigenspace
-of any relative interior point of a nonempty face gives coordinates for the whole face.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,7 +20,6 @@ namespace Optimlib
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
   {U : Matrix ι κ ℝ}
 
-/-- The orthogonal projector onto the complementary subspace is positive semidefinite. -/
 theorem one_sub_psdLift_one_mem (hU : Uᵀ * U = 1) :
     1 - psdLift U 1 ∈ positiveSemidefiniteCone ι := by
   let W := (1 : SymmetricMatrix ι) - psdLift U 1
@@ -39,7 +31,6 @@ theorem one_sub_psdLift_one_mem (hU : Uᵀ * U = 1) :
   rw [mem_positiveSemidefiniteCone]
   simpa only [W.isHermitian.eq, hw] using Matrix.posSemidef_conjTranspose_mul_self W.toMatrix
 
-/-- The complementary projector exposes precisely the matrices with range in `range U`. -/
 theorem psdLift_image_eq_supportFace (hU : Uᵀ * U = 1) :
     psdLift U '' (positiveSemidefiniteCone κ : Set (SymmetricMatrix κ)) =
       (supportFace (positiveSemidefiniteCone ι) (1 - psdLift U 1) : Set (SymmetricMatrix ι)) := by
@@ -53,7 +44,6 @@ theorem psdLift_image_eq_supportFace (hU : Uᵀ * U = 1) :
     SymmetricMatrix.toMatrix_one, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul, sub_eq_zero]
   exact eq_comm
 
-/-- Every orthonormal lift of a PSD cone is exposed in the ambient PSD cone. -/
 theorem psdLift_image_isExposed (hU : Uᵀ * U = 1) :
     IsExposed ℝ (positiveSemidefiniteCone ι : Set (SymmetricMatrix ι))
       (psdLift U '' (positiveSemidefiniteCone κ : Set (SymmetricMatrix κ))) := by
@@ -62,14 +52,12 @@ theorem psdLift_image_isExposed (hU : Uᵀ * U = 1) :
   rw [innerDual_positiveSemidefiniteCone]
   exact one_sub_psdLift_one_mem hU
 
-/-- The lifted PSD cone is a face, including for a frame with no columns. -/
 theorem psdLift_image_isConeFace (hU : Uᵀ * U = 1) :
     IsConeFace (positiveSemidefiniteCone ι)
       (psdLift U '' (positiveSemidefiniteCone κ : Set (SymmetricMatrix κ))) :=
   ⟨(positiveSemidefiniteCone κ).convex.linear_image (psdLift U).toLinearMap,
     (psdLift_image_isExposed hU).isExtreme⟩
 
-/-- A positive definite point in the reduced coordinates generates the whole lifted face. -/
 theorem psdLift_image_eq_minimalFace (hU : Uᵀ * U = 1) {Z : SymmetricMatrix κ}
     (hZ : Z.toMatrix.PosDef) :
     psdLift U '' (positiveSemidefiniteCone κ : Set (SymmetricMatrix κ)) =
@@ -79,8 +67,6 @@ theorem psdLift_image_eq_minimalFace (hU : Uᵀ * U = 1) {Z : SymmetricMatrix κ
   exact ⟨Z, interior_subset_intrinsicInterior (mem_interior_positiveSemidefiniteCone_iff.mpr hZ),
     rfl⟩
 
-/-- Select the eigenvectors with strictly positive eigenvalues. Compression to their
-span is positive definite and lifting back recovers the original PSD matrix. -/
 theorem exists_psdCompress_posDef {X : SymmetricMatrix ι} (hX : X ∈ positiveSemidefiniteCone ι) :
     ∃ (s : Finset ι) (U : Matrix ι s ℝ), Uᵀ * U = 1 ∧
       (psdCompress U X).toMatrix.PosDef ∧ psdLift U (psdCompress U X) = X := by
@@ -117,8 +103,6 @@ theorem exists_psdCompress_posDef {X : SymmetricMatrix ι} (hX : X ∈ positiveS
   rw [← hZX, psdCompress_psdLift hU]
   exact ⟨hD, rfl⟩
 
-/-- Every nonempty PSD face is the exact image of a PSD cone on a subset of the indices.
-The subset can be the whole index set. No closedness or coordinate alignment is assumed. -/
 theorem IsConeFace.exists_psdLift {F : Set (SymmetricMatrix ι)}
     (hF : IsConeFace (positiveSemidefiniteCone ι) F) (hne : F.Nonempty) :
     ∃ (s : Finset ι) (U : Matrix ι s ℝ), Uᵀ * U = 1 ∧
@@ -128,7 +112,6 @@ theorem IsConeFace.exists_psdLift {F : Set (SymmetricMatrix ι)}
   refine ⟨s, U, hU, ?_⟩
   rw [hF.eq_minimalFace_singleton hi, psdLift_image_eq_minimalFace hU hZ, hX]
 
-/-- In particular, every nonempty face of the real PSD cone is exposed. -/
 theorem IsConeFace.isExposed_psd {F : Set (SymmetricMatrix ι)}
     (hF : IsConeFace (positiveSemidefiniteCone ι) F) (hne : F.Nonempty) :
     IsExposed ℝ (positiveSemidefiniteCone ι : Set (SymmetricMatrix ι)) F := by

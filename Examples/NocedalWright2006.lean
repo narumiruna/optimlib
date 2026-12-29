@@ -5,12 +5,7 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Nocedal and Wright, Numerical Optimization (2nd ed., 2006), Chapters 3, 5 and 6
-
-Our two-dimensional example compares linear CG and direct BFGS with exact line
-searches. Starting at zero with the identity model, both methods take the same
-two steps. We check the strong Wolfe conditions and show that the second BFGS
-update recovers the Hessian. This is an example, not a general equivalence.
+Nocedal and Wright, Numerical Optimization (2nd ed., 2006), Chapters 3, 5 and 6.
 -/
 
 set_option autoImplicit false
@@ -24,7 +19,6 @@ local notation "vec" => WithLp.toLp 2 (V := ℝ × ℝ)
 local notation "rhs" => vec (1, 1)
 local notation "d₁" => vec (3 / 4, -1 / 4)
 
-/-- The Hessian `diag(1,3)`. -/
 noncomputable def A : Plane →L[ℝ] Plane :=
   (WithLp.prodContinuousLinearEquiv 2 ℝ ℝ ℝ).symm.toContinuousLinearMap.comp
     ((WithLp.fstL 2 ℝ ℝ ℝ).prod ((3 : ℝ) • WithLp.sndL 2 ℝ ℝ ℝ))
@@ -42,28 +36,21 @@ theorem system_spd : QuasiNewtonSPD A := by
     simp [A_apply, WithLp.prod_inner_apply] at h ⊢
     nlinarith [sq_nonneg x.snd]
 
-/-- The objective `x₁²/2 + 3x₂²/2 - x₁ - x₂`. -/
 noncomputable def f := quadraticObjective A rhs
 
 theorem gradient_at (x : Plane) : HasGradientAt f (A x - rhs) x :=
   hasGradientAt_quadraticObjective system_spd.symm rhs x
 
-/-- The first displacement, along `(1,1)`. -/
 noncomputable def s₀ : Plane := (1 / 2 : ℝ) • rhs
 
-/-- The second displacement, along `(3/4,-1/4)`. -/
 noncomputable def s₁ : Plane := (2 / 3 : ℝ) • d₁
 
-/-- The first iterate from the origin. -/
 noncomputable def x₁ : Plane := 0 + s₀
 
-/-- The common endpoint. -/
 noncomputable def x₂ : Plane := x₁ + s₁
 
 local notation "z" => linearCG A rhs 0
 
-/-- The first exact line search yields `1/2`; the new CG direction is not
-parallel to the new residual. -/
 theorem cg_first :
     (z 0).d = rhs ∧ (z 1).x = x₁ ∧ (z 1).r = vec (1 / 2, -1 / 2) ∧ (z 1).d = d₁ ∧
     minimizers (fun t : ℝ => f (0 + t • rhs)) Set.univ = {1 / 2} := by
@@ -87,7 +74,6 @@ theorem cg_first :
     rw [hα, hd] at h
     exact h
 
-/-- The second exact step is `2/3` and leads to the unique global minimizer. -/
 theorem cg_second :
     (z 2).x = x₂ ∧ x₂ = vec (1, 1 / 3) ∧
     minimizers (fun t : ℝ => f (x₁ + t • d₁)) Set.univ = {2 / 3} ∧
@@ -115,8 +101,6 @@ theorem cg_second :
     rw [hdim, hx'] at h
     exact h
 
-/-- The exact searches also pass both strong Wolfe tests with `c₁ = 1/4` and
-`c₂ = 1/2`. The directional derivative at each endpoint vanishes. -/
 theorem strong_wolfe :
     StrongWolfe f 0 rhs (1 / 4) (1 / 2) (1 / 2) ∧
     StrongWolfe f x₁ d₁ (1 / 4) (1 / 2) (2 / 3) := by
@@ -136,10 +120,8 @@ theorem strong_wolfe :
 
 local notation "B₀" => ContinuousLinearMap.id ℝ Plane
 
-/-- Direct BFGS update from the identity at the first displacement. -/
 noncomputable def B₁ := bfgs B₀ s₀ (gradient f x₁ - gradient f 0)
 
-/-- Second update using the gradient difference from `x₁` to `x₂`. -/
 noncomputable def B₂ := bfgs B₁ s₁ (gradient f x₂ - gradient f x₁)
 
 private theorem first_update :
@@ -167,8 +149,6 @@ private theorem first_update :
   rw [hsec, (gradient_at x₁).gradient, (gradient_at 0).gradient, x₁, zero_add, map_zero]
   abel
 
-/-- Both CG directions are the unique solutions of the corresponding BFGS
-systems, starting with `B₀ = I`. -/
 theorem shared_directions :
     (z 0).d = rhs ∧ (z 1).d = d₁ ∧
     (∀ d, B₀ d = -gradient f 0 ↔ d = (z 0).d) ∧
@@ -179,7 +159,6 @@ theorem shared_directions :
   · rw [hd₁]
     exact first_update.2.2.1
 
-/-- Conjugacy preserves the first secant through the second BFGS update. -/
 theorem both_secants : B₂ s₀ = A s₀ ∧ B₂ s₁ = A s₁ := by
   obtain ⟨hsec, hspd, _, hdir⟩ := first_update
   have hw := strong_wolfe.2
@@ -201,8 +180,6 @@ theorem both_secants : B₂ s₀ = A s₀ ∧ B₂ s₁ = A s₁ := by
   rw [(div_eq_iff hden.ne').mpr (zero_mul _).symm,
     (div_eq_iff hy.ne').mpr (zero_mul _).symm, zero_smul, zero_smul, sub_zero, add_zero]
 
-/-- The displacements span the plane. Thus the two secants determine the
-entire Hessian, not just its action on the final direction. -/
 theorem hessian_recovered : B₂ = A := by
   apply ContinuousLinearMap.ext
   intro u

@@ -7,17 +7,6 @@ module
 public import Optimlib.Analysis.TangentSet
 public import Optimlib.Cone.Moreau
 
-/-!
-# Normal cones and moving-base tangency
-
-The Fréchet condition controls the error relative to the displacement. In finite dimension,
-compactness of the unit sphere identifies these regular normals with the polar of the outer
-positive tangent cone. Limiting normals allow both point and normal to vary. Clarke tangency
-allows the base point to vary independently of the step size.
-
-All three normal cones are empty at infeasible points.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -31,8 +20,6 @@ section Tangents
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {S : Set E} {x : E}
 
-/-- Clarke tangent directions work along every sequence of feasible base points and every
-sequence of positive steps tending to zero. -/
 def clarkeTangentConeAt (S : Set E) (x : E) : Set E :=
   {d | x ∈ S ∧ ∀ y : ℕ → E, Tendsto y atTop (𝓝 x) → (∀ n, y n ∈ S) →
     ∀ h : ℕ → ℝ, Tendsto h atTop (𝓝[>] 0) →
@@ -60,14 +47,12 @@ end Tangents
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {S : Set H} {x v d : H}
 
-/-- The regular (Fréchet) normal cone, with a nonpositive first-order upper bound. -/
 def regularNormalConeAt (S : Set H) (x : H) : Set H :=
   {v | x ∈ S ∧ ∀ ε : ℝ, 0 < ε → ∀ᶠ y in 𝓝[S] x, ⟪v, y - x⟫ ≤ ε * ‖y - x‖}
 
 theorem mem_regularNormalConeAt_iff : v ∈ regularNormalConeAt S x ↔
     x ∈ S ∧ ∀ ε : ℝ, 0 < ε → ∀ᶠ y in 𝓝[S] x, ⟪v, y - x⟫ ≤ ε * ‖y - x‖ := Iff.rfl
 
-/-- The limiting (Mordukhovich) normal cone consists of limits of nearby regular normals. -/
 def limitingNormalConeAt (S : Set H) (x : H) : Set H :=
   {v | x ∈ S ∧ ∃ y w : ℕ → H, Tendsto y atTop (𝓝 x) ∧ Tendsto w atTop (𝓝 v) ∧
     ∀ n, w n ∈ regularNormalConeAt S (y n)}
@@ -76,7 +61,6 @@ theorem mem_limitingNormalConeAt_iff : v ∈ limitingNormalConeAt S x ↔
     x ∈ S ∧ ∃ y w : ℕ → H, Tendsto y atTop (𝓝 x) ∧ Tendsto w atTop (𝓝 v) ∧
       ∀ n, w n ∈ regularNormalConeAt S (y n) := Iff.rfl
 
-/-- Clarke normals pair nonpositively with all moving-base tangents. -/
 def clarkeNormalConeAt (S : Set H) (x : H) : Set H :=
   {v | x ∈ S ∧ ∀ d ∈ clarkeTangentConeAt S x, ⟪v, d⟫ ≤ 0}
 
@@ -99,7 +83,6 @@ private theorem inner_le_of_scaled_bound {ε t : ℝ} (ht : 0 < t)
     mul_left_comm ε] at h
   exact le_of_mul_le_mul_left h ht
 
-/-- The easy direction of tangent polarity does not need finite dimension. -/
 theorem inner_nonpos_of_mem_regularNormalConeAt (hv : v ∈ regularNormalConeAt S x)
     (hd : d ∈ posTangentConeAt S x) : ⟪v, d⟫ ≤ 0 := by
   obtain ⟨h, hh, u, hu, hS⟩ := (mem_posTangentConeAt_iff_exists_tendsto hv.1).mp hd
@@ -116,8 +99,6 @@ theorem inner_nonpos_of_mem_regularNormalConeAt (hv : v ∈ regularNormalConeAt 
   filter_upwards [hpos, hy.eventually (hv.2 ε hε₀)] with n hn hbound
   exact inner_le_of_scaled_bound hn hbound
 
-/-- A violated Fréchet estimate gives a sequence of unit secants. In finite dimension a
-subsequence converges to a tangent direction that violates polarity. -/
 theorem regularNormalConeAt_eq_conePolar [FiniteDimensional ℝ H] (hx : x ∈ S) :
     regularNormalConeAt S x = (conePolar (posTangentConeAt S x) : Set H) := by
   ext v
@@ -149,8 +130,6 @@ theorem regularNormalConeAt_eq_conePolar [FiniteDimensional ℝ H] (hx : x ∈ S
   rw [le_inv_mul_iff₀ (norm_pos_iff.mpr (hne _)), mul_comm]
   exact (not_le.mp (hbad _).1).le
 
-/-- Choose a step small enough for the Fréchet estimate to hold for every feasible
-perturbation with a given bound on its velocity. -/
 private theorem exists_regularNormalConeAt_step (hv : v ∈ regularNormalConeAt S x)
     {ε R : ℝ} (hε : 0 < ε) (hR : 0 < R) :
     ∃ t : ℝ, 0 < t ∧ t ≤ ε ∧ ∀ u : H, ‖u‖ ≤ R → x + t • u ∈ S → ⟪v, u⟫ ≤ ε * ‖u‖ := by
@@ -161,8 +140,6 @@ private theorem exists_regularNormalConeAt_step (hv : v ∈ regularNormalConeAt 
   rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht.le]
   exact (mul_le_mul_of_nonneg_left hu ht.le).trans_lt ((lt_div_iff₀ hR).mp htδ)
 
-/-- The moving-base quantifier lets us choose steps after seeing the radii of the local
-Fréchet estimates. Thus even the limits of regular normals are Clarke normals. -/
 theorem limitingNormalConeAt_subset_clarkeNormalConeAt (S : Set H) (x : H) :
     limitingNormalConeAt S x ⊆ clarkeNormalConeAt S x := by
   rintro v ⟨hx, y, w, hy, hw, hreg⟩

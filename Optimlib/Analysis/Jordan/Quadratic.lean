@@ -7,10 +7,6 @@ module
 public import Optimlib.Analysis.Jordan.Frame
 import Mathlib.Tactic.Module
 
-/-!
-# Jordan quadratic representation and its polarization
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -22,11 +18,9 @@ namespace Optimlib.IsJordanProduct
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {prod : E → E → E} {e : E} (h : IsJordanProduct prod e)
 
-/-- Symmetric polarization of the quadratic representation. -/
 noncomputable def polarQuadratic (x y : E) : Module.End ℝ E :=
   h.leftMul x * h.leftMul y + h.leftMul y * h.leftMul x - h.leftMul (prod x y)
 
-/-- The quadratic representation `P(x) = 2 L(x)² - L(x²)`. -/
 noncomputable def quadraticRepresentation (x : E) : Module.End ℝ E := h.polarQuadratic x x
 
 theorem quadraticRepresentation_eq (x : E) :
@@ -82,7 +76,6 @@ private theorem cyclic_apply (b u v w : E) :
   simpa only [Ring.lie_def, LinearMap.add_apply, LinearMap.sub_apply, mul_apply_eq_comp,
     leftMul_apply, LinearMap.zero_apply] using he
 
-/-- The linearized quadratic identity, polarized in both arguments. -/
 theorem polarQuadratic_identity (b u v w : E) :
     prod b (h.polarQuadratic u v w) + h.polarQuadratic u v (prod b w) =
       h.polarQuadratic (prod b u) v w + h.polarQuadratic u (prod b v) w := by
@@ -114,8 +107,6 @@ theorem polarQuadratic_weight {u v w c : E} {a b d : ℝ} (hu : u ∈ h.peirce c
   rw [mem_peirce, sub_smul, add_smul, eq_sub_iff_add_eq]
   exact he
 
-/-- On a primitive support the quadratic representation is a rank-one projection.
-No normalization of the primitive idempotent is assumed. -/
 theorem Primitive.quadraticRepresentation_apply [FiniteDimensional ℝ E]
     {h : IsJordanProduct prod e} {c : E} (hc : h.Primitive c) (x : E) :
     h.quadraticRepresentation c x = (⟪x, c⟫ / ‖c‖ ^ 2) • c := by

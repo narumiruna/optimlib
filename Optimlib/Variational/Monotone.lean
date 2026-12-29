@@ -7,16 +7,6 @@ module
 public import Optimlib.Algorithm.Proximal
 public import Optimlib.Convex.SubdiffSum
 
-/-!
-# Monotone graphs and Douglas–Rachford splitting
-
-The resolvent is set-valued: monotonicity gives uniqueness, not existence. For two
-single-valued, everywhere defined resolvents `J` and `K`, the primal solution is the
-shadow `J z` of a fixed point `z`, not necessarily `z` itself. For subdifferentials,
-the proximal maps supply both resolvents. A sum rule is needed only to lift an arbitrary
-minimizer to a fixed point.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,11 +18,9 @@ namespace Optimlib
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable {A B : H → Set H} {t : ℝ} {x z : H}
 
-/-- Monotonicity compares any two pairs in the graph, including all choices of values. -/
 def IsMonotoneGraph (A : H → Set H) : Prop :=
   ∀ ⦃x y u v⦄, u ∈ A x → v ∈ A y → 0 ≤ ⟪u - v, x - y⟫
 
-/-- The inverse relation of `x ↦ x + t • A x`. The defining relation does not divide by `t`. -/
 def resolvent (A : H → Set H) (t : ℝ) (z : H) : Set H :=
   {x | ∃ u ∈ A x, z = x + t • u}
 
@@ -42,7 +30,6 @@ theorem mem_resolvent_iff (ht : 0 < t) : x ∈ resolvent A t z ↔ t⁻¹ • (z
     rwa [add_sub_cancel_left, inv_smul_smul₀ ht.ne']
   · exact fun h => ⟨_, h, by rw [smul_inv_smul₀ ht.ne', add_sub_cancel]⟩
 
-/-- A monotone graph has at most one resolvent value at each input. -/
 theorem IsMonotoneGraph.resolvent_subsingleton (hA : IsMonotoneGraph A) (ht : 0 < t) (z : H) :
     (resolvent A t z).Subsingleton := by
   intro x hx y hy
@@ -51,7 +38,6 @@ theorem IsMonotoneGraph.resolvent_subsingleton (hA : IsMonotoneGraph A) (ht : 0 
     mul_nonneg_iff_of_pos_left (inv_pos.mpr ht), inner_neg_left, neg_nonneg,
     real_inner_self_nonpos, sub_eq_zero] at h
 
-/-- The two subgradient inequalities suffice, even without assuming convexity of `f`. -/
 theorem isMonotoneGraph_convexSubdiff (f : H → EReal) : IsMonotoneGraph (convexSubdiff f) := by
   intro x y u v hu hv
   have h := hu.2.2 y
@@ -62,16 +48,12 @@ theorem isMonotoneGraph_convexSubdiff (f : H → EReal) : IsMonotoneGraph (conve
   rw [inner_sub_left]
   linarith only [h, h']
 
-/-- Reflection through the value of a single-valued resolvent `J`. -/
 def reflectedResolvent (J : H → H) (z : H) : H := J z + J z - z
 
-/-- One Douglas–Rachford step, taking `J` first and `K` second. -/
 def douglasRachford (J K : H → H) (z : H) : H := z + (K (reflectedResolvent J z) - J z)
 
 variable {J K : H → H}
 
-/-- At a fixed point the two resolvents return the same shadow, and their scaled
-residuals there are opposite. -/
 theorem douglasRachford_fixedPoint_iff (ht : 0 < t)
     (hJ : ∀ z, resolvent A t z = {J z}) (hK : ∀ z, resolvent B t z = {K z}) (z x : H) :
     douglasRachford J K z = z ∧ J z = x ↔
@@ -82,8 +64,6 @@ theorem douglasRachford_fixedPoint_iff (ht : 0 < t)
   rw [reflectedResolvent, hz, eq_comm, ← Set.mem_singleton_iff, ← hK, mem_resolvent_iff ht,
     show x + x - z - x = -(z - x) by abel, smul_neg]
 
-/-- The shadows of fixed points are exactly the zeros of the sum. A certificate
-`u ∈ A x`, `-u ∈ B x` lifts the primal solution `x` to `z = x + t • u`. -/
 theorem zero_mem_add_iff_exists_douglasRachford_fixedPoint (ht : 0 < t)
     (hJ : ∀ z, resolvent A t z = {J z}) (hK : ∀ z, resolvent B t z = {K z}) (x : H) :
     0 ∈ A x + B x ↔ ∃ z, douglasRachford J K z = z ∧ J z = x := by
@@ -98,14 +78,12 @@ theorem zero_mem_add_iff_exists_douglasRachford_fixedPoint (ht : 0 < t)
 
 variable [FiniteDimensional ℝ H] {f g : H → EReal}
 
-/-- Proximal optimality gives existence and subdifferential monotonicity gives uniqueness. -/
 theorem resolvent_convexSubdiff (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f))
     (hl : LowerSemicontinuous f) (ht : 0 < t) (z : H) :
     resolvent (convexSubdiff f) t z = {prox f t z} :=
   ((isMonotoneGraph_convexSubdiff f).resolvent_subsingleton ht z).eq_singleton_of_mem
     ((mem_resolvent_iff ht).mpr (prox_mem_convexSubdiff hf hc hl ht z))
 
-/-- No sum rule is needed to conclude that a fixed point's shadow minimizes `f + g`. -/
 theorem isMinOn_add_of_douglasRachford_fixedPoint (hf : IsProperFunction f)
     (hg : IsProperFunction g) (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
     (hlf : LowerSemicontinuous f) (hlg : LowerSemicontinuous g) (ht : 0 < t)
@@ -117,8 +95,6 @@ theorem isMinOn_add_of_douglasRachford_fixedPoint (hf : IsProperFunction f)
   have hzero := add_convexSubdiff_subset f g _ h
   simpa only [inner_zero_left, EReal.coe_zero, add_zero, isMinOn_univ_iff] using hzero.2.2
 
-/-- Continuity of `g` at one common finite point supplies the sum rule for the converse.
-The shadow ranges over all minimizers, including those away from that point. -/
 theorem isMinOn_add_iff_exists_douglasRachford_fixedPoint (hf : IsProperFunction f)
     (hg : IsProperFunction g) (hcf : Convex ℝ (realEpigraph f)) (hcg : Convex ℝ (realEpigraph g))
     (hlf : LowerSemicontinuous f) (hlg : LowerSemicontinuous g) (ht : 0 < t)

@@ -9,17 +9,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Basic.Real.Sign
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 
-/-!
-# Directional derivative of the matrix absolute value
-
-Expand the identity `|X + t H|² = (X + t H)²` in a fixed eigenframe of `X`.
-The first-order equation determines every block except the kernel block.
-On the kernel the linear terms vanish exactly. In the quadratic terms the
-contributions through the nonzero spectrum cancel. Positivity then singles
-out the absolute value of the compression. No separation of repeated roots
-or continuity of an eigenvector selection is required.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -34,8 +23,6 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 local notation "S" => SymmetricMatrix ι
 
-/-- Right directional derivative of the spectral absolute value. The limit
-exists even when the perturbation splits a multiple zero eigenvalue. -/
 def spectralAbsDirectionalDeriv (X H : S) : S :=
   limUnder (𝓝[>] (0 : ℝ)) fun t => t⁻¹ • ((X + t • H).spectralAbs - X.spectralAbs)
 
@@ -63,7 +50,6 @@ private theorem diagonal_abs (hX : X.toMatrix = diagonal d) :
   simpa only [inFrame_one] using
     inFrame_spectralAbs (U := 1) (X := X) (d := d) (by rw [inFrame_one, hX])
 
-/-- Entrywise Sylvester equation with its exact quadratic correction. -/
 private theorem quotient_equation (hX : X.toMatrix = diagonal d) (H : S) {t : ℝ} (ht : 0 < t)
     (i j : ι) :
     let A := (quotient X H t).toMatrix
@@ -97,16 +83,12 @@ private theorem abs_sum_pos {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) : 0 < |a| + |b
   · exact add_pos_of_pos_of_nonneg (abs_pos.mpr ha) (abs_nonneg _)
   · exact add_pos_of_nonneg_of_pos (abs_nonneg _) (abs_pos.mpr hb)
 
-/-- Divided difference of absolute value. The diagonal uses the scalar sign.
-The value at `(0,0)` is not used for the kernel block. -/
 def absDD (a b : ℝ) : ℝ := if a = b then Real.sign a else (|a| - |b|) / (a - b)
 
 @[simp] theorem absDD_self (a : ℝ) : absDD a a = Real.sign a := ite_eq_left rfl
 
-/-- For distinct eigenvalues the usual divided difference applies. -/
 theorem absDD_of_ne {a b : ℝ} (h : a ≠ b) : absDD a b = (|a| - |b|) / (a - b) := ite_eq_right h
 
-/-- An equivalent expression with no small difference in the denominator. -/
 theorem absDD_eq {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) : absDD a b = (a + b) / (|a| + |b|) := by
   have hp := (abs_sum_pos h).ne'
   by_cases hab : a = b
@@ -119,8 +101,6 @@ theorem absDD_eq {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) : absDD a b = (a + b) / (
       ← sq_sub_sq, sq_abs, sq_abs, sq_sub_sq]
 
 omit [DecidableEq ι] in
-/-- For kernel indices `i,j`, the two mixed factors through a nonzero
-coordinate `k` acquire the same sign, so their product is unchanged. -/
 private theorem compressed_square_eq
     (he : ∀ i j, d i ≠ 0 ∨ d j ≠ 0 →
       D.toMatrix i j = (d i + d j) / (|d i| + |d j|) * H.toMatrix i j)
@@ -144,7 +124,6 @@ private theorem compressed_square_eq
   rw [Matrix.mul_apply, Matrix.mul_apply]
   exact add_right_cancel h
 
-/-- These conditions determine the full derivative, including the kernel. -/
 private structure Blocks (d : ι → ℝ) (H D : S) : Prop where
   entry : ∀ i j, d i ≠ 0 ∨ d j ≠ 0 →
     D.toMatrix i j = (d i + d j) / (|d i| + |d j|) * H.toMatrix i j
@@ -197,8 +176,6 @@ private theorem frame_blocks_of_tendsto {U : Matrix.unitaryGroup ι ℝ}
   exact (((inFrame U).continuous.tendsto _).comp hD).congr'
     (Eventually.of_forall fun _ => inFrame_quotient _ _ _ _)
 
-/-- Bounded difference quotients have convergent subsequences, and the block
-identities prescribe all their limits in the same fixed frame. -/
 private theorem quotient_subseq (X : S) {t : ℕ → ℝ} {u : ℕ → S}
     (ht : Tendsto t atTop (𝓝[>] 0)) (hu : Tendsto u atTop (𝓝 H)) :
     ∃ D, Blocks X.isHermitian.eigenvalues (inFrame X.isHermitian.eigenvectorUnitary H)
@@ -212,7 +189,6 @@ private theorem quotient_subseq (X : S) {t : ℕ → ℝ} {u : ℕ → S}
   exact ⟨D, frame_blocks_of_tendsto X.inFrame_eigenvectorUnitary (ht.comp hφ.tendsto_atTop)
     (hu.comp hφ.tendsto_atTop) hD, φ, hD⟩
 
-/-- The right limit is unchanged if the direction varies with the step. -/
 theorem tendsto_spectralAbsDirectionalDeriv_hadamard (X H : S) :
     Tendsto (fun p : ℝ × S => p.1⁻¹ • ((X + p.1 • p.2).spectralAbs - X.spectralAbs))
       (𝓝[>] 0 ×ˢ 𝓝 H) (𝓝 (spectralAbsDirectionalDeriv X H)) := by
@@ -229,14 +205,12 @@ theorem tendsto_spectralAbsDirectionalDeriv_hadamard (X H : S) :
   rw [he]
   exact hd
 
-/-- Existence of the right difference quotient limit in every direction. -/
 theorem tendsto_spectralAbsDirectionalDeriv (X H : S) :
     Tendsto (fun t : ℝ => t⁻¹ • ((X + t • H).spectralAbs - X.spectralAbs))
       (𝓝[>] 0) (𝓝 (spectralAbsDirectionalDeriv X H)) :=
   (tendsto_spectralAbsDirectionalDeriv_hadamard X H).comp
     (tendsto_id.prodMk (tendsto_const_nhds (x := H)))
 
-/-- One-sided derivative of the matrix absolute value along an affine line. -/
 theorem hasDerivWithinAt_spectralAbs (X H : S) :
     HasDerivWithinAt (fun t : ℝ => (X + t • H).spectralAbs)
       (spectralAbsDirectionalDeriv X H) (Ici 0) 0 := by
@@ -250,8 +224,6 @@ private theorem directional_blocks (hU : (inFrame U X).toMatrix = diagonal d) (H
     Blocks d (inFrame U H) (inFrame U (spectralAbsDirectionalDeriv X H)) :=
   frame_blocks_of_tendsto hU tendsto_id tendsto_const_nhds (tendsto_spectralAbsDirectionalDeriv X H)
 
-/-- Off the kernel block, distinct roots give the divided difference. Equal
-nonzero roots give their common sign, with no simplicity assumption. -/
 theorem inFrame_spectralAbsDirectionalDeriv (hU : (inFrame U X).toMatrix = diagonal d)
     (H : S) (i j : ι) (h : d i ≠ 0 ∨ d j ≠ 0) :
     (inFrame U (spectralAbsDirectionalDeriv X H)).toMatrix i j =
@@ -259,14 +231,11 @@ theorem inFrame_spectralAbsDirectionalDeriv (hU : (inFrame U X).toMatrix = diago
   rw [absDD_eq h]
   exact (directional_blocks hU H).entry i j h
 
-/-- In the zero eigenspace, take the matrix absolute value *after* compression. -/
 theorem kernelCompression_spectralAbsDirectionalDeriv (hU : (inFrame U X).toMatrix = diagonal d)
     (H : S) : kernelCompression d (inFrame U (spectralAbsDirectionalDeriv X H)) =
       (kernelCompression d (inFrame U H)).spectralAbs :=
   (directional_blocks hU H).kernel
 
-/-- In finite dimensions a linear right derivative here is the Fréchet derivative.
-For the reverse implication use the Hadamard limit on the compact unit sphere. -/
 theorem hasFDerivAt_spectralAbs_iff {L : S →L[ℝ] S} :
     HasFDerivAt spectralAbs L X ↔ ∀ H, L H = spectralAbsDirectionalDeriv X H := by
   constructor
@@ -297,13 +266,10 @@ theorem hasFDerivAt_spectralAbs_iff {L : S →L[ℝ] S} :
     intro s hs
     simpa only [sub_self, norm_zero, _root_.inv_zero, zero_mul] using mem_of_mem_nhds hs
 
-/-- At a differentiability point the right derivative is the ordinary derivative. -/
 theorem fderiv_spectralAbs_apply (hX : DifferentiableAt ℝ spectralAbs X) (H : S) :
     fderiv ℝ spectralAbs X H = spectralAbsDirectionalDeriv X H :=
   hasFDerivAt_spectralAbs_iff.mp hX.hasFDerivAt H
 
-/-- In any diagonalization, a nontrivial kernel rules out differentiability:
-the kernel derivatives along `I` and `-I` coincide instead of being opposite. -/
 theorem differentiableAt_spectralAbs_iff_of_frame (hU : (inFrame U X).toMatrix = diagonal d) :
     DifferentiableAt ℝ spectralAbs X ↔ ∀ i, d i ≠ 0 := by
   constructor
@@ -334,19 +300,15 @@ theorem differentiableAt_spectralAbs_iff_of_frame (hU : (inFrame U X).toMatrix =
         map_smul, toMatrix_smul, Matrix.smul_apply, smul_eq_mul, smul_eq_mul, mul_left_comm] }
   exact ⟨L.toContinuousLinearMap, hasFDerivAt_spectralAbs_iff.mpr fun _ => rfl⟩
 
-/-- The matrix absolute value is Fréchet differentiable exactly when zero is not
-an eigenvalue. Repeated positive and negative roots are allowed. -/
 theorem differentiableAt_spectralAbs_iff (X : S) :
     DifferentiableAt ℝ spectralAbs X ↔ ∀ i, X.isHermitian.eigenvalues i ≠ 0 :=
   differentiableAt_spectralAbs_iff_of_frame X.inFrame_eigenvectorUnitary
 
-/-- Equivalent determinant test, valid also for the empty index type. -/
 theorem differentiableAt_spectralAbs_iff_det_ne_zero (X : S) :
     DifferentiableAt ℝ spectralAbs X ↔ X.toMatrix.det ≠ 0 := by
   rw [differentiableAt_spectralAbs_iff, X.isHermitian.det_eq_prod_eigenvalues]
   simp [Finset.prod_ne_zero_iff, RCLike.ofReal_real_eq_id]
 
-/-- Fréchet derivative in any orthonormal eigenframe at a differentiability point. -/
 theorem inFrame_fderiv_spectralAbs (hU : (inFrame U X).toMatrix = diagonal d)
     (hX : DifferentiableAt ℝ spectralAbs X) (H : S) (i j : ι) :
     (inFrame U (fderiv ℝ spectralAbs X H)).toMatrix i j =

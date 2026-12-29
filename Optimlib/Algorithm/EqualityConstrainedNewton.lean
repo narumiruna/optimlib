@@ -9,17 +9,6 @@ public import Optimlib.Analysis.Descent
 public import Optimlib.Problem.Basic
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
-/-!
-# Newton's method with affine equalities
-
-For a surjective equality map, strict positivity on its kernel suffices to solve
-the block system. At a feasible point this gives the ordinary Newton step for the
-restriction to the affine slice.
-At an infeasible point Newton's method acts on the primal-dual residual, with the
-usual maximum norm on the product. Convergence to a root and optimality of its
-primal component have different assumptions.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -33,7 +22,6 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {A : E →L[ℝ] F} {H : E →L[ℝ] E} {g d x : E} {w b : F} {f : E → ℝ}
 
-/-- Saddle point operator for the Hessian `H` and equality map `A`. -/
 noncomputable def kktBlock (A : E →L[ℝ] F) (H : E →L[ℝ] E) : E × F →L[ℝ] E × F :=
   let P := ContinuousLinearMap.fst ℝ E F
   let Q := ContinuousLinearMap.snd ℝ E F
@@ -42,8 +30,6 @@ noncomputable def kktBlock (A : E →L[ℝ] F) (H : E →L[ℝ] E) : E × F →L
 @[simp] theorem kktBlock_apply (A : E →L[ℝ] F) (H : E →L[ℝ] E) (z : E × F) :
     kktBlock A H z = (H z.1 + A.adjoint z.2, A z.1) := rfl
 
-/-- Strict positivity on the kernel rules out nonzero primal null directions.
-Surjectivity then determines the multiplier. Symmetry is not needed here. -/
 theorem isInvertible_kktBlock (hA : Function.Surjective A)
     (hp : ∀ u, A u = 0 → u ≠ 0 → 0 < ⟪H u, u⟫) : (kktBlock A H).IsInvertible := by
   have hi : Function.Injective (kktBlock A H).toLinearMap := by
@@ -66,7 +52,6 @@ theorem isInvertible_kktBlock (hA : Function.Surjective A)
   exact ⟨ContinuousLinearEquiv.ofBijective (kktBlock A H) (LinearMap.ker_eq_bot.mpr hi)
     (LinearMap.range_eq_top.mpr (LinearMap.injective_iff_surjective.mp hi)), rfl⟩
 
-/-- Unique solvability for arbitrary stationarity and feasibility right-hand sides. -/
 theorem existsUnique_kktBlock (hA : Function.Surjective A)
     (hp : ∀ u, A u = 0 → u ≠ 0 → 0 < ⟪H u, u⟫) (r : E × F) :
     ∃! z, kktBlock A H z = r := by
@@ -74,7 +59,6 @@ theorem existsUnique_kktBlock (hA : Function.Surjective A)
   obtain ⟨z, hz⟩ := hi.surjective r
   exact ⟨z, hz, fun _ hy => hi.injective (hy.trans hz.symm)⟩
 
-/-- Feasible-start Newton equations. Here `w` is the new multiplier, not its increment. -/
 structure EqualityNewtonDirection (A : E →L[ℝ] F) (H : E →L[ℝ] E) (g d : E) (w : F) : Prop where
   stationarity : H d + A.adjoint w = -g
   tangent : A d = 0
@@ -120,18 +104,15 @@ theorem inner_eq_of_tangent (hd : EqualityNewtonDirection A H g d w)
 theorem inner_eq (hd : EqualityNewtonDirection A H g d w) :
     ⟪g, d⟫ = -⟪H d, d⟫ := hd.inner_eq_of_tangent hd.tangent
 
-/-- The directional derivative is strictly negative unless the direction vanishes. -/
 theorem descent (hd : EqualityNewtonDirection A H g d w)
     (hp : ∀ u, A u = 0 → u ≠ 0 → 0 < ⟪H u, u⟫) (hne : d ≠ 0) : ⟪g, d⟫ < 0 := by
   rw [hd.inner_eq]
   exact neg_neg_of_pos (hp d hd.tangent hne)
 
-/-- Every step preserves the equality, but need not stay in a smaller objective domain. -/
 theorem feasible (hd : EqualityNewtonDirection A H g d w)
     (hx : A x = b) (α : ℝ) : A (x + α • d) = b := by
   rw [map_add, map_smul, hd.tangent, smul_zero, add_zero, hx]
 
-/-- The tangent quadratic model, omitting the constant term, has unique minimizer `d`. -/
 theorem minimizers_model (hd : EqualityNewtonDirection A H g d w)
     (hs : ∀ u v, ⟪H u, v⟫ = ⟪u, H v⟫)
     (hp : ∀ u, A u = 0 → u ≠ 0 → 0 < ⟪H u, u⟫) :
@@ -141,8 +122,6 @@ theorem minimizers_model (hd : EqualityNewtonDirection A H g d w)
   funext u
   rw [quadraticObjective, inner_neg_left, sub_neg_eq_add, add_comm]
 
-/-- One full step solves an equality-constrained quadratic, even when the Hessian
-is singular off the tangent space. -/
 theorem minimizers_quadraticObjective {c : E}
     (hd : EqualityNewtonDirection A H (gradient (quadraticObjective H c) x) d w)
     (hx : A x = b) (hs : ∀ u v, ⟪H u, v⟫ = ⟪u, H v⟫)
@@ -152,10 +131,6 @@ theorem minimizers_quadraticObjective {c : E}
   rw [map_add, add_assoc, hd.stationarity, (hasGradientAt_quadraticObjective hs c x).gradient]
   abel
 
-/-- In coordinates `u ↦ x + u` on the affine slice, the primal direction is the
-ordinary Newton step for the gradient at zero. The Hessian on the kernel is the
-compression by the inclusion and its adjoint, not generally a restriction of `H`
-as an endomorphism. -/
 theorem newtonStep_restriction (hd : EqualityNewtonDirection A H (gradient f x) d w)
     (hf : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y) (hH : HasFDerivAt (gradient f) H x)
     (hp : ∀ u, A u = 0 → u ≠ 0 → 0 < ⟪H u, u⟫) :
@@ -194,15 +169,11 @@ theorem newtonStep_restriction (hd : EqualityNewtonDirection A H (gradient f x) 
 
 end EqualityNewtonDirection
 
-/-! ## Infeasible starts -/
-
-/-- Primal-dual residual, with the stationarity equation first. -/
 noncomputable def kktResidual (A : E →L[ℝ] F) (b : F) (f : E → ℝ) (z : E × F) : E × F :=
   (gradient f z.1 + A.adjoint z.2, A z.1 - b)
 
 variable {z p : E × F} {s : Set E} {L : ℝ≥0}
 
-/-- The residual Jacobian only depends on the primal component. -/
 theorem hasFDerivAt_kktResidual (A : E →L[ℝ] F) (b : F)
     (hH : HasFDerivAt (gradient f) H z.1) :
     HasFDerivAt (kktResidual A b f) (kktBlock A H) z := by
@@ -211,8 +182,6 @@ theorem hasFDerivAt_kktResidual (A : E →L[ℝ] F) (b : F)
   exact ((hH.comp z P.hasFDerivAt).fun_add (A.adjoint.comp Q).hasFDerivAt).prodMk
     ((A.comp P).hasFDerivAt.sub_const b)
 
-/-- The full update solves the Newton equations written in terms of the primal
-increment and the **updated** multiplier. This holds even at an infeasible start. -/
 theorem newtonStep_kktResidual_eq_iff (b : F) (hH : HasFDerivAt (gradient f) H z.1)
     (hi : (kktBlock A H).IsInvertible) {y : E × F} :
     newtonStep (kktResidual A b f) z = y ↔
@@ -223,12 +192,10 @@ theorem newtonStep_kktResidual_eq_iff (b : F) (hH : HasFDerivAt (gradient f) H z
   simp only [Prod.fst_sub, Prod.snd_sub, Prod.fst_neg, Prod.snd_neg, map_sub,
     ← add_sub_assoc, neg_add, neg_sub, ← sub_eq_add_neg, sub_left_inj]
 
-/-- Full Newton steps restore the affine equality in one iteration. -/
 theorem newtonStep_kktResidual_feasible (b : F) (hH : HasFDerivAt (gradient f) H z.1)
     (hi : (kktBlock A H).IsInvertible) : A (newtonStep (kktResidual A b f) z).1 = b :=
   ((newtonStep_kktResidual_eq_iff b hH hi).mp rfl).2
 
-/-- A damped update scales the equality residual by exactly `1 - α`. -/
 theorem kktResidual_affine_step (b : F) (hH : HasFDerivAt (gradient f) H z.1)
     (hi : (kktBlock A H).IsInvertible) (α : ℝ) :
     let y := newtonStep (kktResidual A b f) z
@@ -239,8 +206,6 @@ theorem kktResidual_affine_step (b : F) (hH : HasFDerivAt (gradient f) H z.1)
   rw [map_add, map_smul, map_sub, hy, sub_smul, one_smul, smul_sub, smul_sub]
   abel
 
-/-- At a feasible start the residual step recovers the feasible-start equations:
-`w = ν + Δν`, whereas the first component is a displacement. -/
 theorem newtonStep_kktResidual_direction (hz : A z.1 = b)
     (hH : HasFDerivAt (gradient f) H z.1) (hi : (kktBlock A H).IsInvertible) :
     let Δ := newtonStep (kktResidual A b f) z - z
@@ -250,9 +215,6 @@ theorem newtonStep_kktResidual_direction (hz : A z.1 = b)
   · simpa only [Prod.snd_sub, add_sub_cancel, add_sub_cancel_right, Prod.fst_sub] using he
   · rw [Prod.fst_sub, map_sub, hf, hz, sub_self]
 
-/-! ## Local convergence and global optimality -/
-
-/-- In the maximum product norm, the changing Hessian block costs no extra factor. -/
 theorem lipschitzOnWith_fderiv_kktResidual (A : E →L[ℝ] F) (b : F)
     (hd : ∀ x ∈ s, DifferentiableAt ℝ (gradient f) x)
     (hL : LipschitzOnWith L (fderiv ℝ (gradient f)) s) :
@@ -274,8 +236,6 @@ theorem lipschitzOnWith_fderiv_kktResidual (A : E →L[ℝ] F) (b : F)
   exact (D.le_opNorm y.1).trans (mul_le_mul hD (norm_fst_le y) (norm_nonneg _)
     (by positivity))
 
-/-- An invertible block at the root suffices even without convexity or a definite
-Hessian. The neighborhood assumptions concern only the primal coordinates. -/
 theorem exists_newtonBall_kktResidual (hs : s ∈ 𝓝 p.1) (hp : kktResidual A b f p = 0)
     (hi : (kktBlock A (fderiv ℝ (gradient f) p.1)).IsInvertible)
     (hd : ∀ x ∈ s, DifferentiableAt ℝ (gradient f) x)
@@ -288,8 +248,6 @@ theorem exists_newtonBall_kktResidual (hs : s ∈ 𝓝 p.1) (hp : kktResidual A 
     (he.symm ▸ hi) (fun z hz => (hasFDerivAt_kktResidual A b (z := z)
       (hd _ hz).hasFDerivAt).differentiableAt) (lipschitzOnWith_fderiv_kktResidual A b hd hL)
 
-/-- Under the kernel condition, every sufficiently close start stays in the ball
-and converges to the given root with a uniform quadratic error recursion. -/
 theorem exists_kktResidual_convergence (hs : s ∈ 𝓝 p.1) (hp : kktResidual A b f p = 0)
     (hA : Function.Surjective A)
     (hpos : ∀ u, A u = 0 → u ≠ 0 → 0 < ⟪fderiv ℝ (gradient f) p.1 u, u⟫)
@@ -303,8 +261,6 @@ theorem exists_kktResidual_convergence (hs : s ∈ 𝓝 p.1) (hp : kktResidual A
   exact ⟨r, h.radius_pos, _, fun _ hz => ⟨fun k => ⟨h.mapsTo.iterate k hz,
     h.isInvertible_iterate hz k, h.dist_iterate_succ_le hz k⟩, h.tendsto hz⟩⟩
 
-/-- Convexity on the domain turns a KKT root there into a global solution.
-Differentiability at the root rules out spurious totalized gradients. -/
 theorem mem_minimizers_of_kktResidual_eq_zero (hp : kktResidual A b f p = 0)
     (hc : ConvexOn ℝ s f) (hs : p.1 ∈ s) (hd : DifferentiableAt ℝ f p.1) :
     p.1 ∈ minimizers f {y | y ∈ s ∧ A y = b} := by

@@ -9,13 +9,7 @@ public import Optimlib.Analysis.PenaltyScale
 public import Optimlib.Cone.SecondOrder.Projection
 
 /-!
-# A uniform error bound for exact power penalty solutions
-
-Equation (16) of Nguyen, Alcantara, Hao and Chen (2025, pp. 48–49) has a
-constant independent of the penalty parameter. We use the monotonicity of
-smoothing values used in the proof, not the impossible derivative condition
-printed in Assumption 2.1(b). This module bounds exact solutions but
-does not prove their existence.
+Nguyen, Alcantara, Hao and Chen (2025, pp. 48–49), equation (16); Assumption 2.1(b).
 -/
 
 public section
@@ -33,8 +27,6 @@ variable {ι : Type*} [Fintype ι] {E : ι → Type*}
 
 local notation "X" => PiLp 2 (fun i => WithLp 2 (ℝ × E i))
 
-/-- An antitone smoothing and the negative part attain their largest
-spectral value at the smaller eigenvalue. -/
 private theorem norm_spectral_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (g : ℝ → ℝ) (x : WithLp 2 (ℝ × H)) {r : ℝ}
     (h : ∀ t ≥ socLambdaMin x, 0 ≤ g t ∧ g t ≤ r) : ‖socSpectralMap g x‖ ≤ r := by
@@ -47,9 +39,7 @@ private theorem norm_spectral_le {H : Type*} [NormedAddCommGroup H] [InnerProduc
   change (g (socLambdaMin x) ^ 2 + g (socLambdaMax x) ^ 2) / 2 ≤ _
   linarith only [pow_le_pow_left₀ hl hu 2, pow_le_pow_left₀ hl' hu' 2]
 
-/-- Proposition 3.4, equation (15), and the block pairing estimate for (16).
-One constant works for every block and every penalty. Only the threshold
-for the smoothing parameter may depend on the penalty. -/
+/-- Proposition 3.4, equations (15) and (16). -/
 theorem exists_powerPenalty_block_bounds [∀ i, FiniteDimensional ℝ (E i)] {F : X → X}
     (hφ : IsNegSmoothing φ) (ha : ∀ μ, 0 < μ → Antitone (φ μ)) (hF : Continuous F)
     (hp : UniformBlockP F ρ ξ) (hρ : 0 < ρ) (hξ : 1 < ξ) (hσ : 0 < σ) :
@@ -88,7 +78,6 @@ theorem exists_powerPenalty_block_bounds [∀ i, FiniteDimensional ℝ (E i)] {F
       ((mul_le_mul_of_nonneg_right hxM
         (mul_nonneg hα.le (Real.rpow_nonneg (hφ.positive μ hμ 0).le σ))).trans hzero)
 
-/-- The negative part controls the only mixed term of uncertain sign. -/
 private theorem inner_sub_le_of_negPart {F : X → X} {p x : X} {i : ι} {r : ℝ}
     (hs : (p i, F p i) ∈ socComplementaritySet (E i)) (hneg : ‖socNegPart (x i)‖ ≤ r)
     (hFx : F x i ∈ secondOrderCone (E i)) :
@@ -105,8 +94,7 @@ private theorem inner_sub_le_of_negPart {F : X → X} {p x : X} {i : ι} {r : �
   rw [inner_sub_left, inner_sub_right, inner_sub_right, hz]
   linarith only [h0, h1, hu]
 
-/-- Theorem 3.5 with explicit quantifier order. The witness block may depend on
-`p` and `x`; a fixed block suffices by `UniformFixedBlockP.uniformBlockP`. -/
+/-- Theorem 3.5. -/
 theorem exists_powerPenalty_rate [∀ i, FiniteDimensional ℝ (E i)] {F : X → X} {p : X}
     (hφ : IsNegSmoothing φ) (ha : ∀ μ, 0 < μ → Antitone (φ μ)) (hF : Continuous F)
     (hp : UniformBlockP F ρ ξ) (hρ : 0 < ρ) (hξ : 1 < ξ) (hσ : 0 < σ)
@@ -125,8 +113,7 @@ theorem exists_powerPenalty_rate [∀ i, FiniteDimensional ℝ (E i)] {F : X →
   rw [add_div, div_mul_eq_mul_div]
   exact add_le_add_left hpair _
 
-/-- Apply the bound along any sequence of exact solves in its parameter range.
-No assertion about the parameter update of Algorithm 1 is needed. -/
+/-- Algorithm 1. -/
 theorem tendsto_of_powerPenalty_rate {H : Type*} [NormedAddCommGroup H]
     {p : H} {x : ℕ → H} {a : ℕ → ℝ} {C : ℝ}
     (hξ : 1 < ξ) (hσ : 0 < σ) (ha : Tendsto a atTop atTop)
@@ -137,9 +124,6 @@ theorem tendsto_of_powerPenalty_rate {H : Type*} [NormedAddCommGroup H]
     ((tendsto_powerPenalty_rate (C := C) hξ hσ).comp ha)
   exact hx.mono fun k hk => by rw [norm_sub_rev]; exact hk
 
-/-- One threshold suffices for every sequence of exact solves. Capping it
-by the reciprocal penalty also forces the smoothing parameter to vanish.
-The update test for this cap is `IsPenaltyUpdate.eventually_le_threshold_iff`. -/
 theorem exists_powerPenalty_convergence [∀ i, FiniteDimensional ℝ (E i)] {F : X → X} {p : X}
     (hφ : IsNegSmoothing φ) (ha : ∀ μ, 0 < μ → Antitone (φ μ)) (hF : Continuous F)
     (hp : UniformBlockP F ρ ξ) (hρ : 0 < ρ) (hξ : 1 < ξ) (hσ : 0 < σ)

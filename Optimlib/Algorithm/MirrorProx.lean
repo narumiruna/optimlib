@@ -8,14 +8,6 @@ public import Optimlib.Convex.Bregman
 public import Optimlib.Algorithm.Extragradient
 public import Optimlib.Algorithm.Subgradient
 
-/-!
-# Mirror-Prox and the weak variational inequality gap
-
-Both proximal steps have the same center. The predictor, not the updated center,
-contributes to the average. A pointwise bound holds without a bounded domain;
-only the uniform gap estimate needs a common bound on the initial divergences.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,20 +21,15 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {C U : Set H} {h : H → ℝ} {g F : H → H} {P : H → H → H}
   {σ t Ω : ℝ} {L : ℝ≥0} {x u : H} {N : ℕ}
 
-/-- The first proximal step predicts where to evaluate the field. -/
 noncomputable def mirrorPredict (P : H → H → H) (F : H → H) (t : ℝ) (x : H) : H :=
   P x (t • F x)
 
-/-- The correction evaluates `F` at the predictor but still starts at `x`. -/
 noncomputable def mirrorProx (P : H → H → H) (F : H → H) (t : ℝ) (x : H) : H :=
   P x (t • F (mirrorPredict P F t x))
 
-/-- Average of the first `N` predictions, starting with the prediction at `x`. -/
 noncomputable def mirrorProxAverage (P : H → H → H) (F : H → H) (t : ℝ) (x : H) (N : ℕ) : H :=
   iterateAverage (fun k => mirrorPredict P F t ((mirrorProx P F t)^[k] x)) N
 
-/-- Weak (Minty) gap. Use this real supremum when the test values are nonempty
-and bounded above, as proved in `mirrorProx_gap_le`. -/
 noncomputable def weakVIGap (C : Set H) (F : H → H) (z : H) : ℝ :=
   sSup ((fun u => ⟪F u, z - u⟫) '' C)
 
@@ -50,12 +37,10 @@ section Quadratic
 
 variable [CompleteSpace H] (hne : C.Nonempty) (hcl : IsClosed C) (hc : Convex ℝ C)
 
-/-- A quadratic predictor is the projected forward step. -/
 theorem mirrorPredict_eq_viStep (hp : IsBregmanProx C C id P) (F : H → H) (t : ℝ)
     (hx : x ∈ C) : mirrorPredict P F t x = viStep hne hcl hc F t x :=
   ((isBregmanStep_iff_metricProjection hne hcl hc x _ _).mp (hp x hx (t • F x))).symm
 
-/-- The quadratic correction is exactly the extragradient step. -/
 theorem mirrorProx_eq_extragradient (hp : IsBregmanProx C C id P) (F : H → H) (t : ℝ)
     (hx : x ∈ C) : mirrorProx P F t x = extragradient hne hcl hc F t x := by
   rw [mirrorProx, mirrorPredict_eq_viStep hne hcl hc hp F t hx]
@@ -63,13 +48,11 @@ theorem mirrorProx_eq_extragradient (hp : IsBregmanProx C C id P) (F : H → H) 
 
 end Quadratic
 
-/-- The correction sequence never leaves the set of admissible centers. -/
 theorem mirrorProx_mem (hp : IsBregmanProx C U g P) (F : H → H) (t : ℝ) (hx : x ∈ U) (k : ℕ) :
     (mirrorProx P F t)^[k] x ∈ U := by
   have hmap : Set.MapsTo (mirrorProx P F t) U U := fun z hz => (hp z hz _).1
   exact hmap.iterate k hx
 
-/-- The two three-point bounds absorb the change in the field, including at `tL = σ`. -/
 theorem mirrorProx_step_le (hb : IsBregmanOn C U h g σ) (hp : IsBregmanProx C U g P)
     (hl : LipschitzOnWith L F C) (ht : 0 < t) (hs : t * L ≤ σ) (hx : x ∈ U) (hu : u ∈ C) :
     t * ⟪F (mirrorPredict P F t x), mirrorPredict P F t x - u⟫ ≤
@@ -98,7 +81,6 @@ theorem mirrorProx_step_le (hb : IsBregmanOn C U h g σ) (hp : IsBregmanProx C U
   rw [← sub_add_sub_cancel y z u, inner_add_right]
   linarith only [h₁, h₂, herr]
 
-/-- Convexity is only needed to make the average feasible, not to preserve centers. -/
 theorem mirrorProxAverage_mem (hc : Convex ℝ C) (hb : IsBregmanOn C U h g σ)
     (hp : IsBregmanProx C U g P) (F : H → H) (t : ℝ) (hx : x ∈ U) (hN : 0 < N) :
     mirrorProxAverage P F t x N ∈ C := by
@@ -107,7 +89,6 @@ theorem mirrorProxAverage_mem (hc : Convex ℝ C) (hb : IsBregmanOn C U h g σ)
   exact hc.sum_mem (fun _ _ => by positivity) (by simp [nsmul_eq_mul, hn.ne'])
     (fun k _ => hb.subset (hp _ (mirrorProx_mem hp F t hx k) _).1)
 
-/-- The averaged weak inequality for a fixed feasible test point, without a diameter bound. -/
 theorem mirrorProx_inner_le (hb : IsBregmanOn C U h g σ) (hp : IsBregmanProx C U g P)
     (hm : IsStronglyMonotoneOn C F 0) (hl : LipschitzOnWith L F C)
     (ht : 0 < t) (hs : t * L ≤ σ) (hx : x ∈ U) (hN : 0 < N) (hu : u ∈ C) :
@@ -134,7 +115,6 @@ theorem mirrorProx_inner_le (hb : IsBregmanOn C U h g σ) (hp : IsBregmanProx C 
       field_simp
     _ ≤ _ := hsum.trans (sub_le_self _ (hb.nonneg (hX N) hu))
 
-/-- The average is feasible and its weak gap is at most `Ω / (N t)`. -/
 theorem mirrorProx_gap_le (hc : Convex ℝ C) (hb : IsBregmanOn C U h g σ)
     (hp : IsBregmanProx C U g P) (hm : IsStronglyMonotoneOn C F 0) (hl : LipschitzOnWith L F C)
     (ht : 0 < t) (hs : t * L ≤ σ) (hx : x ∈ U)
@@ -150,8 +130,6 @@ theorem mirrorProx_gap_le (hc : Convex ℝ C) (hb : IsBregmanOn C U h g σ)
       (div_le_div_of_nonneg_right (hΩ u hu) (by positivity))
   exact ⟨hz, le_csSup ⟨_, hbound⟩ hzero, csSup_le ⟨0, hzero⟩ hbound⟩
 
-/-- It is the gap of the prediction average that tends to zero, not necessarily
-that of the last corrected point. -/
 theorem mirrorProx_gap_tendsto (hc : Convex ℝ C) (hb : IsBregmanOn C U h g σ)
     (hp : IsBregmanProx C U g P) (hm : IsStronglyMonotoneOn C F 0) (hl : LipschitzOnWith L F C)
     (ht : 0 < t) (hs : t * L ≤ σ) (hx : x ∈ U) (hΩ : ∀ u ∈ C, bregman h g u x ≤ Ω) :

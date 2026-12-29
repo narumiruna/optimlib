@@ -10,14 +10,6 @@ public import Optimlib.Cone.PositiveSemidefinite.Spectral
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.Tactic.Module
 
-/-!
-# Jordan frames of real symmetric matrices
-
-An orthonormal basis yields a frame of rank-one projectors. Applying this to
-an eigenbasis identifies Jordan spectral maps with matrix functional calculus,
-including repeated eigenvalues and the empty matrix.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,7 +22,6 @@ namespace Optimlib.SymmetricMatrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The quadratic representation acts by matrix congruence, without commutativity. -/
 theorem toMatrix_quadraticRepresentation (a x : SymmetricMatrix ι) :
     ((jordanProduct_isJordanProduct ι).quadraticRepresentation a x).toMatrix =
       a.toMatrix * x.toMatrix * a.toMatrix := by
@@ -41,7 +32,6 @@ theorem toMatrix_quadraticRepresentation (a x : SymmetricMatrix ι) :
   module
 
 omit [DecidableEq ι] in
-/-- The matrix trace of an idempotent counts the dimensions of its range. -/
 theorem trace_eq_rank_of_idempotent {x : SymmetricMatrix ι} (hx : jordanProduct x x = x) :
     x.toMatrix.trace = x.toMatrix.rank := by
   have he : IsIdempotentElem x.toMatrix.mulVecLin := by
@@ -58,7 +48,6 @@ private theorem eq_zero_of_rank_zero {x : SymmetricMatrix ι} (hx : jordanProduc
       hx, trace_eq_rank_of_idempotent hx, hr, Nat.cast_zero]
   simpa using he
 
-/-- A rank-one projector cannot split into two nonzero idempotents. -/
 theorem primitive_of_rank_one {x : SymmetricMatrix ι} (hx : jordanProduct x x = x)
     (hr : x.toMatrix.rank = 1) : (jordanProduct_isJordanProduct ι).Primitive x := by
   refine ⟨fun he => ?_, hx, fun u v hu hv _ he => ?_⟩
@@ -70,17 +59,14 @@ theorem primitive_of_rank_one {x : SymmetricMatrix ι} (hx : jordanProduct x x =
     exact (show u.toMatrix.rank = 0 ∨ v.toMatrix.rank = 0 by omega).imp
       (eq_zero_of_rank_zero hu) (eq_zero_of_rank_zero hv)
 
-/-- Orthogonal projector onto column `i` of an orthogonal matrix `U`. -/
 def columnProjector (U : Matrix.unitaryGroup ι ℝ) (i : ι) : SymmetricMatrix ι :=
   ofMatrix (Unitary.conjStarAlgAut ℝ _ U (Matrix.single i i 1))
     (Matrix.isHermitian_mul_mul_conjTranspose U.val (by
       rw [Matrix.IsHermitian, Matrix.conjTranspose_single, star_one]))
 
-/-- In the column coordinates the projector is the diagonal matrix unit. -/
 theorem toMatrix_columnProjector (U : Matrix.unitaryGroup ι ℝ) (i : ι) :
     (columnProjector U i).toMatrix = Unitary.conjStarAlgAut ℝ _ U (Matrix.single i i 1) := rfl
 
-/-- The entries are the pairwise products of the column entries. -/
 theorem columnProjector_apply (U : Matrix.unitaryGroup ι ℝ) (i j k : ι) :
     (columnProjector U i).toMatrix j k = U.val j i * U.val k i := by
   rw [toMatrix_columnProjector, Unitary.conjStarAlgAut_apply, Matrix.mul_apply,
@@ -96,7 +82,6 @@ private theorem columnProjector_idempotent (U : Matrix.unitaryGroup ι ℝ) (i :
   rw [toMatrix_jordanProduct_self, toMatrix_columnProjector, ← map_mul,
     Matrix.single_mul_single_same, one_mul]
 
-/-- Every column projector has matrix rank one. -/
 theorem rank_columnProjector (U : Matrix.unitaryGroup ι ℝ) (i : ι) :
     (columnProjector U i).toMatrix.rank = 1 := by
   have he := trace_eq_rank_of_idempotent (columnProjector_idempotent U i)
@@ -104,7 +89,6 @@ theorem rank_columnProjector (U : Matrix.unitaryGroup ι ℝ) (i : ι) :
   rw [toMatrix_columnProjector]
   exact_mod_cast he.symm
 
-/-- Spectral sums in a given basis are orthogonal conjugates of diagonal matrices. -/
 theorem toMatrix_sum_columnProjector (U : Matrix.unitaryGroup ι ℝ) (a : ι → ℝ) :
     (∑ i, a i • columnProjector U i).toMatrix =
       Unitary.conjStarAlgAut ℝ _ U (Matrix.diagonal a) := by
@@ -114,7 +98,6 @@ theorem toMatrix_sum_columnProjector (U : Matrix.unitaryGroup ι ℝ) (a : ι �
   simp only [toMatrix_smul, toMatrix_columnProjector, ← map_smul, Matrix.smul_single,
     smul_eq_mul, mul_one]
 
-/-- Any orthonormal column basis gives a Jordan frame. -/
 theorem columnProjector_jordanFrame (U : Matrix.unitaryGroup ι ℝ) :
     (jordanProduct_isJordanProduct ι).JordanFrame (columnProjector U) := by
   have hp (i : ι) := primitive_of_rank_one (columnProjector_idempotent U i)
@@ -129,14 +112,12 @@ theorem columnProjector_jordanFrame (U : Matrix.unitaryGroup ι ℝ) :
   · apply ext
     simpa using toMatrix_sum_columnProjector U (fun _ => 1)
 
-/-- The matrix spectral theorem, expressed in the Jordan frame of eigenprojectors. -/
 theorem eq_sum_columnProjector (x : SymmetricMatrix ι) :
     x = ∑ i, x.isHermitian.eigenvalues i • columnProjector x.isHermitian.eigenvectorUnitary i := by
   apply ext
   rw [toMatrix_sum_columnProjector]
   exact x.isHermitian.spectral_theorem
 
-/-- Among idempotents, primitivity is equivalent to matrix rank one. -/
 theorem primitive_iff_rank_one {x : SymmetricMatrix ι} (hx : jordanProduct x x = x) :
     (jordanProduct_isJordanProduct ι).Primitive x ↔ x.toMatrix.rank = 1 := by
   refine ⟨fun hp => ?_, primitive_of_rank_one hx⟩
@@ -158,7 +139,6 @@ theorem primitive_iff_rank_one {x : SymmetricMatrix ι} (hx : jordanProduct x x 
     ((jordanProduct_isJordanProduct ι).mem_peirce_one.mpr he)
   rw [← heq, rank_columnProjector]
 
-/-- Arbitrary Jordan spectral functions coincide with matrix functional calculus. -/
 theorem toMatrix_spectralMap (f : ℝ → ℝ) (x : SymmetricMatrix ι) :
     ((jordanProduct_isJordanProduct ι).spectralMap f x).toMatrix = cfc f x.toMatrix := by
   rw [(jordanProduct_isJordanProduct ι).spectralMap_eq_sum f

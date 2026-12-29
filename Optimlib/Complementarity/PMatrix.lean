@@ -9,15 +9,6 @@ public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.Topology.Instances.Matrix
 
-/-!
-# P-matrices and positive coordinate products
-
-Mixing each row with the corresponding row of the identity expresses the determinant
-as a weighted sum of principal minors. Nonsingularity of every such mixture is equivalent
-to a positive coordinate product in every nonzero direction. On the Euclidean unit sphere
-this gives a uniform lower bound, without any symmetry assumption.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,7 +18,6 @@ namespace Optimlib
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "V" => EuclideanSpace ℝ ι
 
-/-- A real square matrix is a P-matrix if every nonempty principal minor is positive. -/
 def IsPMatrix (M : Matrix ι ι ℝ) : Prop :=
   ∀ s : Finset ι, s.Nonempty → 0 < (M.toBlock (· ∈ s) (· ∈ s)).det
 
@@ -37,11 +27,9 @@ section Determinant
 
 open Matrix
 
-/-- Weight of the principal minor on `s` when row `i` uses fraction `d i` of `M`. -/
 noncomputable def pMatrixWeight (d : ι → ℝ) (s : Finset ι) : ℝ :=
   ∏ i, if i ∈ s then d i else 1 - d i
 
-/-- Replacing the rows outside `s` by identity rows leaves just the minor on `s`. -/
 private theorem det_selectRows (M : Matrix ι ι ℝ) (s : Finset ι) :
     (of (s.piecewise M (1 : Matrix ι ι ℝ))).det = (M.toBlock (· ∈ s) (· ∈ s)).det := by
   let A := of (s.piecewise M (1 : Matrix ι ι ℝ))
@@ -58,7 +46,6 @@ private theorem det_selectRows (M : Matrix ι ι ℝ) (s : Finset ι) :
   rw [twoBlockTriangular_det A (· ∈ s) htri, h₁, h₂, det_one, mul_one,
     Subsingleton.elim (Subtype.fintype (· ∈ s)) (Finset.Subtype.fintype s)]
 
-/-- Expand all rows at once. The empty principal minor has determinant one. -/
 theorem det_diagonal_mix_eq_sum_principal (M : Matrix ι ι ℝ) (d : ι → ℝ) :
     (1 - diagonal d + diagonal d * M).det =
       ∑ s : Finset ι, pMatrixWeight d s * (M.toBlock (· ∈ s) (· ∈ s)).det := by
@@ -80,11 +67,9 @@ theorem det_diagonal_mix_eq_sum_principal (M : Matrix ι ι ℝ) (d : ι → ℝ
   rw [h, det_mul_column c A, det_selectRows]
   rfl
 
-/-- The weights sum to one, as seen by mixing the identity with itself. -/
 theorem sum_pMatrixWeight (d : ι → ℝ) : ∑ s : Finset ι, pMatrixWeight d s = 1 := by
   simpa [toBlock_one_self] using (det_diagonal_mix_eq_sum_principal 1 d).symm
 
-/-- Diagonal entries between zero and one give nonnegative weights. -/
 theorem pMatrixWeight_nonneg {d : ι → ℝ} (hd : ∀ i, d i ∈ Set.Icc 0 1) (s : Finset ι) :
     0 ≤ pMatrixWeight d s := by
   apply Finset.prod_nonneg
@@ -93,7 +78,6 @@ theorem pMatrixWeight_nonneg {d : ι → ℝ} (hd : ∀ i, d i ∈ Set.Icc 0 1) 
   · exact (hd i).1
   · exact sub_nonneg.mpr (hd i).2
 
-/-- Every rowwise convex mixture of the identity and a P-matrix has positive determinant. -/
 theorem IsPMatrix.det_diagonal_mix_pos (hM : IsPMatrix M) {d : ι → ℝ}
     (hd : ∀ i, d i ∈ Set.Icc 0 1) : 0 < (1 - diagonal d + diagonal d * M).det := by
   have hp (s : Finset ι) : 0 < (M.toBlock (· ∈ s) (· ∈ s)).det := by
@@ -109,8 +93,6 @@ theorem IsPMatrix.det_diagonal_mix_pos (hM : IsPMatrix M) {d : ι → ℝ}
   exact Finset.sum_pos' (fun t _ => mul_nonneg (pMatrixWeight_nonneg hd t) (hp t).le)
     ⟨s, hs, mul_pos (lt_of_le_of_ne' (pMatrixWeight_nonneg hd s) hn) (hp s)⟩
 
-/-- Nonsingularity of all mixtures suffices: along the segment from the identity to
-any selection of rows the determinant cannot change sign. -/
 theorem isPMatrix_iff_det_diagonal_mix_ne_zero (M : Matrix ι ι ℝ) :
     IsPMatrix M ↔ ∀ d : ι → ℝ, (∀ i, d i ∈ Set.Icc 0 1) →
       (1 - diagonal d + diagonal d * M).det ≠ 0 := by
@@ -150,8 +132,6 @@ private theorem diagonal_mix_mulVec (M : Matrix ι ι ℝ) (d z : ι → ℝ) (i
   rw [add_mulVec, sub_mulVec, one_mulVec, ← mulVec_mulVec, Pi.add_apply, Pi.sub_apply,
     mulVec_diagonal, mulVec_diagonal, sub_mul, one_mul]
 
-/-- The sign characterization of a P-matrix: a nonzero direction always has a
-coordinate with strictly positive product with the corresponding image coordinate. -/
 theorem isPMatrix_iff (M : Matrix ι ι ℝ) :
     IsPMatrix M ↔ ∀ z : V, z ≠ 0 → ∃ i, 0 < z i * M.toEuclideanLin z i := by
   rw [isPMatrix_iff_det_diagonal_mix_ne_zero]
@@ -174,15 +154,12 @@ theorem isPMatrix_iff (M : Matrix ι ι ℝ) :
 
 end Determinant
 
-/-- Minimum of the largest coordinate product over unit directions. In dimension zero
-there are no such directions, and we use the positive constant one. -/
 noncomputable def pMatrixAlpha (M : Matrix ι ι ℝ) : ℝ :=
   if h : (Finset.univ : Finset ι).Nonempty then
     sInf ((fun z : V => Finset.univ.sup' h fun i => z i * M.toEuclideanLin z i) ''
       Metric.sphere 0 1)
   else 1
 
-/-- In positive dimension the minimum defining `pMatrixAlpha` is attained. -/
 theorem isLeast_pMatrixAlpha [Nonempty ι] (M : Matrix ι ι ℝ) :
     IsLeast ((fun z : V => Finset.univ.sup' Finset.univ_nonempty
       fun i => z i * M.toEuclideanLin z i) '' Metric.sphere 0 1) (pMatrixAlpha M) := by
@@ -196,7 +173,6 @@ theorem isLeast_pMatrixAlpha [Nonempty ι] (M : Matrix ι ι ℝ) :
   exact ((isCompact_sphere _ _).image hc).isLeast_sInf
     ((NormedSpace.sphere_nonempty.mpr zero_le_one).image _)
 
-/-- The unit-sphere minimum is strictly positive for a P-matrix. -/
 theorem IsPMatrix.alpha_pos (hM : IsPMatrix M) : 0 < pMatrixAlpha M := by
   cases isEmpty_or_nonempty ι with
   | inl h => simp [pMatrixAlpha]
@@ -207,8 +183,6 @@ theorem IsPMatrix.alpha_pos (hM : IsPMatrix M) : 0 < pMatrixAlpha M := by
     rw [← he]
     exact hi.trans_le (Finset.le_sup' (fun j => z j * M.toEuclideanLin z j) (Finset.mem_univ i))
 
-/-- Rescaling the minimum gives a quadratic bound in some coordinate of each
-nonzero vector. -/
 theorem exists_pMatrixAlpha_le {z : V} (M : Matrix ι ι ℝ) (hz : z ≠ 0) :
     ∃ i, pMatrixAlpha M * ‖z‖ ^ 2 ≤ z i * M.toEuclideanLin z i := by
   cases isEmpty_or_nonempty ι with
@@ -230,8 +204,6 @@ theorem exists_pMatrixAlpha_le {z : V} (M : Matrix ι ι ℝ) (hz : z ≠ 0) :
         ring
       _ = _ := by rw [hz']
 
-/-- A priori bound for points with nonpositive coordinate products against the affine
-field. This also applies to solutions of a VI truncated by upper bounds. -/
 theorem IsPMatrix.norm_le_of_mul_nonpos (hM : IsPMatrix M) {x q : V}
     (h : ∀ i, x i * (M.toEuclideanLin x + q) i ≤ 0) : ‖x‖ ≤ ‖q‖ / pMatrixAlpha M := by
   apply (le_div_iff₀ hM.alpha_pos).mpr

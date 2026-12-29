@@ -8,14 +8,6 @@ public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import Optimlib.Convex.Biconjugate
 public import Optimlib.Convex.PolyhedralImage
 
-/-!
-# Polyhedral functions and their conjugates
-
-The rows with nonzero height coefficient give a finite maximum on the domain.
-The conjugate epigraph is the projection of the Farkas certificates for the
-original epigraph, with normal `(u, -1)`.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,17 +20,14 @@ section Representation
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : E → EReal}
 
-/-- Polyhedrality concerns the real epigraph and does not imply properness. -/
 def IsPolyhedralFunction (f : E → EReal) : Prop := IsPolyhedralSet (realEpigraph f)
 
-/-- Projecting out the height gives the polyhedral effective domain. -/
 theorem IsPolyhedralFunction.effectiveDomain (hp : IsPolyhedralFunction f) :
     IsPolyhedralSet (effectiveDomain f) := by
   convert IsPolyhedralSet.fst hp using 1
   ext x
   simp [mem_effectiveDomain_iff_exists_mem_realEpigraph, Set.mem_image, Prod.exists]
 
-/-- The indicator has a polyhedral epigraph exactly for a polyhedral set. -/
 theorem isPolyhedralFunction_convexIndicator_iff {C : Set E} :
     IsPolyhedralFunction (convexIndicator C) ↔ IsPolyhedralSet C := by
   refine ⟨fun hp => by simpa using hp.effectiveDomain, fun hC => ?_⟩
@@ -48,8 +37,6 @@ theorem isPolyhedralFunction_convexIndicator_iff {C : Set E} :
   ext ⟨x, t⟩
   by_cases hx : x ∈ C <;> simp [mem_realEpigraph, hx]
 
-/-- On its domain a proper polyhedral function is a finite, nonempty maximum of
-continuous affine functions. Rows independent of the height restrict only the domain. -/
 private theorem exists_affine_max (hf : IsProperFunction f) (hp : IsPolyhedralFunction f) :
     ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (a : ι → E →L[ℝ] ℝ) (b : ι → ℝ),
       ∀ x ∈ effectiveDomain f, f x = ↑(⨆ i, a i x + b i) := by
@@ -99,9 +86,6 @@ private theorem exists_affine_max (hf : IsProperFunction f) (hp : IsPolyhedralFu
     · simpa only [← hj, mul_zero] using (rows x _).mp (hf.coe_toReal hx).ge j
     · exact (row ⟨j, hj⟩).mp (h _)
 
-/-- A proper function is polyhedral iff it is a finite maximum on a nonempty
-polyhedron and infinite elsewhere. The finite index type is nonempty, so the
-real supremum in this description is a maximum. -/
 theorem isPolyhedralFunction_iff_affine_max (hf : IsProperFunction f) :
     IsPolyhedralFunction f ↔ ∃ C : Set E, C.Nonempty ∧ IsPolyhedralSet C ∧
       ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (a : ι → E →L[ℝ] ℝ) (b : ι → ℝ),
@@ -132,8 +116,6 @@ section Conjugate
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [FiniteDimensional ℝ H] {f : H → EReal}
 
-/-- The same rows describe the primal epigraph and certify every upper bound on
-the conjugate. The `WithLp 2` coordinates permit the use of a Hilbert adjoint. -/
 theorem IsPolyhedralFunction.exists_epigraph_farkas (hp : IsPolyhedralFunction f)
     (hf : IsProperFunction f) :
     ∃ (ι : Type) (_ : Fintype ι) (B : WithLp 2 (H × ℝ) →L[ℝ] EuclideanSpace ℝ ι)
@@ -174,8 +156,6 @@ theorem IsPolyhedralFunction.exists_epigraph_farkas (hp : IsPolyhedralFunction f
     simp only [PiLp.inner_apply, Real.inner_apply]
     exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hp i) (hμ i)
 
-/-- The conjugate of a proper polyhedral function is polyhedral. The projection
-eliminates the nonnegative multipliers, keeping the slope and the upper bound. -/
 theorem IsPolyhedralFunction.fenchelConjugate (hp : IsPolyhedralFunction f)
     (hf : IsProperFunction f) : IsPolyhedralFunction (fenchelConjugate f) := by
   obtain ⟨ι, _, B, d, _, hdual⟩ := hp.exists_epigraph_farkas hf
@@ -207,7 +187,6 @@ theorem IsPolyhedralFunction.fenchelConjugate (hp : IsPolyhedralFunction f)
 
 end Conjugate
 
-/-- The interval indicator gives a bounded, non-full-domain example. -/
 theorem isPolyhedralFunction_convexIndicator_Icc_neg_one_one :
     IsPolyhedralFunction (convexIndicator (Set.Icc (-1 : ℝ) 1)) := by
   rw [isPolyhedralFunction_convexIndicator_iff]
@@ -216,7 +195,6 @@ theorem isPolyhedralFunction_convexIndicator_Icc_neg_one_one :
   ext x
   exact and_congr neg_le.symm Iff.rfl
 
-/-- The endpoints of `[-1,1]` realize its support function. -/
 theorem fenchelConjugate_convexIndicator_Icc_neg_one_one :
     fenchelConjugate (convexIndicator (Set.Icc (-1 : ℝ) 1)) = fun x : ℝ => (↑|x| : EReal) := by
   funext x
@@ -236,12 +214,10 @@ theorem fenchelConjugate_convexIndicator_Icc_neg_one_one :
 private theorem proper_interval : IsProperFunction (convexIndicator (Set.Icc (-1 : ℝ) 1)) :=
   isProperFunction_convexIndicator_iff.mpr ⟨0, by norm_num⟩
 
-/-- Absolute value is polyhedral by conjugation of the interval indicator. -/
 theorem isPolyhedralFunction_abs : IsPolyhedralFunction (fun x : ℝ => (↑|x| : EReal)) := by
   rw [← fenchelConjugate_convexIndicator_Icc_neg_one_one]
   exact isPolyhedralFunction_convexIndicator_Icc_neg_one_one.fenchelConjugate proper_interval
 
-/-- The conjugate of the absolute value is zero on `[-1,1]` and infinite outside it. -/
 theorem fenchelConjugate_abs :
     fenchelConjugate (fun x : ℝ => (↑|x| : EReal)) = convexIndicator (Set.Icc (-1) 1) := by
   rw [← fenchelConjugate_convexIndicator_Icc_neg_one_one]

@@ -13,7 +13,6 @@ namespace Optimlib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- The Fischer–Burmeister equation tests optimality of a nearest point in the SOC. -/
 theorem mem_minimizers_iff_socFischerBurmeister (z p : WithLp 2 (ℝ × E)) :
     p ∈ minimizers (halfSquaredDist z) (secondOrderCone E : Set (WithLp 2 (ℝ × E))) ↔
       socFischerBurmeister p (p - z) = 0 := by

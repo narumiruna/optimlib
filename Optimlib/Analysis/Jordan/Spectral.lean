@@ -9,15 +9,6 @@ public import Optimlib.Analysis.Jordan.SpectralPowers
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.LinearAlgebra.Lagrange
 
-/-!
-# Spectral decomposition in a Euclidean Jordan algebra
-
-Only the restriction of `L(x)` to the span of the powers of `x` determines the
-Jordan spectrum. Lagrange interpolation on its distinct eigenvalues gives a
-complete system of idempotents, without any primitivity assumption. Interpolating
-on the union of two sets of coefficients proves independence of the system.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -33,8 +24,6 @@ section Cyclic
 
 variable [FiniteDimensional ℝ E]
 
-/-- Polynomials have the same Jordan value precisely when their scalar values agree
-on the distinct eigenvalues of `L(x)` restricted to the cyclic subspace. -/
 private theorem exists_eval_nodes (x : E) :
     ∃ (n : ℕ) (a : Fin n → ℝ), Function.Injective a ∧
       ∀ p q : ℝ[X], h.jordanEval x p = h.jordanEval x q ↔ ∀ i, p.eval (a i) = q.eval (a i) := by
@@ -75,8 +64,6 @@ private theorem exists_eval_nodes (x : E) :
         Module.End.aeval_apply_of_mem_apply_eq_smul (hev i), hpq]
     exact heq ⟨e, by simpa using h.jordanPow_mem x 0⟩
 
-/-- The distinct Jordan eigenvalues give a decomposition by idempotents in the
-span of the powers of `x`. An empty family is allowed in dimension zero. -/
 theorem exists_spectralIdempotents_in_span (x : E) :
     ∃ (n : ℕ) (c : Fin n → E) (a : Fin n → ℝ), h.SpectralIdempotents c ∧
       x = ∑ i, a i • c i ∧ Function.Injective a ∧ ∀ i, c i ∈ h.jordanSpan x := by
@@ -125,8 +112,6 @@ theorem exists_spectralIdempotents_in_span (x : E) :
   · simpa [jordanEval] using (expand 1).symm
   · simpa [jordanEval, h.unit_right] using expand X
 
-/-- Every element is a real linear combination of a complete system of
-orthogonal idempotents. The members need not be primitive. -/
 theorem exists_spectralIdempotents (x : E) :
     ∃ (n : ℕ) (c : Fin n → E) (a : Fin n → ℝ), h.SpectralIdempotents c ∧ x = ∑ i, a i • c i := by
   obtain ⟨n, c, a, hc, hx, _⟩ := h.exists_spectralIdempotents_in_span x
@@ -139,7 +124,6 @@ section Evaluation
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] {c : ι → E} {a : ι → ℝ}
   {d : κ → E} {b : κ → ℝ} {x : E}
 
-/-- Polynomial evaluation in any complete system, including one with repeated coefficients. -/
 theorem SpectralIdempotents.jordanEval_eq_sum {h : IsJordanProduct prod e}
     (hc : h.SpectralIdempotents c) (hx : x = ∑ i, a i • c i) (p : ℝ[X]) :
     h.jordanEval x p = ∑ i, p.eval (a i) • c i := by
@@ -149,8 +133,6 @@ theorem SpectralIdempotents.jordanEval_eq_sum {h : IsJordanProduct prod e}
   rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => Module.End.aeval_apply_of_mem_apply_eq_smul (hev i)
 
-/-- Interpolation on the union of the two spectra proves agreement for every
-scalar function. The two systems may have different index types and sizes. -/
 theorem SpectralIdempotents.spectralSum_eq {h : IsJordanProduct prod e}
     (hc : h.SpectralIdempotents c) (hd : h.SpectralIdempotents d)
     (hx : ∑ i, a i • c i = ∑ j, b j • d j) (f : ℝ → ℝ) :
@@ -168,12 +150,10 @@ theorem SpectralIdempotents.spectralSum_eq {h : IsJordanProduct prod e}
 
 variable [FiniteDimensional ℝ E]
 
-/-- Apply a scalar function to the Jordan eigenvalues of `x`. -/
 noncomputable def spectralMap (f : ℝ → ℝ) (x : E) : E :=
   let H := (h.exists_spectralIdempotents x).choose_spec
   ∑ i, f (H.choose_spec.choose i) • H.choose i
 
-/-- Compute `spectralMap` in any complete system representing `x`. -/
 theorem spectralMap_eq_sum (f : ℝ → ℝ) (hc : h.SpectralIdempotents c)
     (hx : x = ∑ i, a i • c i) : h.spectralMap f x = ∑ i, f (a i) • c i := by
   have H := (h.exists_spectralIdempotents x).choose_spec.choose_spec.choose_spec

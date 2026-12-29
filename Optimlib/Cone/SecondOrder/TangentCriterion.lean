@@ -7,13 +7,6 @@ module
 public import Optimlib.Analysis.TangentRetraction
 public import Optimlib.Cone.SecondOrder.ProjectionDerivative
 
-/-!
-# First-order tangent criteria for the SOC and its complementarity set
-
-The retraction of `(x, y)` onto the complementarity set keeps the difference
-`x - y` fixed. Its two components therefore share the same correction.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -36,7 +29,6 @@ theorem coneProjection_soc_mem (x : V) : P x ∈ K :=
 theorem coneProjection_soc_of_mem (x : V) (hx : x ∈ K) : P x = x := by
   rw [coneProjection_secondOrderCone_eq_socPosPart, socPosPart_of_mem hx]
 
-/-- A retraction, not a nearest-point projection onto the nonconvex set `Ω`. -/
 def socComplementarityRetraction (a : V × V) : V × V :=
   let z := a.1 - a.2
   (P z, P z - z)
@@ -49,8 +41,6 @@ theorem socComplementarityRetraction_of_mem (a : V × V) (ha : a ∈ Ω) :
   obtain ⟨x, y⟩ := a
   simp [socComplementarityRetraction, (mem_socComplementaritySet_iff x y).mp ha]
 
-/-- Transfer a projection limit to both components of the retraction. The center `a`
-can be a point or a first-order path, with the corresponding scale `s`. -/
 theorem tendsto_socComplementarityRetraction_scaled {a : ℝ → V × V} {s : ℝ → ℝ}
     {p q b : V} (hs : ∀ᶠ t in 𝓝[>] (0 : ℝ), s t ≠ 0)
     (hl : Tendsto (fun u : ℝ × V => (s u.1)⁻¹ •
@@ -74,7 +64,6 @@ theorem tendsto_socComplementarityRetraction_scaled {a : ℝ → V × V} {s : �
     rw [sub_right_comm, ← sub_sub, sub_sub_sub_cancel_right]
     simp only [smul_sub, inv_smul_smul₀ hu]
 
-/-- Since the difference is preserved, it suffices to match the first coefficient. -/
 theorem socRetraction_coeff_eq {F : Type*} [AddCommGroup F] (b p q : F) :
     (b, b - (p - q)) = (p, q) ↔ b = p :=
   ⟨fun h => congrArg Prod.fst h, fun h => by rw [h, sub_sub_cancel]⟩
@@ -105,7 +94,6 @@ private theorem socComplementarity_tangent_criteria {x y : V} (hxy : (x, y) ∈ 
   simpa only [socRetraction_coeff_eq] using tangentConeAt_iff_of_retraction
     socComplementarityRetraction_mem socComplementarityRetraction_of_mem hxy hl
 
-/-- The projection criterion for first-order complementarity directions. -/
 theorem mem_posTangentConeAt_socComplementaritySet_iff {x y : V} (hxy : (x, y) ∈ Ω) (d w : V) :
     (d, w) ∈ posTangentConeAt Ω (x, y) ↔ socProjectionDirectionalDeriv (x - y) (d - w) = d :=
   (socComplementarity_tangent_criteria hxy d w).1

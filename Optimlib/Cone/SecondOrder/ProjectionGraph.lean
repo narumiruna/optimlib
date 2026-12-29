@@ -7,14 +7,6 @@ module
 public import Optimlib.Cone.SecondOrder.TangentCriterion
 public import Optimlib.Variational.Coderivative
 
-/-!
-# The graph of the Lorentz cone projection
-
-Use the Euclidean product norm for normal cones. The complementarity coordinates
-`(x,y)` correspond to graph coordinates `(x-y,x)`. The coderivative convention
-puts a minus sign on the second component of a graph normal.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,7 +16,6 @@ open Filter
 
 namespace Optimlib
 
-/-- Tangent vectors transform by the same linear change of coordinates as the base point. -/
 theorem mem_posTangentConeAt_image_iff {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (e : X ≃L[ℝ] Y) {S : Set X} {x : X}
     (hx : x ∈ S) (d : X) :
@@ -47,7 +38,6 @@ section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
 
-/-- From a pair to a projection input and output. -/
 noncomputable def projectionGraphEquiv (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [FiniteDimensional ℝ H] : WithLp 2 (H × H) ≃L[ℝ] WithLp 2 (H × H) where
   toFun p := WithLp.toLp 2 (p.fst - p.snd, p.fst)
@@ -79,7 +69,6 @@ local notation "V" => WithLp 2 (ℝ × E)
 local notation "P" => coneProjection (secondOrderCone E)
 local notation "G" => setValuedGraph (fun z => {P z})
 
-/-- The same complementary pairs in the Hilbert product, for use with inner-product normals. -/
 def socComplementarityPairs (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     Set (WithLp 2 (WithLp 2 (ℝ × E) × WithLp 2 (ℝ × E))) :=
   {p | p.ofLp ∈ socComplementaritySet E}
@@ -117,7 +106,6 @@ theorem mem_socProjectionLimitingCoderivative_iff_normal {x y : V}
   change _ ∈ limitingNormalConeAt _ ((projectionGraphEquiv V) (WithLp.toLp 2 (x, y))) ↔ _
   rw [mem_limitingNormalConeAt_image_iff, projectionGraphEquiv_adjoint, sub_eq_add_neg]
 
-/-- The tangent to the graph is itself the graph of the directional derivative. -/
 theorem mem_posTangentConeAt_socProjectionGraph (z d w : V) :
     WithLp.toLp 2 (d, w) ∈ posTangentConeAt G (WithLp.toLp 2 (z, P z)) ↔
       socProjectionDirectionalDeriv z d = w := by

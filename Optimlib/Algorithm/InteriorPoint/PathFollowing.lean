@@ -8,14 +8,6 @@ public import Optimlib.Algorithm.InteriorPoint.ConicBarrier
 public import Optimlib.Analysis.Convergence
 public import Optimlib.Algorithm.SelfConcordantNewton
 
-/-!
-# One Newton correction per barrier weight
-
-The initial point is strictly feasible and has decrement at most 1/8. We
-increase the weight *before* solving the Newton system. A certificate for the
-last point uses one additional solve there, not a further primal update.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -46,7 +38,6 @@ def pathGap (A : E →L[ℝ] F) (b : F) (c : E) (φ : E → ℝ) (H : E → E �
   let z := pathPoint A c φ H ν t x k
   ⟪c, z⟫ - ⟪b, pathDual A c φ H (pathWeight ν t k) z⟫
 
-/-- The feasibility and decrement invariant. -/
 structure PathNear (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c : E)
     (φ : E → ℝ) (H : E → E →L[ℝ] E) (t : ℝ) (x : E) : Prop where
   weight : 0 < t
@@ -54,11 +45,9 @@ structure PathNear (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c : E)
   eq : A x = b
   small : pathDecrement A c φ H t x ≤ 1 / 8
 
-/-- Number of weight increases sufficient for tolerance ε. -/
 def pathCount (ν t ε : ℝ) : ℕ :=
   ⌈max 0 (Real.log (9 * ν / (8 * t) / ε) / Real.log (pathFactor ν))⌉₊
 
-/-- A simpler count with explicit square-root dependence on the barrier parameter. -/
 def pathSqrtCount (ν t ε : ℝ) : ℕ :=
   ⌈11 * Real.sqrt ν * max 0 (Real.log (9 * ν / (8 * t) / ε))⌉₊
 
@@ -101,7 +90,6 @@ variable {K : ProperCone ℝ E} {φ : E → ℝ} {H : E → E →L[ℝ] E}
 
 include h
 
-/-- The weight increase alone raises the decrement by at most this amount. -/
 theorem shift_bound (hA : Function.Surjective A) (hx : x ∈ interior (K : Set E))
     (c : E) (t : ℝ) :
     pathDecrement A c φ H (pathFactor ν * t) x ≤
@@ -149,8 +137,6 @@ theorem shifted_decrement (hA : Function.Surjective A) (hx : PathNear K A b c φ
   unfold pathFactor at *
   linarith
 
-/-- The new weight is used for the solve at the old point as well as for
-the certificate at the new point. -/
 theorem step (hA : Function.Surjective A) (hx : PathNear K A b c φ H t x) :
     let s := pathFactor ν * t
     let y := x + (pathPair A c φ H s x).1
@@ -212,7 +198,6 @@ theorem tendsto_gap (hA : Function.Surjective A) (hx : PathNear K A b c φ H t x
     (inv_lt_one_of_one_lt₀ hf) (fun k => (h.iterate_gap hA hx k).1)
     (fun k => (h.iterate_gap hA hx k).2)
 
-/-- No optimizer or pre-existing infinite trajectory is assumed. -/
 theorem gap_le_epsilon (hA : Function.Surjective A) (hx : PathNear K A b c φ H t x)
     (hε : 0 < ε) {k : ℕ} (hk : pathCount ν t ε ≤ k) :
     pathGap A b c φ H ν t x k ≤ ε := by

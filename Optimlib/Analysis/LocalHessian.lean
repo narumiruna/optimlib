@@ -12,15 +12,6 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Calculus.Deriv.AffineMap
 import Mathlib.Algebra.QuadraticDiscriminant
 
-/-!
-# Local Hessian geometry
-
-Use the ambient inner product to represent the gradient and its derivative. The local
-norm needs no new type class instance. The two third-derivative conditions are stated
-directly on the Hessian, so explicit formulas can be checked along real lines.
-Neither condition includes positive definiteness or containment of a Dikin ball.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -32,18 +23,14 @@ namespace Optimlib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Local length for a Hessian operator. -/
 noncomputable def localNorm (A : E →L[ℝ] E) (u : E) : ℝ := Real.sqrt ⟪A u, u⟫
 
-/-- Strict positivity on nonzero directions. -/
 def HessianPosOn (D : Set E) (H : E → E →L[ℝ] E) : Prop :=
   ∀ x ∈ D, ∀ u : E, u ≠ 0 → 0 < ⟪H x u, u⟫
 
-/-- Each open unit ball for the local norm stays in the domain. -/
 def DikinOn (D : Set E) (H : E → E →L[ℝ] E) : Prop :=
   ∀ x ∈ D, ∀ d : E, localNorm (H x) d < 1 → x + d ∈ D
 
-/-- A symmetric positive semidefinite derivative of the gradient on an open convex set. -/
 structure HasLocalHessian [FiniteDimensional ℝ E] (D : Set E) (f : E → ℝ)
     (H : E → E →L[ℝ] E) : Prop where
   isOpen : IsOpen D
@@ -53,13 +40,11 @@ structure HasLocalHessian [FiniteDimensional ℝ E] (D : Set E) (f : E → ℝ)
   symm : ∀ x ∈ D, ∀ u v : E, ⟪H x u, v⟫ = ⟪u, H x v⟫
   nonneg : ∀ x ∈ D, ∀ u : E, 0 ≤ ⟪H x u, u⟫
 
-/-- Mixed third-derivative estimate, used for Hessian comparison. -/
 def MixedSelfConcordantOn (D : Set E) (H : E → E →L[ℝ] E) : Prop :=
   ∀ x ∈ D, ∀ d u : E, ∃ a : ℝ,
     HasDerivAt (fun t : ℝ => ⟪H (x + t • d) u, u⟫) a 0 ∧
     |a| ≤ 2 * localNorm (H x) d * localNorm (H x) u ^ 2
 
-/-- Standard diagonal third-derivative estimate. -/
 def SelfConcordantOn (D : Set E) (H : E → E →L[ℝ] E) : Prop :=
   ∀ x ∈ D, ∀ d : E, ∃ a : ℝ,
     HasDerivAt (fun t : ℝ => ⟪H (x + t • d) d, d⟫) a 0 ∧
@@ -101,7 +86,6 @@ theorem hasGradientAt (hx : x ∈ D) : HasGradientAt f (gradient f x) x :=
 theorem localNorm_sq (hx : x ∈ D) (u : E) : localNorm (H x) u ^ 2 = ⟪H x u, u⟫ :=
   Real.sq_sqrt (hf.nonneg x hx u)
 
-/-- The semidefinite Hessian gives convexity, without a strict positivity assumption. -/
 theorem convexOn : ConvexOn ℝ D f := by
   refine ⟨hf.convex, ?_⟩
   intro x hx y hy a b ha hb hab
@@ -147,8 +131,6 @@ theorem localNorm_add_le (hx : x ∈ D) (u v : E) :
     hf.symm x hx v u, real_inner_comm (H x u), add_sq, hf.localNorm_sq hx, hf.localNorm_sq hx]
   linarith only [(le_abs_self _).trans (hf.cauchy_schwarz hx u v)]
 
-/-- The local dual norm of the functional represented by the Hessian applied to `d`.
-The least bound is required to be nonnegative, including in dimension zero. -/
 theorem dual_bound_iff (hx : x ∈ D) {c : ℝ} (hc : 0 ≤ c) :
     (∀ u, |⟪H x d, u⟫| ≤ c * localNorm (H x) u) ↔ localNorm (H x) d ≤ c := by
   constructor
@@ -161,8 +143,6 @@ theorem dual_bound_iff (hx : x ∈ D) {c : ℝ} (hc : 0 ≤ c) :
   · exact fun h u => (hf.cauchy_schwarz hx d u).trans
       (mul_le_mul_of_nonneg_right h (localNorm_nonneg _ _))
 
-/-- Every linear functional has a Hessian representative at a positive definite point.
-Its local length is the least nonnegative dual bound, also in dimension zero. -/
 theorem exists_dual_norm (hx : x ∈ D) (hp : ∀ u : E, u ≠ 0 → 0 < ⟪H x u, u⟫)
     (ℓ : E →L[ℝ] ℝ) : ∃ d : E, (∀ u, ℓ u = ⟪H x d, u⟫) ∧
       IsLeast {c : ℝ | 0 ≤ c ∧ ∀ u, |ℓ u| ≤ c * localNorm (H x) u} (localNorm (H x) d) := by
@@ -207,7 +187,6 @@ section HessianCalculus
 variable [FiniteDimensional ℝ E] {g : E → ℝ} {K : E → E →L[ℝ] E}
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-- Pull the Hessian back along the affine map `x ↦ A x + b`. -/
 noncomputable def pullHessian (H : E → E →L[ℝ] E) (A : F →L[ℝ] E) (b : E)
     (x : F) : F →L[ℝ] F := A.adjoint.comp ((H (A x + b)).comp A)
 
@@ -215,7 +194,6 @@ theorem pullHessian_inner (H : E → E →L[ℝ] E) (A : F →L[ℝ] E) (b : E) 
     ⟪pullHessian H A b x u, v⟫ = ⟪H (A x + b) (A u), A v⟫ :=
   A.adjoint_inner_left _ _
 
-/-- Strict positivity is preserved for injective linear parts. -/
 theorem HessianPosOn.pull (hp : HessianPosOn D H) (A : F →L[ℝ] E) (b : E)
     (ha : Function.Injective A) :
     HessianPosOn {x | A x + b ∈ D} (pullHessian H A b) := by
@@ -228,13 +206,11 @@ namespace HasLocalHessian
 variable (hf : HasLocalHessian D f H)
 include hf
 
-/-- Restricting the domain preserves the Hessian but need not preserve Dikin containment. -/
 theorem restrict {S : Set E} (hs : S ⊆ D) (ho : IsOpen S) (hc : Convex ℝ S) :
     HasLocalHessian S f H :=
   ⟨ho, hc, hf.smooth.mono hs, fun x hx => hf.hasFDerivAt x (hs hx),
     fun x hx => hf.symm x (hs hx), fun x hx => hf.nonneg x (hs hx)⟩
 
-/-- The Hessian form is the iterated Fréchet derivative, in the order of its arguments. -/
 theorem fderiv_two (hx : x ∈ D) (u v : E) :
     fderiv ℝ (fderiv ℝ f) x u v = ⟪H x u, v⟫ := by
   have he : fderiv ℝ f = (InnerProductSpace.toDual ℝ E) ∘ gradient f := by
@@ -243,7 +219,6 @@ theorem fderiv_two (hx : x ∈ D) (u v : E) :
   rw [he, ((InnerProductSpace.toDual ℝ E).hasFDerivAt.comp x (hf.hasFDerivAt x hx)).fderiv]
   rfl
 
-/-- Differentiating the Hessian quadratic form along `d` evaluates `D³f(x)[d,u,u]`. -/
 theorem hasDerivAt_form (hx : x ∈ D) (d u : E) :
     HasDerivAt (fun t : ℝ => ⟪H (x + t • d) u, u⟫)
       (fderiv ℝ (fderiv ℝ (fderiv ℝ f)) x d u u) 0 := by
@@ -261,7 +236,6 @@ theorem hasDerivAt_form (hx : x ∈ D) (d u : E) :
     hl.continuousAt (hf.isOpen.mem_nhds (by simpa using hx))
   filter_upwards [hh] with t ht using (hf.fderiv_two ht u u).symm
 
-/-- The mixed condition in terms of the third Fréchet derivative. -/
 theorem mixed_iff : MixedSelfConcordantOn D H ↔
     ∀ x ∈ D, ∀ d u : E, |fderiv ℝ (fderiv ℝ (fderiv ℝ f)) x d u u| ≤
       2 * localNorm (H x) d * localNorm (H x) u ^ 2 := by
@@ -271,7 +245,6 @@ theorem mixed_iff : MixedSelfConcordantOn D H ↔
     rwa [(hf.hasDerivAt_form hx d u).unique ha]
   · exact fun h x hx d u => ⟨_, hf.hasDerivAt_form hx d u, h x hx d u⟩
 
-/-- Only the diagonal values of the third Fréchet derivative enter the standard condition. -/
 theorem diagonal_iff : SelfConcordantOn D H ↔
     ∀ x ∈ D, ∀ d : E, |fderiv ℝ (fderiv ℝ (fderiv ℝ f)) x d d d| ≤
       2 * localNorm (H x) d ^ 3 := by
@@ -346,7 +319,6 @@ section Bounds
 
 variable {K : E → E →L[ℝ] E} {u : E}
 
--- A common single-line statement avoids using a diagonal bound in a mixed direction.
 private def LineBound (H : E → E →L[ℝ] E) (x d u : E) : Prop :=
   ∃ a : ℝ, HasDerivAt (fun t : ℝ => ⟪H (x + t • d) u, u⟫) a 0 ∧
     |a| ≤ 2 * localNorm (H x) d * localNorm (H x) u ^ 2

@@ -7,13 +7,6 @@ module
 public import Optimlib.Optimality.ConstraintQualification
 import Optimlib.Cone.Farkas
 
-/-!
-# First-order optimality for smooth nonlinear programs
-
-Farkas' lemma converts the directional condition on the linearized cone to KKT
-multipliers. Equality gradients enter the generating family with both signs.
--/
-
 public section
 
 set_option autoImplicit false
@@ -47,8 +40,6 @@ private theorem exists_nonneg_combination (v : ι → X) (b : X)
     EuclideanSpace.inner_single_left, map_one, one_mul]
   exact hy i
 
-/-- The linearized directional condition gives KKT multipliers without any further
-constraint qualification. The role of a qualification is to obtain this condition. -/
 theorem exists_kkt_of_linearizedCone (hx : x ∈ feasibleSet g h)
     (hdir : ∀ d ∈ linearizedCone g h x, 0 ≤ ⟪gradient f x, d⟫) :
     ∃ μ ν, KKT f g h x μ ν := by
@@ -82,8 +73,6 @@ theorem exists_kkt_of_linearizedCone (hx : x ∈ feasibleSet g h)
       smul_neg, Finset.sum_neg_distrib, Finset.sum_sub_distrib]
     rw [sub_eq_add_neg]
 
-/-- KKT necessity under MFCQ. Only the equalities need continuous differentiability;
-the objective and inequalities need to be differentiable at the point. -/
 theorem MFCQ.exists_kkt (hq : MFCQ g h x) (hx : x ∈ feasibleSet g h)
     (hmin : IsLocalMinOn f (feasibleSet g h) x) (hf : DifferentiableAt ℝ f x)
     (hg : ∀ i, DifferentiableAt ℝ (g i) x) (hh : ∀ j, ContDiffAt ℝ 1 (h j) x) :
@@ -96,7 +85,6 @@ theorem MFCQ.exists_kkt (hq : MFCQ g h x) (hx : x ∈ feasibleSet g h)
 
 variable {μ μ' : ι → ℝ} {ν ν' : κ → ℝ}
 
-/-- Inactive inequalities have zero multiplier. -/
 theorem KKT.eq_zero_of_not_active (hk : KKT f g h x μ ν) {i : ι} (hi : i ∉ activeSet g x) :
     μ i = 0 :=
   (mul_eq_zero.mp (hk.complementary i)).resolve_right hi
@@ -112,7 +100,6 @@ private theorem KKT.test_direction (hk : KKT f g h x μ ν) {d : X} {a : ι → 
   simpa only [inner_add_left, sum_inner, real_inner_smul_left, he, hh, inner_zero_left] using
     congrArg (fun z => ⟪z, d⟫) hk.stationarity
 
-/-- At an LICQ point the KKT multipliers, if they exist, are unique. -/
 theorem LICQ.kkt_unique (hq : LICQ g h x) (hk : KKT f g h x μ ν)
     (hk' : KKT f g h x μ' ν') : μ = μ' ∧ ν = ν' := by
   classical
@@ -127,7 +114,6 @@ theorem LICQ.kkt_unique (hq : LICQ g h x) (hk : KKT f g h x μ ν)
   · funext j
     simpa [mul_ite] using test 0 (fun k => if k = j then 1 else 0)
 
-/-- A local minimizer satisfying LICQ has a unique pair of KKT multipliers. -/
 theorem LICQ.existsUnique_kkt (hq : LICQ g h x) (hx : x ∈ feasibleSet g h)
     (hmin : IsLocalMinOn f (feasibleSet g h) x) (hf : DifferentiableAt ℝ f x)
     (hg : ∀ i, DifferentiableAt ℝ (g i) x) (hh : ∀ j, ContDiffAt ℝ 1 (h j) x) :

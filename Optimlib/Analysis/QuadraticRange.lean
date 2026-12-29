@@ -9,13 +9,6 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 import Mathlib.Topology.Order.IntermediateValue
 
-/-!
-# The joint range of two real quadratic forms
-
-Dines' theorem needs neither a topology on the domain nor closedness of the range.
-A rotation in the span of two inputs reduces addition to the collinear case.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,7 +17,6 @@ namespace Optimlib
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] (Q R : QuadraticForm ℝ E)
 
-/-- The pairs of values attained at a common input. -/
 def quadraticJointRange : Set (ℝ × ℝ) := Set.range fun x => (Q x, R x)
 
 theorem zero_mem_quadraticJointRange : (0 : ℝ × ℝ) ∈ quadraticJointRange Q R :=
@@ -71,8 +63,6 @@ private theorem rotated_sum (F : QuadraticForm ℝ E) (x y : E) (t : ℝ) :
   rw [line_value, line_value, QuadraticMap.polar_comm F y x]
   ring
 
-/-- Add two pairs by rotating the inputs until the two outputs are collinear.
-The unnormalized rotation multiplies the sum by `1 + t²`. -/
 theorem add_mem_quadraticJointRange {p q : ℝ × ℝ} (hp : p ∈ quadraticJointRange Q R)
     (hq : q ∈ quadraticJointRange Q R) : p + q ∈ quadraticJointRange Q R := by
   obtain ⟨x, rfl⟩ := hp
@@ -99,7 +89,6 @@ theorem add_mem_quadraticJointRange {p q : ℝ × ℝ} (hp : p ∈ quadraticJoin
   simpa only [Prod.mk_add_mk, Prod.smul_mk, smul_eq_mul, rotated_sum,
     inv_mul_cancel_left₀ hpos.ne'] using hm
 
-/-- Dines' theorem: the joint range of two real quadratic forms is convex. -/
 theorem convex_quadraticJointRange (Q R : QuadraticForm ℝ E) :
     Convex ℝ (quadraticJointRange Q R) := by
   intro p hp q hq a b ha hb _

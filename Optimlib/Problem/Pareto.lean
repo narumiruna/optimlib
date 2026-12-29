@@ -9,15 +9,6 @@ public import Optimlib.Problem.Basic
 
 import Mathlib.Analysis.LocallyConvex.Separation
 
-/-!
-# Pareto minimizers and weighted sums
-
-The objectives are ordered componentwise. For finitely many objectives, separation of
-the lower orthant from the convex upper image characterizes weak Pareto minimizers.
-Neither closedness of the upper image nor a vector space structure on the decision
-space is required for this characterization.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -26,12 +17,9 @@ namespace Optimlib
 
 variable {X ι : Type*} {F : X → ι → ℝ} {S : Set X} {x : X}
 
-/-- No feasible point improves one objective without worsening another.
-The strict product order requires at least one strict inequality. -/
 def paretoMinimizers (F : X → ι → ℝ) (S : Set X) : Set X :=
   {x | x ∈ S ∧ ∀ y ∈ S, ¬ F y < F x}
 
-/-- No feasible point strictly improves every objective. -/
 def weakParetoMinimizers (F : X → ι → ℝ) (S : Set X) : Set X :=
   {x | x ∈ S ∧ ∀ y ∈ S, ¬ ∀ i, F y i < F x i}
 
@@ -41,11 +29,9 @@ theorem paretoMinimizers_subset_weakParetoMinimizers [Nonempty ι] (F : X → ι
   exact fun _ hx => ⟨hx.1, fun y hy h => hx.2 y hy
     (Pi.lt_def.mpr ⟨fun j => (h j).le, i, h i⟩)⟩
 
-/-- All componentwise upper bounds on attainable objective vectors. -/
 def paretoUpperImage (F : X → ι → ℝ) (S : Set X) : Set (ι → ℝ) :=
   {z | ∃ x ∈ S, F x ≤ z}
 
-/-- Componentwise convexity on a convex feasible set suffices for a convex upper image. -/
 theorem convex_paretoUpperImage [AddCommMonoid X] [Module ℝ X] (hF : ConvexOn ℝ S F) :
     Convex ℝ (paretoUpperImage F S) := by
   rintro p ⟨x, hx, hxp⟩ q ⟨y, hy, hyq⟩ a b ha hb hab
@@ -54,11 +40,9 @@ theorem convex_paretoUpperImage [AddCommMonoid X] [Module ℝ X] (hF : ConvexOn 
 
 variable [Fintype ι] {w : ι → ℝ}
 
-/-- Scalar objective obtained by assigning weight `w i` to objective `i`. -/
 noncomputable def weightedObjective (F : X → ι → ℝ) (w : ι → ℝ) (x : X) : ℝ :=
   ∑ i, w i * F x i
 
-/-- Strictly positive weights detect even a single strict improvement. -/
 theorem mem_paretoMinimizers_of_weightedObjective (hw : ∀ i, 0 < w i)
     (hx : x ∈ minimizers (weightedObjective F w) S) : x ∈ paretoMinimizers F S := by
   refine ⟨hx.1, fun y hy h => (hx.2 hy).not_gt ?_⟩
@@ -66,7 +50,6 @@ theorem mem_paretoMinimizers_of_weightedObjective (hw : ∀ i, 0 < w i)
   exact Finset.sum_lt_sum (fun j _ => mul_le_mul_of_nonneg_left (hle j) (hw j).le)
     ⟨i, Finset.mem_univ _, mul_lt_mul_of_pos_left hi (hw i)⟩
 
-/-- Nonnegative weights, not all zero, detect a simultaneous strict improvement. -/
 theorem mem_weakParetoMinimizers_of_weightedObjective (hw : 0 ≤ w) (hne : w ≠ 0)
     (hx : x ∈ minimizers (weightedObjective F w) S) : x ∈ weakParetoMinimizers F S := by
   refine ⟨hx.1, fun y hy h => (hx.2 hy).not_gt ?_⟩
@@ -74,8 +57,6 @@ theorem mem_weakParetoMinimizers_of_weightedObjective (hw : 0 ≤ w) (hne : w �
   exact Finset.sum_lt_sum (fun j _ => mul_le_mul_of_nonneg_left (h j).le (hw j))
     ⟨i, Finset.mem_univ _, mul_lt_mul_of_pos_left (h i) hi⟩
 
-/-- A weak Pareto minimizer of a problem with convex upper image is supported by a
-nonzero nonnegative weighting. The separating functional supplies the weights. -/
 theorem exists_weightedObjective_of_mem_weakParetoMinimizers
     (hc : Convex ℝ (paretoUpperImage F S)) (hx : x ∈ weakParetoMinimizers F S) :
     ∃ w : ι → ℝ, 0 ≤ w ∧ w ≠ 0 ∧ x ∈ minimizers (weightedObjective F w) S := by
@@ -114,7 +95,6 @@ theorem exists_weightedObjective_of_mem_weakParetoMinimizers
   · change weightedObjective F w x ≤ weightedObjective F w y
     simpa only [hrepr, weightedObjective] using hmin (F y) ⟨y, hy, le_rfl⟩
 
-/-- For a convex upper image, scalarization recovers exactly the weak Pareto minimizers. -/
 theorem mem_weakParetoMinimizers_iff_weightedObjective (hc : Convex ℝ (paretoUpperImage F S)) :
     x ∈ weakParetoMinimizers F S ↔
       ∃ w : ι → ℝ, 0 ≤ w ∧ w ≠ 0 ∧ x ∈ minimizers (weightedObjective F w) S := by

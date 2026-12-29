@@ -16,11 +16,9 @@ namespace Optimlib
 
 variable {X Y : Type*} {F : X × Y → ℝ} {C : Set (X × Y)} {x : X} {y : Y}
 
-/-- Infimum over the second coordinate. The fiber can be empty or unbounded below. -/
 noncomputable def partialValue (F : X × Y → ℝ) (C : Set (X × Y)) (x : X) : EReal :=
   optimalValue (fun y => F (x, y)) {y | (x, y) ∈ C}
 
-/-- Strict upper bounds, unlike weak upper bounds, always have feasible witnesses. -/
 theorem partialValue_lt_coe_iff {r : ℝ} :
     partialValue F C x < (r : EReal) ↔ ∃ y, (x, y) ∈ C ∧ F (x, y) < r := by
   simp only [partialValue, optimalValue, iInf_lt_iff, Set.mem_ofPred_eq, EReal.coe_lt_coe_iff,
@@ -35,15 +33,12 @@ theorem partialValue_eq_bot_iff :
   refine ⟨fun h r => h ▸ EReal.bot_lt_coe r, fun h => eq_bot_iff.mpr ?_⟩
   exact EReal.le_of_forall_lt_iff_le.mp fun r _ => (h r).le
 
-/-- The effective domain includes fibers unbounded below. -/
 theorem effectiveDomain_partialValue (F : X × Y → ℝ) (C : Set (X × Y)) :
     effectiveDomain (partialValue F C) = Prod.fst '' C := by
   ext x
   rw [mem_effectiveDomain, Ne, partialValue_eq_top_iff, not_not]
   exact ⟨fun ⟨y, hy⟩ => ⟨(x, y), hy, rfl⟩, fun ⟨⟨_, y⟩, hy, rfl⟩ => ⟨y, hy⟩⟩
 
-/-- A joint minimizer solves the outer problem and attains the infimum in its fiber.
-An outer minimizer alone need not lift to a joint minimizer. -/
 theorem mem_minimizers_iff_partialValue :
     (x, y) ∈ minimizers F C ↔ IsMinOn (partialValue F C) Set.univ x ∧
       y ∈ minimizers (fun z => F (x, z)) {z | (x, z) ∈ C} := by
@@ -60,8 +55,6 @@ theorem mem_minimizers_iff_partialValue :
     exact EReal.coe_le_coe_iff.mp (heq.ge.trans ((hmin u).trans (optimalValue_le _
       (show z ∈ {v | (u, v) ∈ C} from huz))))
 
-/-- Epigraph membership requires approximate witnesses at every positive tolerance,
-not necessarily a witness at height `t` itself. -/
 theorem mem_realEpigraph_partialValue_iff {t : ℝ} :
     (x, t) ∈ realEpigraph (partialValue F C) ↔
       ∀ ε : ℝ, 0 < ε → ∃ y, (x, y) ∈ C ∧ F (x, y) < t + ε := by
@@ -74,7 +67,6 @@ theorem mem_realEpigraph_partialValue_iff {t : ℝ} :
 
 variable [AddCommMonoid X] [AddCommMonoid Y] [Module ℝ X] [Module ℝ Y]
 
-/-- Mixing two approximate witnesses proves convexity even for unattained infima. -/
 theorem convex_realEpigraph_partialValue (hF : ConvexOn ℝ C F) :
     Convex ℝ (realEpigraph (partialValue F C)) := by
   rintro ⟨x, t⟩ hx ⟨u, s⟩ hu a b ha hb hab
@@ -88,8 +80,6 @@ theorem convex_realEpigraph_partialValue (hF : ConvexOn ℝ C F) :
   change a • (t + ε) + b • (s + ε) = a • t + b • s + ε
   rw [smul_add, smul_add, add_add_add_comm, Convex.combo_self hab]
 
-/-- Real-valued convexity on the projection requires a lower bound on each nonempty
-fiber. The bound can depend on `x` and need not be attained. -/
 theorem convexOn_partialValue_toReal (hF : ConvexOn ℝ C F)
     (hbound : ∀ x ∈ Prod.fst '' C, ∃ r : ℝ, ∀ y, (x, y) ∈ C → r ≤ F (x, y)) :
     ConvexOn ℝ (effectiveDomain (partialValue F C)) (fun x => (partialValue F C x).toReal) := by

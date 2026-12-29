@@ -13,7 +13,6 @@ namespace Optimlib
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] {f : E → ℝ} {S : Set E}
 
-/-- Pull back the epigraph by a pair of affine maps. A constant bound gives a sublevel set. -/
 theorem convex_affine_sublevel {X : Type*} [AddCommGroup X] [Module ℝ X]
     (hf : ConvexOn ℝ S f) (A : X →ᵃ[ℝ] E) (b : X →ᵃ[ℝ] ℝ) :
     Convex ℝ {x | A x ∈ S ∧ f (A x) ≤ b x} :=
@@ -25,7 +24,6 @@ theorem convex_minimizers (hf : ConvexOn ℝ S f) : Convex ℝ (minimizers f S) 
   refine ⟨hf.1 hx.1 hy.1 ha hb hab, fun z hz => ?_⟩
   exact (hf.convex_le (f z) ⟨hx.1, hx.2 hz⟩ ⟨hy.1, hy.2 hz⟩ ha hb hab).2
 
-/-- Strict convexity gives uniqueness if a minimizer exists. -/
 theorem minimizers_subsingleton (hf : StrictConvexOn ℝ S f) : (minimizers f S).Subsingleton := by
   intro x hx y hy
   rw [mem_minimizers_iff] at hx hy

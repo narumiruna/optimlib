@@ -11,15 +11,6 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Normed.Module.Normalize
 
-/-!
-# Quadratic growth under second-order sufficient conditions
-
-At a KKT point, positivity of the Lagrangian Hessian on nonzero critical directions
-implies quadratic growth. No constraint qualification is required once a suitable
-multiplier is given. Compactness of the unit sphere lets us pass from a sequence of
-violations to a single nonzero critical direction.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -31,11 +22,9 @@ namespace Optimlib
 
 variable {X : Type*} [NormedAddCommGroup X] {f : X → ℝ} {S : Set X} {x : X}
 
-/-- The objective grows at least quadratically on the feasible set near `x`. -/
 def HasQuadraticGrowthOn (f : X → ℝ) (S : Set X) (x : X) : Prop :=
   x ∈ S ∧ ∃ c : ℝ, 0 < c ∧ ∀ᶠ y in 𝓝[S] x, f x + c * ‖y - x‖ ^ 2 ≤ f y
 
-/-- A feasible point with strictly smaller value than all other nearby feasible points. -/
 def IsStrictLocalMinOn (f : X → ℝ) (S : Set X) (x : X) : Prop :=
   x ∈ S ∧ ∀ᶠ y in 𝓝[S] x, y ≠ x → f x < f y
 
@@ -65,9 +54,6 @@ private theorem tendsto_secant {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   filter_upwards [hpos] with n hn
   exact (inv_smul_smul₀ (show 0 < t n from hn).ne' _).symm
 
-/-- Second-order Taylor limit at a stationary point, allowing the directions to vary.
-Cauchy's mean value theorem compares the increment with the squared step. The resulting
-secant of the derivative converges by differentiability of the derivative in space. -/
 theorem tendsto_second_quotient (hf : ContDiffAt ℝ 2 f x) (h₀ : fderiv ℝ f x = 0)
     (ht : Tendsto t atTop (𝓝[>] 0)) (hu : Tendsto u atTop (𝓝 d)) :
     Tendsto (fun n => 2 * (f (x + t n • u n) - f x) / t n ^ 2) atTop
@@ -115,7 +101,6 @@ theorem tendsto_second_quotient (hf : ContDiffAt ℝ 2 f x) (h₀ : fderiv ℝ f
 end Taylor
 
 open NormedSpace in
-/-- Normalize violating displacements and take a convergent subsequence on the sphere. -/
 private theorem exists_bad_secants [NormedSpace ℝ X] [FiniteDimensional ℝ X] (hx : x ∈ S)
     (h : ¬ HasQuadraticGrowthOn f S x) :
     ∃ (d : X) (u : ℕ → X) (t c : ℕ → ℝ), d ≠ 0 ∧ Tendsto u atTop (𝓝 d) ∧
@@ -153,8 +138,6 @@ namespace NLP
 variable {ι κ : Type*} [InnerProductSpace ℝ X] [FiniteDimensional ℝ X] [Fintype ι] [Fintype κ]
   {g : ι → X → ℝ} {h : κ → X → ℝ} {μ : ι → ℝ} {ν : κ → ℝ}
 
-/-- Second-order sufficiency for a finite-dimensional `C²` problem. Positivity is needed
-only on nonzero critical directions, for one pair of KKT multipliers. -/
 theorem KKT.hasQuadraticGrowthOn (hk : KKT f g h x μ ν) (hf : ContDiffAt ℝ 2 f x)
     (hg : ∀ i, ContDiffAt ℝ 2 (g i) x) (hh : ∀ j, ContDiffAt ℝ 2 (h j) x)
     (hpos : ∀ d ∈ criticalCone f g h x, d ≠ 0 → 0 < lagrangianHessian f g h x μ ν d) :
@@ -165,7 +148,6 @@ theorem KKT.hasQuadraticGrowthOn (hk : KKT f g h x μ ν) (hf : ContDiffAt ℝ 2
   have hdg := fun i => (hg i).differentiableAt (by simp)
   have hdh := fun j => (hh j).differentiableAt (by simp)
   obtain ⟨ht₀, htp⟩ := tendsto_nhdsWithin_iff.mp ht
-  -- Feasibility and the first-order limit put the unit direction in the critical cone.
   have hcrit : d ∈ criticalCone f g h x := by
     refine ⟨posTangentConeAt_subset_linearizedCone hk.feasible hdg hdh
       (mem_posTangentConeAt_of_tendsto ht hu (.of_forall fun n => (hy n).1)), ?_⟩
@@ -176,7 +158,6 @@ theorem KKT.hasQuadraticGrowthOn (hk : KKT f g h x μ ν) (hf : ContDiffAt ℝ 2
     filter_upwards [htp] with n hn
     rw [smul_eq_mul, inv_mul_le_iff₀ (show 0 < t n from hn)]
     linarith [(hy n).2]
-  -- The Lagrangian has the same value at `x` and is no larger at the feasible secants.
   have hL := tendsto_second_quotient (contDiffAt_lagrangian hf hg hh μ ν)
     (hk.fderiv_lagrangian hdf hdg hdh) ht hu
   have hc₂ := hc.const_mul 2
@@ -186,7 +167,6 @@ theorem KKT.hasQuadraticGrowthOn (hk : KKT f g h x μ ν) (hf : ContDiffAt ℝ 2
   rw [hk.lagrangian_eq, div_le_iff₀ (sq_pos_of_pos (show 0 < t n from hn))]
   linarith [(hk.lagrangian_le (hy n).1).trans_lt (hy n).2]
 
-/-- The same second-order condition gives strict local minimality. -/
 theorem KKT.isStrictLocalMinOn (hk : KKT f g h x μ ν) (hf : ContDiffAt ℝ 2 f x)
     (hg : ∀ i, ContDiffAt ℝ 2 (g i) x) (hh : ∀ j, ContDiffAt ℝ 2 (h j) x)
     (hpos : ∀ d ∈ criticalCone f g h x, d ≠ 0 → 0 < lagrangianHessian f g h x μ ν d) :

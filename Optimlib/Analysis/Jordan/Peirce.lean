@@ -9,13 +9,6 @@ public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 
-/-!
-# Peirce decomposition at one idempotent
-
-The three polynomial projections are defined without choosing an eigenbasis.
-The argument applies to a real inner product space of arbitrary dimension.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,7 +22,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {c x y : E} {a b : ℝ}
 
-/-- The Peirce space for weight `a` at `c`. -/
 noncomputable def peirce (c : E) (a : ℝ) : Submodule ℝ E :=
   Module.End.eigenspace (h.leftMul c) a
 
@@ -50,8 +42,6 @@ theorem peirce_orthogonal (hab : a ≠ b) (hx : x ∈ h.peirce c a)
   exact (mul_eq_zero.mp (show (a - b) * ⟪x, y⟫ = 0 by rw [sub_mul, he, sub_self])).resolve_left
     (sub_ne_zero.mpr hab)
 
-/-- Linearizing once at the idempotent leaves an operator commuting with multiplication
-by that idempotent. -/
 theorem peirce_commute (hc : prod c c = c) (x : E) :
     Commute (h.leftMul c) (h.leftMul ((2 : ℝ) • prod c x - x)) := by
   have hp := h.cyclic_commutator c c x
@@ -119,7 +109,6 @@ theorem peirce_decomposition (c x : E) :
     LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
   module
 
-/-- The three parts are determined by their sum. -/
 theorem peirce_unique {u v w : E} (hu : u ∈ h.peirce c 0) (hv : v ∈ h.peirce c (1 / 2))
     (hw : w ∈ h.peirce c 1) (he : u + v + w = x) :
     h.peirceZero c x = u ∧ h.peirceHalf c x = v ∧ h.peirceOne c x = w := by
@@ -140,7 +129,6 @@ theorem commute_of_mem_peirce (hc : prod c c = c) (ha : a = 0 ∨ a = 1)
   · simpa [Commute, SemiconjBy] using hp
   · simpa [two_smul] using hp
 
-/-- Weight zero or one in the first factor preserves the weight of the second. -/
 theorem prod_mem_peirce (hc : prod c c = c) (ha : a = 0 ∨ a = 1)
     (hx : x ∈ h.peirce c a) (hy : y ∈ h.peirce c b) : prod x y ∈ h.peirce c b := by
   have he : prod c (prod x y) = prod x (prod c y) :=
@@ -154,7 +142,6 @@ theorem prod_peirce_zero_one (hc : prod c c = c) (hx : x ∈ h.peirce c 0)
   rw [h.comm y x, h₁] at h₀
   exact h₀
 
-/-- Products of two half-weight vectors have no half-weight component. -/
 theorem peirceHalf_prod_eq_zero (hc : prod c c = c) (hx : x ∈ h.peirce c (1 / 2))
     (hy : y ∈ h.peirce c (1 / 2)) : h.peirceHalf c (prod x y) = 0 := by
   have hp := h.cyclic_commutator x y c

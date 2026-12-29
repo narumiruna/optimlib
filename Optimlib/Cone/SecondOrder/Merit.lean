@@ -22,12 +22,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Jordan multiplication by `x` is self-adjoint. -/
 theorem socJordanProduct_inner_right (x y z : V) :
     ⟪socJordanProduct x y, z⟫ = ⟪y, socJordanProduct x z⟫ := by
   rw [socJordanProduct_comm x y, socJordanProduct_inner]
 
-/-- The cone square root in the Fischer–Burmeister function. -/
 def socFBRoot (x y : V) : V := socJordanSqrt (socSquare x + socSquare y)
 
 theorem socFBRoot_mem (x y : V) : socFBRoot x y ∈ secondOrderCone E :=
@@ -44,14 +42,14 @@ theorem socFBRoot_norm_sq (x y : V) : ‖socFBRoot x y‖ ^ 2 = ‖x‖ ^ 2 + �
   rw [← socSquare_inner_socUnit, socSquare_socFBRoot, inner_add_left,
     socSquare_inner_socUnit, socSquare_inner_socUnit]
 
-/-- The Fischer–Burmeister merit of Chen and Tseng (2005), equation (17). -/
+/-- Chen and Tseng (2005), equation (17). -/
 def socFBMerit (x y : V) : ℝ := ‖socFischerBurmeister x y‖ ^ 2 / 2
 
 theorem socFBMerit_nonneg (x y : V) : 0 ≤ socFBMerit x y := by
   unfold socFBMerit
   positivity
 
-/-- The merit vanishes exactly at complementary pairs (Chen and Tseng, Proposition 1(a)). -/
+/-- Chen and Tseng, Proposition 1(a). -/
 theorem socFBMerit_eq_zero_iff (x y : V) :
     socFBMerit x y = 0 ↔ x ∈ secondOrderCone E ∧ y ∈ secondOrderCone E ∧ ⟪x, y⟫ = 0 := by
   simp [socFBMerit, socFischerBurmeister_eq_zero_iff]
@@ -64,7 +62,6 @@ private theorem mem_minimizers_univ_iff_eq_zero {f : X → ℝ} (hf : ∀ z, 0 �
   exact ⟨fun hz => le_antisymm ((hz.2 (Set.mem_univ w)).trans_eq hw) (hf z),
     fun hz => ⟨Set.mem_univ z, fun w _ => hz.le.trans (hf w)⟩⟩
 
-/-- If the composed merit attains zero, its global minimizers solve the SOCCP and conversely. -/
 theorem mem_minimizers_socFBMerit_iff (F G : X → V)
     (hzero : ∃ z, socFBMerit (F z) (G z) = 0) (z : X) :
     z ∈ minimizers (fun w => socFBMerit (F w) (G w)) Set.univ ↔
@@ -79,14 +76,14 @@ theorem sum_socFBMerit_nonneg (x y : ∀ i, WithLp 2 (ℝ × H i)) :
     0 ≤ ∑ i, socFBMerit (x i) (y i) :=
   Finset.sum_nonneg fun _ _ => socFBMerit_nonneg _ _
 
-/-- In the finite sum of equation (12), the blocks may have different dimensions. -/
+/-- Equation (12). -/
 theorem sum_socFBMerit_eq_zero_iff (x y : ∀ i, WithLp 2 (ℝ × H i)) :
     ∑ i, socFBMerit (x i) (y i) = 0 ↔ ∀ i, (x i, y i) ∈ socComplementaritySet (H i) := by
   rw [Finset.sum_eq_zero_iff_of_nonneg (fun i _ => socFBMerit_nonneg (x i) (y i))]
   simp only [Finset.mem_univ, forall_true_left, socFBMerit_eq_zero_iff]
   rfl
 
-/-- The unconstrained reformulation (15) for a solvable finite-block SOCCP. -/
+/-- Reformulation (15). -/
 theorem mem_minimizers_sum_socFBMerit_iff (F G : X → ∀ i, WithLp 2 (ℝ × H i))
     (hzero : ∃ z, ∑ i, socFBMerit (F z i) (G z i) = 0) (z : X) :
     z ∈ minimizers (fun w => ∑ i, socFBMerit (F w i) (G w i)) Set.univ ↔

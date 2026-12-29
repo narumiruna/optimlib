@@ -16,8 +16,7 @@ namespace Optimlib
 
 variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Pointwise self-duality, as in Nguyen, Alcantara, Hao and Chen (2025),
-Proposition 2.1(c), without a completeness or finite-dimensionality assumption. -/
+/-- Nguyen, Alcantara, Hao and Chen (2025), Proposition 2.1(c). -/
 theorem mem_secondOrderCone_iff_inner_nonneg (x : WithLp 2 (ℝ × E)) :
     x ∈ secondOrderCone E ↔ ∀ y ∈ secondOrderCone E, 0 ≤ ⟪x, y⟫ := by
   rw [mem_secondOrderCone]
@@ -35,7 +34,6 @@ theorem mem_secondOrderCone_iff_inner_nonneg (x : WithLp 2 (ℝ × E)) :
       apply le_of_mul_le_mul_left _ (norm_pos_iff.mpr hu)
       simpa [WithLp.prod_inner_apply, pow_two, ← sub_eq_add_neg] using ht
 
-/-- The second-order cone equals its positive dual for the product inner product. -/
 theorem innerDual_secondOrderCone [CompleteSpace E] :
     ProperCone.innerDual (secondOrderCone E : Set (WithLp 2 (ℝ × E))) = secondOrderCone E := by
   apply ProperCone.ext

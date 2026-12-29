@@ -5,11 +5,8 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Nguyen, Alcantara, Hao and Chen (2025), §§2–3
-
+Nguyen, Alcantara, Hao and Chen (2025), §§2–3,
 [Smoothing penalty approach for solving second-order cone complementarity problems](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=3).
-The paper's single block has total dimension `n + 1` here. The smaller spectral value
-comes first, and the negative part is the projection of the negated input.
 -/
 
 namespace Optimlib.NguyenAlcantaraHaoChen2025
@@ -18,7 +15,7 @@ variable {n : ℕ}
 local notation "E" => EuclideanSpace ℝ (Fin n)
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Equation (4). On the scalar axis any unit vector gives the same sum. -/
+/-- Equation (4). -/
 theorem spectral_decomposition (x : V) (w : E)
     (hd : x.snd ≠ 0 → w = NormedSpace.normalize x.snd) :
     x = socLambdaMin x • socFrameMin w + socLambdaMax x • socFrameMax w := by
@@ -28,7 +25,7 @@ theorem spectral_decomposition (x : V) (w : E)
   · rw [hd hu]
     exact soc_spectral_decomposition x
 
-/-- Both parts of equation (5), expressed in the same frame of `x`. -/
+/-- Equation (5). -/
 theorem projection_parts (x : V) (w : E) (hw : ‖w‖ = 1)
     (hd : x.snd ≠ 0 → w = NormedSpace.normalize x.snd) :
     coneProjection (secondOrderCone E) x =
@@ -42,7 +39,6 @@ theorem projection_parts (x : V) (w : E) (hw : ‖w‖ = 1)
   rw [coneProjection_secondOrderCone_eq_socPosPart, coneProjection_secondOrderCone_neg_eq_socNegPart]
   exact ⟨h (fun a => max a 0), h (fun a => max (-a) 0)⟩
 
-/-- A one-dimensional block has no unit vector in its vector component. -/
 theorem ray_projection_parts (x : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 0))) :
     let K := secondOrderCone (EuclideanSpace ℝ (Fin 0))
     coneProjection K x = WithLp.toLp 2 (max x.fst 0, 0) ∧
@@ -56,11 +52,7 @@ theorem ray_projection_parts (x : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 0))) 
 end Optimlib.NguyenAlcantaraHaoChen2025
 
 /-!
-### A single ray with the identity map
-
-Take one block of total dimension one and `σ = 1`. The paper does not require
-Assumption 2.1 for this power (p. 42). We use the square-root smoothing with
-antitone values, not an antitone derivative.
+Assumption 2.1 (p. 42).
 -/
 
 set_option autoImplicit false
@@ -72,28 +64,25 @@ open Filter Topology
 local notation "E₀" => EuclideanSpace ℝ (Fin 0)
 local notation "X" => PiLp 2 (fun _ : Fin 1 => WithLp 2 (ℝ × E₀))
 
-/-- The only block is a witness for every pair in Definition 3.1. -/
+/-- Definition 3.1. -/
 theorem fixedBlock : UniformFixedBlockP (id : X → X) 1 2 :=
   uniformFixedBlockP_id
 
-/-- The origin solves the original complementarity problem. -/
 theorem zero_solution (i : Fin 1) :
     ((0 : X) i, id (0 : X) i) ∈ socComplementaritySet E₀ := by
   simp [socComplementaritySet]
 
-/-- The Fischer–Burmeister merit also detects this solution. -/
 theorem zero_merit (i : Fin 1) : socFBMerit ((0 : X) i) (id (0 : X) i) = 0 :=
   (socFBMerit_eq_zero_iff _ _).mpr (zero_solution i)
 
-/-- The projection residual (21) vanishes at the solution. -/
+/-- (21). -/
 theorem zero_residual : socPenaltyResidual id (0 : X) = 0 :=
   (socPenaltyResidual_eq_zero_iff _ _).mpr zero_solution
 
-/-- Embed a scalar in the single block. -/
 noncomputable def ray (t : ℝ) : X :=
   WithLp.toLp 2 fun _ => WithLp.toLp 2 (t, 0)
 
-/-- A closed-form candidate for equation (10). -/
+/-- Equation (10). -/
 noncomputable def exactPoint (μ α : ℝ) : X :=
   ray (α * μ / Real.sqrt (1 + α))
 
@@ -111,8 +100,6 @@ private theorem scalar_equation (hμ : 0 < μ) (hα : 0 < α) :
   rw [sqrtNegSmoothing, he]
   ring
 
-/-- The scalar equation yields an exact solution in every block, for all positive
-parameters. The vector component has dimension zero. -/
 theorem exactPoint_solves (hμ : 0 < μ) (hα : 0 < α) :
     IsPowerPenaltySolution sqrtNegSmoothing id μ α 1 (exactPoint μ α) := by
   intro i
@@ -120,19 +107,17 @@ theorem exactPoint_solves (hμ : 0 < μ) (hα : 0 < α) :
   apply congrArg (WithLp.toLp 2)
   exact Prod.ext (scalar_equation hμ hα) (smul_zero α).symm
 
-/-- Here the image is the point itself, so the exact solution is primal feasible. -/
 theorem exactPoint_mem (hμ : 0 < μ) (hα : 0 < α) (i : Fin 1) :
     exactPoint μ α i ∈ secondOrderCone E₀ :=
   (exactPoint_solves hμ hα).mem isNegSmoothing_sqrtNegSmoothing hμ hα i
 
-/-- For the identity map the projection in (21) is always zero. -/
+/-- (21). -/
 theorem ray_residual (t : ℝ) : socPenaltyResidual id (ray t) = |t| := by
   have h : coneProjection (secondOrderCone E₀) 0 = 0 := by
     simp [coneProjection_eq_iff_inner_le_zero]
   simp [socPenaltyResidual, ray, h, Finset.sup'_const]
 
-/-- Algorithm 1 does not stop at equality with the tolerance. The feasible initial
-point gives the smoothing reduction in (19), but (20) still uses `μ = 1/2`. -/
+/-- Algorithm 1, (19) and (20). -/
 theorem first_step :
     IsPenaltyStep sqrtNegSmoothing id 1 (1 / 2) 2 (1 / 2) (1 / 2) 1
       (ray 1) (1 / 2) 1 (exactPoint (1 / 2) 1) (1 / 4) 1 := by
@@ -141,8 +126,7 @@ theorem first_step :
     simp [socPenaltyViolation_eq_zero_iff, ray]
   norm_num [penaltyUpdate, h]
 
-/-- Equation (16) gives one constant for all penalties. Only the threshold for
-the smoothing parameter may depend on the penalty. -/
+/-- Equation (16). -/
 theorem exactPoint_rate :
     ∃ C : ℝ, 0 < C ∧ ∃ δ : ℝ → ℝ, (∀ a, 0 < a → 0 < δ a) ∧
       ∀ {μ α : ℝ}, 0 < μ → 0 < α → μ ≤ δ α →
@@ -153,7 +137,7 @@ theorem exactPoint_rate :
   refine ⟨C, hC, δ, hδ, fun hμ hα h => ?_⟩
   simpa only [mul_one] using rate hμ hα h (exactPoint_solves hμ hα)
 
-/-- A penalty schedule for exact equations, independent of Algorithm 1. -/
+/-- Algorithm 1. -/
 noncomputable def penalty (k : ℕ) : ℝ := k + 1
 
 theorem penalty_pos (k : ℕ) : 0 < penalty k := by
@@ -163,8 +147,7 @@ theorem penalty_pos (k : ℕ) : 0 < penalty k := by
 theorem penalty_tendsto : Tendsto penalty atTop atTop :=
   tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop
 
-/-- Bound smoothing by both the threshold in (16) and the reciprocal penalty.
-These are exact solves of (10), not a run of the parameter update (19). -/
+/-- (16), (10) and (19). -/
 theorem convergent_solves :
     ∃ μ : ℕ → ℝ, (∀ k, 0 < μ k) ∧ Tendsto μ atTop (𝓝[>] 0) ∧
       (∀ k, IsPowerPenaltySolution sqrtNegSmoothing id (μ k) (penalty k) 1
@@ -181,7 +164,6 @@ theorem convergent_solves :
     penalty_tendsto (.of_forall fun k => ⟨hμ k, le_rfl, hx k⟩)
   exact ⟨μ, hμ, hm, hx, hp⟩
 
-/-- A slower decay of smoothing exactly cancels the penalty factor in `exactPoint`. -/
 noncomputable def slowSmoothing (k : ℕ) : ℝ :=
   Real.sqrt (1 + penalty k) / penalty k
 
@@ -202,8 +184,6 @@ theorem slowSmoothing_tendsto : Tendsto slowSmoothing atTop (𝓝[>] 0) := by
     field_simp
   rw [he, Real.sqrt_div (by positivity), Real.sqrt_sq ha.le, slowSmoothing]
 
-/-- The separate limits `μ → 0⁺` and `α → +∞` do not suffice. With this choice
-the constant sequence at one solves every equation but has residual one. -/
 theorem uncoupled_solves :
     (∀ k, IsPowerPenaltySolution sqrtNegSmoothing id (slowSmoothing k) (penalty k) 1 (ray 1)) ∧
       socPenaltyResidual id (ray 1) = 1 ∧
@@ -220,8 +200,6 @@ theorem uncoupled_solves :
     rw [he, zero_residual] at hr
     exact zero_ne_one hr
 
-/-- A positive smoothing with the required pointwise limit but increasing
-values far out on the positive ray. -/
 noncomputable def escapingSmoothing (μ t : ℝ) : ℝ :=
   (1 - μ * t) ^ 2 * sqrtNegSmoothing μ t + μ * t ^ 2
 
@@ -250,7 +228,6 @@ theorem escapingSmoothing_not_antitone : ¬ Antitone (escapingSmoothing (1 / 2))
   rw [sqrtNegSmoothing_zero _ (by norm_num)] at h
   norm_num at h
 
-/-- At power and penalty one the equation has the exact solution `1 / μ`. -/
 theorem escaping_solves (hμ : 0 < μ) :
     IsPowerPenaltySolution escapingSmoothing id μ 1 1 (ray μ⁻¹) := by
   intro i
@@ -260,8 +237,7 @@ theorem escaping_solves (hμ : 0 < μ) :
   change WithLp.toLp 2 (μ⁻¹, (0 : E₀)) = WithLp.toLp 2 (escapingSmoothing μ μ⁻¹, 0)
   rw [h]
 
-/-- Pointwise smoothing alone does not ensure (16), even for `σ = α = 1`.
-For any proposed constant and threshold there is a violating exact solution. -/
+/-- (16). -/
 theorem escaping_unbounded (C δ : ℝ) (hC : 0 < C) (hδ : 0 < δ) :
     ∃ μ : ℝ, 0 < μ ∧ μ ≤ δ ∧ ∃ x : X,
       IsPowerPenaltySolution escapingSmoothing id μ 1 1 x ∧ C < ‖0 - x‖ := by

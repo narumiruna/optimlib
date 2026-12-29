@@ -19,14 +19,12 @@ noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 local notation "V" => WithLp 2 (ℝ × E)
 
-/-- Reflection about the scalar axis, written `x̂` in the SOC tangent formulas. -/
 def socReflect (x : V) : V := WithLp.toLp 2 (x.fst, -x.snd)
 
 theorem socReflect_inner (x d : V) :
     ⟪socReflect x, d⟫ = x.fst * d.fst - ⟪x.snd, d.snd⟫ := by
   simp [socReflect, WithLp.prod_inner_apply, sub_eq_add_neg, mul_comm]
 
-/-- The set of complementary pairs in one second-order cone. -/
 def socComplementaritySet (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     Set (WithLp 2 (ℝ × E) × WithLp 2 (ℝ × E)) :=
   {p | p.1 ∈ secondOrderCone E ∧ p.2 ∈ secondOrderCone E ∧ ⟪p.1, p.2⟫ = 0}
@@ -39,17 +37,14 @@ local notation "Ω" => socComplementaritySet E
 open NormedSpace
 
 omit [InnerProductSpace ℝ E] in
-/-- Negation commutes with reflection about the scalar axis. -/
 theorem socReflect_neg (x : V) : socReflect (-x) = -socReflect x := rfl
 
-/-- Every nonzero point in the cone has positive scalar coordinate. -/
 theorem soc_pos_of_ne_zero {x : V} (hx : x ∈ secondOrderCone E) (hne : x ≠ 0) : 0 < x.fst := by
   have h := (mem_secondOrderCone x).mp hx
   by_contra! h'
   exact hne (WithLp.ofLp_injective 2 (Prod.ext
     (le_antisymm h' ((norm_nonneg _).trans h)) (norm_le_zero_iff.mp (h.trans h'))))
 
-/-- Two complementary points with positive scalar coordinates lie on opposite boundary rays. -/
 theorem socComplementarity_boundary {x y : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst) :
     x.fst = ‖x.snd‖ ∧ y.fst = ‖y.snd‖ ∧ y = (y.fst / x.fst) • socReflect x := by
@@ -79,7 +74,6 @@ theorem socComplementarity_normal {x y : V} (hxy : (x, y) ∈ Ω)
     congrArg WithLp.snd (socComplementarity_boundary hxy hx hy).2.2
   rw [e, normalize_smul_of_pos (div_pos hy hx), normalize_neg]
 
-/-- Opposite boundary rays give the radial coordinate and direction of the difference. -/
 theorem socComplementarity_sub_frame {x y : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst) :
     ‖(x - y).snd‖ = x.fst + y.fst ∧ normalize (x - y).snd = normalize x.snd := by
@@ -96,14 +90,11 @@ theorem socComplementarity_sub_frame {x y : V} (hxy : (x, y) ∈ Ω)
 
 variable [CompleteSpace E]
 
-/-- Two points are complementary in the second-order cone exactly when the projection
-of their difference is the first point. -/
 theorem secondOrderCone_projection_sub_eq_iff (x y : WithLp 2 (ℝ × E)) :
     coneProjection (secondOrderCone E) (x - y) = x ↔
       x ∈ secondOrderCone E ∧ y ∈ secondOrderCone E ∧ ⟪x, y⟫ = 0 := by
   rw [coneProjection_sub_eq_iff, innerDual_secondOrderCone]
 
-/-- Projection criterion for membership in the SOC complementarity set. -/
 theorem mem_socComplementaritySet_iff (x y : V) :
     (x, y) ∈ socComplementaritySet E ↔ coneProjection (secondOrderCone E) (x - y) = x :=
   (secondOrderCone_projection_sub_eq_iff x y).symm

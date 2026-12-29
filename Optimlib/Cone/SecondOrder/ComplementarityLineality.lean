@@ -7,10 +7,6 @@ module
 public import Optimlib.Cone.SecondOrder.ComplementarityTangent
 
 /-!
-# Lineality of the tangent cone to the SOC complementarity set
-
-For these tangent cones `T`, the directions in both `T` and `-T` form the largest
-subspace `L` with `T + L ⊆ T`. The six formulas below give the lineality part of
 Chen, Ye, Zhang and Zhou (2019), Proposition 5.1.
 -/
 
@@ -27,8 +23,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 local notation "V" => WithLp 2 (ℝ × E)
 local notation "Ω" => socComplementaritySet E
 
-/-- Directions tangent in both signs. At complementary pairs, these directions give
-exactly the lineality space, by `isGreatest_socTangentLinealitySubmodule`. -/
 def socTangentLineality (x y : V) : Set (V × V) :=
   {d | d ∈ posTangentConeAt Ω (x, y) ∧ -d ∈ posTangentConeAt Ω (x, y)}
 
@@ -60,17 +54,14 @@ private theorem smul_tangent {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ
 
 variable [CompleteSpace E]
 
-/-- At an interior first point the second direction vanishes. -/
 theorem mem_socTangentLineality_interior_left {x : V} (hx : ‖x.snd‖ < x.fst) (d w : V) :
     (d, w) ∈ socTangentLineality x 0 ↔ w = 0 := by
   simp [socTangentLineality, mem_posTangentConeAt_socComplementaritySet_interior_left hx]
 
-/-- At an interior second point the first direction vanishes. -/
 theorem mem_socTangentLineality_interior_right {y : V} (hy : ‖y.snd‖ < y.fst) (d w : V) :
     (d, w) ∈ socTangentLineality 0 y ↔ d = 0 := by
   rw [mem_socTangentLineality_swap y 0 w d, mem_socTangentLineality_interior_left hy]
 
-/-- At two nonzero points the entire tangent cone is a subspace. -/
 theorem mem_socTangentLineality_both {x y : V} (hxy : (x, y) ∈ Ω)
     (hx : 0 < x.fst) (hy : 0 < y.fst) (d w : V) :
     (d, w) ∈ socTangentLineality x y ↔
@@ -90,8 +81,6 @@ private theorem left_bounds {x d w : V} (hx : x.fst = ‖x.snd‖) (hp : 0 < x.f
   · exact ⟨(mem_posTangentConeAt_soc_boundary hx hp d).mp hd, (secondOrderCone E).zero_mem⟩
   · exact ⟨hd.ge, (secondOrderCone E).smul_mem (by simp [socReflect, hx]) hc⟩
 
-/-- At a nonzero boundary point paired with zero, the first direction is tangent
-along the boundary and the second direction vanishes. -/
 theorem mem_socTangentLineality_left {x : V} (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (d w : V) :
     (d, w) ∈ socTangentLineality x 0 ↔ ⟪socReflect x, d⟫ = 0 ∧ w = 0 := by
   constructor
@@ -106,12 +95,10 @@ theorem mem_socTangentLineality_left {x : V} (hx : x.fst = ‖x.snd‖) (hp : 0 
       mem_posTangentConeAt_soc_boundary hx hp, inner_neg_right, hd, neg_zero, le_refl,
       and_self, true_or]
 
-/-- The reflected boundary formula with the first point at zero. -/
 theorem mem_socTangentLineality_right {y : V} (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst) (d w : V) :
     (d, w) ∈ socTangentLineality 0 y ↔ d = 0 ∧ ⟪socReflect y, w⟫ = 0 := by
   rw [mem_socTangentLineality_swap y 0 w d, mem_socTangentLineality_left hy hp, and_comm]
 
-/-- The tangent cone at the vertex contains no nontrivial line. -/
 theorem mem_socTangentLineality_zero (d w : V) :
     (d, w) ∈ socTangentLineality 0 0 ↔ d = 0 ∧ w = 0 := by
   constructor
@@ -136,8 +123,6 @@ private theorem add_lineality_left {x d w u v : V} (hx : x ∈ secondOrderCone E
       (mem_socTangentLineality_interior_left hi u v).mp hl, add_zero]
     exact (mem_posTangentConeAt_socComplementaritySet_interior_left hi d w).mp ht
 
-/-- Adding a lineality direction preserves tangency, even though the tangent cone
-need not be convex. -/
 theorem add_mem_posTangentConeAt_socComplementaritySet {x y : V} (hxy : (x, y) ∈ Ω)
     {a b : V × V} (ht : a ∈ posTangentConeAt Ω (x, y)) (hl : b ∈ socTangentLineality x y) :
     a + b ∈ posTangentConeAt Ω (x, y) := by
@@ -167,14 +152,13 @@ theorem add_mem_posTangentConeAt_socComplementaritySet {x y : V} (hxy : (x, y) �
     c + r, ?_⟩
   rw [he, smul_add, smul_add, ← sub_add_sub_comm, hc, hr, add_smul]
 
-/-- The lineality form of Chen, Ye, Zhang and Zhou (2019), Corollary 5.2. -/
+/-- Chen, Ye, Zhang and Zhou (2019), Corollary 5.2. -/
 theorem posTangentConeAt_socComplementaritySet_add_lineality {x y : V} (hxy : (x, y) ∈ Ω) :
     posTangentConeAt Ω (x, y) + socTangentLineality x y = posTangentConeAt Ω (x, y) := by
   refine Set.Subset.antisymm (Set.add_subset_iff.mpr ?_)
     (Set.subset_add_left _ (zero_mem_socTangentLineality hxy))
   exact fun _ ht _ hl => add_mem_posTangentConeAt_socComplementaritySet hxy ht hl
 
-/-- The bidirectional tangent directions bundled as a real subspace. -/
 def socTangentLinealitySubmodule {x y : V} (hxy : (x, y) ∈ Ω) : Submodule ℝ (V × V) where
   carrier := socTangentLineality x y
   zero_mem' := zero_mem_socTangentLineality hxy
@@ -197,8 +181,7 @@ def socTangentLinealitySubmodule {x y : V} (hxy : (x, y) ∈ Ω) : Submodule ℝ
 @[simp] theorem coe_socTangentLinealitySubmodule {x y : V} (hxy : (x, y) ∈ Ω) :
     (socTangentLinealitySubmodule hxy : Set (V × V)) = socTangentLineality x y := rfl
 
-/-- This is the largest subspace `L` satisfying `T + L ⊆ T`, the definition of
-`lin T` in Chen, Ye, Zhang and Zhou (2019), Section 2. -/
+/-- Chen, Ye, Zhang and Zhou (2019), Section 2. -/
 theorem isGreatest_socTangentLinealitySubmodule {x y : V} (hxy : (x, y) ∈ Ω) :
     IsGreatest {L : Submodule ℝ (V × V) |
       posTangentConeAt Ω (x, y) + (L : Set (V × V)) ⊆ posTangentConeAt Ω (x, y)}

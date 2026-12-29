@@ -9,14 +9,6 @@ public import Optimlib.Optimality.FirstOrder
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 
-/-!
-# Critical directions and the Lagrangian Hessian
-
-The critical cone does not depend on a choice of multipliers. At a KKT point the
-linearized inequality must be an equality for every positive multiplier, but not
-necessarily for every active constraint.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,18 +20,15 @@ namespace Optimlib.NLP
 variable {X ι κ : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [FiniteDimensional ℝ X]
 
-/-- Linearized feasible directions in which the objective does not increase to first order. -/
 def criticalCone (f : X → ℝ) (g : ι → X → ℝ) (h : κ → X → ℝ) (x : X) : Set X :=
   {d | d ∈ linearizedCone g h x ∧ ⟪gradient f x, d⟫ ≤ 0}
 
 variable [Fintype ι] [Fintype κ]
 
-/-- The Lagrangian for inequalities `g i ≤ 0` and equalities `h j = 0`. -/
 noncomputable def lagrangian (f : X → ℝ) (g : ι → X → ℝ) (h : κ → X → ℝ)
     (μ : ι → ℝ) (ν : κ → ℝ) (x : X) : ℝ :=
   f x + ∑ i, μ i * g i x + ∑ j, ν j * h j x
 
-/-- The quadratic form of the Lagrangian Hessian with the multipliers held fixed. -/
 noncomputable def lagrangianHessian (f : X → ℝ) (g : ι → X → ℝ) (h : κ → X → ℝ)
     (x : X) (μ : ι → ℝ) (ν : κ → ℝ) : QuadraticMap ℝ X ℝ :=
   directionalSecond (lagrangian f g h μ ν) x
@@ -54,18 +43,15 @@ theorem contDiffAt_lagrangian (hf : ContDiffAt ℝ 2 f x) (hg : ∀ i, ContDiffA
   exact (hf.add (ContDiffAt.sum fun i _ => contDiffAt_const.mul (hg i))).add
     (ContDiffAt.sum fun j _ => contDiffAt_const.mul (hh j))
 
-/-- Complementarity makes the Lagrangian equal to the objective at the KKT point. -/
 theorem KKT.lagrangian_eq (hk : KKT f g h x μ ν) : lagrangian f g h μ ν x = f x := by
   simp [lagrangian, hk.complementary, hk.feasible.2]
 
-/-- The Lagrangian bounds the objective from below on the feasible set. -/
 theorem KKT.lagrangian_le (hk : KKT f g h x μ ν) {y : X} (hy : y ∈ feasibleSet g h) :
     lagrangian f g h μ ν y ≤ f y := by
   simp only [lagrangian, hy.2, mul_zero, Finset.sum_const_zero, add_zero]
   exact add_le_of_nonpos_right (Finset.sum_nonpos fun i _ =>
     mul_nonpos_of_nonneg_of_nonpos (hk.nonneg i) (hy.1 i))
 
-/-- Stationarity is the vanishing of the derivative of the Lagrangian. -/
 theorem KKT.fderiv_lagrangian (hk : KKT f g h x μ ν) (hf : DifferentiableAt ℝ f x)
     (hg : ∀ i, DifferentiableAt ℝ (g i) x) (hh : ∀ j, DifferentiableAt ℝ (h j) x) :
     fderiv ℝ (lagrangian f g h μ ν) x = 0 := by
@@ -78,7 +64,6 @@ theorem KKT.fderiv_lagrangian (hk : KKT f g h x μ ν) (hf : DifferentiableAt �
   simpa only [map_add, map_sum, map_smul, toDual_gradient, map_zero] using
     congrArg (InnerProductSpace.toDual ℝ X) hk.stationarity
 
-/-- A critical direction is tangent to every constraint with a positive multiplier. -/
 theorem KKT.inner_gradient_eq_zero_of_pos (hk : KKT f g h x μ ν)
     (hd : d ∈ criticalCone f g h x) {i : ι} (hi : 0 < μ i) : ⟪gradient (g i) x, d⟫ = 0 := by
   have hn : ∀ k ∈ Finset.univ, μ k * ⟪gradient (g k) x, d⟫ ≤ 0 := by

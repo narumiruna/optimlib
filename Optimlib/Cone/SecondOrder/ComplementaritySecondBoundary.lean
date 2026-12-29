@@ -9,10 +9,7 @@ public import Optimlib.Cone.SecondOrder.SecondOrderTangent
 public import Optimlib.Cone.SecondOrder.SecondTangentCriterion
 
 /-!
-# Second-order complementarity at a nonzero boundary point paired with zero
-
-The first-order direction determines whether the normal correction vanishes,
-is truncated at zero, or changes along the moving frame (Chen et al., Theorem 4.5(iv)).
+Chen et al., Theorem 4.5(iv).
 -/
 
 @[expose] public section
@@ -37,9 +34,6 @@ private theorem boundary_radial_sub {x d v : V}
   simp [radialSecond, hg, inner_sub_right]
   ring
 
--- The mixed formula adds a tangential displacement k to the normal correction.
--- Its scalar component determines the coefficient of the normal; taking the
--- inner product with n then forces the curvature residual a to vanish.
 private theorem boundary_mixed_iff {n k : E} (hn : ⟪n, n⟫ = 1) (hk : ⟪n, k⟫ = 0)
     (p q : V) (a : ℝ) :
     p - q + (a + (q.fst - ⟪n, q.snd⟫)) • socFrameMin n + WithLp.toLp 2 (0, k) = p ↔
@@ -59,7 +53,6 @@ private theorem boundary_complementarity {x : V} (hx : x.fst = ‖x.snd‖) : (x
 
 variable [CompleteSpace E]
 
-/-- A strictly inward first direction leaves the first acceleration unrestricted. -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_left_interior {x d : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (hd : 0 < ⟪socReflect x, d⟫) (p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (x, 0) (d, 0) ↔ q = 0 := by
@@ -70,8 +63,6 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_left_interior {x d : V}
     sub_zero, sub_zero, socProjectionSecondDirectionalDeriv_of_boundary_inward hx (hx ▸ hp) hd,
     sub_eq_self]
 
-/-- For a tangent first direction and zero second direction, a nonzero normal
-acceleration requires the first acceleration to lie on the curvature boundary. -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_left_zero {x d : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (hd : ⟪socReflect x, d⟫ = 0) (p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (x, 0) (d, 0) ↔
@@ -83,8 +74,6 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_left_zero {x d : V}
     (.inl ⟨(mem_posTangentConeAt_soc_boundary hx hp d).mpr hd.ge, rfl⟩)
   have hb := hd
   rw [socReflect_inner_radial hx, mul_eq_zero_iff_left hp.ne', sub_eq_zero] at hb
-  -- Subtract the curvature from the scalar component. The projection equation
-  -- then becomes exactly the first-order equation for (v, q).
   let v := WithLp.toLp 2 (p.fst - ‖x.snd‖ * ‖unitFirst x.snd d.snd‖ ^ 2, p.snd)
   have hreduce : (p, q) ∈ secondOrderTangentSet Ω (x, 0) (d, 0) ↔
       (v, q) ∈ posTangentConeAt Ω (x, 0) := by
@@ -108,8 +97,6 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_left_zero {x d : V}
     mem_secondOrderTangentSet_soc_boundary_radial hx hp hd,
     mem_frontier_secondOrderTangentSet_soc_boundary_radial hx hp hd, eq_comm (a := p.fst)]
 
-/-- A positive first-order normal displacement forces the normal to move with
-the boundary. Its change contributes twice the first variation of the unit vector. -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_left_pos {x d w : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (hd : ⟪socReflect x, d⟫ = 0)
     (hw : ∃ c : ℝ, 0 < c ∧ w = c • socReflect x) (p q : V) :
@@ -130,8 +117,6 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_left_pos {x d w : V}
   have hw₂ : w.snd = (-w.fst) • normalize x.snd := by
     rw [hw]
     simp [socReflect, hx, mul_smul, norm_smul_normalize]
-  -- Subtracting w increases the radial speed by w.fst but leaves the
-  -- angular velocity unchanged. The scalar speed decreases by w.fst.
   have hβ : radialFirst x.snd (d - w).snd = d.fst + w.fst := by
     rw [hb, radialFirst, radialFirst, WithLp.sub_snd, hw₂, inner_sub_right,
       real_inner_smul_right, hn, mul_one, sub_neg_eq_add]

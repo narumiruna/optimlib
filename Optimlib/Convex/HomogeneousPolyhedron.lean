@@ -7,14 +7,6 @@ module
 public import Optimlib.Cone.Farkas
 public import Optimlib.Convex.PolyhedralImage
 
-/-!
-# Height slices of a generated cone
-
-Lift points to height one and directions to height zero. The unit slice gives the
-sum of the convex and conic hulls. For finite generators, a nonempty unit slice
-has the zero slice as its recession cone.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,7 +19,6 @@ section Slices
 
 variable {E : Type*} {V R : Set E}
 
-/-- The homogeneous generators for a set of points `V` and a set of directions `R`. -/
 def liftedGenerators (V R : Set E) : Set (E × ℝ) :=
   (fun v => (v, 1)) '' V ∪ (fun r => (r, 0)) '' R
 
@@ -37,7 +28,6 @@ private theorem finite_liftedGenerators (hV : V.Finite) (hR : R.Finite) :
 
 variable [AddCommGroup E] [Module ℝ E] {x : E}
 
-/-- The directions contribute only to the first coordinate of a conic combination. -/
 private theorem mem_hull_liftedGenerators {t : ℝ} :
     (x, t) ∈ PointedCone.hull ℝ (liftedGenerators V R) ↔
       ∃ y : E, (y, t) ∈ PointedCone.hull ℝ ((fun v => (v, (1 : ℝ))) '' V) ∧
@@ -54,7 +44,6 @@ private theorem mem_hull_liftedGenerators {t : ℝ} :
   · rintro ⟨y, hy, d, hd, rfl⟩
     exact ⟨(y, t), hy, (d, 0), ⟨d, hd, rfl⟩, Prod.ext rfl (add_zero t)⟩
 
-/-- The height of a combination of lifted points is its total weight. -/
 private theorem exists_lifted_weights {t : ℝ}
     (hx : (x, t) ∈ PointedCone.hull ℝ ((fun v => (v, (1 : ℝ))) '' V)) :
     ∃ (s : Finset V) (w : V → ℝ), (∀ i ∈ s, 0 ≤ w i) ∧
@@ -66,8 +55,6 @@ private theorem exists_lifted_weights {t : ℝ}
   refine ⟨c.support, fun i => (c i).val, fun i _ => (c i).val_nonneg, ?_, hc.1⟩
   simpa only [Prod.smul_mk, smul_eq_mul, mul_one] using hc.2
 
-/-- The height-one slice consists of a convex combination plus a conic combination.
-No closure or nonemptiness hypothesis is required. -/
 theorem mem_hull_liftedGenerators_one :
     (x, (1 : ℝ)) ∈ PointedCone.hull ℝ (liftedGenerators V R) ↔
       x ∈ convexHull ℝ V + (PointedCone.hull ℝ R : Set E) := by
@@ -89,7 +76,6 @@ theorem mem_hull_liftedGenerators_one :
       simpa only [SetLike.mem_coe, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, mul_one, hab] using h
     exact hsub hy
 
-/-- At height zero all nonnegative weights of lifted points must vanish. -/
 theorem mem_hull_liftedGenerators_zero :
     (x, (0 : ℝ)) ∈ PointedCone.hull ℝ (liftedGenerators V R) ↔
       x ∈ PointedCone.hull ℝ R := by
@@ -106,8 +92,6 @@ end Slices
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {P V R : Set E}
 
-/-- In any finite representation of a nonempty set, the generated cone is exactly
-its recession cone. The listed directions need not be extreme or irredundant. -/
 theorem recessionCone_eq_pointedCone_hull (hne : P.Nonempty)
     (hV : V.Finite) (hR : R.Finite)
     (he : P = convexHull ℝ V + (PointedCone.hull ℝ R : Set E)) :
@@ -136,7 +120,6 @@ theorem recessionCone_eq_pointedCone_hull (hne : P.Nonempty)
 
 variable [FiniteDimensional ℝ E]
 
-/-- A finitely generated cone is the linear image of a nonnegative orthant. -/
 theorem IsPolyhedralSet.pointedCone_hull (hR : R.Finite) :
     IsPolyhedralSet (PointedCone.hull ℝ R : Set E) := by
   let := hR.fintype
@@ -158,8 +141,6 @@ theorem IsPolyhedralSet.pointedCone_hull (hR : R.Finite) :
   · rintro ⟨w, hw, rfl⟩
     exact ⟨fun i => ⟨w i, hw i⟩, rfl⟩
 
-/-- A finite convex hull plus a finite conic hull is polyhedral, by slicing the
-homogeneous cone at height one and projecting to the original space. -/
 theorem IsPolyhedralSet.convexHull_add_pointedCone_hull (hV : V.Finite) (hR : R.Finite) :
     IsPolyhedralSet (convexHull ℝ V + (PointedCone.hull ℝ R : Set E)) := by
   have hK := IsPolyhedralSet.pointedCone_hull (finite_liftedGenerators hV hR)

@@ -8,14 +8,6 @@ public import Optimlib.Algorithm.EqualityConstrainedNewton
 public import Optimlib.Analysis.SelfConcordance
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
-/-!
-# Damped Newton steps for a self-concordant objective
-
-Integrate the directional gradient bound up to `1 / (1 + λ)`. A finite lower bound
-on the feasible slice then bounds the length of any prefix with decrement above
-`η > 0`. The steps use this specific damping rule, not an Armijo line search.
--/
-
 public section
 
 set_option autoImplicit false
@@ -25,8 +17,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.HasLocalHessian
 
-/-- Integrate the directional Taylor estimate by comparison with a logarithmic primitive.
-The formula also covers `r = 0`: we only divide by `1 + r` and `1 - t * r`. -/
 private theorem integrate_decrease {r : ℝ} (hr : 0 ≤ r) {g g' : ℝ → ℝ}
     (hg : ∀ t : ℝ, 0 ≤ t → t * r < 1 → HasDerivAt g (g' t) t)
     (hb : ∀ t : ℝ, 0 ≤ t → t * r < 1 →
@@ -76,8 +66,6 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   (hf : HasLocalHessian D f H)
 
 include hf in
-/-- Damping preserves both the domain and the affine slice. The decrease is at
-least `λ - log (1 + λ)`, without any upper bound on the initial decrement. -/
 theorem damped_step (hm : MixedSelfConcordantOn D H) (hp : HessianPosOn D H)
     (hD : DikinOn D H) {x d : E} {w : F} (hx : x ∈ D)
     (hd : EqualityNewtonDirection A (H x) (gradient f x) d w) :
@@ -116,8 +104,6 @@ private theorem decrease_mono {η r : ℝ} (hη : 0 < η) (hr : η < r) :
   linarith only [h, he]
 
 include hf in
-/-- Number of consecutive damped steps before reaching decrement at most `η`.
-Domain membership is assumed only at the start. The bound `lower` need not be attained. -/
 theorem damped_steps_le (hm : MixedSelfConcordantOn D H) (hp : HessianPosOn D H)
     (hD : DikinOn D H) {x : ℕ → E} (hx : x 0 ∈ D) {lower η : ℝ}
     (hl : ∀ y ∈ D, A y = A (x 0) → lower ≤ f y) (hη : 0 < η) {n : ℕ}

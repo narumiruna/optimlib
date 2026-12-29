@@ -8,13 +8,6 @@ public import Mathlib.Topology.Semicontinuity.Hemicontinuity
 public import Optimlib.Variational.Coderivative
 public import Optimlib.Variational.SetLimit
 
-/-!
-# Graphical convergence and semicontinuity
-
-Graphical convergence allows both coordinates to move. In contrast, semicontinuity
-compares a fixed fiber with the limits of fibers along prescribed input sequences.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,12 +20,9 @@ namespace Optimlib
 variable {X Y : Type*} [MetricSpace X] [MetricSpace Y]
 variable {F : ℕ → X → Set Y} {G : X → Set Y} {x : X}
 
-/-- Painlevé–Kuratowski convergence of the input-first graphs. -/
 def GraphConverges (F : ℕ → X → Set Y) (G : X → Set Y) : Prop :=
   PKConverges (fun n => setValuedGraph (F n)) (setValuedGraph G)
 
-/-- Graphical convergence is equivalent to subsequential closure and recovery of every
-limit graph point along the full sequence. Both coordinates may vary in each condition. -/
 theorem graphConverges_iff : GraphConverges F G ↔
     (∀ φ : ℕ → ℕ, StrictMono φ → ∀ (u : ℕ → X) (v : ℕ → Y) (a : X) (b : Y),
       Tendsto u atTop (𝓝 a) → Tendsto v atTop (𝓝 b) →
@@ -59,8 +49,6 @@ theorem graphConverges_iff : GraphConverges F G ↔
       exact ⟨fun n => WithLp.toLp 2 (u n, v n), hm,
         ((WithLp.prod_continuous_toLp 2 X Y).tendsto _).comp (hu.prodMk_nhds hv)⟩
 
-/-- Swapping inputs and outputs preserves graphical convergence, with no assumptions
-about the domains or ranges of the maps. -/
 theorem GraphConverges.inverse (h : GraphConverges F G) :
     GraphConverges (fun n y => {x | y ∈ F n x}) (fun y => {x | y ∈ G x}) := by
   obtain ⟨hout, hin⟩ := graphConverges_iff.mp h
@@ -71,22 +59,17 @@ theorem GraphConverges.inverse (h : GraphConverges F G) :
     obtain ⟨u, v, hm, hu, hv⟩ := hin a b ha
     exact ⟨v, u, hm, hv, hu⟩
 
-/-- Convergence of the inverse graphs is also sufficient. -/
 theorem graphConverges_inverse_iff :
     GraphConverges (fun n y => {x | y ∈ F n x}) (fun y => {x | y ∈ G x}) ↔
       GraphConverges F G :=
   ⟨fun h => h.inverse, GraphConverges.inverse⟩
 
-/-- All limiting outputs along convergent input sequences belong to the limiting fiber. -/
 def OuterSemicontinuousAt (G : X → Set Y) (x : X) : Prop :=
   ∀ u : ℕ → X, Tendsto u atTop (𝓝 x) → outerLimit (G ∘ u) ⊆ G x
 
-/-- Each output has a recovery sequence along every prescribed input sequence. -/
 def InnerSemicontinuousAt (G : X → Set Y) (x : X) : Prop :=
   ∀ u : ℕ → X, Tendsto u atTop (𝓝 x) → G x ⊆ innerLimit (G ∘ u)
 
-/-- A graph is closed if and only if its map is outer semicontinuous at every input,
-including inputs outside the domain. -/
 theorem forall_outerSemicontinuousAt_iff_isClosed_setValuedGraph :
     (∀ x, OuterSemicontinuousAt G x) ↔ IsClosed (setValuedGraph G) := by
   constructor
@@ -100,7 +83,6 @@ theorem forall_outerSemicontinuousAt_iff_isClosed_setValuedGraph :
       ((hu.comp hφ.tendsto_atTop).prodMk_nhds hv)
     exact h.mem_of_tendsto hp (.of_forall hm)
 
-/-- Pointwise inner semicontinuity agrees with Mathlib's open-set hit condition. -/
 theorem innerSemicontinuousAt_iff_lowerHemicontinuousAt :
     InnerSemicontinuousAt G x ↔ LowerHemicontinuousAt G x := by
   constructor

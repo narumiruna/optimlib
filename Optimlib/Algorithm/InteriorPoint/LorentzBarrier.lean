@@ -7,14 +7,6 @@ module
 public import Optimlib.Algorithm.InteriorPoint.ConicBarrier
 public import Optimlib.Algorithm.InteriorPoint.SecondOrder
 
-/-!
-# The Lorentz cone barrier has parameter two
-
-Work directly with the Lorentz form, divided by the determinant at the base point.
-This avoids a choice of spatial axis, even on the scalar ray. The mixed derivative
-is a Hessian pairing with a vector whose local length can be computed exactly.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -36,7 +28,6 @@ private theorem reflect_symm (u v : V) : ⟪socReflect u, v⟫ = ⟪socReflect v
 private theorem det_eq (u : V) : socDet u = ⟪socReflect u, u⟫ := by
   rw [socReflect_inner, real_inner_self_eq_norm_sq, ← sq, socDet]
 
-/-- The Lorentz form normalized to take value one on the base point. -/
 private def B (x u v : V) := ⟪socReflect u, v⟫ / socDet x
 
 private theorem B_symm (x u v : V) : B x u v = B x v u := by
@@ -55,7 +46,6 @@ private theorem B_cone (hx : x ∈ interior K) {z : V} (hz : z ∈ secondOrderCo
   rw [← det_eq, socDet, sub_nonneg]
   exact pow_le_pow_left₀ (norm_nonneg _) ((mem_secondOrderCone _).mp hz) 2
 
-/-- The Lorentz form is negative definite on the Lorentz-orthogonal complement of `x`. -/
 private theorem B_orthogonal (hx : x ∈ interior K) {r : V} (hr : B x x r = 0)
     (hn : 0 ≤ B x r r) : r = 0 := by
   have hx' := (mem_interior_secondOrderCone _).mp hx
@@ -78,7 +68,6 @@ private theorem B_orthogonal (hx : x ∈ interior K) {r : V} (hr : B x x r = 0)
 
 variable [FiniteDimensional ℝ E]
 
-/-- The Lorentz reflection as a continuous linear map for Fréchet derivatives. -/
 def socReflectL : V →L[ℝ] V :=
   LinearMap.toContinuousLinearMap {
     toFun := socReflect
@@ -87,7 +76,6 @@ def socReflectL : V →L[ℝ] V :=
 
 @[simp] theorem socReflectL_apply (u : V) : socReflectL u = socReflect u := rfl
 
-/-- The Hessian is a multiple of the Lorentz reflection plus a rank-one correction. -/
 def socLogBarrierHessian (x : V) : V →L[ℝ] V :=
   (-(2 / socDet x)) • socReflectL +
     ((4 / socDet x ^ 2) • innerSL ℝ (socReflect x)).smulRight (socReflect x)
@@ -98,7 +86,6 @@ theorem socLogBarrierHessian_apply (x u : V) :
   rw [mul_div_right_comm]
   rfl
 
-/-- At the unit point all directions have the same Hessian scaling. -/
 theorem socLogBarrierHessian_unit (u : V) :
     socLogBarrierHessian (socUnit E) u = (2 : ℝ) • u := by
   rw [socLogBarrierHessian_apply, socReflect_inner]
@@ -114,7 +101,6 @@ private theorem det_deriv (x : V) :
   change ⟪socReflect x, u⟫ + ⟪socReflect u, x⟫ = 2 * ⟪socReflect x, u⟫
   rw [reflect_symm u, two_mul]
 
-/-- Identify the gradient used by the Newton system with the central slack formula. -/
 theorem gradient_socLogBarrier (hx : x ∈ interior K) :
     gradient socLogBarrier x = socLogBarrierGradient x := by
   apply HasGradientAt.gradient
@@ -178,8 +164,6 @@ private theorem local_hessian :
     · simp [hu]
     exact (hessian_pos x hx u hu).le
 
-/-- A step of local length less than one preserves determinant positivity. The pairing
-with the base point then excludes the opposite sheet. -/
 private theorem dikin : DikinOn (interior K) socLogBarrierHessian := by
   intro x hx d hd
   have h := (sq_lt_sq₀ (localNorm_nonneg _ _) zero_le_one).mpr hd
@@ -241,8 +225,6 @@ private theorem mixed_deriv (hx : x ∈ interior K) (d u : V) :
     hessian_inner, hessian_inner, B_self hx, B_symm x d x, zero_smul, add_zero]
   ring
 
-/-- Write the mixed derivative as `-4` times a Hessian pairing with `v`. An exact
-difference-of-squares identity bounds the length of `v` by half the squared length of `u`. -/
 private theorem mixed : MixedSelfConcordantOn (interior K) socLogBarrierHessian := by
   intro x hx d u
   refine ⟨_, mixed_deriv hx d u, ?_⟩
@@ -262,7 +244,6 @@ private theorem mixed : MixedSelfConcordantOn (interior K) socLogBarrierHessian 
     (mul_le_mul_of_nonneg_left hv (localNorm_nonneg _ _))
   exact (mul_le_mul_of_nonneg_left h (by norm_num : (0 : ℝ) ≤ 4)).trans_eq (by ring)
 
-/-- The single Lorentz cone has a degree-two barrier, including when `E` is trivial. -/
 theorem socLogBarrier_conicBarrier (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] :
     ConicBarrier (secondOrderCone E) socLogBarrier socLogBarrierHessian 2 := by
@@ -283,8 +264,6 @@ theorem socLogBarrier_conicBarrier (E : Type*) [NormedAddCommGroup E] [InnerProd
     rw [he, localNorm, Real.sqrt_le_iff, hessian_inner]
     exact ⟨mul_nonneg zero_le_two ha, by linarith only [hb]⟩
 
-/-- With zero decrement, the Newton certificate satisfies the SOC central slack equation
-at `μ = 1/t` and recovers the exact gap `2/t`. -/
 theorem socLogBarrier_central_of_zero_decrement {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] {A : V →L[ℝ] F} {b : F} {c : V} {t : ℝ}
     (hA : Function.Surjective A) (hx : x ∈ interior K) (hb : A x = b) (ht : 0 < t)

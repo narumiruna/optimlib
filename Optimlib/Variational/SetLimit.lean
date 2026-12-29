@@ -6,15 +6,6 @@ module
 
 public import Optimlib.Variational.NormalCone
 
-/-!
-# Painlevé–Kuratowski limits
-
-Outer limits use subsequences. Inner limits use all sufficiently late indices, so empty
-sets in a finite prefix do not obstruct recovery. Shrinking balls give the equivalent
-neighborhood tests. Applied to feasible directions, outer limits recover the positive
-tangent cone and hence the regular normal test.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,39 +19,30 @@ section Limits
 
 variable {E : Type*} [MetricSpace E] {S R : ℕ → Set E} {T U : Set E} {x : E}
 
-/-- Limits of points selected along a strictly increasing subsequence of sets. -/
 def outerLimit (S : ℕ → Set E) : Set E :=
   {x | ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ u : ℕ → E, (∀ n, u n ∈ S (φ n)) ∧ Tendsto u atTop (𝓝 x)}
 
-/-- Limits of sequences eventually selected from the sets at the same indices. -/
 def innerLimit (S : ℕ → Set E) : Set E :=
   {x | ∃ u : ℕ → E, (∀ᶠ n in atTop, u n ∈ S n) ∧ Tendsto u atTop (𝓝 x)}
 
-/-- Painlevé–Kuratowski convergence: all subsequential limits lie in `T`, and every
-point of `T` has a recovery sequence. -/
 def PKConverges (S : ℕ → Set E) (T : Set E) : Prop := outerLimit S ⊆ T ∧ T ⊆ innerLimit S
 
-/-- The subsequence witnesses for outer membership. -/
 theorem mem_outerLimit_iff : x ∈ outerLimit S ↔
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ u : ℕ → E, (∀ n, u n ∈ S (φ n)) ∧ Tendsto u atTop (𝓝 x) :=
   Iff.rfl
 
-/-- The full recovery sequence for inner membership. -/
 theorem mem_innerLimit_iff : x ∈ innerLimit S ↔
     ∃ u : ℕ → E, (∀ᶠ n in atTop, u n ∈ S n) ∧ Tendsto u atTop (𝓝 x) := Iff.rfl
 
-/-- Eventual membership on the subsequence suffices for outer membership. -/
 theorem mem_outerLimit_of_tendsto {φ : ℕ → ℕ} {u : ℕ → E} (hφ : StrictMono φ)
     (hu : ∀ᶠ n in atTop, u n ∈ S (φ n)) (hx : Tendsto u atTop (𝓝 x)) : x ∈ outerLimit S := by
   obtain ⟨ψ, hψ, hm⟩ := extraction_of_eventually_atTop hu
   exact ⟨φ ∘ ψ, hφ.comp hψ, u ∘ ψ, hm, hx.comp hψ.tendsto_atTop⟩
 
-/-- Every recovery sequence gives a subsequential limit. -/
 theorem innerLimit_subset_outerLimit (S : ℕ → Set E) : innerLimit S ⊆ outerLimit S := by
   rintro x ⟨u, hu, hx⟩
   exact mem_outerLimit_of_tendsto strictMono_id hu hx
 
-/-- Every neighborhood of an outer limit point meets infinitely many sets, and conversely. -/
 theorem mem_outerLimit_iff_frequently : x ∈ outerLimit S ↔
     ∀ V ∈ 𝓝 x, ∃ᶠ n in atTop, (V ∩ S n).Nonempty := by
   constructor
@@ -73,8 +55,6 @@ theorem mem_outerLimit_iff_frequently : x ∈ outerLimit S ↔
     exact ⟨φ, hφ, fun k => (hm k).some, fun k => (hm k).some_mem.2,
       hr.tendsto fun k => (hm k).some_mem.1⟩
 
-/-- Every neighborhood of an inner limit point meets all sufficiently late sets, and
-conversely. The recovery sequence uses `x` itself when an early set misses all the balls. -/
 theorem mem_innerLimit_iff_eventually : x ∈ innerLimit S ↔
     ∀ V ∈ 𝓝 x, ∀ᶠ n in atTop, (V ∩ S n).Nonempty := by
   classical
@@ -85,7 +65,6 @@ theorem mem_innerLimit_iff_eventually : x ∈ innerLimit S ↔
   · intro h
     obtain ⟨r, _, hr⟩ := (Metric.nhds_basis_ball (x := x)).exists_antitone_subbasis
     let hit (n k : ℕ) := (Metric.ball x (r k) ∩ S n).Nonempty
-    -- At time `n` choose from the smallest ball hit among the first `n + 1` balls.
     let j (n : ℕ) := Nat.findGreatest (hit n) n
     let u (n : ℕ) := if hn : hit n (j n) then hn.some else x
     have hu (k : ℕ) : ∀ᶠ n in atTop, u n ∈ Metric.ball x (r k) ∩ S n := by
@@ -97,19 +76,16 @@ theorem mem_innerLimit_iff_eventually : x ∈ innerLimit S ↔
     exact ⟨u, (hu 0).mono fun _ hn => hn.2,
       hr.tendsto_right_iff.mpr fun k _ => (hu k).mono fun _ hn => hn.1⟩
 
-/-- Outer limits are closed even when the individual sets are not. -/
 theorem isClosed_outerLimit (S : ℕ → Set E) : IsClosed (outerLimit S) := by
   refine isClosed_of_closure_subset fun x hx => mem_outerLimit_iff_frequently.mpr fun V hV => ?_
   obtain ⟨_, hy, hm⟩ := mem_closure_iff_nhds.mp hx _ (interior_mem_nhds.mpr hV)
   exact mem_outerLimit_iff_frequently.mp hm V (mem_interior_iff_mem_nhds.mp hy)
 
-/-- Inner limits are closed even when the individual sets are not. -/
 theorem isClosed_innerLimit (S : ℕ → Set E) : IsClosed (innerLimit S) := by
   refine isClosed_of_closure_subset fun x hx => mem_innerLimit_iff_eventually.mpr fun V hV => ?_
   obtain ⟨_, hy, hm⟩ := mem_closure_iff_nhds.mp hx _ (interior_mem_nhds.mpr hV)
   exact mem_innerLimit_iff_eventually.mp hm V (mem_interior_iff_mem_nhds.mp hy)
 
-/-- A finite change to the sequence does not affect the outer limit. -/
 theorem outerLimit_congr (h : S =ᶠ[atTop] R) : outerLimit S = outerLimit R := by
   ext x
   rw [mem_outerLimit_iff_frequently, mem_outerLimit_iff_frequently]
@@ -117,7 +93,6 @@ theorem outerLimit_congr (h : S =ᶠ[atTop] R) : outerLimit S = outerLimit R := 
   filter_upwards [h] with n hn
   rw [hn]
 
-/-- A finite change to the sequence does not affect the inner limit. -/
 theorem innerLimit_congr (h : S =ᶠ[atTop] R) : innerLimit S = innerLimit R := by
   ext x
   rw [mem_innerLimit_iff_eventually, mem_innerLimit_iff_eventually]
@@ -125,26 +100,20 @@ theorem innerLimit_congr (h : S =ᶠ[atTop] R) : innerLimit S = innerLimit R := 
   filter_upwards [h] with n hn
   rw [hn]
 
-/-- For a convergent sequence the outer limit equals the specified set. -/
 theorem PKConverges.outerLimit_eq (h : PKConverges S T) : outerLimit S = T :=
   Subset.antisymm h.1 (h.2.trans (innerLimit_subset_outerLimit S))
 
-/-- For a convergent sequence the inner limit equals the specified set. -/
 theorem PKConverges.innerLimit_eq (h : PKConverges S T) : innerLimit S = T :=
   Subset.antisymm ((innerLimit_subset_outerLimit S).trans h.1) h.2
 
-/-- Any Painlevé–Kuratowski limit is closed. -/
 theorem PKConverges.isClosed (h : PKConverges S T) : IsClosed T :=
   h.outerLimit_eq ▸ isClosed_outerLimit S
 
-/-- A Painlevé–Kuratowski limit is unique. -/
 theorem PKConverges.unique (h : PKConverges S T) (h' : PKConverges S U) : T = U :=
   h.outerLimit_eq.symm.trans h'.outerLimit_eq
 
 end Limits
 
-/-- At a feasible base point the positive tangent cone is the union of outer limits of
-feasible directions over all sequences of positive steps tending to zero. -/
 theorem posTangentConeAt_eq_iUnion_outerLimit {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {S : Set E} {x : E} (hx : x ∈ S) :
     posTangentConeAt S x = ⋃ (t : ℕ → ℝ) (_ : ∀ n, 0 < t n) (_ : Tendsto t atTop (𝓝 0)),
@@ -163,8 +132,6 @@ theorem posTangentConeAt_eq_iUnion_outerLimit {E : Type*} [NormedAddCommGroup E]
       tendsto_nhdsWithin_iff.mpr ⟨ht, .of_forall hp⟩
     exact mem_posTangentConeAt_of_tendsto (ht'.comp hφ.tendsto_atTop) hu (.of_forall hS)
 
-/-- In finite dimension a regular normal pairs nonpositively with every outer limit of
-feasible directions, and this test over all positive step sequences suffices. -/
 theorem mem_regularNormalConeAt_iff_forall_outerLimit {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] {S : Set H} {x v : H} (hx : x ∈ S) :
     v ∈ regularNormalConeAt S x ↔ ∀ t : ℕ → ℝ, (∀ n, 0 < t n) → Tendsto t atTop (𝓝 0) →

@@ -6,13 +6,6 @@ module
 
 public import Optimlib.Analysis.TangentSet
 
-/-!
-# Tangent sets of a retract
-
-A retraction maps every point into the set and fixes its members. A joint limit of
-its scaled increments identifies the feasible coefficients, at either order.
--/
-
 public section
 
 open Filter Topology
@@ -40,8 +33,6 @@ private theorem feasible_sequence_iff (hR : ∀ z, R z ∈ S) (hfix : ∀ z ∈ 
     simp only [Function.comp_apply, smul_inv_smul₀ hi, add_sub_cancel]
     apply hR
 
-/-- A direction is tangent exactly when the directional derivative of the retraction
-fixes it. This criterion also gives the inner tangent cone. -/
 theorem tangentConeAt_iff_of_retraction (hR : ∀ z, R z ∈ S) (hfix : ∀ z ∈ S, R z = z)
     {x d b : F} (hx : x ∈ S)
     (hl : Tendsto (fun u : ℝ × F => u.1⁻¹ • (R (x + u.1 • u.2) - x))
@@ -55,7 +46,6 @@ theorem tangentConeAt_iff_of_retraction (hR : ∀ z, R z ∈ S) (hfix : ∀ z �
   exact ⟨⟨fun ⟨_, hu, hv⟩ => (h hu).mp hv, fun he => ⟨t, ht, (h ht).mpr he⟩⟩,
     ⟨fun hi => (h ht).mp (hi t ht), fun he _ hu => (h hu).mpr he⟩⟩
 
-/-- The same fixed-point criterion for the parabolic quotient, centered at `x + t • d`. -/
 theorem secondOrderTangentSet_iff_of_retraction (hR : ∀ z, R z ∈ S) (hfix : ∀ z ∈ S, R z = z)
     {x d p b : F}
     (hl : Tendsto (fun u : ℝ × F => (u.1 ^ 2 / 2)⁻¹ •

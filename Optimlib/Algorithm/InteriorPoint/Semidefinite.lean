@@ -9,14 +9,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
-/-!
-# Logarithmic barrier for semidefinite programs
-
-For `A X = b`, the barrier is finite exactly at positive definite matrices.
-Its directional derivative identifies the central slack `C - A* y = μ X⁻¹`.
-The resulting gap is a certificate at one point, not a convergence bound.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -28,8 +20,6 @@ namespace Optimlib
 
 variable {ι : Type*} [Fintype ι] {x : SymmetricMatrix ι}
 
-/-- Positive definiteness is open among symmetric matrices. It suffices to test the
-quadratic form on the compact unit sphere. -/
 theorem isOpen_posDef (ι : Type*) [Fintype ι] :
     IsOpen {x : SymmetricMatrix ι | x.toMatrix.PosDef} := by
   rw [isOpen_iff_mem_nhds]
@@ -54,7 +44,6 @@ theorem isOpen_posDef (ι : Type*) [Fintype ι] :
     smul_eq_mul, smul_eq_mul] at hp
   exact pos_of_mul_pos_right (pos_of_mul_pos_right hp (by positivity)) (by positivity)
 
-/-- The interior of the positive semidefinite cone consists of positive definite matrices. -/
 theorem mem_interior_positiveSemidefiniteCone_iff :
     x ∈ interior (positiveSemidefiniteCone ι : Set (SymmetricMatrix ι)) ↔
       x.toMatrix.PosDef := by
@@ -75,7 +64,6 @@ theorem mem_interior_positiveSemidefiniteCone_iff :
 
 variable [DecidableEq ι]
 
-/-- The negative log determinant on the positive definite cone, extended by `⊤`. -/
 noncomputable def sdpLogBarrier (x : SymmetricMatrix ι) : EReal := by
   classical
   exact if x.toMatrix.PosDef then ↑(-Real.log x.toMatrix.det) else ⊤
@@ -95,7 +83,6 @@ private theorem hasDerivAt_det_one_add_smul (M : Matrix ι ι ℝ) :
   rw [Matrix.derivative_det_one_add_X_smul] at h
   simpa [eval_det, ← Matrix.smul_eq_mul_diagonal] using h
 
-/-- Factor `X + t D` as `X (I + t X⁻¹ D)` to differentiate the negative log determinant. -/
 theorem hasDerivAt_neg_log_det (hx : x.toMatrix.PosDef) (d : SymmetricMatrix ι) :
     HasDerivAt (fun t : ℝ => -Real.log (x + t • d).toMatrix.det)
       (-(x.toMatrix⁻¹ * d.toMatrix).trace) 0 := by
@@ -111,7 +98,6 @@ theorem hasDerivAt_neg_log_det (hx : x.toMatrix.PosDef) (d : SymmetricMatrix ι)
   simpa only [zero_smul, add_zero, mul_div_cancel_left₀ _ hdet] using!
     (hd.log (by simpa using hdet)).neg
 
-/-- The barrier agrees locally with `-log det` in every symmetric direction. -/
 theorem hasDerivAt_sdpLogBarrier (hx : x.toMatrix.PosDef) (d : SymmetricMatrix ι) :
     HasDerivAt (fun t : ℝ => (sdpLogBarrier (x + t • d)).toReal)
       (-(x.toMatrix⁻¹ * d.toMatrix).trace) 0 := by
@@ -125,8 +111,6 @@ theorem hasDerivAt_sdpLogBarrier (hx : x.toMatrix.PosDef) (d : SymmetricMatrix �
 variable {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 variable {A : SymmetricMatrix ι →L[ℝ] Y} {b y : Y} {c : SymmetricMatrix ι} {μ : ℝ}
 
-/-- Stationarity of the barrier Lagrangian in all symmetric directions is exactly
-the central slack equation. -/
 theorem sdp_central_iff_stationary (hx : x.toMatrix.PosDef) :
     (c - A.adjoint y).toMatrix = μ • x.toMatrix⁻¹ ↔
       ∀ d : SymmetricMatrix ι, ⟪c - A.adjoint y, d⟫ +
@@ -144,8 +128,6 @@ theorem sdp_central_iff_stationary (hx : x.toMatrix.PosDef) :
     rw [hs]
     rfl
 
-/-- The central slack `S = μ X⁻¹` is positive definite. Taking the trace of `X S = μ I`
-gives a primal-dual gap of `n μ`. -/
 theorem sdp_central_gap (hx : x.toMatrix.PosDef) (hAx : A x = b) (hμ : 0 < μ)
     (hs : (c - A.adjoint y).toMatrix = μ • x.toMatrix⁻¹) :
     (c - A.adjoint y).toMatrix.PosDef ∧

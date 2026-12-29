@@ -9,13 +9,6 @@ public import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FieldSimp
 
-/-!
-# Second-order expansions from the right
-
-`HasRightExpansion f x d p` uses positive steps and the convention `t² / 2` for
-its second-order term. It does not require `f 0 = x` or derivatives near zero.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -27,26 +20,20 @@ namespace Optimlib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- First coefficient of the norm at a nonzero vector. -/
 def radialFirst (u v : E) : ℝ := ⟪NormedSpace.normalize u, v⟫
 
-/-- First coefficient of the unit direction at a nonzero vector. -/
 def unitFirst (u v : E) : E :=
   ‖u‖⁻¹ • (v - radialFirst u v • NormedSpace.normalize u)
 
-/-- Second coefficient of the norm at a nonzero vector. -/
 def radialSecond (u v k : E) : ℝ :=
   ⟪NormedSpace.normalize u, k⟫ + ‖u‖ * ‖unitFirst u v‖ ^ 2
 
-/-- Second coefficient of the unit direction at a nonzero vector. -/
 def unitSecond (u v k : E) : E :=
   ‖u‖⁻¹ • (k - radialSecond u v k • NormedSpace.normalize u - (2 * radialFirst u v) • unitFirst u v)
 
-/-- Remove the denominator in the radial first coefficient. -/
 theorem norm_mul_radialFirst (u v : E) : ‖u‖ * radialFirst u v = ⟪u, v⟫ := by
   rw [radialFirst, ← real_inner_smul_left, NormedSpace.norm_smul_normalize]
 
-/-- Express the radial second coefficient in terms of the original vectors. -/
 theorem norm_mul_radialSecond {u : E} (hu : ‖u‖ ≠ 0) (v k : E) :
     ‖u‖ * radialSecond u v k = ⟪u, k⟫ + ‖v‖ ^ 2 - radialFirst u v ^ 2 := by
   have hn := NormedSpace.norm_normalize_eq_one_iff.mpr (norm_ne_zero_iff.mp hu)
@@ -59,7 +46,6 @@ theorem norm_mul_radialSecond {u : E} (hu : ‖u‖ ≠ 0) (v k : E) :
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- A second-order expansion `f t = x + t • d + (t² / 2) • p + o(t²)` as `t → 0⁺`. -/
 def HasRightExpansion (f : ℝ → F) (x d p : F) : Prop :=
   Tendsto (fun t : ℝ => (t ^ 2 / 2)⁻¹ • (f t - x - t • d)) (𝓝[>] 0) (𝓝 p)
 
@@ -67,14 +53,12 @@ namespace HasRightExpansion
 
 variable {f g : ℝ → F} {x a c y b e : F}
 
-/-- An eventual equality for positive steps suffices to transfer an expansion. -/
 theorem congr (hf : HasRightExpansion f x a c) (hfg : f =ᶠ[𝓝[>] 0] g) :
     HasRightExpansion g x a c := by
   apply Tendsto.congr' _ hf
   filter_upwards [hfg] with t ht
   rw [ht]
 
-/-- The exact parabolic path has the specified coefficients. -/
 theorem line (x a c : F) :
     HasRightExpansion (fun t : ℝ => x + t • a + (t ^ 2 / 2) • c) x a c := by
   apply Tendsto.congr' _ tendsto_const_nhds
@@ -88,7 +72,6 @@ theorem const (x : F) : HasRightExpansion (fun _ => x) x 0 0 := by
 private theorem tendsto_step : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) :=
   tendsto_id.mono_left nhdsWithin_le_nhds
 
-/-- The first difference quotient recovers the first coefficient. -/
 theorem tendsto_slope (hf : HasRightExpansion f x a c) :
     Tendsto (fun t : ℝ => t⁻¹ • (f t - x)) (𝓝[>] 0) (𝓝 a) := by
   unfold HasRightExpansion at hf
@@ -99,7 +82,6 @@ theorem tendsto_slope (hf : HasRightExpansion f x a c) :
   rw [smul_smul, show t / 2 * (t ^ 2 / 2)⁻¹ = t⁻¹ by field_simp,
     smul_sub, inv_smul_smul₀ ht.ne', add_sub_cancel]
 
-/-- The path converges to the constant coefficient. -/
 theorem tendsto (hf : HasRightExpansion f x a c) : Tendsto f (𝓝[>] 0) (𝓝 x) := by
   have h := (tendsto_const_nhds (x := x)).add (tendsto_step.smul hf.tendsto_slope)
   rw [zero_smul, add_zero] at h
@@ -133,7 +115,6 @@ section Bilinear
 variable {G H : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   [NormedAddCommGroup H] [NormedSpace ℝ H]
 
-/-- The cross term is twice the product of the two first-order quotients. -/
 theorem bilinear {g : ℝ → G} {y b e : G}
     (hf : HasRightExpansion f x a c) (hg : HasRightExpansion g y b e) (B : F →L[ℝ] G →L[ℝ] H) :
     HasRightExpansion (fun t => B (f t) (g t)) (B x y) (B a y + B x b)
@@ -157,8 +138,6 @@ theorem smul {f : ℝ → ℝ} {x a c : ℝ} (hf : HasRightExpansion f x a c)
       (c • y + (2 : ℝ) • (a • b) + x • e) :=
   hf.bilinear hg (ContinuousLinearMap.lsmul ℝ ℝ)
 
-/-- The first nonzero coefficient determines the sign. If the first two vanish,
-the second coefficient is clipped without any eventual sign assumption. -/
 theorem max_zero {f : ℝ → ℝ} {x a c : ℝ} (hf : HasRightExpansion f x a c) :
     HasRightExpansion (fun t => max (f t) 0) (max x 0)
       (if 0 < x then a else if x < 0 then 0 else max a 0)
@@ -193,7 +172,6 @@ theorem max_zero {f : ℝ → ℝ} {x a c : ℝ} (hf : HasRightExpansion f x a c
     filter_upwards [hf.tendsto.eventually_lt tendsto_const_nhds hx] with t ht
     exact (max_eq_right ht.le).symm
 
-/-- Cancel a scalar factor with nonzero limit from the second-order remainder. -/
 private theorem of_smul_sub {r : ℝ → ℝ} {s : ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 s))
     (hs : s ≠ 0) (h : HasRightExpansion (fun t => r t • (f t - (x + t • a))) 0 0 (s • c)) :
     HasRightExpansion f x a c := by
@@ -205,7 +183,6 @@ private theorem of_smul_sub {r : ℝ → ℝ} {s : ℝ} (hr : Tendsto r (𝓝[>]
 
 variable {f : ℝ → E} {u v k : E}
 
-/-- Rationalize the difference between the norm and its affine approximation. -/
 theorem norm (hf : HasRightExpansion f u v k) (hu : ‖u‖ ≠ 0) :
     HasRightExpansion (fun t => ‖f t‖) ‖u‖ (radialFirst u v) (radialSecond u v k) := by
   have hl : HasRightExpansion (fun t : ℝ => ‖u‖ + t • radialFirst u v) ‖u‖ (radialFirst u v) 0 := by
@@ -227,7 +204,6 @@ theorem norm (hf : HasRightExpansion f u v k) (hu : ‖u‖ ≠ 0) :
   simp only [smul_eq_mul]
   ring
 
-/-- Solve `‖f t‖ • normalize (f t) = f t` for the unit-direction expansion. -/
 theorem normalize (hf : HasRightExpansion f u v k) (hu : ‖u‖ ≠ 0) :
     HasRightExpansion (fun t => NormedSpace.normalize (f t)) (NormedSpace.normalize u)
       (unitFirst u v) (unitSecond u v k) := by

@@ -5,12 +5,9 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Hoffman (1952), §2: approximate solutions of linear inequalities
-
+Hoffman (1952),
 [On Approximate Solutions of Systems of Linear Inequalities](https://nvlpubs.nist.gov/nistpubs/jres/049/4/V49.N04.A05.pdf),
-p. 263, definition (3) and the Theorem. The proof gives a constant independent of
-the right-hand side. Below the source theorem we give our own applications and
-counterexamples; we do not estimate the constants from §§3–5 of the paper.
+§2, p. 263, definition (3) and the Theorem; §§3–5.
 -/
 
 set_option autoImplicit false
@@ -23,8 +20,7 @@ namespace Optimlib.Hoffman1952
 variable {X κ : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [FiniteDimensional ℝ X] [Fintype κ]
 
-/-- Hoffman's Theorem with both measurements as in (3). The library result
-only uses nonnegativity of the point measurement, not its strict positivity. -/
+/-- Hoffman's Theorem, definition (3). -/
 theorem measurement_bound (A : X →L[ℝ] EuclideanSpace ℝ κ) (f : X → ℝ)
     (g : EuclideanSpace ℝ κ → ℝ)
     (hf : Continuous f) (hf₀ : ∀ x, 0 ≤ f x ∧ (f x = 0 ↔ x = 0))
@@ -51,7 +47,6 @@ private theorem exists_level {a : X} (ha : a ≠ 0) (t : ℝ) : ∃ x, ⟪a, x�
   ⟨(t / ⟪a, a⟫) • a, by
     rw [real_inner_smul_right, div_mul_cancel₀ _ (real_inner_self_pos.mpr ha).ne']⟩
 
-/-- Translate a halfspace by any amount while keeping its normal fixed. -/
 theorem translated_halfspace {a : X} (ha : a ≠ 0) :
     ∃ H : ℝ, 0 < H ∧ ∀ (t : ℝ) (x : X),
       ∃ p, ⟪a, p⟫ ≤ t ∧ ‖x - p‖ ≤ H * max (⟪a, x⟫ - t) 0 := by
@@ -72,8 +67,6 @@ theorem translated_halfspace {a : X} (ha : a ≠ 0) :
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- The parallel rows `a` and `2a` allow independent shifts. Either row
-can bind, and both bind when `t = 2s`. -/
 theorem parallel_halfspaces {a : X} (ha : a ≠ 0) :
     ∃ H : ℝ, 0 < H ∧ ∀ (s t : ℝ) (x : X),
       ∃ p, ⟪a, p⟫ ≤ s ∧ 2 * ⟪a, p⟫ ≤ t ∧
@@ -97,8 +90,6 @@ theorem parallel_halfspaces {a : X} (ha : a ≠ 0) :
   rw [← Real.sqrt_sq (norm_nonneg (A x - !₂[s, t])⁺), Mixed.norm_posPart_sq] at hle
   simpa [Fin.sum_univ_two, h₀, h₁] using hle
 
-/-- This valid measurement increases when its second coordinate is deleted.
-Thus one cannot assume monotonicity under masking. -/
 theorem nonmonotone_measurement (A : X →L[ℝ] Plane) :
     let g := fun y : Plane => ‖y‖ + |y 0 - y 1|
     g !₂[1, 1] < g !₂[1, 0] ∧
@@ -120,7 +111,6 @@ theorem nonmonotone_measurement (A : X →L[ℝ] Plane) :
       simp only [g, norm_smul_of_nonneg ht, PiLp.smul_apply, smul_eq_mul, ← mul_sub,
         abs_mul, abs_of_nonneg ht, mul_add]
 
-/-- A single test point `x = 1` for `a x ≤ 0` forces `H ≥ 1/a`. -/
 theorem coefficient_lower_bound {a H : ℝ} (ha : 0 < a)
     (h : ∃ p : ℝ, a * p ≤ 0 ∧ ‖(1 : ℝ) - p‖ ≤ H * max (a * 1 - 0) 0) :
     1 / a ≤ H := by
@@ -130,7 +120,6 @@ theorem coefficient_lower_bound {a H : ℝ} (ha : 0 < a)
   exact ((le_sub_self_iff _).mpr (nonpos_of_mul_nonpos_right hp ha)).trans
     ((le_abs_self _).trans hle)
 
-/-- Consistency for every positive coefficient does not give a matrix-independent bound. -/
 theorem no_matrix_independent_bound :
     ¬ ∃ H : ℝ, 0 < H ∧ ∀ a : ℝ, 0 < a → ∀ x : ℝ,
       ∃ p : ℝ, a * p ≤ 0 ∧ ‖x - p‖ ≤ H * max (a * x - 0) 0 := by
@@ -140,8 +129,6 @@ theorem no_matrix_independent_bound :
   rw [one_div_one_div] at hle
   linarith
 
-/-- Nonlinear contrast to the theorem: `x² ≤ 0` has no local linear error
-bound at zero. Compare the equality version in the preimage-bound tests. -/
 theorem no_square_inequality_bound :
     ¬ ∃ H : ℝ, 0 < H ∧ ∀ᶠ x in 𝓝 (0 : ℝ),
       ∃ p : ℝ, p ^ 2 ≤ 0 ∧ ‖x - p‖ ≤ H * max (x ^ 2) 0 := by

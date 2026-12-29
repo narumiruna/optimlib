@@ -11,15 +11,6 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 
-/-!
-# Strong semismoothness of the positive semidefinite projection
-
-The quadratic estimate for the absolute value passes from differentiability
-points to limiting Jacobians and their convex hull. The projection is the
-average of the identity and the absolute value. Off the kernel block its
-Clarke Jacobians all have the same action in any orthogonal eigenframe.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -38,7 +29,6 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "S" => SymmetricMatrix ι
 local notation "P" => coneProjection (positiveSemidefiniteCone ι)
 
-/-- Strong semismoothness of the matrix absolute value at every real symmetric matrix. -/
 theorem stronglySemismoothAt_spectralAbs (X : S) : StronglySemismoothAt spectralAbs X := by
   obtain ⟨C, hC, hb⟩ := spectralAbs_quadratic_remainder X
   refine StronglySemismoothAt.of_fderiv (locallyLipschitzAt_of_lipschitzWith
@@ -53,7 +43,6 @@ private theorem psdProjection_eq_half_add :
     add_comm, sub_add_cancel, smul_smul]
   norm_num
 
-/-- The PSD projection is strongly semismooth even at singular matrices. -/
 theorem stronglySemismoothAt_psdProjection (X : S) : StronglySemismoothAt P X := by
   have hi : StronglySemismoothAt id X := by
     refine stronglySemismoothAt_of_contDiffAt contDiffAt_id ?_
@@ -67,8 +56,6 @@ private theorem hasDerivAt_matrix_line (X H : S) :
     HasDerivAt (fun t : ℝ => X + t • H) H 0 := by
   simpa only [one_smul] using ((hasDerivAt_id' (0 : ℝ)).smul_const H).const_add X
 
-/-- In the kernel block the derivative uses the positive part of the compressed
-perturbation, not the positive parts of its individual entries. -/
 theorem hasRightDerivative_psdProjection (X H : S) :
     HasRightDerivative P X H ((1 / 2 : ℝ) • (H + spectralAbsDirectionalDeriv X H)) := by
   rw [psdProjection_eq_half_add, hasRightDerivative_iff]
@@ -88,8 +75,6 @@ private theorem frameMatrix_square (U : Matrix.unitaryGroup ι ℝ) (X : S) :
   rw [← spectralAbs_inFrame, spectralAbs_mul_self]
   rfl
 
-/-- Differentiate the square identity in a fixed frame, which need not
-be an eigenframe at the differentiability point. -/
 private theorem psdProjection_deriv_equation (U : Matrix.unitaryGroup ι ℝ) (X H : S)
     (hX : DifferentiableAt ℝ P X) :
     let D := frameMatrix U ((2 : ℝ) • fderiv ℝ P X H - H)
@@ -148,8 +133,6 @@ private theorem inFrame_bJacobian_psdProjection (hU : (inFrame U X).toMatrix = d
   field_simp
   linear_combination he'
 
-/-- Every Clarke selection has the same divided-difference action outside
-the zero-by-zero block, even in the presence of repeated eigenvalues. -/
 theorem inFrame_clarkeJacobian_psdProjection (hU : (inFrame U X).toMatrix = diagonal d)
     (hV : V ∈ clarkeJacobian P X) (H : S) (i j : ι) (h : d i ≠ 0 ∨ d j ≠ 0) :
     (inFrame U (V H)).toMatrix i j =

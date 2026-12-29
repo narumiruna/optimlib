@@ -9,13 +9,6 @@ public import Optimlib.Analysis.Jordan.SpectralIdempotents
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
-/-!
-# Primitive idempotents and refinement
-
-A split into two nonzero orthogonal parts decreases the dimension of both
-Peirce one-spaces. This yields a refinement of any spectral decomposition.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -27,21 +20,18 @@ namespace Optimlib.IsJordanProduct
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {prod : E → E → E} {e : E} (h : IsJordanProduct prod e)
 
-/-- An idempotent is primitive if it is nonzero and has no nontrivial orthogonal split. -/
 structure Primitive (h : IsJordanProduct prod e) (c : E) : Prop where
   ne_zero : c ≠ 0
   idem : prod c c = c
   indecomposable : ∀ u v, prod u u = u → prod v v = v → prod u v = 0 →
     c = u + v → u = 0 ∨ v = 0
 
-/-- A complete family of pairwise orthogonal primitive idempotents. -/
 structure JordanFrame (h : IsJordanProduct prod e) {ι : Type*} [Fintype ι] (c : ι → E) : Prop
     extends h.SpectralIdempotents c where
   primitive (i : ι) : h.Primitive (c i)
 
 variable {c d x y : E}
 
-/-- Orthogonal idempotents support mutually annihilating one-spaces. -/
 theorem prod_eq_zero_of_orthogonal (hc : prod c c = c) (hd : prod d d = d) (hcd : prod c d = 0)
     (hx : x ∈ h.peirce c 1) (hy : y ∈ h.peirce d 1) : prod x y = 0 := by
   apply h.prod_peirce_zero_one hd _ hy
@@ -71,7 +61,6 @@ theorem primitive_of_peirce_one_le (hn : c ≠ 0) (hi : prod c c = c)
   rw [← ha, huv.resolve_right hv₀, zero_smul]
   exact Or.inl rfl
 
-/-- Restriction of the product to the weight-one space, with its inherited metric. -/
 noncomputable def peirceProd (hi : prod c c = c) (u v : h.peirce c 1) : h.peirce c 1 :=
   ⟨prod u v, h.prod_mem_peirce hi (Or.inr rfl) u.property v.property⟩
 
@@ -84,7 +73,6 @@ theorem peirceJordan (hi : prod c c = c) :
   jordan_identity x y := Subtype.ext (h.jordan_identity x y)
   inner x y z := h.inner x y z
 
-/-- An idempotent supported in a primitive one is either zero or the whole support. -/
 theorem Primitive.eq_of_peirce_one {h : IsJordanProduct prod e} (hc : h.Primitive c)
     (hd : prod d d = d) (hn : d ≠ 0) (hm : d ∈ h.peirce c 1) : d = c := by
   have hcd := h.mem_peirce_one.mp hm
@@ -105,7 +93,6 @@ private theorem strict_split (hc : prod c c = c) (hd : prod d d = d) (hcd : prod
 
 variable [FiniteDimensional ℝ E]
 
-/-- Each nonzero idempotent splits into a finite orthogonal family of primitive ones. -/
 theorem exists_primitive_split (hi : prod c c = c) (hn : c ≠ 0) :
     ∃ (ι : Type) (_ : Fintype ι) (u : ι → E), (∀ i, h.Primitive (u i)) ∧
       (∀ i, u i ∈ h.peirce c 1) ∧ (∀ i j, i ≠ j → prod (u i) (u j) = 0) ∧ ∑ i, u i = c := by
@@ -143,7 +130,6 @@ theorem exists_primitive_split (hi : prod c c = c) (hn : c ≠ 0) :
 
 variable {h} {ι : Type*} [Fintype ι] {u : ι → E}
 
-/-- Refine without changing the represented vector; repeated coefficients are allowed. -/
 theorem SpectralIdempotents.refine (hu : h.SpectralIdempotents u) (a : ι → ℝ) :
     ∃ (n : ℕ) (v : Fin n → E) (b : Fin n → ℝ), h.JordanFrame v ∧
       ∑ i, a i • u i = ∑ j, b j • v j := by

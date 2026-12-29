@@ -8,11 +8,7 @@ public import Optimlib.Cone.SecondOrder.ComplementaritySecondBoth
 public import Optimlib.Cone.SecondOrder.ComplementaritySecondBoundary
 
 /-!
-# Second-order tangent set of the SOC complementarity set
-
-Theorem 4.5 of Chen, Ye, Zhang and Zhou (2019). The two nonzero boundary cases
-are proved separately. Swapping both components gives the symmetric cases, and
-`mem_secondOrderTangentSet_socComplementaritySet_cases` assembles the six alternatives.
+Theorem 4.5 of Chen, Ye, Zhang and Zhou (2019).
 -/
 
 @[expose] public section
@@ -37,14 +33,11 @@ private theorem swap_second {x y d w p q : V}
   exact mem_secondOrderTangentSet_prod_iff.mpr ⟨t, ht, v, u, hv, hu,
     hm.mono fun _ hi => (mem_socComplementaritySet_swap _ _).mpr hi⟩
 
-/-- Swap the base point, direction and acceleration together. -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_swap (x y d w p q : V) :
     (q, p) ∈ secondOrderTangentSet Ω (y, x) (w, d) ↔
       (p, q) ∈ secondOrderTangentSet Ω (x, y) (d, w) :=
   ⟨swap_second, swap_second⟩
 
-/-- The three possibilities at `(x,0)` with `x` on the nonzero boundary:
-an inward direction, a tangent direction with zero partner, or a positive normal partner. -/
 def socBoundarySecondCondition (x d w p q : V) : Prop :=
   (0 < ⟪socReflect x, d⟫ ∧ w = 0 ∧ q = 0) ∨
   (⟪socReflect x, d⟫ = 0 ∧ w = 0 ∧
@@ -56,7 +49,7 @@ def socBoundarySecondCondition (x d w p q : V) : Prop :=
 
 variable [CompleteSpace E]
 
-/-- Case (i): only the second acceleration must vanish. -/
+/-- Case (i). -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_interior_left {x : V}
     (hx : ‖x.snd‖ < x.fst) (d p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (x, 0) (d, 0) ↔ q = 0 := by
@@ -66,21 +59,21 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_interior_left {x : V}
   rw [mem_secondOrderTangentSet_socComplementaritySet_iff h ht, sub_zero,
     socProjectionSecondDirectionalDeriv_of_interior hx, sub_eq_self]
 
-/-- Case (ii): only the first acceleration must vanish. -/
+/-- Case (ii). -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_interior_right {y : V}
     (hy : ‖y.snd‖ < y.fst) (w p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (0, y) (0, w) ↔ p = 0 := by
   rw [mem_secondOrderTangentSet_socComplementaritySet_swap y 0 w 0 q p,
     mem_secondOrderTangentSet_socComplementaritySet_interior_left hy]
 
-/-- Case (v), inward direction. -/
+/-- Case (v). -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_right_interior {y w : V}
     (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst) (hw : 0 < ⟪socReflect y, w⟫) (p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (0, y) (0, w) ↔ p = 0 := by
   rw [mem_secondOrderTangentSet_socComplementaritySet_swap y 0 w 0 q p,
     mem_secondOrderTangentSet_socComplementaritySet_left_interior hy hp hw]
 
-/-- Case (v), tangent direction with zero partner. -/
+/-- Case (v). -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_right_zero {y w : V}
     (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst) (hw : ⟪socReflect y, w⟫ = 0) (p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (0, y) (0, w) ↔
@@ -89,7 +82,7 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_right_zero {y w : V}
   rw [mem_secondOrderTangentSet_socComplementaritySet_swap y 0 w 0 q p,
     mem_secondOrderTangentSet_socComplementaritySet_left_zero hy hp hw]
 
-/-- Case (v), positive displacement along the reflected ray. -/
+/-- Case (v). -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_right_pos {y d w : V}
     (hy : y.fst = ‖y.snd‖) (hp : 0 < y.fst) (hw : ⟪socReflect y, w⟫ = 0)
     (hd : ∃ c : ℝ, 0 < c ∧ d = c • socReflect y) (p q : V) :
@@ -99,7 +92,7 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_right_pos {y d w : V}
   rw [mem_secondOrderTangentSet_socComplementaritySet_swap y 0 w d q p,
     mem_secondOrderTangentSet_socComplementaritySet_left_pos hy hp hw hd]
 
-/-- Case (vi): at the vertex, the first direction becomes the new base point. -/
+/-- Case (vi). -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_zero {d w : V} (hdw : (d, w) ∈ Ω)
     (p q : V) : (p, q) ∈ secondOrderTangentSet Ω (0, 0) (d, w) ↔ (p, q) ∈ posTangentConeAt Ω (d, w) := by
   have h : (0, 0) ∈ Ω :=
@@ -108,7 +101,7 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_zero {d w : V} (hdw : (d
   rw [mem_secondOrderTangentSet_socComplementaritySet_iff h ht, sub_zero,
     socProjectionSecondDirectionalDeriv_zero, mem_posTangentConeAt_socComplementaritySet_iff hdw]
 
-/-- The three subcases of (iv) cover every tangent direction at this type of pair. -/
+/-- Case (iv). -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_left {x d w : V}
     (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst) (hdw : (d, w) ∈ posTangentConeAt Ω (x, 0))
     (p q : V) : (p, q) ∈ secondOrderTangentSet Ω (x, 0) (d, w) ↔
@@ -135,8 +128,7 @@ theorem mem_secondOrderTangentSet_socComplementaritySet_left {x d w : V}
     · exact (mem_secondOrderTangentSet_socComplementaritySet_left_zero hx hp hd p q).mpr h
     · exact (mem_secondOrderTangentSet_socComplementaritySet_left_pos hx hp hd hw p q).mpr h
 
-/-- Chen, Ye, Zhang and Zhou (2019), Theorem 4.5. The six alternatives are in the
-order of the paper. The two single-boundary cases use the same three conditions. -/
+/-- Chen, Ye, Zhang and Zhou (2019), Theorem 4.5. -/
 theorem mem_secondOrderTangentSet_socComplementaritySet_cases {x y d w : V}
     (hxy : (x, y) ∈ Ω) (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) (p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (x, y) (d, w) ↔

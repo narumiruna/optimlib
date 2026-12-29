@@ -8,13 +8,6 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.Convex.Cone.InnerDual
 public import Optimlib.Problem.Basic
 
-/-!
-# Certificates for standard-form conic programs
-
-Minimize `⟪c, x⟫` on `A x = b`, `x ∈ K`. The dual maximizes `⟪b, y⟫` subject to
-positive-dual membership of `c - A.adjoint y`. No interior is required to verify a certificate.
--/
-
 @[expose] public section
 
 set_option autoImplicit false

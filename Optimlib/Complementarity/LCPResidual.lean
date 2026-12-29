@@ -8,14 +8,6 @@ public import Optimlib.Complementarity.Linear
 public import Optimlib.Variational.Hoffman
 public import Optimlib.Variational.NaturalResidual
 
-/-!
-# Residual bounds for linear complementarity
-
-The P-matrix estimate holds at every input. For general matrices we give a uniform
-Hoffman bound on cells of the piecewise-linear residual that contain a solution.
-A solution somewhere else does not suffice for that argument.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -39,7 +31,6 @@ theorem lcpResidual_eq_zero_iff (ht : 0 < t) :
     lcpResidual M q t x = 0 ↔ IsLCPSolution M q x :=
   naturalResidual_eq_zero_iff _ _ _ ht _ _
 
-/-- Subtracting the residual solves an LCP for a perturbed right-hand side. -/
 theorem isLCPSolution_sub_residual (M : Matrix ι ι ℝ) (q x : V) (ht : 0 < t) :
     let r := lcpResidual M q t x
     IsLCPSolution M (q + (M.toEuclideanLin r - t⁻¹ • r)) (x - r) := by
@@ -82,7 +73,6 @@ theorem IsLCPSolution.le_residual_bound (hp : IsLCPSolution M q p) (hM : IsPMatr
 
 namespace LCP
 
-/-- Pick the primal row on `s` and the scaled slack row on its complement. -/
 noncomputable def rows (M : Matrix ι ι ℝ) (t : ℝ) (s : Finset ι) : V →L[ℝ] V :=
   LinearMap.toContinuousLinearMap (𝕜 := ℝ) (E := V) (F' := V)
     { toFun := fun x => WithLp.toLp 2 (fun i => if i ∈ s then x i else t * M.toEuclideanLin x i)
@@ -98,7 +88,6 @@ noncomputable def rows (M : Matrix ι ι ℝ) (t : ℝ) (s : Finset ι) : V →L
 noncomputable def rhs (q : V) (t : ℝ) (s : Finset ι) : V :=
   WithLp.toLp 2 fun i => if i ∈ s then 0 else -(t * q i)
 
-/-- A cell is closed. Where both rows agree either choice is valid. -/
 def cell (M : Matrix ι ι ℝ) (q : V) (t : ℝ) (s : Finset ι) : Set V :=
   {x | (rows M t s - rows M t sᶜ) x ≤ rhs q t s - rhs q t sᶜ}
 
@@ -146,7 +135,6 @@ theorem violation_on_cell (hx : x ∈ cell M q t s) :
   rw [Mixed.violation, residual_on_cell hx, posPart_eq_zero.mpr (sub_nonpos.mpr hx), norm_zero,
     zero_add]
 
-/-- One constant for every right-hand side and every compatible cell. -/
 theorem exists_residual_bound (M : Matrix ι ι ℝ) (ht : 0 < t) :
     ∃ H : ℝ, 0 < H ∧ ∀ (q : V) s (x : V), x ∈ cell M q t s →
       (cell M q t s ∩ {p | IsLCPSolution M q p}).Nonempty →

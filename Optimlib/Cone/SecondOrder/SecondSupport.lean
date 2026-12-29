@@ -9,13 +9,6 @@ public import Optimlib.Cone.SecondOrder.ComplementaritySecondOrderTangent
 public import Optimlib.Cone.SecondOrder.ComplementarityTangentAddition
 public import Optimlib.Convex.Conjugate
 
-/-!
-# Support of the second-order tangent set
-
-Use the Hilbert product for the support function and the ordinary product
-for the six geometric descriptions. The change of norm preserves convergence.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -43,13 +36,11 @@ theorem mem_secondOrderTangentSet_socComplementarityPairs_iff (x y d w p q : V) 
   · rintro ⟨t, ht, u, hu, hm⟩
     exact ⟨t, ht, WithLp.toLp 2 ∘ u, ((WithLp.prod_continuous_toLp 2 V V).tendsto _).comp hu, hm⟩
 
-/-- Support of the acceleration set; the value is the supremum over actual accelerations. -/
 def socSecondSupport (x y d w u v : V) : EReal :=
   supportFunction (secondOrderTangentSet Ω₂ (pair (x, y)) (pair (d, w))) (pair (u, v))
 
 variable {x y d w u v : WithLp 2 (ℝ × E)}
 
-/-- A real upper bound and one attaining pair suffice. No convexity is needed. -/
 theorem socSecondSupport_eq_of_max {r : ℝ}
     (hub : ∀ p q : V, (p, q) ∈ secondOrderTangentSet Ω (x, y) (d, w) →
       ⟪u, p⟫ + ⟪v, q⟫ ≤ r)
@@ -69,7 +60,6 @@ theorem socSecondSupport_eq_of_max {r : ℝ}
     rw [WithLp.prod_inner_apply]
     exact e.ge
 
-/-- Equal accelerations reduce the projection criterion to evaluation at zero. -/
 theorem exists_mem_secondOrderTangentSet_socComplementaritySet [CompleteSpace E]
     (hxy : (x, y) ∈ Ω) (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) :
     ∃ p q : V, (p, q) ∈ secondOrderTangentSet Ω (x, y) (d, w) := by
@@ -104,9 +94,6 @@ theorem socSecondSupport_interior_right (hy : ‖y.snd‖ < y.fst)
   rw [(mem_secondOrderTangentSet_socComplementaritySet_interior_right hy w p q).mp hpq]
   simp
 
-/-- At the vertex, a supporting normal orthogonal to the velocity also
-supports the complementarity set at that velocity. This handles all six
-possible tangent cones there without convexifying the set. -/
 theorem socSecondSupport_zero (hdw : (d, w) ∈ posTangentConeAt Ω (0, 0))
     (hn : pair (u, v) ∈ regularNormalConeAt Ω₂ (pair (0, 0)))
     (ho : ⟪u,d⟫ + ⟪v,w⟫ = 0) :

@@ -8,15 +8,6 @@ public import Optimlib.Algorithm.EqualityConstrainedNewton
 public import Optimlib.Algorithm.WorkingSetRows
 public import Optimlib.Problem.QuadraticProgram
 
-/-!
-# Active-set steps for quadratic programs
-
-The working rows include all equalities and a subset of the tight inequalities.
-Solve the tangent quadratic, then shorten the step at the first blocking row. A
-zero direction calls for a multiplier test, not the blocking test. These are
-single-step guarantees; other tight rows can prevent a positive step.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -30,18 +21,15 @@ variable {E ι κ : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {a : ι → E} {b : ι → ℝ} {d : κ → E} {e : κ → ℝ} {W : Finset ι}
   {Q : E →L[ℝ] E} {c x p : E}
 
-/-- Keep the inequality indices so that equal rows still count separately. -/
 def workingRows (a : ι → E) (d : κ → E) (W : Finset ι) : W ⊕ κ → E :=
   Sum.elim (fun i => a i) d
 
-/-- A feasible point and an independent choice of tight rows. -/
 structure WorkingSet (a : ι → E) (b : ι → ℝ) (d : κ → E) (e : κ → ℝ)
     (W : Finset ι) (x : E) : Prop where
   feasible : x ∈ qpFeasible a b d e
   tight : ∀ i ∈ W, ⟪a i, x⟫ = b i
   independent : LinearIndependent ℝ (workingRows a d W)
 
-/-- Dropping inequalities preserves the working-set conditions. -/
 theorem WorkingSet.subset (hW : WorkingSet a b d e W x) {V : Finset ι} (h : V ⊆ W) :
     WorkingSet a b d e V x := by
   refine ⟨hW.feasible, fun i hi => hW.tight i (h hi), ?_⟩
@@ -54,7 +42,6 @@ theorem WorkingSet.subset (hW : WorkingSet a b d e W x) {V : Finset ι} (h : V �
   rw [he]
   exact hW.independent.comp _ (hf.sumMap Function.injective_id)
 
-/-- Tangency means zero slope for each working inequality and every equality. -/
 theorem workingRows_tangent_iff :
     rowMap (workingRows a d W) p = 0 ↔
       (∀ i ∈ W, ⟪a i, p⟫ = 0) ∧ ∀ j, ⟪d j, p⟫ = 0 := by
@@ -65,17 +52,14 @@ section Blocking
 
 variable [Fintype ι]
 
-/-- `none` provides the full-step cap even if no inequality has positive slope. -/
 noncomputable def blockingStepLimit (a : ι → E) (b : ι → ℝ) (x p : E) :
     Option {i // 0 < ⟪a i, p⟫} → ℝ
   | none => 1
   | some i => (b i - ⟪a i, x⟫) / ⟪a i, p⟫
 
-/-- The minimum of one and all ratios of slack to strictly positive slope. -/
 noncomputable def blockingStep (a : ι → E) (b : ι → ℝ) (x p : E) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (blockingStepLimit a b x p)
 
-/-- Along a ray from a feasible point the cap and the inequalities are the only bounds. -/
 theorem le_blockingStep_iff (hx : ∀ i, ⟪a i, x⟫ ≤ b i) {t : ℝ} (ht : 0 ≤ t) :
     t ≤ blockingStep a b x p ↔ t ≤ 1 ∧ ∀ i, ⟪a i, x + t • p⟫ ≤ b i := by
   rw [blockingStep, Finset.le_inf'_iff]
@@ -101,19 +85,16 @@ end Blocking
 
 variable [FiniteDimensional ℝ E] [Fintype κ] {w : EuclideanSpace ℝ (W ⊕ κ)}
 
-/-- The primal direction `p` and working multipliers `w` solve the tangent KKT system. -/
 abbrev WorkingStep (Q : E →L[ℝ] E) (c : E) (a : ι → E) (d : κ → E) (W : Finset ι)
     (x p : E) (w : EuclideanSpace ℝ (W ⊕ κ)) : Prop :=
   EqualityNewtonDirection (rowMap (workingRows a d W)) Q (Q x - c) p w
 
-/-- Row independence and positive curvature give a unique direction and multipliers. -/
 theorem WorkingSet.existsUnique_direction (hW : WorkingSet a b d e W x)
     (hQ : ∀ u, u ≠ 0 → 0 < ⟪Q u, u⟫) (c : E) :
     ∃! z : E × EuclideanSpace ℝ (W ⊕ κ), WorkingStep Q c a d W x z.1 z.2 :=
   existsUnique_equalityNewtonDirection (surjective_rowMap_iff.mpr hW.independent)
     (fun u _ => hQ u) _
 
-/-- The direction is the unique minimizer of the quadratic on the working tangent space. -/
 theorem WorkingStep.minimizers_model (hp : WorkingStep Q c a d W x p w)
     (hs : ∀ u v, ⟪Q u, v⟫ = ⟪u, Q v⟫) (hQ : ∀ u, u ≠ 0 → 0 < ⟪Q u, u⟫) :
     minimizers (quadraticObjective Q (-(Q x - c))) {u | rowMap (workingRows a d W) u = 0} =
@@ -123,7 +104,6 @@ theorem WorkingStep.minimizers_model (hp : WorkingStep Q c a d W x p w)
   funext u
   rw [quadraticObjective, inner_neg_left, sub_neg_eq_add, add_comm]
 
-/-- Every positive fraction of a nonzero working direction strictly decreases the objective. -/
 theorem WorkingStep.strict_decrease (hp : WorkingStep Q c a d W x p w)
     (hs : ∀ u v, ⟪Q u, v⟫ = ⟪u, Q v⟫) (hQ : ∀ u, u ≠ 0 → 0 < ⟪Q u, u⟫)
     (hn : p ≠ 0) {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
@@ -136,8 +116,6 @@ theorem WorkingStep.strict_decrease (hp : WorkingStep Q c a d W x p w)
   rw [hs p x, real_inner_comm (Q x) p]
   linarith only [hpos, congrArg (t * ·) h]
 
-/-- A row with nonzero slope on the working tangent space is independent of the old rows.
-Prescribe the old coordinates first, then correct just the new one along `p`. -/
 private theorem independent_insert_of_pos [DecidableEq ι]
     (h : LinearIndependent ℝ (workingRows a d W))
     (ht : rowMap (workingRows a d W) p = 0) {i : ι} (hi : 0 < ⟪a i, p⟫) :
@@ -164,7 +142,6 @@ section FiniteRows
 
 variable [Fintype ι]
 
-/-- The blocking step is the largest feasible fraction in `[0,1]`, possibly zero. -/
 theorem blockingStep_maximal (hW : WorkingSet a b d e W x) (hp : WorkingStep Q c a d W x p w) :
     IsGreatest {t : ℝ | t ∈ Icc (0 : ℝ) 1 ∧ x + t • p ∈ qpFeasible a b d e}
       (blockingStep a b x p) := by
@@ -178,7 +155,6 @@ theorem blockingStep_maximal (hW : WorkingSet a b d e W x) (hp : WorkingStep Q c
   · rintro t ⟨ht, hf⟩
     exact (le_blockingStep_iff ha ht.1).mpr ⟨ht.2, (mem_qpFeasible_iff.mp hf).1⟩
 
-/-- A truncated step makes a new blocking row tight. It can be added even in a tie. -/
 theorem WorkingSet.insert_blocker [DecidableEq ι] (hW : WorkingSet a b d e W x)
     (hp : WorkingStep Q c a d W x p w) (ht : blockingStep a b x p < 1) :
     ∃ i ∉ W, 0 < ⟪a i, p⟫ ∧
@@ -194,16 +170,11 @@ theorem WorkingSet.insert_blocker [DecidableEq ι] (hW : WorkingSet a b d e W x)
 
 end FiniteRows
 
-/-! ## The multiplier test at a zero direction -/
-
 variable [DecidableEq ι]
 
-/-- Extend the working inequality multipliers by zero on all omitted rows. -/
 noncomputable def workingMultiplier (W : Finset ι) (w : EuclideanSpace ℝ (W ⊕ κ)) (i : ι) : ℝ :=
   if hi : i ∈ W then w (.inl ⟨i, hi⟩) else 0
 
-/-- A zero direction with nonnegative working inequality multipliers certifies optimality.
-The equality multipliers are unrestricted and the Hessian need only be semidefinite. -/
 theorem workingSet_zero_step [Fintype ι] (hW : WorkingSet a b d e W x)
     (hz : WorkingStep Q c a d W x 0 w) (hw : ∀ i : W, 0 ≤ w (.inl i))
     (hs : ∀ u v, ⟪Q u, v⟫ = ⟪u, Q v⟫) (hQ : ∀ u, 0 ≤ ⟪Q u, u⟫) :
@@ -233,8 +204,6 @@ theorem workingSet_zero_step [Fintype ι] (hW : WorkingSet a b d e W x)
       exact h
   exact ⟨hc, hc.mem_minimizers hs hQ⟩
 
-/-- Delete a row with negative multiplier and solve the reduced system. The new direction
-is nonzero and points strictly inside this row, but another tight row can still block it. -/
 theorem workingSet_drop_negative (hW : WorkingSet a b d e W x)
     (hz : WorkingStep Q c a d W x 0 w) (hQ : ∀ u, u ≠ 0 → 0 < ⟪Q u, u⟫)
     (i : W) (hi : w (.inl i) < 0) :
@@ -243,7 +212,6 @@ theorem workingSet_drop_negative (hW : WorkingSet a b d e W x)
   have hV := hW.subset (Finset.erase_subset i.val W)
   obtain ⟨⟨p, v⟩, hp, huq⟩ := hV.existsUnique_direction hQ c
   change WorkingStep Q c a d (W.erase i.val) x p v at hp
-  -- On the reduced tangent space, only the deleted row contributes to old stationarity.
   have pairing {u : E} (hu : rowMap (workingRows a d (W.erase i.val)) u = 0) :
       w (.inl i) * ⟪a i, u⟫ = ⟪Q p, u⟫ := by
     have h := hz.stationarity
@@ -260,7 +228,6 @@ theorem workingSet_drop_negative (hW : WorkingSet a b d e W x)
         rw [ha j (Finset.mem_erase.mpr ⟨hne, j.property⟩), inner_zero_right]
       · change ⟪w (.inr j), ⟪d j, u⟫⟫ = 0
         rw [hd j, inner_zero_right]
-  -- Independence gives a test direction of unit slope on the deleted row alone.
   let y : EuclideanSpace ℝ (W ⊕ κ) :=
     WithLp.toLp 2 (Sum.elim (fun j : W => if j.val = i.val then 1 else 0) 0)
   obtain ⟨u, hu⟩ := surjective_rowMap_iff.mpr hW.independent y

@@ -8,13 +8,6 @@ public import Optimlib.Cone.Symmetric.JordanOrthant
 public import Optimlib.Cone.Symmetric.JordanPSD
 public import Optimlib.Cone.Symmetric.JordanSOC
 
-/-!
-# Complementary spectral parts in the concrete Jordan models
-
-Apply the same test to coordinate, Lorentz and matrix positive parts.
-Both parts belong to the square cone; the negative part is subtracted.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,8 +17,6 @@ namespace Optimlib.IsJordanProduct
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] {prod : E → E → E} {e : E} (h : IsJordanProduct prod e)
 
-/-- Identify both spectral parts without choosing a common eigenbasis.
-The product condition alone does not imply feasibility. -/
 theorem spectralParts_iff {z x y : E} :
     h.spectralMap (fun t => max t 0) z = x ∧ h.spectralMap (fun t => max t 0) (-z) = y ↔
       z = x - y ∧ x ∈ h.squareCone ∧ y ∈ h.squareCone ∧ prod x y = 0 := by

@@ -9,14 +9,6 @@ public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.LinearAlgebra.Isomorphisms
 
-/-!
-# Normal multipliers for inverse-image constraints
-
-For a local minimum subject to `F x ∈ S`, lifting tangent directions gives a first-order
-inequality. If the range of the linearization and the Clarke tangent subspace sum to the
-whole target, this inequality gives one common regular, limiting and Clarke multiplier.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -29,12 +21,9 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 variable {f : X → ℝ} {F : X → Y} {S : Set Y} {x : X}
 
-/-- Multipliers in `N` satisfying stationarity for the objective `f` and linearization `A`. -/
 def normalMultiplierSet (f : X → ℝ) (A : X →L[ℝ] Y) (x : X) (N : Set Y) : Set Y :=
   {w | w ∈ N ∧ ∀ d : X, fderiv ℝ f x d + ⟪w, A d⟫ = 0}
 
-/-- A linearized tangent direction with nonpositive objective derivative has zero
-objective derivative at a local minimum, provided such directions lift. -/
 theorem fderiv_eq_zero_of_lifted_tangent (hf : DifferentiableAt ℝ f x)
     (hmin : IsLocalMinOn f (F ⁻¹' S) x) (A : X →L[ℝ] Y)
     (hlift : ∀ d, A d ∈ posTangentConeAt S (F x) → d ∈ posTangentConeAt (F ⁻¹' S) x)
@@ -44,7 +33,6 @@ theorem fderiv_eq_zero_of_lifted_tangent (hf : DifferentiableAt ℝ f x)
 
 variable [FiniteDimensional ℝ Y]
 
-/-- Factor `-g` through `(d, l) ↦ A d + l` and represent the resulting functional by a vector. -/
 private theorem exists_inner_factor (A : X →L[ℝ] Y) (L : Submodule ℝ Y)
     (hnd : ∀ z : Y, ∃ d : X, ∃ l ∈ L, z = A d + l) (g : X →L[ℝ] ℝ)
     (hvanish : ∀ d, A d ∈ L → g d = 0) :
@@ -65,8 +53,6 @@ private theorem exists_inner_factor (A : X →L[ℝ] Y) (L : Submodule ℝ Y)
   rw [InnerProductSpace.toDual_symm_apply]
   exact LinearMap.equivOfSurjective_apply hB hker (m := (d, ⟨l, hl⟩))
 
-/-- If linearized tangents lift and the range of `A` spans the target together with the
-Clarke tangent subspace, all three normal multiplier sets are the same singleton. -/
 theorem exists_unique_normalMultiplier (hx : F x ∈ S) (hf : DifferentiableAt ℝ f x)
     (hmin : IsLocalMinOn f (F ⁻¹' S) x) (A : X →L[ℝ] Y) (L : Submodule ℝ Y)
     (hL : (L : Set Y) = clarkeTangentConeAt S (F x))

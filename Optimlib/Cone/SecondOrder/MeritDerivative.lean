@@ -8,13 +8,6 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Optimlib.Cone.SecondOrder.MeritAuxiliary
 public import Optimlib.Cone.SecondOrder.MeritRoot
 
-/-!
-# Derivative of the Fischer–Burmeister merit
-
-We pair the square-root equation with an auxiliary vector. This eliminates the linear
-term in the root displacement without differentiating the root, even at singular points.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -66,8 +59,6 @@ private theorem inner_socSquare_isLittleO {p : V × V} {f : V × V → V}
   exact (norm_inner_le_norm _ _).trans
     (mul_le_mul_of_nonneg_right ((socJordanMul h).le_opNorm _) (norm_nonneg _))
 
-/-- Any solution of the auxiliary equation gives the derivative of the merit,
-including when Jordan multiplication by the root is singular. -/
 theorem hasFDerivAt_socFBMerit_of_mul_eq {x y h : V}
     (hh : socJordanProduct (socFBRoot x y) h = socFischerBurmeister x y) :
     HasFDerivAt (fun p : V × V => socFBMerit p.1 p.2)
@@ -91,7 +82,6 @@ theorem hasFDerivAt_socFBMerit_of_mul_eq {x y h : V}
 
 variable [FiniteDimensional ℝ E]
 
-/-- A bounded solution of the auxiliary equation for the merit gradient. -/
 def socFBAux (x y : V) : V := (exists_socFBRoot_mul_eq x y).choose
 
 theorem socFBAux_spec (x y : V) :
@@ -99,15 +89,13 @@ theorem socFBAux_spec (x y : V) :
       ‖socFBAux x y‖ ≤ 3 :=
   (exists_socFBRoot_mul_eq x y).choose_spec
 
-/-- Partial gradient of the Fischer–Burmeister merit in the first argument. -/
 def socFBGradX (x y : V) : V :=
   socJordanProduct x (socFBAux x y) - socFischerBurmeister x y
 
-/-- Partial gradient of the Fischer–Burmeister merit in the second argument. -/
 def socFBGradY (x y : V) : V :=
   socJordanProduct y (socFBAux x y) - socFischerBurmeister x y
 
-/-- The merit is differentiable everywhere (Chen and Tseng, Proposition 1(b)). -/
+/-- Chen and Tseng, Proposition 1(b). -/
 theorem hasFDerivAt_socFBMerit (x y : V) :
     HasFDerivAt (fun p : V × V => socFBMerit p.1 p.2)
       ((innerSL ℝ (socFBGradX x y)).coprod (innerSL ℝ (socFBGradY x y))) (x, y) :=

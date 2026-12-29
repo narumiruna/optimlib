@@ -9,14 +9,6 @@ public import Optimlib.Analysis.TangentSet
 public import Mathlib.Topology.Order.LocalExtr
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
-/-!
-# Tangents to a preimage under an error bound
-
-A local bound on the cost of restoring feasibility lifts first- and second-order
-feasible perturbations from the image space. The second-order expansion also gives
-a necessary condition for a constrained local minimum along a critical direction.
--/
-
 public section
 
 set_option autoImplicit false
@@ -29,7 +21,6 @@ namespace Optimlib
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y] {F : X → Y} {S : Set Y} {x d p : X}
 
-/-- Strict differentiability allows the base of a difference quotient to move. -/
 private theorem tendsto_scaled_increment (hF : HasStrictFDerivAt F (fderiv ℝ F x) x)
     {a v : ℕ → X} {s : ℕ → ℝ} (ha : Tendsto a atTop (𝓝 x))
     (hs : Tendsto s atTop (𝓝 0)) (hne : ∀ᶠ i in atTop, s i ≠ 0)
@@ -59,7 +50,6 @@ private theorem tendsto_parabolic_scales (x d : X) {t : ℕ → ℝ} (ht : Tends
   · filter_upwards [hpos] with i (hi : 0 < t i)
     positivity
 
-/-- The second-order quotient along a parabola with convergent accelerations. -/
 private theorem tendsto_parabolic_quotient (hF : ContDiffAt ℝ 2 F x) (d : X)
     {t : ℕ → ℝ} {v : ℕ → X} (ht : Tendsto t atTop (𝓝[>] 0))
     (hv : Tendsto v atTop (𝓝 p)) :
@@ -78,7 +68,6 @@ private theorem tendsto_parabolic_quotient (hF : ContDiffAt ℝ 2 F x) (d : X)
   filter_upwards [hne] with i hi
   rw [← smul_add, sub_add_sub_cancel, ← sub_sub, smul_sub, inv_smul_smul₀ hi, sub_add_cancel]
 
-/-- At either scale `s`, the error bound corrects the trial points by `o(s)`. -/
 private theorem exists_lifted_sequence (hx : F x ∈ S)
     (hb : ∃ C : ℝ, 0 < C ∧ ∀ᶠ a in 𝓝 x, ∀ b ∈ S, ∃ u : X, F u ∈ S ∧ ‖u - a‖ ≤ C * ‖F a - b‖)
     {a : ℕ → X} {b v : ℕ → Y} {s : ℕ → ℝ} {q : Y}
@@ -117,7 +106,6 @@ private theorem exists_lifted_sequence (hx : F x ∈ S)
     add_sub_cancel]
   exact (u i).property
 
-/-- Under a local error bound, tangency of the linearized image lifts to the preimage. -/
 theorem mem_posTangentConeAt_preimage_of_bound (hx : F x ∈ S) (hF : ContDiffAt ℝ 1 F x)
     (hb : ∃ C : ℝ, 0 < C ∧ ∀ᶠ a in 𝓝 x, ∀ b ∈ S, ∃ u : X, F u ∈ S ∧ ‖u - a‖ ≤ C * ‖F a - b‖)
     (hd : fderiv ℝ F x d ∈ posTangentConeAt S (F x)) :
@@ -130,7 +118,6 @@ theorem mem_posTangentConeAt_preimage_of_bound (hx : F x ∈ S) (hF : ContDiffAt
   obtain ⟨w, hw, hwS⟩ := exists_lifted_sequence hx hb tendsto_const_nhds ht₀ hne hl hv hS
   exact mem_posTangentConeAt_of_tendsto ht hw hwS
 
-/-- The second-order lift includes the curvature of `F` along the first-order direction. -/
 theorem mem_secondOrderTangentSet_preimage_of_bound (hx : F x ∈ S) (hF : ContDiffAt ℝ 2 F x)
     (hb : ∃ C : ℝ, 0 < C ∧ ∀ᶠ a in 𝓝 x, ∀ b ∈ S, ∃ u : X, F u ∈ S ∧ ‖u - a‖ ≤ C * ‖F a - b‖)
     (hp : fderiv ℝ F x p + directionalSecond F x d ∈
@@ -141,8 +128,6 @@ theorem mem_secondOrderTangentSet_preimage_of_bound (hx : F x ∈ S) (hF : ContD
   exact ⟨t, ht, exists_lifted_sequence hx hb ha hs hne
     (tendsto_parabolic_quotient hF d ht tendsto_const_nhds) hv hS⟩
 
-/-- At a local minimum the second-order objective coefficient is nonnegative along
-any feasible acceleration whose first-order direction is critical. -/
 theorem isLocalMinOn_secondOrder_nonneg {f : X → ℝ} {T : Set X}
     (hmin : IsLocalMinOn f T x) (hf : ContDiffAt ℝ 2 f x) (hd : fderiv ℝ f x d = 0)
     (hp : p ∈ secondOrderTangentSet T x d) :

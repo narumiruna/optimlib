@@ -8,14 +8,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Optimlib.Convex.LogSumExp
 public import Optimlib.Problem.Reformulation
 
-/-!
-# Geometric programs in logarithmic coordinates
-
-On the positive orthant, taking logarithms turns monomials into affine functions
-and posynomials into log-sum-exp of affine functions. The logarithm preserves
-minimizers. For infima, zero must be treated separately from positive values.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -24,13 +16,11 @@ open Real Set
 
 namespace Optimlib
 
-/-- A positive coefficient and one real exponent for each variable. -/
 structure Monomial (ι : Type*) where
   coeff : ℝ
   coeff_pos : 0 < coeff
   exponent : ι → ℝ
 
-/-- Each posynomial has its own nonempty finite family of terms. -/
 structure Posynomial (ι : Type*) where
   Index : Type
   [fintype : Fintype Index]
@@ -50,7 +40,6 @@ noncomputable def eval (x : ι → ℝ) : ℝ := m.coeff * ∏ i, x i ^ m.expone
 theorem eval_pos {x : ι → ℝ} (hx : ∀ i, 0 < x i) : 0 < m.eval x :=
   mul_pos m.coeff_pos (Finset.prod_pos fun i _ => rpow_pos_of_pos (hx i) _)
 
-/-- The affine function used for a monomial equality in log coordinates. -/
 noncomputable def logAffine : (ι → ℝ) →ᵃ[ℝ] ℝ :=
   AffineMap.const ℝ _ (log m.coeff) +
     (∑ i, m.exponent i • (LinearMap.proj i : (ι → ℝ) →ₗ[ℝ] ℝ)).toAffineMap
@@ -78,7 +67,6 @@ noncomputable def eval (x : ι → ℝ) : ℝ := ∑ j, (p.term j).eval x
 theorem eval_pos {x : ι → ℝ} (hx : ∀ i, 0 < x i) : 0 < p.eval x :=
   Finset.sum_pos (fun j _ => (p.term j).eval_pos hx) Finset.univ_nonempty
 
-/-- Pack the affine functions into the Euclidean space used by `logSumExp`. -/
 noncomputable def logTerms : (ι → ℝ) →ᵃ[ℝ] EuclideanSpace ℝ p.Index :=
   (WithLp.linearEquiv 2 ℝ (p.Index → ℝ)).symm.toLinearMap.toAffineMap.comp
     (AffineMap.pi fun j => (p.term j).logAffine)
@@ -96,13 +84,11 @@ theorem log_eval_exp (y : ι → ℝ) : log (p.eval (exp ∘ y)) = p.logEval y :
   rw [logTerms_apply, ← Monomial.log_eval_exp]
   exact (exp_log ((p.term j).eval_pos (x := exp ∘ y) fun _ => exp_pos _)).symm
 
-/-- Applies both to the objective and to each inequality row. -/
 theorem convexOn_logEval : ConvexOn ℝ univ p.logEval :=
   convexOn_logSumExp.comp_affineMap p.logTerms
 
 end Posynomial
 
-/-- Inequality and equality families may be empty. -/
 structure GeometricProgram (ι κ ν : Type*) where
   objective : Posynomial ι
   ineq : κ → Posynomial ι
@@ -168,7 +154,6 @@ theorem log_mem_logMinimizers_iff {x : ι → ℝ} (hx : ∀ i, 0 < x i) :
       x ∈ minimizers P.objective.eval P.feasible := by
   rw [P.mem_logMinimizers_iff, exp_comp_log hx]
 
-/-- Real lower bounds transfer in both directions, without an optimizer. -/
 theorem le_optimalValue_log_iff (r : ℝ) :
     (r : EReal) ≤ optimalValue P.objective.logEval P.logFeasible ↔
       (exp r : EReal) ≤ optimalValue P.objective.eval P.feasible := by
@@ -194,7 +179,6 @@ theorem optimalValue_log_of_pos {p : ℝ} (hp : 0 < p)
   obtain ⟨r, hr, hr'⟩ := EReal.exists_between_coe_real ht
   exact (EReal.coe_lt_coe_iff.mp hr).not_ge ((h r).mp hr'.le)
 
-/-- A zero infimum is not attained. The log problem is unbounded below. -/
 theorem optimalValue_log_of_zero (hv : optimalValue P.objective.eval P.feasible = 0) :
     optimalValue P.objective.logEval P.logFeasible = ⊥ := by
   apply eq_bot_iff.mpr
@@ -204,7 +188,6 @@ theorem optimalValue_log_of_zero (hv : optimalValue P.objective.eval P.feasible 
   rw [hv] at h
   exact (EReal.coe_pos.mpr (exp_pos r)).not_ge h
 
-/-- Positivity excludes negative infima, and a feasible point excludes `⊤`. -/
 theorem optimalValue_cases :
     P.feasible = ∅ ∨ optimalValue P.objective.eval P.feasible = 0 ∨
       ∃ p : ℝ, 0 < p ∧ optimalValue P.objective.eval P.feasible = (p : EReal) := by

@@ -5,13 +5,7 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Semismooth Newton for a trace-constrained SDP
-
-This example applies the PSD projection results of Sun and Sun, *Semismooth
-Matrix-Valued Functions* (2002). Minimize `tr(CX)` over `X ⪰ 0`, `tr X = 1`.
-For `C = diag(1,2)` a mixed spectral coefficient controls the off-diagonal
-Newton direction. For `C = I`, a segment of optimal roots prevents isolation.
-The SDP and the comparison are our applications of the projection results.
+Sun and Sun, *Semismooth Matrix-Valued Functions* (2002).
 -/
 
 set_option autoImplicit false
@@ -29,32 +23,24 @@ local notation "K" => positiveSemidefiniteCone (Fin 2)
 local notation "A" => traceCLM (Fin 2)
 local notation "J" => clarkeJacobian (coneProjection K)
 
-/-- The diagonal cost with a simple least eigenvalue. -/
 def cost : S := ofMatrix _ (Matrix.isHermitian_diagonal ![(1 : ℝ), 2])
 
-/-- The first coordinate projector, the proposed primal solution. -/
 def x₁ : S := ofMatrix _ (Matrix.isHermitian_diagonal ![(1 : ℝ), 0])
 
-/-- The second coordinate projector, also the slack for multiplier `1`. -/
 def x₂ : S := ofMatrix _ (Matrix.isHermitian_diagonal ![(0 : ℝ), 1])
 
-/-- Both the right-hand side and the projection step are one. -/
 def residual (c : S) := coneKKTResidual K A 1 (fun _ => c) 1
 
-/-- Use every Clarke selection of the projection at the current KKT input. -/
 def family (c : S) := coneKKTFamily J A (fun _ => c) 1
 
-/-- The first projector is PSD with trace one. -/
 theorem first_feasible : x₁ ∈ conicFeasible K A 1 := by
   norm_num [mem_sdpFeasible_iff, x₁, Matrix.trace_fin_two, Matrix.posSemidef_diagonal_iff,
     Fin.forall_fin_two]
 
-/-- The second projector satisfies the same primal constraints. -/
 theorem second_feasible : x₂ ∈ conicFeasible K A 1 := by
   norm_num [mem_sdpFeasible_iff, x₂, Matrix.trace_fin_two, Matrix.posSemidef_diagonal_iff,
     Fin.forall_fin_two]
 
-/-- With the sign convention `C - A* y`, the slack is the second projector. -/
 theorem slack : cost - (A).adjoint 1 = x₂ := by
   apply SymmetricMatrix.ext
   simp only [cost, x₂, adjoint_traceCLM_apply, one_smul, toMatrix_sub, toMatrix_one,
@@ -62,7 +48,6 @@ theorem slack : cost - (A).adjoint 1 = x₂ := by
   rw [← Matrix.diagonal_one, Matrix.diagonal_sub, Matrix.diagonal_eq_diagonal_iff]
   norm_num [Fin.forall_fin_two]
 
-/-- The product of the two complementary projectors is zero. -/
 theorem root : residual cost (x₁, 1) = 0 := by
   rw [residual, sdpKKTResidual_eq_zero_iff one_pos, mem_sdpDualFeasible_iff, slack]
   refine ⟨first_feasible, second_feasible.2, ?_⟩
@@ -70,7 +55,6 @@ theorem root : residual cost (x₁, 1) = 0 := by
     ← Matrix.diagonal_zero, Matrix.diagonal_eq_diagonal_iff]
   norm_num [Fin.forall_fin_two]
 
-/-- The dual maximizes `y`, represented by minimizing `-y`. Both values are attained. -/
 theorem optimal_values :
     let f := fun X : S => (cost.toMatrix * X.toMatrix).trace
     x₁ ∈ minimizers f (conicFeasible K A 1) ∧
@@ -87,14 +71,11 @@ theorem optimal_values :
 
 local notation "Z" => coneKKTInput A (fun _ => cost) 1 (x₁, 1)
 
-/-- The projection input is indefinite even though the primal matrix is PSD. -/
 theorem projection_input : (Z).toMatrix = Matrix.diagonal ![1, -1] := by
   simp only [coneKKTInput, slack, one_smul, toMatrix_sub, x₁, x₂, toMatrix_ofMatrix]
   rw [Matrix.diagonal_sub, Matrix.diagonal_eq_diagonal_iff]
   norm_num [Fin.forall_fin_two]
 
-/-- Every Clarke selection preserves the positive block, kills the negative
-block and halves the two mixed entries. -/
 theorem projection_action {V : S →L[ℝ] S} (hV : V ∈ J Z) (H : S) :
     (V H).toMatrix = !![H.toMatrix 0 0, H.toMatrix 0 1 / 2; H.toMatrix 1 0 / 2, 0] := by
   have hU : (inFrame 1 Z).toMatrix = Matrix.diagonal ![1, -1] := by
@@ -106,8 +87,6 @@ theorem projection_action {V : S →L[ℝ] S} (hV : V ∈ J Z) (H : S) :
   rw [h]
   fin_cases i <;> fin_cases j <;> norm_num [absDD, Real.sign] <;> ring
 
-/-- The first diagonal equation determines the multiplier. The trace equation
-recovers the missing first diagonal entry of `H`. -/
 theorem kkt_action {V : S →L[ℝ] S} (hV : V ∈ J Z) (H : S) (y : ℝ) :
     let d := coneKKTMatrix A 0 1 V (H, y)
     d.1.toMatrix = !![-y, H.toMatrix 0 1 / 2; H.toMatrix 1 0 / 2, H.toMatrix 1 1] ∧
@@ -117,8 +96,6 @@ theorem kkt_action {V : S →L[ℝ] S} (hV : V ∈ J Z) (H : S) (y : ℝ) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> ring
 
-/-- A nonzero pure off-diagonal direction tests both the right derivative and
-all the Newton matrices, not just the diagonal restriction of the SDP. -/
 theorem off_diagonal :
     ∃ H : S, H.toMatrix = !![0, 1; 1, 0] ∧
       HasRightDerivative (coneProjection K) Z H ((1 / 2 : ℝ) • H) ∧
@@ -144,7 +121,6 @@ theorem off_diagonal :
     · rw [ht, hH]
       norm_num
 
-/-- The mixed coefficient leaves no nonzero off-diagonal kernel direction. -/
 theorem kkt_kernel_trivial {V : S →L[ℝ] S} (hV : V ∈ J Z) :
     LinearMap.ker (coneKKTMatrix A 0 1 V).toLinearMap = ⊥ := by
   rw [LinearMap.ker_eq_bot, injective_iff_map_eq_zero]
@@ -158,22 +134,18 @@ theorem kkt_kernel_trivial {V : S →L[ℝ] S} (hV : V ∈ J Z) :
   · change y = 0
     linarith
 
-/-- The Newton matrices act on a finite-dimensional space of equal input and output size. -/
 theorem kkt_regular {V : S →L[ℝ] S} (hV : V ∈ J Z) :
     (coneKKTMatrix A 0 1 V).IsInvertible := by
   have hk := kkt_kernel_trivial hV
   exact ⟨ContinuousLinearEquiv.ofBijective _ hk (LinearMap.range_eq_top.mpr
     (LinearMap.injective_iff_surjective.mp (LinearMap.ker_eq_bot.mp hk))), rfl⟩
 
-/-- The regularity test applies to the full family, with no choice rule. -/
 theorem newton_quadratic_ball :
     ∃ r C, SemismoothNewtonQuadraticBall (residual cost) (family cost) (x₁, 1) r C := by
   have hP := stronglySemismoothAt_psdProjection Z
   exact linearConeKKT_newton_local_quadratic root hP hP.lipschitz.clarkeJacobian_family
     (fun _ => Set.Subset.rfl) (fun _ hV => kkt_regular hV)
 
-/-- Every sufficiently close start has an orbit. Every such orbit tends to the
-optimal pair with a common quadratic error bound at every step. -/
 theorem newton_converges_quadratically :
     ∃ r > 0, ∃ C : ℝ, 0 < C ∧
       (∀ z ∈ closedBall (x₁, (1 : ℝ)) r, ∃ u M, u 0 = z ∧
@@ -185,10 +157,6 @@ theorem newton_converges_quadratically :
   exact ⟨r, h.radius_pos, C, h.C_pos, fun _ hz => h.exists_orbit hz,
     fun _ _ hu h₀ => ⟨h.tendsto hu h₀, h.dist_succ_le_sq hu h₀⟩⟩
 
-/-! ## Failure of isolation for the identity cost -/
-
-/-- The slack now vanishes. Every point on the segment gives a root with the
-same multiplier and minimizes the trace. -/
 theorem identity_segment {X : S} (hX : X ∈ segment ℝ x₁ x₂) :
     residual 1 (X, 1) = 0 ∧
       X ∈ minimizers (fun Y : S => Y.toMatrix.trace) (conicFeasible K A 1) := by
@@ -202,7 +170,6 @@ theorem identity_segment {X : S} (hX : X ∈ segment ℝ x₁ x₂) :
   simpa only [toMatrix_one, Matrix.one_mul] using
     (sdp_optimal_of_coneKKTResidual_eq_zero one_pos hr).1
 
-/-- The segment has distinct optimal endpoints. -/
 theorem identity_two_solutions :
     x₁ ≠ x₂ ∧ x₁ ∈ minimizers (fun X : S => X.toMatrix.trace) (conicFeasible K A 1) ∧
       x₂ ∈ minimizers (fun X : S => X.toMatrix.trace) (conicFeasible K A 1) := by
@@ -212,7 +179,6 @@ theorem identity_two_solutions :
   have h := congrArg (fun X : S => X.toMatrix 0 0) he
   norm_num [x₁, x₂] at h
 
-/-- Even arbitrarily small balls about the first optimal pair contain other roots. -/
 theorem identity_nonisolated {r : ℝ} (hr : 0 < r) :
     ∃ z ∈ ball (x₁, (1 : ℝ)) r, z ≠ (x₁, 1) ∧ residual 1 z = 0 := by
   obtain ⟨X, hX, hd⟩ := Metric.mem_closure_iff.mp
@@ -224,8 +190,6 @@ theorem identity_nonisolated {r : ℝ} (hr : 0 < r) :
     have he' : X = x₁ := congrArg Prod.fst he
     exact identity_two_solutions.1 (left_mem_openSegment_iff.mp (he' ▸ hX))
 
-/-- Optimality cannot replace regularity: some Clarke choice gives a singular
-KKT matrix. Otherwise a stationary step at a nearby root would halve its distance. -/
 theorem identity_singular :
     ∃ V ∈ J (coneKKTInput A (fun _ => 1) 1 (x₁, 1)), ¬(coneKKTMatrix A 0 1 V).IsInvertible := by
   by_contra! hi

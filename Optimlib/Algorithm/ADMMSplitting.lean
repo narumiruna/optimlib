@@ -9,16 +9,6 @@ public import Optimlib.Algorithm.DouglasRachford
 public import Optimlib.Convex.ConjugateClosed
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
-/-!
-# ADMM as dual Douglas–Rachford splitting
-
-With unscaled multipliers the splitting variable is `w = y - ρ • B z`. Its
-first shadow equals `y` after the first complete ADMM step, not necessarily at
-initialization. In finite dimensions, a saddle point gives convergence of the
-multiplier and both linear images along any exact orbit. Injectivity recovers
-the corresponding primal variable, one block at a time.
--/
-
 @[expose] public section
 
 set_option autoImplicit false
@@ -32,7 +22,6 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
   [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y]
 
-/-- A conjugate evaluated at the negative adjoint, with a linear term for the right hand side. -/
 noncomputable def admmDualBlock (f : X → EReal) (A : X →ₗ[ℝ] Y) (b y : Y) : EReal :=
   fenchelConjugate f (-A.toContinuousLinearMap.adjoint y) + ↑⟪b, y⟫
 
@@ -62,8 +51,6 @@ private theorem closed_admmDualBlock (f : X → EReal) (A : X →ₗ[ℝ] Y) (b 
   exact (lowerSemicontinuous_iff_isClosed_realEpigraph.mp
     (lowerSemicontinuous_fenchelConjugate f)).preimage (by fun_prop)
 
-/-- A block comparison gives a subgradient of the dual composite. Only the inclusion
-from a subgradient of the conjugate to one of the composite is needed. -/
 theorem admmDualBlock_subgradient {f : X → EReal} {A : X →ₗ[ℝ] Y} {x : X} {y : Y} (b : Y)
     (hf : IsProperFunction f) (hc : Convex ℝ (realEpigraph f)) (hl : LowerSemicontinuous f)
     (hx : x ∈ effectiveDomain f) (h : ∀ z ∈ effectiveDomain f,
@@ -99,20 +86,16 @@ namespace ADMMProblem
 variable {Z : Type*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
   (P : ADMMProblem X Z Y)
 
-/-- The first primal block contributes `f*(-A* y) + ⟪b,y⟫` to the dual minimization. -/
 noncomputable def dualF : Y → EReal := admmDualBlock P.f P.A P.b
 
-/-- The second primal block contributes `g*(-B* y)` and gives the first resolvent. -/
 noncomputable def dualG : Y → EReal := admmDualBlock P.g P.B 0
 
 theorem dualG_apply (y : Y) :
     P.dualG y = fenchelConjugate P.g (-P.B.toContinuousLinearMap.adjoint y) := by
   simp [dualG, admmDualBlock]
 
-/-- The splitting variable, in terms of the unscaled multiplier. -/
 noncomputable def dualPoint (s : ADMMState X Z Y) : Y := s.y - P.ρ • P.B s.z
 
-/-- Douglas–Rachford applies the resolvents in reverse primal block order. -/
 noncomputable def dualDR : Y → Y := douglasRachford (prox P.dualG P.ρ) (prox P.dualF P.ρ)
 
 theorem convex_dualF : Convex ℝ (realEpigraph P.dualF) := convex_admmDualBlock _ _ _
@@ -125,7 +108,6 @@ theorem closed_dualG : LowerSemicontinuous P.dualG := closed_admmDualBlock _ _ _
 
 variable {P} {p r s t : ADMMState X Z Y} {u : ℕ → ADMMState X Z Y}
 
-/-- Hold the second block fixed in the saddle inequality. -/
 theorem IsSaddle.dualF_subgradient (hp : P.IsSaddle p) :
     P.b - P.A p.x ∈ convexSubdiff P.dualF p.y := by
   refine admmDualBlock_subgradient _ P.proper_f P.convex_f P.closed_f hp.x_mem fun x hx => ?_
@@ -133,7 +115,6 @@ theorem IsSaddle.dualF_subgradient (hp : P.IsSaddle p) :
   simp only [value, residual, ← sub_eq_zero.mp hp.feasible, add_sub_add_right_eq_sub] at h
   linarith only [h]
 
-/-- Hold the first block fixed in the saddle inequality. -/
 theorem IsSaddle.dualG_subgradient (hp : P.IsSaddle p) :
     -P.B p.z ∈ convexSubdiff P.dualG p.y := by
   rw [← zero_sub]
@@ -148,7 +129,6 @@ theorem IsSaddle.proper_dualF (hp : P.IsSaddle p) : IsProperFunction P.dualF :=
 theorem IsSaddle.proper_dualG (hp : P.IsSaddle p) : IsProperFunction P.dualG :=
   proper_admmDualBlock P.proper_g hp.dualG_subgradient
 
-/-- The two subgradients cancel by primal feasibility, giving an explicit fixed point. -/
 theorem IsSaddle.dual_fixedPoint (hp : P.IsSaddle p) :
     P.dualDR (P.dualPoint p) = P.dualPoint p ∧ prox P.dualG P.ρ (P.dualPoint p) = p.y := by
   apply (douglasRachford_fixedPoint_iff P.ρ_pos
@@ -159,13 +139,11 @@ theorem IsSaddle.dual_fixedPoint (hp : P.IsSaddle p) :
   have h := hp.dualF_subgradient
   rwa [← sub_eq_zero.mp hp.feasible, add_sub_cancel_left] at h
 
-/-- The saddle multiplier minimizes the sum of the two dual blocks. -/
 theorem IsSaddle.dual_min (hp : P.IsSaddle p) : IsMinOn (P.dualG + P.dualF) Set.univ p.y := by
   rw [← hp.dual_fixedPoint.2]
   exact isMinOn_add_of_douglasRachford_fixedPoint hp.proper_dualG hp.proper_dualF
     P.convex_dualG P.convex_dualF P.closed_dualG P.closed_dualF P.ρ_pos hp.dual_fixedPoint.1
 
-/-- The second minimization ensures the shadow identity at the *new* state. -/
 theorem Step.prox_dualG (h : P.Step s t) : prox P.dualG P.ρ (P.dualPoint t) = t.y := by
   have hs := admmDualBlock_subgradient 0 P.proper_g P.convex_g P.closed_g
     h.z_optimality.1 h.z_optimality.2
@@ -174,7 +152,6 @@ theorem Step.prox_dualG (h : P.Step s t) : prox P.dualG P.ρ (P.dualPoint t) = t
   rw [dualPoint, sub_right_comm, sub_self, zero_sub, smul_neg, inv_smul_smul₀ P.ρ_pos.ne']
   rwa [zero_sub] at hs
 
-/-- The first minimization gives the multiplier corrected to use the old second block. -/
 theorem Step.prox_dualF (h : P.Step s t) :
     prox P.dualF P.ρ ((2 : ℝ) • s.y - P.dualPoint s) =
       s.y + P.ρ • (P.A t.x + P.B s.z - P.b) := by
@@ -192,22 +169,18 @@ theorem Step.prox_dualF (h : P.Step s t) :
   rw [he, inv_smul_smul₀ P.ρ_pos.ne']
   exact hs
 
-/-- A preceding step supplies the first shadow. No condition is imposed on the initial state. -/
 theorem Step.dualDR (h : P.Step s t) (hprev : P.Step r s) :
     P.dualPoint t = P.dualDR (P.dualPoint s) := by
   rw [ADMMProblem.dualDR, douglasRachford, reflectedResolvent, hprev.prox_dualG, ← two_smul ℝ,
     h.prox_dualF, dualPoint, dualPoint, h.update, residual, smul_sub, smul_add, smul_sub, smul_add]
   abel
 
-/-- The exact splitting orbit starts at state one, with iterate number zero. -/
 theorem IsOrbit.dualPoint_eq_iterate (hu : P.IsOrbit u) (k : ℕ) :
     P.dualPoint (u (k + 1)) = P.dualDR^[k] (P.dualPoint (u 1)) := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', ← ih, (hu (k + 1)).dualDR (hu k)]
 
-/-- The splitting variables converge to a fixed point, and the multipliers converge to
-its shadow, a dual minimizer not prescribed by the reference saddle point. -/
 theorem IsOrbit.tendsto_dual (hu : P.IsOrbit u) (hp : P.IsSaddle p) :
     ∃ w, P.dualDR w = w ∧ IsMinOn (P.dualG + P.dualF) Set.univ (prox P.dualG P.ρ w) ∧
       Tendsto (fun k => P.dualPoint (u k)) atTop (𝓝 w) ∧
@@ -226,7 +199,6 @@ theorem IsOrbit.tendsto_dual (hu : P.IsOrbit u) (hp : P.IsSaddle p) :
     change prox P.dualG P.ρ (P.dualDR^[k] (P.dualPoint (u 1))) = (u (k + 1)).y
     rw [← hu.dualPoint_eq_iterate, (hu k).prox_dualG]
 
-/-- Recover `B z` from the two dual limits, then `A x` from the primal residual. -/
 theorem IsOrbit.tendsto_images (hu : P.IsOrbit u) (hp : P.IsSaddle p) :
     ∃ a c, a + c = P.b ∧ Tendsto (fun k => P.A (u k).x) atTop (𝓝 a) ∧
       Tendsto (fun k => P.B (u k).z) atTop (𝓝 c) := by
@@ -248,13 +220,11 @@ private theorem tendsto_of_injective {A : X →ₗ[ℝ] Y} {x : ℕ → X} {a : 
   refine ⟨L a, ?_⟩
   simpa only [Function.comp_def, he] using (L.continuous_of_finiteDimensional.tendsto a).comp h
 
-/-- Injectivity of `A` alone suffices for convergence of the first block. -/
 theorem IsOrbit.tendsto_x_of_injective (hu : P.IsOrbit u) (hp : P.IsSaddle p)
     (hA : Function.Injective P.A) : ∃ x, Tendsto (fun k => (u k).x) atTop (𝓝 x) := by
   obtain ⟨_, _, _, hx, _⟩ := hu.tendsto_images hp
   exact tendsto_of_injective hA hx
 
-/-- Injectivity of `B` alone suffices for convergence of the second block. -/
 theorem IsOrbit.tendsto_z_of_injective (hu : P.IsOrbit u) (hp : P.IsSaddle p)
     (hB : Function.Injective P.B) : ∃ z, Tendsto (fun k => (u k).z) atTop (𝓝 z) := by
   obtain ⟨_, _, _, _, hz⟩ := hu.tendsto_images hp
