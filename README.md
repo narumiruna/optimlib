@@ -8,6 +8,21 @@ of second-order cone complementarity problems.
 
 Use the [theorem index](docs/theorem-index.md) to find results by problem,
 check their assumptions and run the linked examples and counterexamples.
+The [optimization foundations guide](docs/optimization-foundations.md) connects
+source results to the Lean API. For example, it shows why a splitting method's
+fixed point can differ from the solution and when a constraint violation
+bounds the distance to feasibility. It also distinguishes convergence of
+[approximate solutions under perturbations](Examples/RockafellarWets1998.lean)
+from a [gap bound for averaged predictions](Examples/Nemirovski2004.lean).
+Use the [SOC example](OptimlibTest/IntegratedSplittingVI.lean) to compare local
+Newton convergence with global projection methods. The [singular SDP](Examples/DrusvyatskiyWolkowicz2017.lean)
+shows why reducing a cone can restore dual attainment without changing the
+primal optimum.
+
+The [assignment example](OptimlibTest/IntegratedAssignmentBound.lean) gives
+an exact distance to the optimal face from a fractional solution. The
+[semidefinite face example](OptimlibTest/IntegratedJordanFace.lean) shows how
+to compute a projection with a smaller matrix.
 
 ## Build
 
@@ -631,9 +646,7 @@ there to export modules from `Optimlib/`. Run the other checks separately:
 
 ```sh
 lake test
-lake env lean Examples/ChenYeZhangZhou2019.lean
-lake env lean Examples/NguyenAlcantaraHaoChen2025.lean
-lake env lean Examples/BoydVandenberghe2004.lean
+for file in Examples/*.lean; do lake env lean "$file" || exit 1; done
 lake build Wanted
 ```
 
