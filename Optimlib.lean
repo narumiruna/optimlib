@@ -66,7 +66,9 @@ public import Optimlib.Convex.DualNorm
 public import Optimlib.Convex.ThinSVD
 public import Optimlib.Convex.NuclearNorm
 public import Optimlib.Convex.NuclearSubdiff
+public import Optimlib.Convex.ObservationMask
 public import Optimlib.Convex.ConjugateCalculus
+public import Optimlib.Convex.SeparableProx
 public import Optimlib.Convex.ConjugateSum
 public import Optimlib.Convex.ConjugatePerspective
 public import Optimlib.Convex.ConjugatePower
@@ -90,6 +92,7 @@ public import Optimlib.Convex.ErrorBound
 public import Optimlib.Convex.Polyhedron
 public import Optimlib.Convex.PolyhedralImage
 public import Optimlib.Convex.PolyhedralFunction
+public import Optimlib.Convex.PolyhedralGrowth
 public import Optimlib.Convex.PolyhedralGraph
 public import Optimlib.Convex.PolyhedralVertex
 public import Optimlib.Convex.HomogeneousPolyhedron
@@ -113,6 +116,7 @@ public import Optimlib.Analysis.Smoothing
 public import Optimlib.Analysis.UniformBlock
 public import Optimlib.Analysis.PenaltyScale
 public import Optimlib.Analysis.FiniteSampling
+public import Optimlib.Analysis.FiniteSumVariance
 public import Optimlib.Analysis.TotallyUnimodular
 public import Optimlib.Analysis.Descent
 public import Optimlib.Analysis.Jordan
@@ -150,6 +154,7 @@ public import Optimlib.Duality.SProcedure
 public import Optimlib.Duality.Fenchel
 public import Optimlib.Duality.FenchelGap
 public import Optimlib.Duality.GapSafe
+public import Optimlib.Duality.LassoScreening
 public import Optimlib.Duality.SaddleGap
 public import Optimlib.Duality.Perturbation
 public import Optimlib.Duality.Minimax
@@ -202,7 +207,22 @@ public import Optimlib.Algorithm.InexactProximalGradient
 public import Optimlib.Algorithm.ProximalIdentification
 public import Optimlib.Algorithm.RankIdentification
 public import Optimlib.Algorithm.IdentifiedConvergence
+public import Optimlib.Algorithm.SparseProx
+public import Optimlib.Algorithm.GroupLasso
+public import Optimlib.Algorithm.PolyhedralConvergence
+public import Optimlib.Algorithm.LassoConvergence
+public import Optimlib.Algorithm.SingularValueThresholding
+public import Optimlib.Algorithm.OperatorNormProjection
+public import Optimlib.Algorithm.MatrixCompletion
+public import Optimlib.Algorithm.BlockCoordinate
+public import Optimlib.Algorithm.BlockCoordinateModel
+public import Optimlib.Algorithm.LassoCoordinate
+public import Optimlib.Algorithm.CyclicCoordinate
+public import Optimlib.Algorithm.RandomizedCoordinate
 public import Optimlib.Algorithm.AcceleratedGradient
+public import Optimlib.Algorithm.ProximalBacktracking
+public import Optimlib.Algorithm.BacktrackingISTA
+public import Optimlib.Algorithm.BacktrackingFISTA
 public import Optimlib.Algorithm.AcceleratedSmoothing
 public import Optimlib.Algorithm.DualRecovery
 public import Optimlib.Algorithm.DualGradient
@@ -276,6 +296,10 @@ public import Optimlib.Algorithm.PenaltyRate
 public import Optimlib.Algorithm.PenaltyUpdate
 public import Optimlib.Algorithm.PenaltyStep
 public import Optimlib.Algorithm.StochasticSubgradient
+public import Optimlib.Algorithm.SVRG
+public import Optimlib.Algorithm.SVRGEpoch
+public import Optimlib.Algorithm.SAGATable
+public import Optimlib.Algorithm.SAGA
 public import Optimlib.Algorithm.BranchAndBound
 public import Optimlib.Algorithm.GlobalSearch
 public import Optimlib.Algorithm.QuadraticControl

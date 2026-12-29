@@ -505,6 +505,60 @@ both objective errors by ε and primal distance by √(2ε/μ)
   with y = −λθ. [GapSafe](../OptimlibTest/GapSafe.lean) checks repeated
   columns. Equality is unsafe: B=I, b=2, λ=w⋆=1, y=−1 gives Δ=0.
 
+## Sparse proximal steps
+
+Take the loss ‖Bw−b‖²/2 and z = w−tB*(Bw−b). Start anywhere, with
+t > 0 and t‖B‖² ≤ 1. The proximal formulas themselves only need t > 0.
+For [separable penalties](../Optimlib/Convex/SeparableProx.lean)
+on a finite product of real inner product spaces, use proper closed
+convex terms. The sum is proper exactly when each term is proper.
+Under properness, lower semicontinuity, epigraph convexity, domain
+membership and subgradients are all characterized componentwise.
+`prox_separableSum_apply` handles different block dimensions and inputs
+outside the domain. [SeparableProx](../OptimlibTest/SeparableProx.lean)
+checks an empty product and an indicator paired with absolute value.
+
+- [Lasso and Elastic Net](../Optimlib/Algorithm/SparseProx.lean):
+  for λ‖w‖₁ + γ‖w‖²/2, λ > 0, γ ≥ 0, threshold each zⱼ at tλ,
+  **then** divide by 1+tγ. This uses the penalized objective, not a
+  rescaling of the final estimator (Zou and Hastie, 2005).
+  At γ=0, `proximalGradientStep_lasso` gives ISTA and a zero gradient
+  mapping is equivalent to the Lasso KKT conditions. At γ>0, the solution
+  is unique with growth coefficient γ. [SparseProx](../OptimlibTest/SparseProx.lean)
+  checks both thresholds, nonunit t and the wrong order of operations.
+- [Group Lasso](../Optimlib/Algorithm/GroupLasso.lean): use disjoint
+  groups with penalties λᵢ‖wᵢ‖, λᵢ > 0 (Yuan and Lin, 2006; weights
+  include any group-size factor). The conjugate is the indicator of
+  the product of radius-λᵢ balls. `blockSoftThreshold` returns zero for
+  ‖zᵢ‖ ≤ tλᵢ and (1−tλᵢ/‖zᵢ‖)zᵢ otherwise. A minimizer p exists;
+  `groupLasso_gap_le` bounds the objective error at k ≥ 1 by
+  ‖w₀−p‖²/(2tk). [GroupLasso](../OptimlibTest/GroupLasso.lean) checks
+  the singleton reduction and why scalar thresholding fails on a vector.
+
+### Finite screening
+
+For Lasso use the [scaled residual above](#which-ℓ₁-term).
+[lassoScaledGap](../Optimlib/Duality/LassoScreening.lean) is the measured
+gap Δ(w), not the objective error e(w) = P(w)−min P. Let C = 1+‖B‖‖b‖/λ.
+Then e ≤ Δ ≤ (1+C²)e + 2‖b‖C√(2e). For **any** sequence with e → 0,
+Δ eventually falls below each positive tolerance. The set
+`lassoScreened` eventually equals the coordinates with strict slack
+δⱼ = λ−∣⟪aⱼ,y⋆⟫∣ > 0, even if the sequence alternates between solutions.
+Fixing the screened coordinates at zero preserves all minimizers. A zero
+coordinate can have δⱼ=0 and never pass. See
+[LassoScreening](../OptimlibTest/LassoScreening.lean).
+
+[lasso_proximalGradient_rate](../Optimlib/Algorithm/LassoConvergence.lean)
+uses the [polyhedral rate](#polyhedral-growth) below. If eₖ ≤ qᵏe₀,
+0 < q < 1, set D = (1+C²)e₀ + 2‖b‖C√(2e₀). Then Δₖ ≤ D(√q)ᵏ.
+A sufficient condition for screening is 2‖aⱼ‖√(2D) q^(k/4) < δⱼ.
+Only the proof needs q, D and δⱼ. [LassoConvergence](../OptimlibTest/LassoConvergence.lean)
+checks D=0 and zero columns. In the [worked example](../Examples/Lasso.lean),
+B=[1,1,1/2], b=2, λ=1 and t=1/4. Starting at zero gives (1/4,1/4,0)
+in one step. Δ drops from 1/2 to 1/8; the third score drops from 1 to 3/4.
+This screens the third column before optimality without selecting one
+solution from the segment (s,1−s,0), 0 ≤ s ≤ 1.
+
 ## Proximal gradient and restart
 
 Let F = f+g with f convex, ∇f globally L-Lipschitz, g proper closed
@@ -539,6 +593,25 @@ for [g(x)=∣x∣](../OptimlibTest/ProximalPL.lean), f=0, t=1.
   constants relate `HasLocalQuadraticGrowth` to `MetricSubregularAt` for G.
   [ProximalErrorBound](../OptimlibTest/ProximalErrorBound.lean) shows
   ∣x∣ admits no common κ across levels with t=η=1.
+
+### Polyhedral growth
+
+For F(x) = h(Bx)+g(x), the [Hoffman argument](optimization-foundations.md#linear-error-bounds)
+gives `IsPolyhedralFunction.exists_compositeQuadraticGrowth`. On
+F ≤ c with R = c−min F ≥ 0 one can take α = 2/[K²(√(2/μ)+√R)²].
+The level matters: absolute value admits no global positive α.
+Without polyhedral g, even local growth can fail for g(x)=x⁴ and B=0.
+
+If ∇h is Lₕ-Lipschitz and 0 < t with tLₕ‖B‖² ≤ 1, start in that sublevel.
+[polyhedral_proximalGradient_rate](../Optimlib/Algorithm/PolyhedralConvergence.lean)
+gives eₖ ≤ qᵏe₀ and dₖ ≤ √(2e₀/α)(√q)ᵏ, q = 1−min(1,αt/2)/2.
+No injectivity or strict complementarity is needed. For Lasso the sign
+vectors give a finite maximum and μ=Lₕ=1. For Elastic Net with γ>0,
+`elasticNet_proximalGradient_rate` instead uses α=γ and bounds distance
+to the unique solution. `polyhedral_restart_bounds` supplies both the
+fixed restart threshold and the adaptive bound with κ=t+2/α.
+[PolyhedralConvergence](../OptimlibTest/PolyhedralConvergence.lean)
+counts rejected trials as well as accepted blocks.
 
 ### Inexact steps
 
@@ -585,6 +658,49 @@ including failures, plus 1+N+R residual evaluations.
 checks f(x)=x², g=0, x₀=m=1, t=1/6. The rule rejects 2/3 despite the
 decrease and accepts 4/9 after a retry. The two trials cost three iterations
 and three residual evaluations.
+
+## Singular value thresholding
+
+For a real rectangular matrix X use the Frobenius inner product, including
+when X represents a linear operator. Let Sθ replace each positive singular
+value σ by max(σ−θ,0). For θ ≥ 0, `ThinSVD.thresholdSVD` keeps only σ > θ.
+[Singular value thresholding](../Optimlib/Algorithm/SingularValueThresholding.lean)
+proves that the result is independent of the choice of singular vectors.
+Its rank counts the surviving columns, including multiplicity.
+For t, λ > 0, `prox_nuclearPenalty` gives S(tλ) as the proximal map of
+λ times the nuclear norm. This is the shrinkage operator of Cai, Candès
+and Shen (2010), not their full iteration. [Tests](../OptimlibTest/SingularValueThresholding.lean)
+cover a repeated value at the threshold, a change of basis, transposition,
+empty matrices and scalar soft thresholding.
+
+By Moreau decomposition,
+[metricProjection_operatorNormBall](../Optimlib/Algorithm/OperatorNormProjection.lean)
+gives X−Sθ(X) as the closest matrix in **Frobenius distance** with
+operator norm at most θ. This clips singular values at θ, rather than
+scaling the entire matrix. At θ=2, [diag(3,1)](../OptimlibTest/OperatorNormProjection.lean)
+projects to diag(2,1); at θ=0 the projection is zero.
+
+### Matrix completion
+
+For observed entries Ω, [observationMask](../Optimlib/Convex/ObservationMask.lean)
+is the self-adjoint projection PΩ that zeros unobserved entries. Minimize
+‖PΩ(X−D)‖²/2 + λ‖X‖∗ for λ > 0. The loss gradient PΩ(X−D) is 1-Lipschitz
+even for an empty mask. From any X₀ take 0 < t ≤ 1 and set
+Xₖ₊₁ = S(tλ)(Xₖ−tPΩ(Xₖ−D)). At t=1, `matrixCompletionStep_one` fills
+missing entries from the current X and then shrinks, as in Soft-Impute
+(Mazumder, Hastie and Tibshirani, 2010), here at fixed λ.
+
+[MatrixCompletion](../Optimlib/Algorithm/MatrixCompletion.lean) proves
+existence, convergence to some minimizer and objective error at most
+‖X₀−P‖²/(2tk) for every minimizer P and k ≥ 1. At the **actual limit** P,
+`matrixCompletion_identifies_rank` gives eventual rank equality if
+−PΩ(P−D) = λUV* + W, where U,V are the thin singular frames of P,
+U*W=0, WV=0 and ‖W‖op < λ. This does not fix the singular vectors.
+See [the threshold equality failure](../OptimlibTest/RankIdentification.lean).
+With only the two diagonal entries 2 observed and λ=1,
+[both the identity and the all-ones matrix](../OptimlibTest/MatrixCompletion.lean)
+minimize the objective. With full observation the unit step solves it.
+Neither statement identifies an unknown matrix from incomplete data.
 
 ## Attouch convergence
 
