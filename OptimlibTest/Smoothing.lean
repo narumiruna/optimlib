@@ -8,18 +8,17 @@ set_option autoImplicit false
 
 namespace Optimlib.Examples
 
-/-- The derivative condition printed in Assumption 2.1(b) is incompatible with part (a). -/
+/-- Assumption 2.1(a) and (b). -/
 theorem no_negSmoothing_with_antitone_deriv :
     ¬ ∃ φ : ℝ → ℝ → ℝ, IsNegSmoothing φ ∧ ∀ μ, 0 < μ → Antitone (deriv (φ μ)) := by
   rintro ⟨φ, h, ha⟩
   exact h.not_antitone_deriv ha
 
-/-- The square-root family satisfies part (a) and has antitone function values. -/
+/-- Assumption 2.1(a). -/
 theorem sqrtNegSmoothing_antitone_values :
     IsNegSmoothing sqrtNegSmoothing ∧ ∀ μ, 0 < μ → Antitone (sqrtNegSmoothing μ) :=
   ⟨isNegSmoothing_sqrtNegSmoothing, antitone_sqrtNegSmoothing⟩
 
-/-- The error is uniformly bounded by the parameter and attains this bound at zero. -/
 theorem sqrtNegSmoothing_sharp_error (μ : ℝ) (hμ : 0 < μ) :
     IsGreatest (Set.range fun t => sqrtNegSmoothing μ t - max (-t) 0) μ := by
   refine ⟨⟨0, by simp [sqrtNegSmoothing_zero μ hμ]⟩, ?_⟩

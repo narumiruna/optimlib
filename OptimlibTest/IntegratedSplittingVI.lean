@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# A boundary minimizer by splitting, extragradient and semismooth Newton
-
-All methods use the same squared distance and the same Lorentz cone. Only the
-Newton residual uses the full unit step, outside the extragradient range.
--/
-
 set_option autoImplicit false
 
 open Filter Topology Set
@@ -189,7 +182,6 @@ theorem all_selections :
   rintro u A rfl hu
   exact ⟨h.toSemismoothNewtonBall.tendsto hu hx, h.dist_succ_le_sq hu hx⟩
 
-/-- The sign of the axial perturbation reverses at the projection input. -/
 theorem axial {t : ℝ} (ht : 0 < t) (hs : t < 1) :
     let d : H := WithLp.toLp 2 (t, 0)
     let z := (2 : ℝ) • p - (p + d)
@@ -206,7 +198,6 @@ theorem axial {t : ℝ} (ht : 0 < t) (hs : t < 1) :
   · constructor <;> linarith
   · linarith
 
-/-- Orthogonal motion enters the mixed region even though it is tangent at the base. -/
 theorem transverse {t : ℝ} (ht : t ≠ 0) :
     let d : H := WithLp.toLp 2 (0, WithLp.toLp 2 (0, t))
     let z := (2 : ℝ) • p - (p + d)

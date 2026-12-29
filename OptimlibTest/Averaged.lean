@@ -1,9 +1,5 @@
 import Optimlib
 
-/-!
-# A strict average versus a reflection and a translation
--/
-
 set_option autoImplicit false
 
 open Filter Topology
@@ -36,7 +32,6 @@ theorem relax_last_step (x : ℝ) {k : ℕ} (hk : 0 < k) :
   convert h using 1
   ring
 
-/-- A fixed point and nonexpansiveness alone do not suffice. -/
 theorem reflection : LipschitzWith 1 (fun x : ℝ => -x) ∧ -(0 : ℝ) = 0 ∧
     ¬ ∃ p, Tendsto (fun n => (fun x : ℝ => -x)^[n] 1) atTop (𝓝 p) := by
   refine ⟨LipschitzWith.of_dist_le_mul fun x y => by simp, neg_zero, ?_⟩

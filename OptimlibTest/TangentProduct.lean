@@ -11,7 +11,6 @@ namespace Optimlib.Examples
 private theorem product_unit_interior (F : Type*) [NormedAddCommGroup F] :
     ‖(socUnit F).snd‖ < (socUnit F).fst := by simp [socUnit]
 
-/-- With a single interior left point, a nonzero right component is forbidden at both orders. -/
 theorem tangentProduct_single :
     let Ω := Set.univ.pi (fun _ : Fin 1 => socComplementaritySet ℝ)
     let x := fun _ : Fin 1 => (socUnit ℝ, (0 : WithLp 2 (ℝ × ℝ)))
@@ -39,8 +38,6 @@ section
 local notation "Block" => fun i : Fin 2 => EuclideanSpace ℝ (Fin (i.val + 1))
 local notation "PairAt" => fun i : Fin 2 => WithLp 2 (ℝ × Block i) × WithLp 2 (ℝ × Block i)
 
-/-- The line and plane blocks have different active sides. A violation in the plane alone
-excludes the whole direction and the whole correction. -/
 theorem tangentProduct_two :
     let Ω := Set.univ.pi (fun i => socComplementaritySet (Block i))
     let x : ∀ i, PairAt i := fun i =>
@@ -70,7 +67,6 @@ theorem tangentProduct_two :
 
 end
 
-/-- A zero-dimensional vector part leaves scalar complementarity, not an empty block. -/
 theorem tangentProduct_scalar :
     let E := EuclideanSpace ℝ (Fin 0)
     let Ω := Set.univ.pi (fun _ : Fin 2 => socComplementaritySet E)

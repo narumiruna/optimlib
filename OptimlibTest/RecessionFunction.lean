@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Recession values, ray quotients and sublevel tests -/
-
 set_option autoImplicit false
 
 open Bornology Set
@@ -13,7 +11,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples.RecessionFunction
 
-/-- Translating the ray changes the indicator, but not its recession function. -/
 theorem translatedRay_indicator :
     recessionFunction (convexIndicator (Ici (2 : ℝ))) = convexIndicator (Ici 0) := by
   funext d
@@ -33,8 +30,6 @@ theorem translatedRay_indicator :
   have hy : 2 + d ∉ Ici (2 : ℝ) := by simpa using hd
   simp [hy]
 
-/-- From `3`, the unit step to the left is feasible, yet longer steps leave the ray.
-The supremum is infinite and no real height lifts the direction into the recession cone. -/
 theorem translatedRay_infinite_quotient :
     let f := convexIndicator (Ici (2 : ℝ))
     f (3 + (-1)) = 0 ∧ recessionFunction f (-1) = ⊤ ∧
@@ -59,8 +54,6 @@ theorem translatedRay_infinite_quotient :
   · rw [mem_recessionCone_realEpigraph_iff hf hc hl]
     exact fun h => (EReal.coe_lt_top r).not_ge (ht.ge.trans h)
 
-/-- The affine offset disappears. Both the support and epigraph descriptions give
-the same signed linear slope. -/
 theorem affine_growth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [FiniteDimensional ℝ H] (u : H) (b : ℝ) :
     let f := fun x : H => (↑(⟪u, x⟫ + b) : EReal)
@@ -87,7 +80,6 @@ theorem affine_growth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ 
   ext p
   exact EReal.coe_le_coe_iff
 
-/-- The absolute value has maximal increment `|d|`, attained already at zero. -/
 theorem abs_growth (d : ℝ) :
     recessionFunction (fun x : ℝ => (↑|x| : EReal)) d = ↑|d| := by
   refine le_antisymm (recessionFunction_le_coe_iff.mpr fun x _ => ?_) ?_
@@ -95,8 +87,6 @@ theorem abs_growth (d : ℝ) :
     exact EReal.coe_le_coe (abs_add_le x d)
   · exact le_iSup₂_of_le (0 : ℝ) (EReal.coe_ne_top _) (by simp)
 
-/-- Positive growth bounds all absolute-value sublevels. Every nonempty one has trivial
-recession cone, and the finite minimizer supplied by the compactness theorem is zero. -/
 theorem abs_levels_and_minimum :
     let f := fun x : ℝ => (↑|x| : EReal)
     (∀ d ≠ 0, 0 < recessionFunction f d) ∧ (∀ r : ℝ, IsBounded {x | f x ≤ (r : EReal)}) ∧
@@ -121,8 +111,6 @@ theorem abs_levels_and_minimum :
       simpa [f, EReal.coe_nonpos, abs_nonpos_iff] using isMinOn_univ_iff.mp hx 0
     exact hx₀ ▸ hx
 
-/-- An empty negative level of the zero function is bounded. Its zero level is unbounded,
-and there is no level that is both bounded and nonempty. -/
 theorem zero_empty_level_counterexample :
     let f := fun _ : ℝ => (0 : EReal)
     IsProperFunction f ∧ Convex ℝ (realEpigraph f) ∧ LowerSemicontinuous f ∧

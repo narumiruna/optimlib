@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Jordan squares on coordinate pairs and in dimension zero
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -16,7 +12,6 @@ namespace Optimlib.Examples.SymmetricCone
 
 local notation "V" => WithLp 2 (ℝ × ℝ)
 
-/-- Here the two real coordinates multiply separately, not by the Lorentz product. -/
 noncomputable def pairProduct (x y : V) : V :=
   WithLp.toLp 2 (x.fst * y.fst, x.snd * y.snd)
 
@@ -47,7 +42,6 @@ theorem expand (s t : ℝ) :
     WithLp.toLp 2 (s, t) = ∑ i : Bool, (if i then s else t) • axis i := by
   simp [axis, WithLp.ext_iff]
 
-/-- A strictly positive spectrum has a square root in the same coordinates. -/
 theorem interior_and_root :
     let x : V := WithLp.toLp 2 (4, 9)
     x ∈ interior (pairJordan.squareCone : Set V) ∧
@@ -63,8 +57,6 @@ theorem interior_and_root :
   congr 1
   cases i <;> apply (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).mpr <;> norm_num
 
-/-- A zero spectral coefficient permits positivity but excludes every negative shift
-along its idempotent, however small. -/
 theorem singular_boundary :
     let x : V := WithLp.toLp 2 (4, 0)
     (pairJordan.leftMul x).IsPositive ∧ x ∉ interior (pairJordan.squareCone : Set V) ∧
@@ -81,7 +73,6 @@ theorem singular_boundary :
     simp [x, axis, pairProduct, WithLp.prod_inner_apply] at hh
     exact ht.not_ge hh
 
-/-- The two nonzero projected parts form a complementary pair, with the dual part subtracted. -/
 theorem mixed_projection :
     let x : V := WithLp.toLp 2 (4, 0)
     let y : V := WithLp.toLp 2 (0, 2)
@@ -97,7 +88,6 @@ theorem mixed_projection :
     cases i <;> norm_num
   exact ⟨hp, (pairJordan.coneProjection_squareCone_sub_eq_iff x y).mp hp⟩
 
-/-- Without feasibility, cancellation in the scalar pairing does not force a zero product. -/
 theorem orthogonal_not_complementary :
     let x : V := WithLp.toLp 2 (1, -1)
     let y : V := WithLp.toLp 2 (1, 1)
@@ -115,7 +105,6 @@ theorem orthogonal_not_complementary :
 local notation "Z" => SymmetricMatrix (Fin 0)
 local notation "J" => SymmetricMatrix.jordanProduct_isJordanProduct (Fin 0)
 
-/-- The zero-by-zero matrix has no spectral coefficients. It is interior and projects to itself. -/
 theorem empty_spectrum :
     (0 : Z) ∈ interior ((J).squareCone : Set Z) ∧ coneProjection (J).squareCone 0 = 0 := by
   have hc : (J).SpectralIdempotents (fun _ : Fin 0 => (0 : Z)) := by

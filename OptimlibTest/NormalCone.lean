@@ -11,8 +11,6 @@ open scoped Topology RealInnerProductSpace Pointwise
 
 namespace Optimlib.Examples
 
-/-! ## The two coordinate axes -/
-
 private abbrev NormalPlane := EuclideanSpace ℝ (Fin 2)
 
 def normalAxes : Set NormalPlane := {x | x 0 = 0 ∨ x 1 = 0}
@@ -34,7 +32,6 @@ theorem normalAxes_regular_origin : regularNormalConeAt normalAxes 0 = {0} := by
     · exact Or.inl (by simp [EuclideanSpace.single, hi])
   simpa [EuclideanSpace.inner_single_right, ← sq, sq_nonpos_iff] using hv _ hd
 
-/-- On the punctured horizontal axis the vertical unit vector is a regular normal. -/
 private theorem normalAxes_regular_horizontal {t : ℝ} (ht : 0 < t) :
     EuclideanSpace.single 1 1 ∈ regularNormalConeAt normalAxes
       (t • EuclideanSpace.single 0 1) := by
@@ -79,8 +76,6 @@ theorem normalAxes_vertical_not_clarke :
   exact normalAxes_vertical_not_regular (by
     rw [real_inner_self_nonpos.mp (hv.2 _ hd), normalAxes_regular_origin]
     exact rfl)
-
-/-! ## Outward signs for convex sets -/
 
 section HalfSpace
 

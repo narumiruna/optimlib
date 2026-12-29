@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Restricted assignments and a shared-neighbor obstruction
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -16,7 +12,6 @@ namespace Optimlib.Examples.Assignment
 
 open IntegerPolyhedron
 
-/-- Only the pairs `(0,false)` and `(1,true)` are available. -/
 def pairs : Set (Fin 2 × Bool) := {e | e.2 = finTwoEquiv e.1}
 
 theorem unique_integer :
@@ -26,7 +21,6 @@ theorem unique_integer :
   obtain ⟨σ, ⟨hσ, rfl⟩, _⟩ := mem_Z_assignmentFeasible_iff.mp hz
   exact congrArg matchingVector (Equiv.ext hσ)
 
-/-- Costs on forbidden edges cannot alter the optimum, even if negative. -/
 theorem forced_optimum (c : EuclideanSpace ℝ (Fin 2 × Bool)) :
     ι (matchingVector finTwoEquiv) ∈ minimizers (fun x => ⟪c, x⟫) (assignmentFeasible pairs) ∧
     optimalValue (fun z => ⟪c, ι z⟫) (Z (assignmentFeasible pairs)) =
@@ -41,8 +35,6 @@ theorem forced_optimum (c : EuclideanSpace ℝ (Fin 2 × Bool)) :
     inner_matchingVector, Fin.sum_univ_two]
   rfl
 
-/-- Every vertex is incident to an edge, but two left vertices compete for
-one right vertex. -/
 def bottleneck : Set (Fin 3 × Fin 3) := {e | e.1 = 2 ∨ e.2 = 0}
 
 theorem no_isolates_not_sufficient :
@@ -55,7 +47,6 @@ theorem no_isolates_not_sufficient :
   have h₁ : σ 1 = 0 := by simpa [bottleneck] using hσ 1
   exact zero_ne_one (σ.injective (h₀.trans h₁.symm))
 
-/-- With no vertices the empty matching is feasible. -/
 theorem empty_sides : assignmentFeasible (∅ : Set (Empty × Empty)) = {0} := by
   refine Set.eq_singleton_iff_unique_mem.mpr ⟨?_, fun _ _ => Subsingleton.elim _ _⟩
   obtain ⟨x, hx⟩ := (assignmentFeasible_nonempty_iff (E := (∅ : Set (Empty × Empty)))).mpr

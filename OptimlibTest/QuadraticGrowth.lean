@@ -12,7 +12,6 @@ namespace Optimlib.Examples
 
 open NLP
 
-/-- The sufficient condition applies to every positive definite quadratic form. -/
 theorem posDef_quadratic_growth {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [FiniteDimensional ℝ X] (Q : QuadraticForm ℝ X) (hQ : Q.PosDef) :
     HasQuadraticGrowthOn Q Set.univ 0 ∧ IsStrictLocalMinOn Q Set.univ 0 := by
@@ -32,7 +31,6 @@ theorem posDef_quadratic_growth {X : Type*} [NormedAddCommGroup X] [InnerProduct
   simpa [feasibleSet] using And.intro (hk.hasQuadraticGrowthOn hf hg hg hpos)
     (hk.isStrictLocalMinOn hf hg hg hpos)
 
-/-- Even at a smooth KKT point, a positive semidefinite Hessian need not give a minimum. -/
 theorem cubic_psd_not_localMin :
     let f := fun x : ℝ => x ^ 3
     let g : Empty → ℝ → ℝ := 0
@@ -58,7 +56,6 @@ theorem cubic_psd_not_localMin :
       eventually_mem_nhdsWithin).exists
     exact ((show Odd 3 by decide).pow_neg (show y < 0 from hyneg)).not_ge hy
 
-/-- The quartic has a strict minimum, but its ratio to the squared distance tends to zero. -/
 theorem quartic_strict_not_quadratic_growth :
     IsStrictLocalMinOn (fun x : ℝ => x ^ 4) Set.univ 0 ∧
       ¬ HasQuadraticGrowthOn (fun x : ℝ => x ^ 4) Set.univ 0 := by

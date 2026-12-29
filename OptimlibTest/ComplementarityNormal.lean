@@ -17,7 +17,6 @@ local notation "R" => WithLp 2 (ℝ × Ray)
 local notation "rayPair" => (WithLp.toLp 2 : R × R → WithLp 2 (R × R))
 local notation "e₀" => socUnit Ray
 
-/-- On the two open axes the regular and Clarke tests select the opposite axis. -/
 theorem soc_normal_ray_interiors (a b : R) :
     let S := socComplementarityPairs Ray
     (rayPair (a, b) ∈ regularNormalConeAt S (rayPair (e₀, 0)) ↔ a = 0) ∧
@@ -30,7 +29,6 @@ theorem soc_normal_ray_interiors (a b : R) :
     mem_regularNormalConeAt_socComplementarityPairs_interior_right hx a b,
     mem_clarkeNormalConeAt_socComplementarityPairs_interior_right hx a b⟩
 
-/-- The two interior polar tests reproduce the identity and zero coderivatives. -/
 theorem soc_normal_ray_graph_axes (u v : R) :
     (u ∈ socProjectionRegularCoderivative e₀ v ↔ u = v) ∧
     (u ∈ socProjectionRegularCoderivative (-e₀) v ↔ u = 0) := by
@@ -45,7 +43,6 @@ theorem soc_normal_ray_graph_axes (u v : R) :
     neg_eq_zero] at hr
   exact ⟨hl, hr⟩
 
-/-- At the ray vertex the regular polar is the negative quadrant, not its two axes. -/
 theorem soc_normal_ray_vertex (a b : R) :
     rayPair (a, b) ∈ regularNormalConeAt (socComplementarityPairs Ray) (rayPair (0, 0)) ↔
       a.fst ≤ 0 ∧ b.fst ≤ 0 := by
@@ -83,7 +80,6 @@ private theorem soc_normal_boundary : (X).fst = ‖(X).snd‖ := by
 private theorem soc_normal_reflection : socReflect X = Y := by
   simp [WithLp.ext_iff, socReflect]
 
-/-- Each side admits a strictly negative reflected multiplier. -/
 theorem soc_normal_single_boundaries :
     pair (-Y, -U) ∈ regularNormalConeAt S (pair (X, 0)) ∧
     pair (-U, -Y) ∈ regularNormalConeAt S (pair (0, X)) := by
@@ -93,7 +89,6 @@ theorem soc_normal_single_boundaries :
   refine ⟨⟨1, zero_le_one, by simp⟩, ?_⟩
   norm_num [socUnit, WithLp.prod_inner_apply]
 
-/-- The sign of the reflected multiplier is essential for regular normals only. -/
 theorem soc_normal_single_wrong_multiplier :
     pair (Y, 0) ∉ regularNormalConeAt S (pair (X, 0)) ∧
     pair (Y, 0) ∈ clarkeNormalConeAt S (pair (X, 0)) := by
@@ -106,7 +101,6 @@ theorem soc_normal_single_wrong_multiplier :
   simp only [WithLp.toLp_fst, WithLp.smul_fst, smul_eq_mul, mul_one] at h
   exact one_pos.not_ge (h.trans_le (neg_nonpos.mpr hτ))
 
-/-- Dropping the reflected-ray branch would wrongly admit this regular normal. -/
 theorem soc_normal_single_missing_ray :
     pair (U, -Y) ∉ regularNormalConeAt S (pair (0, X)) ∧
     pair (U, -Y) ∈ clarkeNormalConeAt S (pair (0, X)) := by
@@ -124,7 +118,6 @@ theorem soc_normal_single_transverse :
   have h := congrArg (fun v : V => v.snd.snd) he
   simp at h
 
-/-- The graph transform uses different dual variables on opposite boundaries. -/
 theorem soc_normal_graph_boundaries (u v : V) :
     (u ∈ socProjectionRegularCoderivative X v ↔
       (∃ τ : ℝ, 0 ≤ τ ∧ u - v = -τ • Y) ∧ 0 ≤ ⟪u, Y⟫) ∧
@@ -144,7 +137,6 @@ theorem soc_normal_graph_boundaries (u v : V) :
 private theorem soc_normal_xy : (X, Y) ∈ socComplementaritySet Plane := by
   norm_num [socComplementaritySet, WithLp.prod_norm_eq_of_L2, WithLp.prod_inner_apply]
 
-/-- The transverse tangent components cancel, so equal normal components are allowed. -/
 theorem soc_normal_coupled : pair (D, D) ∈ regularNormalConeAt S (pair (X, Y)) := by
   rw [mem_regularNormalConeAt_socComplementarityPairs_both soc_normal_xy (by simp) (by simp)]
   rintro d w _ _ ⟨c, hc⟩
@@ -153,7 +145,6 @@ theorem soc_normal_coupled : pair (D, D) ∈ regularNormalConeAt S (pair (X, Y))
   simp [WithLp.prod_inner_apply]
   linarith
 
-/-- Opposite normal components fail on the tangent `(D,-D)`. -/
 theorem soc_normal_uncoupled : pair (D, -D) ∉ clarkeNormalConeAt S (pair (X, Y)) := by
   rw [mem_clarkeNormalConeAt_socComplementarityPairs_both soc_normal_xy (by simp) (by simp)]
   intro hn
@@ -161,7 +152,6 @@ theorem soc_normal_uncoupled : pair (D, -D) ∉ clarkeNormalConeAt S (pair (X, Y
     (by norm_num [WithLp.prod_inner_apply]) ⟨0, by norm_num [socReflect, WithLp.ext_iff]⟩
   norm_num [WithLp.prod_inner_apply] at h
 
-/-- The inverse graph transform agrees with the smooth coderivative at a nonzero pair. -/
 theorem soc_normal_graph_coupled (a b : V) :
     pair (a, b) ∈ regularNormalConeAt S (pair (X, Y)) ↔
       -b = socProjectionDirectionalDeriv (X - Y) (-b - a) := by

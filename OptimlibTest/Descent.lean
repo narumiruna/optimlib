@@ -13,7 +13,6 @@ namespace Optimlib.Examples
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- The supporting affine function recovers the linear objective everywhere. -/
 theorem linear_gradient_support_eq (ℓ : H →L[ℝ] ℝ) (x y : H) :
     ℓ x + ⟪gradient ℓ x, y - x⟫ = ℓ y := by
   have hc : ConvexOn ℝ univ ℓ := ℓ.toLinearMap.convexOn convex_univ
@@ -22,7 +21,6 @@ theorem linear_gradient_support_eq (ℓ : H →L[ℝ] ℝ) (x y : H) :
   rw [inner_gradient_left, ℓ.hasFDerivAt.fderiv, map_sub]
   exact (add_sub_cancel _ _).ge
 
-/-- The positive definite quadratic with Hessian `m I` attains the strong convexity bound. -/
 theorem norm_sq_strong_support_eq {m : ℝ} (hm : 0 < m) (x y : H) :
     let f := fun z : H => m / 2 * ‖z‖ ^ 2
     (∀ z ≠ 0, 0 < f z) ∧ f x + ⟪gradient f x, y - x⟫ + m / 2 * ‖y - x‖ ^ 2 = f y := by
@@ -38,7 +36,6 @@ theorem norm_sq_strong_support_eq {m : ℝ} (hm : 0 < m) (x y : H) :
   simp [f, two_smul, inner_sub_right, norm_sub_sq_real, real_inner_comm x y]
   exact le_of_eq (by ring)
 
-/-- The derivative of `L x² / 2` is multiplication by `L`, with Lipschitz constant `L`. -/
 theorem scalar_quadratic_gradient (L : ℝ≥0) :
     let f := fun z : ℝ => (L : ℝ) * z ^ 2 / 2
     (∀ z, HasGradientAt f ((L : ℝ) * z) z) ∧ LipschitzWith L (gradient f) := by
@@ -51,7 +48,6 @@ theorem scalar_quadratic_gradient (L : ℝ≥0) :
   rw [(hd x).gradient, (hd y).gradient, dist_eq_norm, dist_eq_norm, ← mul_sub, norm_mul,
     Real.norm_of_nonneg L.coe_nonneg]
 
-/-- Every segment attains the upper bound, including nontrivial segments with `L > 0`. -/
 theorem scalar_quadratic_descent_eq (L : ℝ≥0) (x y : ℝ) :
     let f := fun z : ℝ => (L : ℝ) * z ^ 2 / 2
     f y = f x + ⟪gradient f x, y - x⟫ + (L : ℝ) / 2 * ‖y - x‖ ^ 2 := by
@@ -63,7 +59,6 @@ theorem scalar_quadratic_descent_eq (L : ℝ≥0) (x y : ℝ) :
   unfold f
   exact le_of_eq (by ring)
 
-/-- Replacing `L / 2` by any smaller coefficient fails already from `0` to `1`. -/
 theorem scalar_quadratic_not_smaller {L : ℝ≥0} {c : ℝ} (hc : c < (L : ℝ) / 2) :
     let f := fun z : ℝ => (L : ℝ) * z ^ 2 / 2
     ¬ f 1 ≤ f 0 + ⟪gradient f 0, 1 - 0⟫ + c * ‖(1 : ℝ) - 0‖ ^ 2 := by
@@ -71,7 +66,6 @@ theorem scalar_quadratic_not_smaller {L : ℝ≥0} {c : ℝ} (hc : c < (L : ℝ)
   refine not_le.mpr (lt_of_lt_of_eq ?_ (scalar_quadratic_descent_eq L 0 1).symm)
   simpa [f] using hc
 
-/-- The general step bound is exact for the scalar quadratic at every step size. -/
 theorem scalar_quadratic_step_eq (L : ℝ≥0) (x t : ℝ) :
     let f := fun z : ℝ => (L : ℝ) * z ^ 2 / 2
     f (x - t • gradient f x) = f x - t * (1 - (L : ℝ) * t / 2) * ‖gradient f x‖ ^ 2 := by
@@ -83,7 +77,6 @@ theorem scalar_quadratic_step_eq (L : ℝ≥0) (x t : ℝ) :
   unfold f
   exact le_of_eq (by ring)
 
-/-- At `2 / L` any nonzero start produces a two-cycle with no objective decrease. -/
 theorem scalar_quadratic_critical_step {L : ℝ≥0} (hL : 0 < L) {x : ℝ} (hx : x ≠ 0) :
     let f := fun z : ℝ => (L : ℝ) * z ^ 2 / 2
     let step := fun z : ℝ => z - (2 / (L : ℝ)) • gradient f z

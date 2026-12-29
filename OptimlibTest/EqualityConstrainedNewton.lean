@@ -19,7 +19,6 @@ private noncomputable def pack : ℝ × ℝ →L[ℝ] Plane :=
 
 private noncomputable def row₂ := WithLp.sndL 2 ℝ ℝ ℝ
 
-/-- Drop the second coordinate, i.e. `diag(1,0)`. -/
 private noncomputable def diag₁ : Plane →L[ℝ] Plane :=
   pack.comp ((WithLp.fstL 2 ℝ ℝ ℝ).prod 0)
 
@@ -33,15 +32,12 @@ private theorem diag₁_pos (u : Plane) (hu : row₂ u = 0) (hne : u ≠ 0) :
   have h : u.fst ≠ 0 := fun h => hne (WithLp.ofLp_injective 2 (Prod.ext h hu))
   simpa [diag₁_apply, WithLp.prod_inner_apply, Real.inner_apply] using sq_pos_of_ne_zero h
 
-/-- The singular Hessian is positive on the kernel of the second coordinate. -/
 theorem newton_singular_hessian_invertible_block :
     ¬ diag₁.IsInvertible ∧ (kktBlock row₂ diag₁).IsInvertible := by
   refine ⟨fun hi => ?_, isInvertible_kktBlock (fun t => ⟨vec (0, t), rfl⟩) diag₁_pos⟩
   have h : vec (0, 1) = 0 := hi.injective (by rfl)
   exact one_ne_zero (congrArg WithLp.snd h)
 
-/-- From `(2,1)` the full step `(-2,0)` minimizes a convex quadratic on `x₂ = 1`.
-The same displacement is obtained by differentiating on the affine slice. -/
 theorem newton_quadratic_on_slice :
     let f := quadraticObjective diag₁ 0
     let x := vec (2, 1)
@@ -71,8 +67,6 @@ theorem newton_quadratic_on_slice :
       (hasGradientAt_quadraticObjective diag₁_symmetric 0 y).differentiableAt
     exact congrArg Subtype.val (hd.newtonStep_restriction hf hH diag₁_pos)
 
-/-- Repeated rows allow a nonzero homogeneous multiplier `(1,-1)`, despite
-strict positivity of the Hessian. -/
 theorem newton_repeated_rows :
     let I := ContinuousLinearMap.id ℝ ℝ
     let A := pack.comp (I.prod I)
@@ -89,8 +83,6 @@ theorem newton_repeated_rows :
   exact ⟨fun h => one_ne_zero (congrArg WithLp.fst h), Prod.ext (by simp [hw]) (map_zero A),
     ⟨by simp [hw], map_zero A⟩, ⟨by simp, map_zero A⟩⟩
 
-/-- A flat tangent direction gives a nonzero homogeneous primal solution even
-with a surjective equality map. -/
 theorem newton_flat_kernel :
     let d := vec (1, 0)
     Function.Surjective row₂ ∧ d ≠ 0 ∧ kktBlock row₂ 0 (d, 0) = 0 ∧
@@ -99,8 +91,6 @@ theorem newton_flat_kernel :
   exact ⟨fun t => ⟨vec (0, t), rfl⟩, fun h => one_ne_zero (congrArg WithLp.fst h),
     Prod.ext (by simp) rfl, ⟨by simp, rfl⟩, ⟨by simp, map_zero _⟩⟩
 
-/-- For `x = 2`, starting at `(0,3)` leaves residual `-1` after a half step.
-The full step restores feasibility and changes the multiplier by `-5`, not `-2`. -/
 theorem newton_infeasible_scalar :
     let I := ContinuousLinearMap.id ℝ ℝ
     let f := quadraticObjective I 0
@@ -124,8 +114,6 @@ theorem newton_infeasible_scalar :
   · rw [kktResidual_affine_step 2 hH hi]
     norm_num [kktResidual, I, z]
 
-/-- The singular quadratic has a constant Hessian. Despite a nontrivial kernel
-of `A`, the KKT root has an invariant Newton ball with zero error coefficient. -/
 theorem newton_slice_root :
     let f := quadraticObjective diag₁ 0
     let p : Plane × ℝ := (vec (0, 1), 0)
@@ -153,9 +141,6 @@ theorem newton_slice_root :
     simpa using mem_minimizers_of_kktResidual_eq_zero hp hc (mem_univ _)
       (hasGradientAt_quadraticObjective diag₁_symmetric 0 p.1).differentiableAt
 
-/-- For `‖x‖⁴` the Hessian vanishes at zero. The affine equation `x₂ = 1`
-can still be repaired, but the totalized inverse returns a zero step which fails
-the Newton equation. -/
 theorem newton_singular_origin :
     let f := fun x : Plane => (‖x‖ ^ 2) ^ 2
     let R := kktResidual row₂ 1 f

@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Active rows at polyhedral vertices
-
-Duplicate equality rows do not remove a vertex. A point inside an edge has a
-nonzero two-sided direction, even though one of its inequalities is tight.
--/
-
 set_option autoImplicit false
 
 open Matrix
@@ -20,15 +13,12 @@ namespace Optimlib.Examples.PolyhedralVertex
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 local notation "negId" => (-ContinuousLinearMap.id ℝ Plane)
 
-/-- Two copies of the same equality row. -/
 noncomputable def sumTwice : Plane →L[ℝ] Plane :=
   ((EuclideanSpace.proj 0 + EuclideanSpace.proj 1) : Plane →L[ℝ] ℝ).smulRight
     (WithLp.toLp 2 fun _ => 1)
 
 local notation "edge" => Mixed.polyhedron negId 0 sumTwice !₂[1, 1]
 
-/-- At `(1,0)`, the tight lower bound on the second coordinate and either
-copy of `x₁+x₂=1` determine the point. -/
 theorem repeated_equalities_vertex :
     ((edge).extremePoints ℝ).Finite ∧ (!₂[1, 0] : Plane) ∈ (edge).extremePoints ℝ := by
   have hx : (!₂[1, 0] : Plane) ∈ edge := by
@@ -44,7 +34,6 @@ theorem repeated_equalities_vertex :
   simp [sumTwice, h₁] at hsum
   exact PiLp.ext (by simp [Fin.forall_fin_two, hsum, h₁])
 
-/-- A nonsingular selection cannot use just the duplicate equality rows. -/
 theorem repeated_equalities_block :
     let e := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
     let x : Plane := !₂[1, 0]
@@ -64,8 +53,6 @@ theorem repeated_equalities_block :
   funext j
   simp [h₀, h₁, sumTwice]
 
-/-- With no coordinates or rows, the feasible set is a singleton and its
-unique point passes the kernel test. -/
 theorem zero_dimensional_singleton :
     let Z : EuclideanSpace ℝ Empty →L[ℝ] EuclideanSpace ℝ Empty := 0
     let P := Mixed.polyhedron Z 0 Z 0
@@ -77,7 +64,6 @@ theorem zero_dimensional_singleton :
   exact ⟨Set.eq_singleton_iff_unique_mem.mpr ⟨h, fun _ _ => Subsingleton.elim _ _⟩,
     Set.eq_singleton_iff_unique_mem.mpr ⟨he, fun _ _ => Subsingleton.elim _ _⟩⟩
 
-/-- The empty integer system selects the empty determinant, not a zero minor. -/
 theorem empty_active_block :
     let A : Matrix Empty Empty ℤ := 0
     ∃ r : Empty → Empty, Function.Injective r ∧ (A.submatrix r id).det = 1 := by
@@ -88,21 +74,17 @@ theorem empty_active_block :
   obtain ⟨r, hr, _, _⟩ := exists_active_submatrix he
   exact ⟨r, hr, det_isEmpty⟩
 
-/-- The augmented system `[1 1; -I]` describes a triangle. -/
 def triangleRows : Matrix (Fin 1 ⊕ Fin 2) (Fin 2) ℤ :=
   Matrix.fromRows !![1, 1] (-1)
 
-/-- The lower bounds use zero on both coordinates. -/
 def triangleBounds : Fin 1 ⊕ Fin 2 → ℤ := Sum.elim ![1] 0
 
-/-- Evaluate both blocks of the integer matrix after the real cast. -/
 theorem triangle_product (v : Fin 2 → ℝ) :
     triangleRows.map (Int.cast : ℤ → ℝ) *ᵥ v = Sum.elim ![v 0 + v 1] (-v) := by
   funext i
   rcases i with i | i <;> fin_cases i <;>
     simp [triangleRows, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.one_apply]
 
-/-- The vertex `(1,0)` solves a nonsingular subsystem of the augmented matrix. -/
 theorem triangle_vertex :
     let x : Plane := !₂[1, 0]
     let P := {y : Plane | triangleRows.map (Int.castRingHom ℝ) *ᵥ y.ofLp ≤
@@ -125,8 +107,6 @@ theorem triangle_vertex :
     exact funext (by simp [Fin.forall_fin_two, hv₀, hv.2])
   exact ⟨(isPolyhedralSet_mulVec_le _ _).finite_extremePoints, he, exists_active_submatrix he⟩
 
-/-- The midpoint of the sloping edge is feasible and tight, but `(1,-1)`
-remains in the active kernel, so it is not a vertex. -/
 theorem edge_midpoint_not_vertex :
     let x : Plane := !₂[1 / 2, 1 / 2]
     let A := triangleRows.map (Int.castRingHom ℝ)
@@ -144,8 +124,6 @@ theorem edge_midpoint_not_vertex :
       integerPoint, triangleBounds, x])
   exact one_ne_zero (congrFun hv 0)
 
-/-- A tight row alone cannot certify a vertex at an infeasible point.
-The point `0` saturates `x ≤ 0` but violates `x ≥ 1`. -/
 theorem active_kernel_without_feasibility :
     let B := ContinuousLinearMap.toSpanSingleton ℝ (!₂[1, -1] : Plane)
     let d : Plane := !₂[0, -1]

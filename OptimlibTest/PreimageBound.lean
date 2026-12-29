@@ -11,7 +11,6 @@ open scoped Topology
 
 namespace Optimlib.Examples
 
-/-- At one the square map has a surjective derivative. -/
 theorem square_preimage_error_bound_at_one :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ a in 𝓝 (1 : ℝ), ∃ u : ℝ, u ^ 2 = 1 ∧
       ‖u - a‖ ≤ C * ‖a ^ 2 - 1‖ := by
@@ -26,7 +25,6 @@ theorem square_preimage_error_bound_at_one :
     isClosed_singleton (by simp) (by fun_prop) hnd
   exact ⟨C, hC, h.mono fun _ ha => ha 1 rfl⟩
 
-/-- At zero the square map has only one feasible point and no linear error bound. -/
 theorem not_square_preimage_error_bound_at_zero :
     ¬ ∃ C : ℝ, 0 < C ∧ ∀ᶠ a in 𝓝 (0 : ℝ), ∃ u : ℝ, u ^ 2 = 0 ∧
       ‖u - a‖ ≤ C * ‖a ^ 2 - 0‖ := by

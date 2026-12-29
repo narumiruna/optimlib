@@ -35,7 +35,6 @@ theorem secondSupport_origin :
     ((mem_regularNormalConeAt_socComplementarityPairs_zero _ _).mpr
       (by simp [mem_secondOrderCone])) (by simp)
 
-/-- A regular normal not orthogonal to the velocity need not give zero support. -/
 theorem secondSupport_not_orthogonal :
     pair (-e₀, 0) ∈ regularNormalConeAt (socComplementarityPairs ℝ) (pair (0, 0)) ∧
       socSecondSupport 0 0 e₀ 0 (-e₀) 0 ≠ 0 := by

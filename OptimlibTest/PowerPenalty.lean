@@ -17,19 +17,16 @@ local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 local notation "Ray" => EuclideanSpace ℝ (Fin 0)
 
-/-- The scalar ray has no unit vector in the second coordinate. -/
 theorem powerPenalty_fin_zero (μ σ : ℝ) (z : WithLp 2 (ℝ × Ray)) :
     socPowerPenalty sqrtNegSmoothing μ σ z =
       WithLp.toLp 2 (sqrtNegSmoothing μ z.fst ^ σ, 0) :=
   socPowerPenalty_of_snd_eq_zero _ _ _ _ (Subsingleton.elim _ _)
 
-/-- At power one a positive scalar input has strictly positive pairing. -/
 theorem powerPenalty_positive :
     ⟪vec (3, 0), socPowerPenalty sqrtNegSmoothing 2 1 (vec (3, 0))⟫ = 3 := by
   rw [inner_socPowerPenalty]
   norm_num [socLambdaMin, socLambdaMax, sqrtNegSmoothing, Real.sqrt_eq_rpow]
 
-/-- The two smoothed values are `4` and `1`, so their square roots are `2` and `1`. -/
 theorem powerPenalty_fractional :
     let x := vec (0, 3)
     let p := socPowerPenalty sqrtNegSmoothing 2 (1 / 2) x
@@ -40,8 +37,6 @@ theorem powerPenalty_fractional :
   · rw [norm_socPowerPenalty_sq]
     norm_num [socLambdaMin, socLambdaMax, Real.norm_eq_abs, sqrtNegSmoothing, Real.sqrt_eq_rpow]
 
-/-- The negative pairing can violate an absolute-value version of the bound.
-The penalty need not be a scalar multiple of the input. -/
 theorem powerPenalty_negative_not_aligned :
     let x := vec (0, 8)
     let p := socPowerPenalty sqrtNegSmoothing 2 1 x
@@ -65,7 +60,6 @@ theorem powerPenalty_negative_not_aligned :
     have hpos := isNegSmoothing_sqrtNegSmoothing.positive 2 two_pos
     exact (half_pos (add_pos (hpos _) (hpos _))).ne' h
 
-/-- The same parameter controls the pairing and the smaller spectral value. -/
 theorem powerPenalty_sqrt_bounds (μ : ℝ) (hμ : 0 < μ) (x : V) :
     let p := socPowerPenalty sqrtNegSmoothing μ 1 x
     ⟪x, p⟫ ≤ ‖x‖ * μ ∧ sqrtNegSmoothing μ (socLambdaMin x) ≤ 2 * ‖p‖ := by
@@ -76,7 +70,6 @@ theorem powerPenalty_sqrt_bounds (μ : ℝ) (hμ : 0 < μ) (x : V) :
   · simpa only [Real.rpow_one] using
       socPowerPenalty_min_le isNegSmoothing_sqrtNegSmoothing hμ 1 x
 
-/-- The negative scalar coordinate is reflected, not kept negative. -/
 theorem powerPenalty_negative_limit :
     Tendsto (fun μ => socPowerPenalty sqrtNegSmoothing μ 1 (vec (-3, 0))) (𝓝[>] 0)
       (𝓝 (vec (3, 0))) := by

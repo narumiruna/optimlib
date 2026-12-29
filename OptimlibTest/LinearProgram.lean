@@ -10,7 +10,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- For `min x₁ + 2x₂` with `x₁ + x₂ = 1`, the pair `(1, 0)` and `1` has zero gap. -/
 theorem lp_zero_gap_certificate :
     let v : EuclideanSpace ℝ (Fin 2) := !₂[1, 1]
     let A := innerSL ℝ v
@@ -38,7 +37,6 @@ theorem lp_zero_gap_certificate :
     norm_num [c, x, PiLp.inner_apply, Real.inner_apply, Fin.sum_univ_two]
   exact ⟨heq, lp_optimal_of_eq hx hy heq⟩
 
-/-- The scalar `1` certifies that `x₁ + x₂ = -1` is infeasible in the orthant. -/
 theorem lp_infeasible_certificate :
     let v : EuclideanSpace ℝ (Fin 2) := !₂[1, 1]
     let A := innerSL ℝ v
@@ -57,7 +55,6 @@ theorem lp_infeasible_certificate :
   rw [mem_lpFeasible_iff] at hx
   exact hy.2.not_ge ((farkas_iff A (-1)).mp ⟨x, hx.2, hx.1⟩ 1 hy.1)
 
-/-- Along the feasible ray `t(1, 1)` for `x₁ - x₂ = 0`, the cost `-x₁` tends to `-∞`. -/
 theorem lp_unbounded_ray :
     let v : EuclideanSpace ℝ (Fin 2) := !₂[1, -1]
     let A := innerSL ℝ v
@@ -82,8 +79,6 @@ theorem lp_unbounded_ray :
   rw [heq] at hle
   exact hr.not_ge (hle.trans (EReal.coe_le_coe (neg_abs_le r)))
 
-/-- Neither side can be strictly feasible: the first primal coordinate and the
-second slack coordinate vanish. Strong duality still gives both optimizers. -/
 theorem lp_no_strict_feasibility :
     let v : EuclideanSpace ℝ (Fin 2) := !₂[1, 0]
     let A := innerSL ℝ v

@@ -10,14 +10,12 @@ open Asymptotics Matrix Topology
 
 namespace Optimlib.Examples
 
-/-- The factor of two in the second derivative cancels the Taylor denominator. -/
 theorem quadraticForm_line_model {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] (Q : QuadraticForm ℝ E) (x d : E) (t : ℝ) :
     Q (x + t • d) = Q x + t * fderiv ℝ Q x d + t ^ 2 * Q d := by
   rw [quadraticMap_taylor_two_line, directionalSecond_quadraticMap,
     smul_smul, div_mul_cancel₀ _ two_ne_zero, smul_eq_mul, smul_eq_mul]
 
-/-- Taylor's formula uses the original matrix on the diagonal, even without symmetry. -/
 theorem matrix_line_taylor {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ) (x d : ι → ℝ) :
     let f := fun y => (y ⬝ᵥ A *ᵥ y) / 2
     (fun t : ℝ => f (x + t • d) - (f x + t * fderiv ℝ f x d +
@@ -31,13 +29,11 @@ theorem matrix_line_taylor {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ) (x d
   simpa only [f, directionalSecond_half_dotProduct_mulVec, smul_eq_mul] using
     isLittleO_taylor_two_line (hf.contDiffAt (x := x)) d
 
-/-- For the identity matrix the Hessian is the dot product. -/
 theorem identity_matrix_hessian (x u v : Fin 2 → ℝ) :
     fderiv ℝ (fderiv ℝ (fun y => (y ⬝ᵥ (1 : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ y) / 2)) x u v =
       u ⬝ᵥ v := by
   rw [fderiv_fderiv_half_dotProduct_mulVec_of_isSymm isSymm_one, one_mulVec]
 
-/-- The mixed derivative formula with the original matrix fails already in dimension two. -/
 theorem not_matrix_hessian_unrestricted :
     ¬ ∀ (A : Matrix (Fin 2) (Fin 2) ℝ) (u v : Fin 2 → ℝ),
       fderiv ℝ (fderiv ℝ (fun y => (y ⬝ᵥ A *ᵥ y) / 2)) 0 u v = u ⬝ᵥ A *ᵥ v := by

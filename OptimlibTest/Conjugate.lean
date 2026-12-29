@@ -12,20 +12,17 @@ namespace Optimlib.Examples
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- An empty effective domain gives no finite base point, even at a global minimum. -/
 theorem emptyIndicator_no_subgradient (x : H) :
     effectiveDomain (convexIndicator (∅ : Set H)) = ∅ ∧
     ¬ IsProperFunction (convexIndicator (∅ : Set H)) ∧
     IsMinOn (convexIndicator ∅) Set.univ x ∧ convexSubdiff (convexIndicator ∅) x = ∅ := by
   simp [isMinOn_univ_iff, Set.eq_empty_iff_forall_notMem, mem_convexSubdiff]
 
-/-- Without properness, `⊤ + ⊥` does not even give the Fenchel–Young inequality. -/
 theorem emptyIndicator_fenchelYoung_fails (x u : H) :
     fenchelConjugate (convexIndicator ∅) u = ⊥ ∧
     ¬ (⟪u, x⟫ : EReal) ≤ convexIndicator ∅ x + fenchelConjugate (convexIndicator ∅) u := by
   simp [fenchelConjugate_convexIndicator, supportFunction]
 
-/-- Excluding only `⊤` would admit an invalid base at `⊥`. -/
 theorem bot_no_subgradient (x : H) : convexSubdiff (fun _ => ⊥) x = ∅ := by
   ext
   simp [mem_convexSubdiff]
@@ -50,7 +47,6 @@ theorem singletonIndicator_subdiff (x : H) : convexSubdiff (convexIndicator {x})
   ext u
   simp [← fenchelYoung_eq_iff hp, singletonIndicator_conjugate]
 
-/-- The conjugate of zero is infinite in every nonzero direction. -/
 theorem zeroFunction_conjugate :
     fenchelConjugate (fun _ : H => 0) = convexIndicator {0} := by
   funext u
@@ -85,7 +81,6 @@ theorem abs_subdiff_zero :
     rw [abs_mul]
     exact mul_le_of_le_one_left (abs_nonneg _) (abs_le.mpr hu)
 
-/-- The square norm has no factor `1/2`, so its conjugate has factor `1/4`. -/
 theorem normSq_conjugate (u : H) :
     fenchelConjugate (fun x => ↑(‖x‖ ^ 2 : ℝ)) u = ↑(‖u‖ ^ 2 / 4 : ℝ) := by
   apply le_antisymm

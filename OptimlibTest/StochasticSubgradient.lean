@@ -11,7 +11,6 @@ open scoped BigOperators
 
 namespace Optimlib.Examples
 
-/-- Two quadratics centered at opposite endpoints of the feasible interval. -/
 noncomputable def sampleQuadratic (j : Bool) : ℝ → ℝ :=
   halfSquaredDist (if j then 1 else -1)
 
@@ -43,8 +42,6 @@ theorem sampleQuadratic_moment (x : ℝ) :
     Real.norm_eq_abs, sq_abs]
   ring
 
-/-- After one draw the query depends on that draw. The next gradient has conditional
-mean equal to the query, and conditional second moment exactly two. -/
 theorem sampleQuadratic_conditional (ω : Fin 2 → Bool) :
     let X : (Fin 2 → Bool) → ℝ := fun η => if η 0 then 1 else -1
     let g := fun η => gradient (sampleQuadratic (η 1)) (X η)
@@ -72,7 +69,6 @@ theorem sampleQuadratic_minimizer :
   rw [sampleQuadratic_mean, sampleQuadratic_mean]
   linarith [sq_nonneg y]
 
-/-- Projected sampling on the interval, with initial radius one and moment bound four. -/
 theorem sampleQuadratic_expected_rate (N : ℕ) (hN : 0 < N) :
     ∃ x : ℕ → (Fin N → Bool) → ℝ,
       IsStochasticSubgradient (uniformObjective sampleQuadratic) (Set.Icc (-1) 1) 1
@@ -89,13 +85,11 @@ theorem sampleQuadratic_expected_rate (N : ℕ) (hN : 0 < N) :
   simpa only [one_mul] using hx.average_rate (convexOn_uniformObjective sampleQuadratic_convex)
     hN sampleQuadratic_minimizer (by norm_num) (by norm_num)
 
-/-- The full discrete sigma algebra requires no prefix condition. -/
 theorem finiteHistory_regular (μ : MeasureTheory.Measure (Fin 2 → Bool))
     [MeasureTheory.IsFiniteMeasure μ] (X : (Fin 2 → Bool) → ℝ) :
     MeasureTheory.StronglyMeasurable X ∧ MeasureTheory.Integrable X μ :=
   ⟨finiteSample_stronglyMeasurable X, finiteSample_integrable μ X⟩
 
-/-- Full-space measurability does not make the second draw known after the first. -/
 theorem finiteHistory_lookahead :
     ¬ PrefixAdapted 1 (fun ω : Fin 2 → Bool => ω 1) := by
   intro h
@@ -103,7 +97,6 @@ theorem finiteHistory_lookahead :
     simp [Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hj)])
   simp at he
 
-/-- The one-outcome model recovers the deterministic two-step absolute-value bound. -/
 theorem stochasticSubgradient_zero_noise :
     let x : ℕ → ℝ := fun k => (-1) ^ k
     |iterateAverage x 2| - |(0 : ℝ)| ≤ (1 ^ 2 + 2 * (2 ^ 2 * 1 ^ 2)) / (2 * 2 * 2) := by
@@ -123,8 +116,6 @@ theorem stochasticSubgradient_zero_noise :
       simp only [x, pow_succ, smul_eq_mul]
       ring)
 
-/-- Always sampling the component centered at one keeps every projected iterate there.
-The moment bound holds, but the mean is biased and the claimed rate fails at 25 draws. -/
 theorem sampleQuadratic_biased :
     let t : ℝ := 1 / (2 * Real.sqrt 25)
     let x : ℕ → (Fin 25 → Bool) → ℝ := fun _ _ => 1

@@ -18,7 +18,6 @@ local notation "S₂" => SymmetricMatrix (Fin 2)
 local notation "A₂" => traceCLM (Fin 2)
 local notation "K₂" => positiveSemidefiniteCone (Fin 2)
 
-/-- The cost pairs with both off-diagonal entries. -/
 def cost : S₂ := ofMatrix !![0, 1; 1, 0] (by
   apply Matrix.IsHermitian.ext
   intro i j
@@ -42,7 +41,6 @@ private theorem gradient_one : gradient negLogDet (1 : S₂) = -1 := by
   apply SymmetricMatrix.ext
   simp [gradient_negLogDet one_posDef]
 
-/-- At the identity the Newton direction is entirely off diagonal. -/
 theorem pair (t : ℝ) : pathPair A₂ cost negLogDet logDetHessian t 1 = (-t • cost, 1) := by
   apply barrier.pair_eq trace_surjective (mem_interior_positiveSemidefiniteCone_iff.mpr one_posDef)
   constructor
@@ -61,8 +59,6 @@ theorem initial_near : PathNear K₂ A₂ 2 cost negLogDet logDetHessian (1 / 16
   rw [initial_decrement, div_le_iff₀ (by norm_num : (0 : ℝ) < 16), Real.sqrt_le_iff]
   norm_num
 
-/-- The first update uses the increased weight, changes both off-diagonal entries,
-and leaves the diagonal and the trace unchanged. -/
 theorem first_update :
     let t := pathFactor 2 * (1 / 16)
     let x := pathPoint A₂ cost negLogDet logDetHessian 2 (1 / 16) 1 1
@@ -83,8 +79,6 @@ theorem first_update :
   · rw [h]
     simpa only [pair] using barrier.step trace_surjective initial_near
 
-/-- Every point remains positive definite and the current dual certificate has
-geometrically decreasing gap bound, starting with `9 ν / (8 t₀) = 36`. -/
 theorem iterate (k : ℕ) :
     let x := pathPoint A₂ cost negLogDet logDetHessian 2 (1 / 16) 1 k
     let y := pathDual A₂ cost negLogDet logDetHessian (pathWeight 2 (1 / 16) k) x
@@ -105,8 +99,6 @@ theorem sqrt_step_count {ε : ℝ} (hε : 0 < ε) :
     pathGap A₂ 2 cost negLogDet logDetHessian 2 (1 / 16) 1 (pathSqrtCount 2 (1 / 16) ε) ≤ ε :=
   step_count hε (pathCount_le_sqrtCount barrier.one_le)
 
-/-- With zero cost the identity is an exact center. At `t = 1/2` the old SDP
-central equations give `μ = 2` and the trace gap is `4`. -/
 theorem exact_center :
     let y := pathDual A₂ 0 negLogDet logDetHessian (1 / 2) 1
     ((0 : S₂) - (A₂).adjoint y).toMatrix = (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
@@ -125,9 +117,6 @@ theorem exact_center :
   · convert h.2.2.2.2.2 using 1
     norm_num
 
-/-- A singular feasible point has the same trace, but the extended barrier is
-infinite. The totalized local norm vanishes on every direction, so even a zero
-decrement would not suffice without strict feasibility. -/
 theorem singular_feasible :
     let x := ofMatrix _ (Matrix.isHermitian_diagonal ![(2 : ℝ), 0])
     x ∈ conicFeasible K₂ A₂ 2 ∧ x.toMatrix.det = 0 ∧ sdpLogBarrier x = ⊤ ∧

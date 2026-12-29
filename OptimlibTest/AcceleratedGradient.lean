@@ -11,7 +11,6 @@ open scoped NNReal Topology
 
 namespace Optimlib.Examples
 
-/-- A convex scalar quadratic with identity gradient and minimum at zero. -/
 theorem acceleratedGradient_quadratic_data :
     let f := fun z : ℝ => z ^ 2 / 2
     ConvexOn ℝ univ f ∧ (∀ z, HasGradientAt f z z) ∧ LipschitzWith 1 (gradient f) ∧
@@ -30,7 +29,6 @@ theorem acceleratedGradient_quadratic_data :
   · rw [(hg x).gradient, (hg y).gradient, NNReal.coe_one, one_mul]
   · simpa [f] using div_nonneg (sq_nonneg z) (by norm_num : (0 : ℝ) ≤ 2)
 
-/-- Zero penalty gives a smooth accelerated step and a bound at every positive index. -/
 theorem acceleratedGradient_quadratic_rate {k : ℕ} (hk : 0 < k) :
     let f := fun z : ℝ => z ^ 2 / 2
     let x := acceleratedProximalGradient f (fun _ => 0) (4 / 5) 1
@@ -49,8 +47,6 @@ theorem acceleratedGradient_quadratic_rate {k : ℕ} (hk : 0 < k) :
       (by norm_num) hp hs hk
     simpa [f, x] using h
 
-/-- The potential decreases even for a nonsmooth objective. Starting from `3`,
-the first step gives `1`, and `k + 1 ≥ √(36/ε)` suffices for tolerance `ε`. -/
 theorem acceleratedProximalGradient_abs_rate {k : ℕ} (hk : 0 < k) :
     let f := fun z : ℝ => z ^ 2 / 2
     let g := fun z : ℝ => (↑|z| : EReal)
@@ -100,8 +96,6 @@ theorem acceleratedProximalGradient_abs_rate {k : ℕ} (hk : 0 < k) :
       acceleratedProximalGradient_tendsto_gap hc hd hl hg hgc hgl ht hLt hp hs
     simpa only [hzero, sub_zero] using h
 
-/-- A finite initial potential does not require a feasible start. The indicator
-of the singleton `{0}` forces every positive iterate to be zero. -/
 theorem acceleratedProximalGradient_infeasible_start (f : ℝ → ℝ) :
     let g := convexIndicator ({0} : Set ℝ)
     let x := acceleratedProximalGradient f g 1 1
@@ -114,8 +108,6 @@ theorem acceleratedProximalGradient_infeasible_start (f : ℝ → ℝ) :
   exact (prox_convexIndicator_eq_iff (singleton_nonempty _) isClosed_singleton
     (convex_singleton _) zero_lt_one _ _).mpr (by simp [mem_minimizers_iff, isMinOn_iff])
 
-/-- The admissible step `4/5` reaches the minimizer at index `3` but then leaves it.
-Thus the objective itself need not decrease at every accelerated step. -/
 theorem acceleratedGradient_quadratic_not_antitone :
     let f := fun z : ℝ => z ^ 2 / 2
     let x := acceleratedProximalGradient f (fun _ => 0) (4 / 5) 1

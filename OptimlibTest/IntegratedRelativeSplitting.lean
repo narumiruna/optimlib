@@ -4,14 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Relative interior gives a Douglas–Rachford certificate on transverse axes
-
-Minimize the first coordinate on the horizontal axis, plus the indicator of the
-vertical axis. Neither function is continuous at a point of its domain. The
-iteration reaches a nonzero fixed point in one step; its shadow is the origin.
--/
-
 set_option autoImplicit false
 
 open Set Filter Topology
@@ -21,7 +13,6 @@ namespace Optimlib.Examples.RelativeSplitting
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- A linear cost on the axis where coordinate `i` vanishes, infinite elsewhere. -/
 noncomputable def cost (i : Fin 2) (x : Plane) : EReal := if x i = 0 then ↑(x 0) else ⊤
 
 local notation "f" => cost 1

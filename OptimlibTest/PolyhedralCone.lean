@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Boundary cases for finite generation of cones -/
-
 set_option autoImplicit false
 
 namespace Optimlib.Examples.PolyhedralCone
@@ -14,15 +12,12 @@ open Matrix IntegerPolyhedron
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
 
-/-- The empty system generates all directions, including opposite pairs. -/
 theorem whole_space : (⊤ : PointedCone ℝ H).FG :=
   (fg_iff_dualFG _).mpr PointedCone.DualFG.top
 
-/-- Conversely, the hull of the empty set has a finite system of homogeneous inequalities. -/
 theorem zero_cone : (⊥ : PointedCone ℝ H).DualFG (innerₗ H) :=
   (fg_iff_dualFG _).mp Submodule.fg_bot
 
-/-- Filtering the coordinate rays by `2x ≥ 3y` misses the new boundary ray through `(3,2)`. -/
 theorem filtering_misses_boundary :
     let u : ℝ × ℝ := (1, 0)
     let v : ℝ × ℝ := (0, 1)
@@ -55,8 +50,6 @@ theorem filtering_misses_boundary :
     have := congrArg Prod.snd hr
     norm_num [u] at this
 
-/-- The integer direction `(3,2)` lies on the boundary of the nonnegative system.
-The opposite vector satisfies the homogeneous row but violates nonnegativity. -/
 theorem nonnegative_directions :
     let A : Matrix (Fin 1) (Fin 2) ℤ := !![2, -3]
     let K := {x : EuclideanSpace ℝ (Fin 2) | A.map (Int.castRingHom ℝ) *ᵥ x.ofLp ≤ 0}
@@ -82,8 +75,6 @@ theorem nonnegative_directions :
     have := ((hmem _).mp h).1 0
     norm_num at this
 
-/-- Every integer representation of the rational line `x/2 + y/3 = 0` must allow
-a negative second coordinate: the line contains `(2,-3)`. -/
 theorem rational_line_needs_signed_generators :
     let A : Matrix (Fin 2) (Fin 2) ℚ := !![1/2, 1/3; -1/2, -1/3]
     let K := {x : EuclideanSpace ℝ (Fin 2) | A.map (Rat.castHom ℝ) *ᵥ x.ofLp ≤ 0}
@@ -106,8 +97,6 @@ theorem rational_line_needs_signed_generators :
   have : 0 ≤ (ι ![2, -3]) 1 := hle hw
   norm_num at this
 
-/-- An irrational slope gives two real rows with a finite real generating set, but
-even the hull of all integer points of the line cannot generate the line. -/
 theorem irrational_line_no_integer_generators :
     ∃ a : ℝ, let L := {x : EuclideanSpace ℝ (Fin 2) | x 1 = a * x 0}
       (∃ R : Set (EuclideanSpace ℝ (Fin 2)), R.Finite ∧ L = (PointedCone.hull ℝ R : Set _)) ∧

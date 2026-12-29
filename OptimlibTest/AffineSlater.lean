@@ -26,7 +26,6 @@ private theorem intrinsic_of_affine {X : Type*} [NormedAddCommGroup X] [InnerPro
   rw [hall, interior_univ]
   exact mem_univ _
 
-/-- Translate the line `y = 1` to its direction space and lift back. -/
 theorem line_coordinates :
     let D := {p : Rows (Fin 2) | p 1 = 1}
     let z : Rows (Fin 2) := !₂[0, 1]
@@ -56,8 +55,6 @@ theorem line_coordinates :
   · exact ⟨⟨x - z, AffineSubspace.vsub_mem_direction (subset_affineSpan ℝ D hx) ha⟩,
       sub_add_cancel _ _⟩
 
-/-- Two identical equality rows fix `x = 1`. There are no inequality rows and
-no ambient interior. The valid inequality `-x ≤ -1` requires negative weight. -/
 theorem repeated_rows :
     let A := ContinuousLinearMap.toSpanSingleton ℝ (!₂[1, 1] : Rows (Fin 2))
     let b : Rows (Fin 2) := !₂[1, 1]
@@ -80,7 +77,6 @@ theorem repeated_rows :
   obtain ⟨μ, ν, _, he, hi⟩ := Mixed.affine_farkas (by rw [hP]; exact singleton_nonempty _) h
   exact ⟨ν, by simpa [B] using he, by simpa using hi⟩
 
-/-- Empty inequality and equality index types still give a certificate. -/
 theorem empty_rows :
     let A : ℝ →L[ℝ] NoRows := 0
     ∃ μ ν, 0 ≤ μ ∧ A.adjoint μ + A.adjoint ν = 0 ∧ ⟪μ, (0 : NoRows)⟫ + ⟪ν, (0 : NoRows)⟫ ≤ 1 := by
@@ -88,8 +84,6 @@ theorem empty_rows :
   exact Mixed.affine_farkas (B := A) (A := A) (d := 0) (b := 0) ⟨0, le_rfl, rfl⟩
     (fun x _ => by simp)
 
-/-- With no affine rows and no domain restriction, the old feasible set,
-Lagrangian and dual function agree for arbitrary nonlinear constraints. -/
 theorem old_lagrangian {X ι : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [Fintype ι] (f : X → ℝ) (g : ι → X → ℝ) (l : Rows ι) :
     let G := fun x => (WithLp.toLp 2 fun i => g i x : Rows ι)
@@ -115,8 +109,6 @@ private theorem row_apply (x : ℝ) : row x = scalar x := by
 
 private theorem scalar_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ scalar x := fun _ => hx
 
-/-- Minimize `3x` with threshold `1 - x ≤ 0`, affine row `-x ≤ -1` and `x = 1`.
-The multipliers `(1,1,-1)` give the three perturbation signs. -/
 theorem threshold_support (u w v : ℝ) :
     ((3 - u - w + v : ℝ) : EReal) ≤
       optimalValue (fun x : ℝ => 3 * x) {x | -x ≤ -1 + w ∧ x = 1 + v ∧ 1 - x ≤ u} := by
@@ -150,8 +142,6 @@ theorem threshold_support (u w v : ℝ) :
   rw [he] at h
   simpa [scalar, PiLp.inner_apply, f] using h
 
-/-- Along compatible shifts the support is sharp, whereas a tighter threshold
-with unchanged equality makes the perturbed value infinite. -/
 theorem threshold_shifts (t : ℝ) :
     optimalValue (fun x : ℝ => 3 * x)
       {x | -x ≤ -1 + (-t) ∧ x = 1 + t ∧ 1 - x ≤ -t} = ((3 * (1 + t) : ℝ) : EReal) ∧
@@ -166,8 +156,6 @@ theorem threshold_shifts (t : ℝ) :
           rintro x ⟨_, he, hi⟩
           linarith, optimalValue_empty]
 
-/-- At zero `x² < 1` but `-x ≤ 0` is tight. Minimizing `-x` requires a
-strictly positive nonlinear multiplier even though an affine row is present. -/
 theorem active_nonlinear :
     let f := fun x : ℝ => -x
     let g := fun _ : Unit => fun x : ℝ => x ^ 2 - 1
@@ -208,9 +196,6 @@ private theorem opposite_apply (x : Rows (Fin 3)) : opposite x = !₂[x 0, -x 0]
   ext i
   fin_cases i <;> simp
 
-/-- On `z = 0`, the rows `x ≤ 0` and `-x ≤ 0` can never both be strict.
-The infimum of `exp y` is not attained; with no nonlinear rows, the dual
-nevertheless has a maximizer of value zero. -/
 theorem plane_exp :
     let D := {x : Rows (Fin 3) | x 2 = 0}
     let f := fun x : Rows (Fin 3) => Real.exp (x 1)
@@ -260,8 +245,6 @@ private theorem convex_neg_sqrt : ConvexOn ℝ (Ici 0) (fun x => -Real.sqrt x) :
   rw [Real.sq_sqrt hx, Real.sq_sqrt hy] at h
   exact Real.le_sqrt_of_sq_le h
 
-/-- Given any finite nonnegative penalty, there are arbitrarily small
-positive `x` with `-√x + m x < 0`. -/
 theorem sqrt_escape (m : ℝ) (hm : 0 ≤ m) {ε : ℝ} (hε : 0 < ε) :
     ∃ x ∈ Ioo 0 ε, -Real.sqrt x + m * x < 0 := by
   have hp : 0 < m + 1 := by linarith
@@ -274,8 +257,6 @@ theorem sqrt_escape (m : ℝ) (hm : 0 ≤ m) {ε : ℝ} (hε : 0 < ε) :
   rw [Real.sqrt_sq ht.le]
   nlinarith [mul_lt_mul_of_pos_right hmt ht]
 
-/-- Without a common relative-interior point even a convex objective and
-one affine inequality need not give a multiplier attaining the primal value. -/
 theorem sqrt_no_multiplier :
     let D := Ici (0 : ℝ)
     let f := fun x : ℝ => -Real.sqrt x

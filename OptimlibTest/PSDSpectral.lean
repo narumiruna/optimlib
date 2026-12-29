@@ -10,7 +10,6 @@ section PSDSpectral
 
 local notation "S" => SymmetricMatrix (Fin 2)
 
-/-- Both eigenvalues of the square root are two. -/
 theorem psd_sqrt_repeated : ((4 : ℝ) • (1 : S)).sqrt = (2 : ℝ) • (1 : S) := by
   have h : (4 : ℝ) • (1 : S) ∈ positiveSemidefiniteCone (Fin 2) :=
     Matrix.PosSemidef.one.smul (by norm_num : (0 : ℝ) ≤ 4)
@@ -19,7 +18,6 @@ theorem psd_sqrt_repeated : ((4 : ℝ) • (1 : S)).sqrt = (2 : ℝ) • (1 : S)
   norm_num [Matrix.smul_mul, smul_smul]
 
 open scoped MatrixOrder in
-/-- Truncating the eigenvalues of an indefinite matrix also changes its diagonal. -/
 theorem psd_projection_off_diagonal :
     let x : S := SymmetricMatrix.ofMatrix !![0, 2; 2, 0] (by
       ext i j

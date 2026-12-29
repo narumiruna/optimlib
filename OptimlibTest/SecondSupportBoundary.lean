@@ -28,7 +28,6 @@ private theorem support_boundary : (x).fst = ‖(x).snd‖ := by
 private theorem support_tangential : ⟪w, d⟫ = 0 := by
   norm_num [socReflect, WithLp.prod_inner_apply]
 
-/-- Strictly inward velocities give zero on both axes. -/
 theorem secondSupport_boundary_inward :
     socSecondSupport x 0 e 0 0 (-w) = 0 ∧ socSecondSupport 0 x 0 e (-w) 0 = 0 := by
   have he : 0 < ⟪w, e⟫ := by simp [socReflect, socUnit]
@@ -44,7 +43,6 @@ theorem secondSupport_boundary_inward :
     ((mem_regularNormalConeAt_socComplementarityPairs_right support_boundary one_pos _ _).mpr hn)
     (by simp)⟩
 
-/-- The stationary partner leaves only the curvature of the nonzero component. -/
 theorem secondSupport_boundary_stationary : socSecondSupport x 0 d 0 (-w) (-w) = -1 := by
   rw [socSecondSupport_left support_boundary one_pos support_tangential]
   · norm_num [socReflect, WithLp.prod_norm_eq_of_L2, Real.sq_sqrt]
@@ -54,7 +52,6 @@ theorem secondSupport_boundary_stationary : socSecondSupport x 0 d 0 (-w) (-w) =
       ⟨⟨1, zero_le_one, by simp⟩, by simp⟩
   · rw [inner_neg_left, support_tangential, inner_zero_right, neg_zero, add_zero]
 
-/-- Both mixed terms are nonzero: the support is `-1 - 4 + 2`. -/
 theorem secondSupport_boundary_moving : socSecondSupport x 0 d w (-w) d = ↑(-3 : ℝ) := by
   rw [socSecondSupport_left support_boundary one_pos support_tangential]
   · norm_num [socReflect, WithLp.prod_norm_eq_of_L2, WithLp.prod_inner_apply, Real.sq_sqrt]
@@ -68,7 +65,6 @@ theorem secondSupport_boundary_moving : socSecondSupport x 0 d w (-w) d = ↑(-3
 theorem secondSupport_boundary_swapped : socSecondSupport 0 x w d d (-w) = ↑(-3 : ℝ) := by
   rw [socSecondSupport_swap, secondSupport_boundary_moving]
 
-/-- With zero curvature multiplier, the two mixed terms can give positive support. -/
 theorem secondSupport_boundary_right_positive : socSecondSupport 0 x w d (-d) 0 = ↑(2 : ℝ) := by
   rw [socSecondSupport_right support_boundary one_pos support_tangential]
   · norm_num [socReflect, WithLp.prod_norm_eq_of_L2, WithLp.prod_inner_apply, Real.sq_sqrt]
@@ -79,7 +75,6 @@ theorem secondSupport_boundary_right_positive : socSecondSupport 0 x w d (-d) 0 
     rw [inner_neg_left, real_inner_comm, support_tangential, neg_zero]
   · rw [inner_neg_left, real_inner_comm w d, support_tangential, inner_zero_left, neg_zero, add_zero]
 
-/-- Dropping the mixed terms gives the wrong answer for this moving partner. -/
 theorem secondSupport_boundary_not_curvature_only : socSecondSupport x 0 d w (-w) d ≠ -1 := by
   rw [secondSupport_boundary_moving, ← EReal.coe_one, ← EReal.coe_neg, Ne, EReal.coe_eq_coe_iff]
   norm_num

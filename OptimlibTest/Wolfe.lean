@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Wolfe steps, summable projections and vanishing angles
--/
-
 set_option autoImplicit false
 
 open Filter
@@ -20,8 +16,6 @@ theorem halfSquare_gradient (x : ℝ) : HasGradientAt (fun u : ℝ => u ^ 2 / 2)
   refine (((hasDerivAt_id' x).fun_pow 2).div_const 2).congr_deriv ?_
   ring
 
-/-- At a positive point on the parabola, a strong Wolfe step along `-1` exists,
-and weak curvature already forces it to reach at least halfway to zero. -/
 theorem strong_step_at_least_half {x : ℝ} (hx : 0 < x) :
     ∃ t, StrongWolfe (fun u : ℝ => u ^ 2 / 2) x (-1) (1 / 4) (1 / 2) t ∧ x / 2 ≤ t := by
   let f := fun u : ℝ => u ^ 2 / 2
@@ -36,7 +30,6 @@ theorem strong_step_at_least_half {x : ℝ} (hx : 0 < x) :
   norm_num [(halfSquare_gradient x).gradient, Real.inner_apply] at ht
   linarith only [ht]
 
-/-- The exact minimizer passes strong Wolfe. A quarter step passes only Armijo. -/
 theorem unit_and_quarter_steps :
     let f := fun u : ℝ => u ^ 2 / 2
     StrongWolfe f 1 (-1) (1 / 4) (1 / 2) 1 ∧
@@ -53,8 +46,6 @@ theorem unit_and_quarter_steps :
   · have hc := hw.curvature
     norm_num [hg, Real.inner_apply] at hc
 
-/-- Every positive step passes Armijo on the unbounded decreasing affine ray,
-but none can satisfy weak curvature. -/
 theorem decreasing_ray_no_wolfe :
     let f := fun u : ℝ => -u
     (¬ ∃ b, ∀ t : ℝ, 0 ≤ t → b ≤ f (0 + t • 1)) ∧
@@ -75,8 +66,6 @@ theorem decreasing_ray_no_wolfe :
     have hc := hw.curvature
     norm_num [hg, Real.inner_apply] at hc
 
-/-- Half steps for the negative gradient on `u²/2` attain the curvature threshold
-and give the prefix bound `4`, summability and convergence of gradient norms. -/
 theorem half_step_trajectory :
     let f := fun u : ℝ => u ^ 2 / 2
     let x := fun i : ℕ => (1 / 2 : ℝ) ^ i
@@ -118,8 +107,6 @@ theorem half_step_trajectory :
 
 local notation "vec" => WithLp.toLp 2 (V := ℝ × ℝ)
 
-/-- These descent directions approach a right angle with the fixed gradient.
-Even square summability of the projections does not force the gradient to vanish. -/
 theorem vanishing_projection_nonzero_gradient :
     let g := vec (1, 0)
     let d := fun i : ℕ => vec (-((1 / 2 : ℝ) ^ i), 1)

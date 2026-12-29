@@ -14,7 +14,6 @@ theorem strictConvexOn_sq_Ici_zero :
     StrictConvexOn ℝ (Ici 0) (fun x : ℝ => x ^ 2) := by
   simpa only [Real.rpow_two] using strictConvexOn_rpow (show (1 : ℝ) < 2 by norm_num)
 
-/-- Projection maps recover the epigraph; a constant bound gives a sublevel set. -/
 theorem convex_sq_epigraph_and_sublevel (c : ℝ) :
     Convex ℝ {p : ℝ × ℝ | p.1 ∈ Icc 0 1 ∧ p.1 ^ 2 ≤ p.2} ∧
       Convex ℝ {x : ℝ | x ∈ Icc 0 1 ∧ x ^ 2 ≤ c} := by
@@ -41,7 +40,6 @@ theorem not_convex_neg_sq_sublevel :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   norm_num at hm
 
-/-- Convexity alone permits distinct minimizers. -/
 theorem constant_minimizers_not_subsingleton :
     Convex ℝ (minimizers (fun _ : ℝ => 0) (Icc 0 1)) ∧
       ¬ (minimizers (fun _ : ℝ => 0) (Icc 0 1)).Subsingleton := by
@@ -51,7 +49,6 @@ theorem constant_minimizers_not_subsingleton :
   exact h (mem_minimizers_iff.mpr ⟨left_mem_Icc.mpr zero_le_one, by simp [isMinOn_iff]⟩)
     (mem_minimizers_iff.mpr ⟨right_mem_Icc.mpr zero_le_one, by simp [isMinOn_iff]⟩)
 
-/-- One compact sublevel suffices even though the feasible ray is unbounded. -/
 theorem id_minimizers_nonempty_Ici :
     (minimizers id (Ici (0 : ℝ))).Nonempty :=
   minimizers_nonempty_of_isCompact_sublevel (c := 1) isCompact_Icc
@@ -82,7 +79,6 @@ theorem sq_optimalValue_Ioo : optimalValue (fun x : ℝ => x ^ 2) (Ioo 0 1) = 0 
   exact ge_of_tendsto (EReal.tendsto_coe.mpr ht)
     (Eventually.mono (Ioo_mem_nhdsGT zero_lt_one) fun _ hx => optimalValue_le _ hx)
 
-/-- Strict convexity and even global coercivity do not ensure attainment on an open interval. -/
 theorem sq_no_minimizer_Ioo :
     StrictConvexOn ℝ (Ioo 0 1) (fun x : ℝ => x ^ 2) ∧
       ¬ IsClosed (Ioo (0 : ℝ) 1) ∧ ¬ (minimizers (fun x : ℝ => x ^ 2) (Ioo 0 1)).Nonempty := by

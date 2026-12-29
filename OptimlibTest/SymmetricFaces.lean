@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Peirce faces of the two-by-two PSD cone
-
-The coordinate projectors test a proper face, its positive support, and the
-failure of domination outside the face.
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -26,20 +19,17 @@ local notation "U" => Matrix.unitaryGroup (Fin 2) ℝ
 local notation "P" => columnProjector (1 : U) 0
 local notation "Q" => columnProjector (1 : U) 1
 
-/-- The zero projector defines the vertex, the minimal face at zero. -/
 theorem zero_face : (J).peirceFace 0 = {0} ∧ minimalFace K {0} = {0} := by
   have hf := (J).peirceFace_isConeFace ((J).zero_left 0)
   rw [(J).peirceFace_zero, squareCone_eq_positiveSemidefiniteCone] at hf
   exact ⟨(J).peirceFace_zero,
     Set.Subset.antisymm (hf.minimalFace_subset (Set.Subset.refl _)) (subset_minimalFace K _)⟩
 
-/-- The identity generates the entire PSD cone. -/
 theorem full_face : (J).peirceFace 1 = (K : Set S) ∧ minimalFace K {1} = (K : Set S) := by
   rw [← squareCone_eq_positiveSemidefiniteCone]
   exact ⟨(J).peirceFace_unit, ((IsConeFace.refl _).eq_minimalFace_singleton
     (interior_subset_intrinsicInterior (J).unit_mem_interior_squareCone)).symm⟩
 
-/-- The empty set is a face in the cone API but cannot be an idempotent cut. -/
 theorem empty_face : IsConeFace K ∅ ∧ ¬ ∃ c : S, jordanProduct c c = c ∧ ∅ = (J).peirceFace c := by
   refine ⟨⟨convex_empty, isExposed_empty.isExtreme⟩, ?_⟩
   rintro ⟨c, hc, he⟩
@@ -47,7 +37,6 @@ theorem empty_face : IsConeFace K ∅ ∧ ¬ ∃ c : S, jordanProduct c c = c �
   rw [← he] at hm
   exact hm
 
-/-- The first projector exposes exactly its nonnegative ray, not its whole Peirce space. -/
 theorem rank_one_face :
     (P).toMatrix = !![1, 0; 0, 0] ∧ (P).toMatrix.rank = 1 ∧
     (J).peirceFace P = {X : S | ∃ a : ℝ, 0 ≤ a ∧ X = a • P} ∧
@@ -73,7 +62,6 @@ theorem rank_one_face :
   · rw [← squareCone_eq_positiveSemidefiniteCone]
     exact (J).peirceFace_isExposed hc.idem
 
-/-- The singular point `diag(3,0)` recovers this face and its unique idempotent. -/
 theorem rank_one_support :
     let X := (3 : ℝ) • P
     (J).spectralMap (fun t => if 0 < t then 1 else 0) X = P ∧
@@ -91,7 +79,6 @@ theorem rank_one_support :
   rw [← squareCone_eq_positiveSemidefiniteCone, (J).minimalFace_squareCone_singleton hx, hs]
   exact ⟨rfl, rfl, (J).existsUnique_peirceFace ((J).peirceFace_isConeFace (hf.idem 0)) ⟨P, hp⟩⟩
 
-/-- Positive multiples of `diag(3,0)` dominate the entire first ray but not `diag(0,1)`. -/
 theorem rank_one_domination :
     (∀ a : ℝ, 0 ≤ a → ∃ t : ℝ, 1 < t ∧ t • ((3 : ℝ) • P) - a • P ∈ K) ∧
     ∀ t : ℝ, t • ((3 : ℝ) • P) - Q ∉ K := by
@@ -107,8 +94,6 @@ theorem rank_one_domination :
     have hn := ((mem_positiveSemidefiniteCone _).mp hm).diag_nonneg (i := 1)
     norm_num [columnProjector_apply, Matrix.one_apply] at hn
 
-/-- For the non-idempotent `diag(2,0)` the orthogonality cut contains the identity,
-whereas the weight-one cut does not. -/
 theorem non_idempotent_cut :
     let a := (2 : ℝ) • P
     jordanProduct a a ≠ a ∧ (1 : S) ∈ supportFace K (1 - a) ∧ (1 : S) ∉ (J).peirceFace a := by

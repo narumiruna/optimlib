@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# SOC projection Jacobians and directional remainders
-
-Check all six regions in the plane. A transverse direction distinguishes the
-mixed weights in dimension three. On the scalar ray the mixed family vanishes.
--/
-
 set_option autoImplicit false
 
 open Filter Set Topology
@@ -24,14 +17,12 @@ local notation "P" => coneProjection (secondOrderCone ℝ)
 local notation "D" => socProjectionDirectionalDeriv
 local notation "IdOp" => ContinuousLinearMap.id ℝ V
 
-/-- The derivative is taken at the displaced input, not at the base point. -/
 def QuadraticRemainder {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (x : WithLp 2 (ℝ × E)) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ᶠ y in 𝓝 x,
     ‖coneProjection (secondOrderCone E) y - coneProjection (secondOrderCone E) x -
       D y (y - x)‖ ≤ C * ‖y - x‖ ^ 2
 
-/-- Even directions pointing out of the cone pass unchanged in its interior. -/
 theorem interior :
     bJacobian P (vec (2, 1)) = {IdOp} ∧ (∀ d, D (vec (2, 1)) d = d) ∧
       QuadraticRemainder (vec (2, 1)) := by
@@ -40,7 +31,6 @@ theorem interior :
   intro d
   norm_num [socProjectionDirectionalDeriv]
 
-/-- All directions are killed in the open negative cone. -/
 theorem negative_interior :
     bJacobian P (vec (-2, 1)) = {0} ∧ (∀ d, D (vec (-2, 1)) d = 0) ∧
       QuadraticRemainder (vec (-2, 1)) := by
@@ -49,7 +39,6 @@ theorem negative_interior :
   intro d
   norm_num [socProjectionDirectionalDeriv]
 
-/-- The midpoint input uses weight one half and projects the axial direction onto the diagonal. -/
 theorem mixed :
     bJacobian P (vec (0, 1)) = {(socProjectionMixedCLM (1 : ℝ) (1 / 2))} ∧
     D (vec (0, 1)) (socUnit ℝ) = vec (1 / 2, 1 / 2) ∧ QuadraticRemainder (vec (0, 1)) := by
@@ -59,7 +48,6 @@ theorem mixed :
   · apply WithLp.ofLp_injective
     norm_num [socProjectionDirectionalDeriv, socFrameMax, socUnit, NormedSpace.normalize]
 
-/-- On the positive boundary the inward and outward derivatives come from different endpoints. -/
 theorem positive_boundary :
     bJacobian P (vec (1, 1)) = {IdOp, socProjectionMixedCLM (1 : ℝ) 1} ∧
     D (vec (1, 1)) (socUnit ℝ) = socUnit ℝ ∧
@@ -72,7 +60,6 @@ theorem positive_boundary :
   · apply WithLp.ofLp_injective
     norm_num [socProjectionDirectionalDeriv, socUnit, socFrameMin, NormedSpace.normalize]
 
-/-- The other boundary instead admits zero and the weight-zero mixed derivative. -/
 theorem negative_boundary :
     bJacobian P (vec (-1, 1)) = {0, socProjectionMixedCLM (1 : ℝ) 0} ∧
     D (vec (-1, 1)) (-socUnit ℝ) = 0 ∧
@@ -85,7 +72,6 @@ theorem negative_boundary :
   · apply WithLp.ofLp_injective
     norm_num [socProjectionDirectionalDeriv, socUnit, socFrameMax, NormedSpace.normalize]
 
-/-- The midpoint of the two negative-boundary operators is Clarke but not Bouligand. -/
 theorem midpoint_not_bouligand :
     let A := socProjectionMixedCLM (1 : ℝ) 0
     (1 / 2 : ℝ) • A ∈ clarkeJacobian P (vec (-1, 1)) ∧
@@ -101,7 +87,6 @@ theorem midpoint_not_bouligand :
     rintro (h | h) <;> rw [h] at he <;>
       norm_num [socProjectionMixedCLM_apply, socProjectionMixedDeriv, socUnit, socFrameMax] at he
 
-/-- At the vertex homogeneity makes the radial remainder identically zero, not just quadratic. -/
 theorem vertex_remainder (y : V) : P y - P 0 - D y (y - 0) = 0 := by
   have h0 : P 0 = 0 := by
     rw [coneProjection_secondOrderCone_eq_socPosPart, socPosPart_of_mem (by simp)]
@@ -113,7 +98,6 @@ theorem vertex_remainder (y : V) : P y - P 0 - D y (y - 0) = 0 := by
     coneProjection_secondOrderCone_smul (by positivity), add_smul, one_smul,
     add_sub_cancel_left, inv_smul_smul₀ ht.ne']
 
-/-- Strong semismoothness does not force Fréchet differentiability. -/
 theorem vertex_not_odd :
     StronglySemismoothAt P 0 ∧ D 0 (socUnit ℝ) = socUnit ℝ ∧ D 0 (-socUnit ℝ) = 0 ∧
     D 0 (-socUnit ℝ) ≠ -D 0 (socUnit ℝ) ∧ ¬DifferentiableAt ℝ P 0 := by
@@ -125,7 +109,6 @@ theorem vertex_not_odd :
       socPosPart_of_neg_mem (x := -socUnit ℝ) (by simp [socUnit])
   · simp [differentiableAt_socProjection_iff]
 
-/-- All weights, including the endpoints, are detected on the direction perpendicular to `w`. -/
 theorem vertex_transverse {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     let A := socProjectionMixedCLM (vec (1, 0)) t
     A ∈ bJacobian (coneProjection (secondOrderCone V)) 0 ∧
@@ -144,7 +127,6 @@ local notation "Ray" => EuclideanSpace ℝ (Fin 0)
 local notation "R" => WithLp 2 (ℝ × Ray)
 local notation "Pr" => coneProjection (secondOrderCone Ray)
 
-/-- With no spatial direction available the vertex has exactly two Bouligand slopes. -/
 theorem ray_vertex :
     bJacobian Pr 0 = {ContinuousLinearMap.id ℝ R, 0} ∧
     (∀ d : R, D 0 d = WithLp.toLp 2 (max d.fst 0, 0)) ∧

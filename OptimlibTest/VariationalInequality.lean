@@ -10,8 +10,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- For a constant field pointing left, every strictly positive step at the right
-endpoint projects back to that endpoint. -/
 theorem vi_interval_positive_step {t : ℝ} (ht : 0 < t) :
     let S := Set.Icc (0 : ℝ) 1
     let F := fun _ : ℝ => (-1 : ℝ)
@@ -25,7 +23,6 @@ theorem vi_interval_positive_step {t : ℝ} (ht : 0 < t) :
   exact ⟨h, (isVISolution_iff_projection_eq (Set.nonempty_Icc.mpr zero_le_one)
     isClosed_Icc (convex_Icc 0 1) ht F 1).mp h⟩
 
-/-- A zero step fixes the origin of the nonnegative ray, although the VI fails there. -/
 theorem vi_zero_step_counterexample :
     let K := ProperCone.nonneg ℝ ℝ
     let F := fun _ : ℝ => (-1 : ℝ)
@@ -38,8 +35,6 @@ theorem vi_zero_step_counterexample :
     have := h.2 1 (show (1 : ℝ) ∈ K by simp [K])
     norm_num [F] at this
 
-/-- The graph of the constant field `1` never meets complementarity for the full line:
-its positive dual is the zero cone. -/
 theorem vi_full_line_no_solution :
     let K : ProperCone ℝ ℝ := ⊤
     let F := fun _ : ℝ => (1 : ℝ)
@@ -53,7 +48,6 @@ theorem vi_full_line_no_solution :
   rw [ProperCone.innerDual_univ, ProperCone.mem_bot] at hy
   exact one_ne_zero hy
 
-/-- Disjoint positive coordinates solve the NCP; overlapping ones fail. -/
 theorem vi_ncp_coordinates :
     let S := (nonnegOrthant (Fin 2) : Set (EuclideanSpace ℝ (Fin 2)))
     let x : EuclideanSpace ℝ (Fin 2) := !₂[3, 0]
@@ -63,13 +57,11 @@ theorem vi_ncp_coordinates :
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- Two opposite boundary rays solve a single-block SOCCP. -/
 theorem vi_soc_boundary :
     IsVISolution (secondOrderCone ℝ : Set V) (fun _ => vec (1, -1)) (vec (1, 1)) := by
   rw [isVISolution_secondOrderCone_iff]
   norm_num [socComplementaritySet, WithLp.prod_inner_apply]
 
-/-- Swapping two complementary blocks gives a coupled SOCCP. -/
 theorem vi_soc_swap_blocks :
     let K := productCone (fun _ : Fin 2 => secondOrderCone ℝ)
     let x : PiLp 2 (fun _ : Fin 2 => V) := WithLp.toLp 2 ![vec (1, 1), vec (1, -1)]
@@ -79,8 +71,6 @@ theorem vi_soc_swap_blocks :
   rw [isVISolution_product_secondOrderCone_iff]
   norm_num [Fin.forall_fin_two, x, F, socComplementaritySet, WithLp.prod_inner_apply]
 
-/-- The same SOC complementarity constraint admits both endpoints. Minimizing `t`
-selects only zero; minimizing `-t` selects only one. -/
 theorem mpec_soc_two_objectives :
     let F := fun t : ℝ => (vec (t, 0), vec (1 - t, 0))
     let S := mpecFeasibleSet F (socComplementaritySet ℝ)

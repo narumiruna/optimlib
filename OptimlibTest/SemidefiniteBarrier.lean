@@ -10,8 +10,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- On a positive definite matrix the barrier uses the determinant.
-Its derivative in the identity direction is `-1/2 - 1/3`. -/
 theorem sdpLogBarrier_diagonal :
     let d : Fin 2 → ℝ := ![2, 3]
     let x := SymmetricMatrix.ofMatrix _ (Matrix.isHermitian_diagonal d)
@@ -31,7 +29,6 @@ theorem sdpLogBarrier_diagonal :
     norm_num [x, d, Matrix.det_fin_two, Matrix.trace_fin_two, Ring.inverse_eq_inv] at h ⊢
     exact h
 
-/-- For `tr X = 2` the identity matrix and multiplier `1` give slack `2 I` and gap `4`. -/
 theorem sdp_central_trace :
     let x : SymmetricMatrix (Fin 2) := 1
     let c := (3 : ℝ) • x
@@ -49,7 +46,6 @@ theorem sdp_central_trace :
   norm_num at h ⊢
   exact h
 
-/-- A rank-one matrix is feasible in the cone, but the barrier excludes it. -/
 theorem sdpLogBarrier_boundary :
     let d : Fin 2 → ℝ := ![1, 0]
     let x := SymmetricMatrix.ofMatrix _ (Matrix.isHermitian_diagonal d)
@@ -62,7 +58,6 @@ theorem sdpLogBarrier_boundary :
   have hp := (sdpLogBarrier_ne_top_iff.mp h).det_pos
   norm_num [x, d, Matrix.det_diagonal, Fin.prod_univ_two] at hp
 
-/-- A positive determinant alone does not put a negative definite matrix in the domain. -/
 theorem sdpLogBarrier_negative_identity :
     let x := -(1 : SymmetricMatrix (Fin 2))
     x.toMatrix.det = 1 ∧ sdpLogBarrier x = ⊤ := by

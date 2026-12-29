@@ -13,7 +13,6 @@ section MeritAuxiliary
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- A nonzero singular root admits a solution outside the guaranteed ball. -/
 theorem fb_auxiliary_large_solution :
     let x := vec (-3, -3)
     let y := vec (-4, -4)
@@ -30,7 +29,6 @@ theorem fb_auxiliary_large_solution :
   · rw [← sq_lt_sq₀ (by norm_num) (norm_nonneg _), WithLp.prod_norm_sq_eq_of_L2]
     norm_num
 
-/-- A bounded solution differs from this large solution but gives the same two products. -/
 theorem fb_auxiliary_boundary_products :
     let x := vec (-3, -3)
     let y := vec (-4, -4)

@@ -25,8 +25,6 @@ theorem soc_limiting_normal_ray_axes (a b : R) :
   exact ⟨mem_limitingNormalConeAt_socComplementarityPairs_interior_left hx a b,
     mem_limitingNormalConeAt_socComplementarityPairs_interior_right hx a b⟩
 
-/-- With no unit spatial direction the vertex union reduces to the axes and
-the negative quadrant. -/
 theorem soc_limiting_normal_ray_vertex (a b : R) :
     rayPair (a, b) ∈ limitingNormalConeAt (socComplementarityPairs Ray) (rayPair (0, 0)) ↔
       a = 0 ∨ b = 0 ∨ a.fst ≤ 0 ∧ b.fst ≤ 0 := by
@@ -43,8 +41,6 @@ local notation "U" => socUnit ℝ
 
 private theorem soc_limiting_normal_boundary : (X).fst = ‖(X).snd‖ := by simp
 
-/-- A positive reflected multiplier and an orthogonal second component select
-the mixed limit, not a regular normal. -/
 theorem soc_limiting_normal_not_regular :
     pair (Y, X) ∈ limitingNormalConeAt S (pair (X, 0)) ∧
     pair (Y, X) ∉ regularNormalConeAt S (pair (X, 0)) := by
@@ -57,7 +53,6 @@ theorem soc_limiting_normal_not_regular :
     simp [socReflect] at hf
     linarith
 
-/-- A strictly positive pairing excludes the mixed and regular branches alike. -/
 theorem soc_clarke_normal_not_limiting :
     pair (U, -Y) ∈ clarkeNormalConeAt S (pair (0, X)) ∧
     pair (U, -Y) ∉ limitingNormalConeAt S (pair (0, X)) := by
@@ -66,8 +61,6 @@ theorem soc_clarke_normal_not_limiting :
   refine ⟨⟨-1, by simp [socReflect]⟩, ?_⟩
   norm_num [socReflect, socUnit, WithLp.prod_inner_apply, WithLp.toLp_eq_zero]
 
-/-- The normal (-Y,-U) gives output U and input U+Y. Changing the output
-sign, the input sign or the base point sign loses membership. -/
 theorem soc_limiting_normal_dual_signs :
     U ∈ socProjectionLimitingCoderivative X (U + Y) ∧
     -U ∉ socProjectionLimitingCoderivative X (U + Y) ∧
@@ -86,8 +79,6 @@ theorem soc_limiting_normal_dual_signs :
   refine ⟨.inr (.inr ⟨⟨1, zero_le_one, by simp [socReflect]⟩, ?_⟩), ?_, ?_, ?_⟩
   all_goals norm_num [socReflect, socUnit, WithLp.prod_inner_apply, WithLp.ext_iff]
 
-/-- The vertex includes the nonzero boundary families on both sides. The
-second component of the first pair is outside the negative cone. -/
 theorem soc_limiting_normal_vertex_boundary :
     let B : V := WithLp.toLp 2 (0, 1)
     pair (-Y, B) ∈ limitingNormalConeAt S (pair (0, 0)) ∧
@@ -106,7 +97,6 @@ local notation "q" => (WithLp.toLp 2 (2, WithLp.toLp 2 (-2, 0)) : W)
 local notation "d" => (WithLp.toLp 2 (0, WithLp.toLp 2 (0, 1)) : W)
 local notation "pair₃" => (WithLp.toLp 2 : W × W → WithLp 2 (W × W))
 
-/-- The transverse weight is 1/3, not 2/3. -/
 theorem soc_limiting_normal_mixed_weight :
     let N := limitingNormalConeAt (socComplementarityPairs V) (pair₃ (p, q))
     pair₃ ((2 : ℝ) • d, d) ∈ N ∧ pair₃ (d, (2 : ℝ) • d) ∉ N := by
@@ -120,7 +110,6 @@ theorem soc_limiting_normal_mixed_weight :
     normalize_eq_self_of_norm_eq_one hn]
   norm_num [socProjectionMixedDeriv, WithLp.prod_inner_apply, WithLp.ext_iff]
 
-/-- The same transverse pair occurs at the vertex via the mixed branch. -/
 theorem soc_limiting_normal_vertex_mixed :
     pair₃ ((2 : ℝ) • d, d) ∈ limitingNormalConeAt (socComplementarityPairs V) (pair₃ (0, 0)) := by
   rw [mem_limitingNormalConeAt_socComplementarityPairs_zero]

@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# A global P-matrix bound and a cell without a solution
--/
-
 set_option autoImplicit false
 
 namespace Optimlib.Examples.LCPResidual
@@ -41,7 +37,6 @@ theorem solution_set : {x : L | IsLCPSolution 0 (!₂[1] : L) x} = {0} := by
   simp [isLCPSolution_iff, PiLp.ext_iff, Fin.forall_fin_one, Matrix.toEuclideanLin]
   exact fun h => h.ge
 
-/-- The primal branch contains zero, including when both rows tie at the test point. -/
 theorem compatible :
     ∃ H : ℝ, 0 < H ∧ ∀ r : ℝ, r ≤ 1 →
       Metric.infDist (!₂[r] : L) {p | IsLCPSolution 0 (!₂[1] : L) p} ≤

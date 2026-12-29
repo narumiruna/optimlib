@@ -17,7 +17,6 @@ private theorem lineSearch_quadratic_gradient (x : ℝ) :
   refine (((hasDerivAt_id' x).fun_pow 2).div_const 2).congr_deriv ?_
   ring
 
-/-- With `c = 3/4`, the first trial fails but one halving attains equality. -/
 theorem quadratic_armijo_one_halving {x : ℝ} (hx : x ≠ 0) :
     let f := fun y : ℝ => y ^ 2 / 2
     (∃! n, IsArmijoBacktracking f x (-x) (3 / 4) 1 (1 / 2) n) ∧
@@ -41,7 +40,6 @@ theorem quadratic_armijo_one_halving {x : ℝ} (hx : x ≠ 0) :
     unfold f at hn
     nlinarith [sq_pos_of_ne_zero hx]
 
-/-- The accepted half steps on `x²/2` give a nonstationary orbit tending to zero. -/
 theorem quadratic_armijo_gradient_limit :
     Tendsto (fun i : ℕ => ‖gradient (fun y : ℝ => y ^ 2 / 2) ((1 / 2 : ℝ) ^ i)‖)
       atTop (𝓝 0) := by
@@ -63,7 +61,6 @@ theorem quadratic_armijo_gradient_limit :
     simp only [x, pow_succ, smul_eq_mul]
     ring
 
-/-- A positive definite Hessian allows full Newton steps near the minimizer. -/
 theorem quadratic_armijo_newton_full :
     ∀ᶠ x in 𝓝 (0 : ℝ),
       IsArmijoBacktracking (fun y : ℝ => y ^ 2 / 2) x (-x) (1 / 4) 1 (1 / 2) 0 := by
@@ -79,9 +76,6 @@ theorem quadratic_armijo_newton_full :
     (by norm_num) (by norm_num)
   exact h.mono fun x hx => isArmijoBacktracking_zero_iff.mpr (hx (-x) (by simp [hg]))
 
-/-- On the real plane `ℂ`, conjugation is the Hessian of `(x² - y²)/2`.
-It has both signs. Arbitrarily close to the stationary origin the Newton direction is
-an ascent direction and the full step fails even with `c = 1/4`. -/
 theorem indefinite_newton_not_armijo :
     let A := Complex.conjCLE.toContinuousLinearMap
     let f := fun z : ℂ => (1 / 2 : ℝ) * ⟪A z, z⟫

@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Directed edges, competing costs and a capacity obstruction
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace Matrix
@@ -16,7 +12,6 @@ namespace Optimlib.Examples.IntegralFlow
 
 open IntegerPolyhedron
 
-/-- The first edge is a loop, the next two are parallel, the last reverses them. -/
 theorem incidence_columns :
     incidence ![0, 0, 0, 1] ![0, 1, 1, 0] = (!![0, -1, -1, 1; 0, 1, 1, -1] :
       Matrix (Fin 2) (Fin 4) ℤ) ∧

@@ -11,7 +11,6 @@ open scoped RealInnerProductSpace Topology
 
 namespace Optimlib.Examples
 
-/-- All scalar equations `x² = a` have the same Lipschitz Jacobian. -/
 theorem newton_square_data (a : ℝ) :
     let f := fun x : ℝ => x ^ 2 - a
     Differentiable ℝ f ∧ (∀ x, fderiv ℝ f x = (2 * x) • ContinuousLinearMap.id ℝ ℝ) ∧
@@ -27,8 +26,6 @@ theorem newton_square_data (a : ℝ) :
     norm_mul, dist_eq_norm]
   norm_num
 
-/-- At the positive root of `x² = 1`, all nearby starts have a well-defined
-orbit with a uniform quadratic error bound and limit `1`. -/
 theorem newton_square_simple_root :
     let f := fun x : ℝ => x ^ 2 - 1
     ∃ r > 0, ∃ C : ℝ, ∀ x ∈ closedBall (1 : ℝ) r,
@@ -49,8 +46,6 @@ theorem newton_square_simple_root :
   exact ⟨r, h.radius_pos, _, fun _ hx => ⟨fun k => ⟨h.mapsTo.iterate k hx,
     h.isInvertible_iterate hx k, h.dist_iterate_succ_le hx k⟩, h.tendsto hx⟩⟩
 
-/-- At the double root of `x² = 0` the Jacobian is singular, even though it is
-Lipschitz. At every positive start the Newton step only halves the error. -/
 theorem newton_square_double_root :
     let f := fun x : ℝ => x ^ 2
     f 0 = 0 ∧ LipschitzWith 2 (fderiv ℝ f) ∧ ¬ (fderiv ℝ f 0).IsInvertible ∧
@@ -72,7 +67,6 @@ theorem newton_square_double_root :
     change (2 * x) * (x / 2 - x) = -(x ^ 2 - 0)
     ring
 
-/-- No fixed quadratic error coefficient works on any ball about the double root. -/
 theorem newton_square_no_quadratic_bound (C r : ℝ) (hr : 0 < r) :
     let f := fun x : ℝ => x ^ 2
     ∃ x ∈ ball (0 : ℝ) r, C * dist x 0 ^ 2 < dist (newtonStep f x) 0 := by
@@ -91,8 +85,6 @@ section Quadratic
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Uniform positivity, not a separate inverse hypothesis, suffices to solve
-any symmetric positive definite quadratic with this lower bound in one step. -/
 theorem newton_uniformly_positive_quadratic {A : H →L[ℝ] H} {m : ℝ}
     (hs : ∀ u v, ⟪A u, v⟫ = ⟪u, A v⟫) (hm : 0 < m)
     (hpos : ∀ u, m * ‖u‖ ^ 2 ≤ ⟪A u, u⟫) (b x : H) :
@@ -104,15 +96,12 @@ theorem newton_uniformly_positive_quadratic {A : H →L[ℝ] H} {m : ℝ}
     (hi.self_apply_inverse b), isMinOn_newtonStep_quadraticObjective hs hi
       (fun u => (mul_nonneg hm.le (sq_nonneg ‖u‖)).trans (hpos u)) b x⟩
 
-/-- The identity Hessian is positive definite on any real Hilbert space. Newton
-reaches the minimizer of `‖y‖² / 2 - ⟪b,y⟫` in one step from arbitrary `x`. -/
 theorem newton_identity_quadratic (b x : H) :
     let f := quadraticObjective (ContinuousLinearMap.id ℝ H) b
     newtonStep (gradient f) x = b ∧ IsMinOn f univ (newtonStep (gradient f) x) := by
   exact newton_uniformly_positive_quadratic (A := ContinuousLinearMap.id ℝ H)
     (fun _ _ => rfl) zero_lt_one (fun _ => by simp) b x
 
-/-- A constant Hessian permits Lipschitz constant zero, also at a stationary start. -/
 theorem newton_identity_gradient_ball (b : H) :
     let f := quadraticObjective (ContinuousLinearMap.id ℝ H) b
     ∃ r, NewtonBall (gradient f) b r 0 := by

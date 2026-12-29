@@ -13,11 +13,8 @@ namespace Optimlib.Examples.MetricRegularity
 
 local notation "Plane" => WithLp 2 (ℝ × ℝ)
 
-/-! ## A fixed right-hand side versus arbitrary nearby right-hand sides -/
-
 def absMap (a : ℝ) : Set ℝ := {|a|}
 
-/-- Distance to the zero fiber of absolute value equals the residual. -/
 theorem abs_subregular : MetricSubregularAt absMap 0 0 1 := by
   refine ⟨by simp [absMap], one_pos, 1, one_pos, fun a _ => ?_⟩
   have hf : {z | (0 : ℝ) ∈ absMap z} = {0} := by
@@ -26,7 +23,6 @@ theorem abs_subregular : MetricSubregularAt absMap 0 0 1 := by
   rw [hf]
   simp [absMap, edist_dist, Real.dist_eq]
 
-/-- A negative right-hand side has no preimage, however near zero. -/
 theorem abs_negative_fiber {b : ℝ} (hb : b < 0) : {z | b ∈ absMap z} = ∅ := by
   refine Set.eq_empty_of_forall_notMem fun z hz => hb.not_ge ?_
   change b = |z| at hz
@@ -47,14 +43,10 @@ theorem abs_inverse_not_aubin : ¬ AubinAt (fun b => {a | b ∈ absMap a}) 0 0 :
   rw [← exists_metricRegularAt_iff_aubinAt_inverse]
   exact not_exists.mpr abs_not_regular
 
-/-! ## Zero constant, empty fibers and infinite modulus -/
-
-/-- The constant map admits the exact bound zero. -/
 theorem constant_aubin : AubinWithAt (fun _ : ℝ => {(0 : ℝ)}) 0 0 0 := by
   refine ⟨rfl, le_rfl, 1, one_pos, fun a a' b _ _ _ hb => ⟨0, rfl, ?_⟩⟩
   simp [Set.mem_singleton_iff.mp hb]
 
-/-- Even for nonzero output covectors, the input normal of the constant graph vanishes. -/
 theorem constant_horizontal_component {u v : ℝ}
     (hu : u ∈ limitingCoderivative (fun _ : ℝ => {(0 : ℝ)}) 0 0 v) : u = 0 := by
   simpa using constant_aubin.norm_le_of_mem_limitingCoderivative hu
@@ -70,7 +62,6 @@ theorem constant_unit_direction :
     rw [limitingCoderivative_continuousLinearMap]
     simp
 
-/-- The inverse of the constant map is regular although every nonzero input has empty fiber. -/
 theorem vertical_regular : MetricRegularAt (fun a : ℝ => {_b : ℝ | a ∈ ({0} : Set ℝ)}) 0 0 1 :=
   (constant_aubin.mono zero_le_one).metricRegularAt_inverse one_pos
 
@@ -82,7 +73,6 @@ theorem vertical_empty_fiber {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     infEDist b {_z : ℝ | a ∈ ({0} : Set ℝ)} = ∞ := by
   simp [ha]
 
-/-- The vertical graph itself is not Aubin. Both sides of the modulus identity are infinite. -/
 theorem vertical_infinite :
     let F := fun a : ℝ => {_b : ℝ | a = 0}
     aubinModulus F 0 0 = ∞ ∧ limitingCoderivativeNorm F 0 0 = ∞ := by
@@ -99,8 +89,6 @@ theorem vertical_infinite :
   obtain ⟨b, hb, _⟩ := ha 0 _ 0 (by simpa) hh (by simpa) rfl
   exact hp.ne' hb
 
-/-! ## Exact positive modulus and the zero direction -/
-
 def twice (x : ℝ) : Set ℝ := {2 * x}
 
 theorem twice_aubin : AubinWithAt twice 0 0 2 := by
@@ -111,7 +99,6 @@ theorem twice_aubin : AubinWithAt twice 0 0 2 := by
 theorem twice_zero_direction : limitingCoderivative twice 0 0 0 = {0} :=
   AubinAt.limitingCoderivative_zero ⟨2, twice_aubin⟩
 
-/-- The output covector one gives the sharp lower bound. -/
 theorem twice_unit_direction : limitingCoderivative twice 0 0 1 = {2} := by
   unfold twice
   simpa [map_smulₛₗ] using
@@ -130,8 +117,6 @@ theorem twice_exact_modulus :
   have he : aubinModulus twice 0 0 = 2 := le_antisymm
     (by simpa using twice_aubin.aubinModulus_le) (hm ▸ hlo)
   exact ⟨he, hm.symm.trans he⟩
-
-/-! ## An exact modulus need not be an admissible constant -/
 
 def squareMap (x : ℝ) : Set ℝ := {x ^ 2}
 
@@ -157,8 +142,6 @@ theorem square_modulus_not_attained :
     change b = (r / 2) ^ 2 at hb
     rw [hb, zero_mul] at hd
     exact (dist_pos.mpr (sq_pos_of_pos hp).ne).not_ge hd
-
-/-! ## Local closedness suffices -/
 
 def openIdentity (a : ℝ) : Set ℝ := {b | a ∈ Set.Ioo (-1 : ℝ) 1 ∧ b = a}
 
@@ -199,12 +182,10 @@ theorem openIdentity_coderivative (v : ℝ) : limitingCoderivative openIdentity 
   exact Iff.of_eq (congrArg (fun s => WithLp.toLp 2 (u, -v) ∈ s)
     (limitingNormalConeAt_congr openIdentity_germ))
 
-/-- Apply the locally closed graph criterion without replacing the map by a closed extension. -/
 theorem openIdentity_aubin : AubinAt openIdentity 0 0 :=
   (aubinAt_iff_limitingCoderivative_zero (by norm_num [openIdentity])
     openIdentity_locallyClosed).mpr (openIdentity_coderivative 0)
 
-/-- The inverse witnesses also prove metric regularity with the same constant. -/
 theorem openIdentity_regular : MetricRegularAt openIdentity 0 0 1 := by
   rw [metricRegularAt_iff_aubinWithAt_inverse one_pos openIdentity_locallyClosed]
   refine ⟨by norm_num [openIdentity], zero_le_one, 1, one_pos, fun a a' b _ ha' _ hb => ?_⟩
@@ -212,9 +193,6 @@ theorem openIdentity_regular : MetricRegularAt openIdentity 0 0 1 := by
   change a ∈ openIdentity b at hb
   exact ⟨a', ⟨ha', rfl⟩, by rw [hb.2, one_mul]⟩
 
-/-! ## Dropping local closedness invalidates the converse -/
-
-/-- At zero the fiber is `{0}`; at every other input it is the open positive ray. -/
 def punctured (a : ℝ) : Set ℝ := {b | (a = 0 ∧ b = 0) ∨ (a ≠ 0 ∧ 0 < b)}
 
 theorem punctured_origin : (0 : Plane) ∈ setValuedGraph punctured := Or.inl ⟨rfl, rfl⟩
@@ -228,7 +206,6 @@ theorem punctured_interior {p : Plane} (hp : p ∈ setValuedGraph punctured) (hn
     ((WithLp.continuous_snd 2 ℝ ℝ).tendsto p).eventually_const_lt hb] with q hq hq'
   exact Or.inr ⟨hq, hq'⟩
 
-/-- Perturb horizontal and vertical boundary directions before taking the tangent limit. -/
 theorem punctured_tangent :
     posTangentConeAt (setValuedGraph punctured) 0 = {d : Plane | 0 ≤ d.snd} := by
   ext d
@@ -273,7 +250,6 @@ theorem punctured_regular_fst {p w : Plane}
   rw [hw]
   rfl
 
-/-- The horizontal normal test passes at the origin. -/
 theorem punctured_zero_direction : limitingCoderivative punctured 0 0 0 = {0} := by
   ext u
   rw [mem_limitingCoderivative_iff, Set.mem_singleton_iff]
@@ -286,7 +262,6 @@ theorem punctured_zero_direction : limitingCoderivative punctured 0 0 0 = {0} :=
     exact regularNormalConeAt_subset_limitingNormalConeAt _ _
       (zero_mem_regularNormalConeAt_iff.mpr punctured_origin)
 
-/-- A fixed small output cannot follow the input to zero. -/
 theorem punctured_not_aubin : ¬ AubinAt punctured 0 0 := by
   rintro ⟨L, _, _, r, hr, ha⟩
   obtain ⟨t, ht⟩ := exists_seq_tendsto (𝓝[>] (0 : ℝ))

@@ -11,7 +11,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- A step towards zero on the ray attains both upper bounds, including at zero step. -/
 theorem negLog_sharp_estimates {r : ℝ} (hr : 0 ≤ r) (hr' : r < 1) :
     let f := fun x => -Real.log x
     localNorm (negLogHessian 1) (-r) = r ∧
@@ -33,7 +32,6 @@ theorem negLog_sharp_estimates {r : ℝ} (hr : 0 ≤ r) (hr' : r < 1) :
     ring
   rw [he, abs_neg, abs_of_nonneg (div_nonneg (sq_nonneg _) hs.le)]
 
-/-- Exercise the comparison and Taylor theorems themselves at the zero direction. -/
 theorem negLog_zero_step (u : ℝ) :
     let f := fun x => -Real.log x
     localNorm (negLogHessian 1) u ≤ localNorm (negLogHessian (1 + 0)) u ∧
@@ -49,7 +47,6 @@ theorem negLog_zero_step (u : ℝ) :
   simpa only [localNorm_zero, sub_zero, one_mul, zero_pow (by decide : 2 ≠ 0), zero_div,
     zero_mul, f] using And.intro h.1 ht
 
-/-- Scaling by a positive constant below one can destroy even the diagonal bound. -/
 theorem quarter_negLog_not_selfConcordant :
     let H := (1 / 4 : ℝ) • negLogHessian
     HasLocalHessian (Ioi 0) (fun x => -(1 / 4) * Real.log x) H ∧
@@ -74,7 +71,6 @@ theorem quarter_negLog_not_selfConcordant :
     rw [ha.unique hd, hn] at hb
     norm_num at hb
 
-/-- A positive-definite square restricted to a small open interval fails Dikin containment. -/
 theorem restricted_square_not_dikin :
     let D := Ioo (-(1 / 4) : ℝ) (1 / 4)
     let H := fun _ : ℝ => (2 : ℝ) • ContinuousLinearMap.id ℝ ℝ
@@ -99,8 +95,6 @@ theorem restricted_square_not_dikin :
       norm_num [H])
     norm_num [D] at h
 
-/-- A noninjective affine pullback preserves both third-derivative bounds but loses strict
-positivity even when its image is wholly inside the domain. -/
 theorem constant_log_pullback :
     let H := pullHessian negLogHessian (0 : ℝ →L[ℝ] ℝ) 1
     HasLocalHessian univ (fun _ : ℝ => -Real.log 1) H ∧
@@ -123,7 +117,6 @@ local notation "X" => EuclideanSpace ℝ ι
 private abbrev positiveCoordinates (ι : Type*) : Set (EuclideanSpace ℝ ι) := {x | ∀ i, 0 < x i}
 local notation "P" => positiveCoordinates ι
 
-/-- Pull back the scalar log along each coordinate and add on the common domain. -/
 private theorem finite_logs (s : Finset ι) :
     ∃ H : X → X →L[ℝ] X, HasLocalHessian P (fun x => -∑ i ∈ s, Real.log (x i)) H ∧
       MixedSelfConcordantOn P H ∧ ∀ x u : X, ⟪H x u, u⟫ = ∑ i ∈ s, u i ^ 2 / x i ^ 2 := by
@@ -168,7 +161,6 @@ private theorem finite_logs (s : Finset ι) :
       simp [negLogHessian, div_eq_mul_inv]
       ring
 
-/-- The existing finite-coordinate LP barrier is a nondegenerate mixed witness. -/
 theorem lpLogBarrier_selfConcordant :
     let D := {x : X | ∀ i, 0 < x i}
     ∃ H : X → X →L[ℝ] X, HasLocalHessian D lpLogBarrier H ∧

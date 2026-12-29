@@ -11,7 +11,6 @@ open scoped NNReal Topology
 
 namespace Optimlib.Examples
 
-/-- The scalar quadratic has both smoothness and strong convexity constant one. -/
 theorem gradientDescent_quadratic_data :
     let f := fun z : ℝ => z ^ 2 / 2
     (∀ z, HasGradientAt f z z) ∧ LipschitzWith 1 (gradient f) ∧
@@ -28,7 +27,6 @@ theorem gradientDescent_quadratic_data :
       convexOn_const (0 : ℝ) (convex_univ (𝕜 := ℝ) (E := ℝ))
   · simpa [f] using div_nonneg (sq_nonneg z) (by norm_num : (0 : ℝ) ≤ 2)
 
-/-- With the conservative smoothness bound `2`, the ratio is `1 / 2`. -/
 theorem gradientDescent_quadratic_rate (k : ℕ) :
     let f := fun z : ℝ => z ^ 2 / 2
     let x := gradientDescent f 2⁻¹ 1
@@ -53,7 +51,6 @@ theorem gradientDescent_quadratic_rate (k : ℕ) :
     norm_num [f, x] at h ⊢
     exact h hk
 
-/-- The endpoint `m = L` requires no logarithmic step count. -/
 theorem gradientDescent_quadratic_zero_ratio (a : ℝ) :
     let f := fun z : ℝ => z ^ 2 / 2
     f (gradientDescent f 1 a 1) = 0 := by
@@ -70,8 +67,6 @@ theorem gradientDescent_quadratic_zero_ratio (a : ℝ) :
   rw [show f 0 = 0 by norm_num [f]] at hl h
   exact le_antisymm (by simpa using h) hl
 
-/-- At the critical step `2 / L` for `L = 1`, the iterates alternate forever.
-The gradients do not tend to zero. -/
 theorem gradientDescent_quadratic_critical_step :
     let f := fun z : ℝ => z ^ 2 / 2
     let x := gradientDescent f (2 / 1) 1
@@ -90,7 +85,6 @@ theorem gradientDescent_quadratic_critical_step :
   change 1 = |gradient f (x i)|
   rw [(hg _).gradient, hx, abs_neg_one_pow]
 
-/-- A smooth double well with minimum value `3` at `±1` and a stationary point at `0`. -/
 theorem gradientDescent_double_well_data :
     let f := fun z : ℝ => z ^ 2 + 4 / (1 + z ^ 2)
     (∀ z, HasGradientAt f (2 * z - 8 * z / (1 + z ^ 2) ^ 2) z) ∧
@@ -136,7 +130,6 @@ theorem gradientDescent_double_well_data :
     field_simp
     linarith [sq_nonneg (z ^ 2 - 1)]
 
-/-- The nonconvex bound controls the first `k` residuals from an arbitrary start. -/
 theorem gradientDescent_double_well_rate (a : ℝ) {k : ℕ} (hk : 0 < k) :
     let f := fun z : ℝ => z ^ 2 + 4 / (1 + z ^ 2)
     let x := gradientDescent f 10⁻¹ a
@@ -156,8 +149,6 @@ theorem gradientDescent_double_well_rate (a : ℝ) {k : ℕ} (hk : 0 < k) :
     norm_num [x]
     exact hc
 
-/-- Starting at the stationary point, all gradients vanish but the objective stays
-strictly above the attained minimum. -/
 theorem gradientDescent_stationary_not_optimal :
     let f := fun z : ℝ => z ^ 2 + 4 / (1 + z ^ 2)
     let x := gradientDescent f 10⁻¹ 0

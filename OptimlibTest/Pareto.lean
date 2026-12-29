@@ -8,16 +8,13 @@ set_option autoImplicit false
 
 namespace Optimlib.Examples
 
-/-- Improving one of these two objectives necessarily worsens the other. -/
 noncomputable def paretoTradeoff (t : ℝ) (i : Bool) : ℝ := if i then t else -t
 
-/-- Equal positive weights select every point of the tradeoff. -/
 theorem paretoTradeoff_positive (x : ℝ) : x ∈ paretoMinimizers paretoTradeoff Set.univ := by
   apply mem_paretoMinimizers_of_weightedObjective (w := fun _ => 1) (fun _ => zero_lt_one)
   refine ⟨Set.mem_univ _, ?_⟩
   simp [isMinOn_iff, weightedObjective, paretoTradeoff]
 
-/-- Recover a supporting weighting from convexity and weak Pareto optimality. -/
 theorem paretoTradeoff_supported (x : ℝ) :
     ∃ w : Bool → ℝ, 0 ≤ w ∧ w ≠ 0 ∧
       x ∈ minimizers (weightedObjective paretoTradeoff w) Set.univ := by
@@ -27,8 +24,6 @@ theorem paretoTradeoff_supported (x : ℝ) :
   exact (mem_weakParetoMinimizers_iff_weightedObjective (convex_paretoUpperImage hc)).mp
     (paretoMinimizers_subset_weakParetoMinimizers _ _ (paretoTradeoff_positive x))
 
-/-- Ignoring the varying objective makes the worse endpoint a scalar minimizer.
-Even on a convex segment this gives weak Pareto optimality but not Pareto optimality. -/
 theorem pareto_zero_coordinate :
     let F : ℝ → Bool → ℝ := fun t i => if i then t else 0
     let w : Bool → ℝ := fun i => if i then 0 else 1
@@ -53,7 +48,6 @@ theorem pareto_zero_coordinate :
   rintro ⟨_, hv, hmin⟩
   exact hnot (mem_paretoMinimizers_of_weightedObjective hv hmin)
 
-/-- The all-zero weighting does not even guarantee weak Pareto optimality. -/
 theorem pareto_all_zero_weights :
     let F : ℝ → Bool → ℝ := fun t _ => t
     let S := Set.Icc (0 : ℝ) 1
@@ -62,11 +56,9 @@ theorem pareto_all_zero_weights :
   refine ⟨?_, fun h => h.2 0 (by simp [S]) (fun _ => zero_lt_one)⟩
   simp [mem_minimizers_iff, isMinOn_iff, weightedObjective, S]
 
-/-- The three attainable objective vectors `(2,2)`, `(0,3)` and `(3,0)`. -/
 noncomputable def paretoThreePoints : Set (Bool → ℝ) :=
   {fun _ => 2, fun i => if i then 0 else 3, fun i => if i then 3 else 0}
 
-/-- Neither endpoint dominates `(2,2)`. -/
 theorem paretoThreePoints_middle : (fun _ => 2) ∈ paretoMinimizers id paretoThreePoints := by
   refine ⟨by simp [paretoThreePoints], ?_⟩
   rintro y (rfl | rfl | hy) h
@@ -75,7 +67,6 @@ theorem paretoThreePoints_middle : (fun _ => 2) ∈ paretoMinimizers id paretoTh
   · rw [Set.mem_singleton_iff.mp hy] at h
     exact (by norm_num : ¬ (3 : ℝ) ≤ 2) (h.le true)
 
-/-- Comparing `(2,2)` with both endpoints forces both nonnegative weights to vanish. -/
 theorem paretoThreePoints_unsupported :
     ¬ ∃ w : Bool → ℝ, 0 ≤ w ∧ w ≠ 0 ∧
       (fun _ => 2) ∈ minimizers (weightedObjective id w) paretoThreePoints := by
@@ -89,7 +80,6 @@ theorem paretoThreePoints_unsupported :
   have hf : 0 ≤ w false := hw false
   cases i <;> simp only [Pi.zero_apply] <;> linarith
 
-/-- The unsupported Pareto point rules out convexity even of the upper image. -/
 theorem paretoThreePoints_nonconvex :
     ¬ Convex ℝ (paretoUpperImage id paretoThreePoints) ∧ ¬ Convex ℝ paretoThreePoints := by
   have h : ¬ Convex ℝ (paretoUpperImage id paretoThreePoints) := fun hc =>

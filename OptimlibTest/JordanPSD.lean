@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# PSD Jordan frames, projection and barrier normalization
--/
-
 set_option autoImplicit false
 
 noncomputable section
@@ -23,13 +19,11 @@ local notation "K" => positiveSemidefiniteCone (Fin 2)
 local notation "J" => jordanProduct_isJordanProduct (Fin 2)
 local notation "U" => Matrix.unitaryGroup (Fin 2) ℝ
 
-/-- The matrix rank of each primitive member is one, in any Jordan frame. -/
 theorem frame_member_rank {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     {c : κ → SymmetricMatrix ι} (hc : (jordanProduct_isJordanProduct ι).JordanFrame c) (i : κ) :
     (c i).toMatrix.rank = 1 :=
   (primitive_iff_rank_one (hc.idem i)).mp (hc.primitive i)
 
-/-- A rotation with neither column on a coordinate axis. -/
 def rotation : U :=
   ⟨!![3/5, -4/5; 4/5, 3/5], by
     apply Matrix.mem_unitaryGroup_iff.mpr
@@ -37,7 +31,6 @@ def rotation : U :=
     fin_cases i <;> fin_cases j <;>
       norm_num [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]⟩
 
-/-- These two primitive decompositions are not even permutations of one another. -/
 theorem distinct_frames :
     (J).JordanFrame (columnProjector (1 : U)) ∧ (J).JordanFrame (columnProjector rotation) ∧
     ∀ i j, columnProjector (1 : U) i ≠ columnProjector rotation j := by
@@ -46,7 +39,6 @@ theorem distinct_frames :
   have h := congrArg (fun x : S => x.toMatrix 0 1) he
   fin_cases i <;> fin_cases j <;> norm_num [columnProjector_apply, rotation, Matrix.one_apply] at h
 
-/-- The repeated root of the identity gives the same spectral function in both frames. -/
 theorem repeated_spectralMap (f : ℝ → ℝ) :
     (J).jordanSpectrum 1 = {1, 1} ∧
     (J).spectralMap f 1 = ∑ i, f 1 • columnProjector (1 : U) i ∧
@@ -61,12 +53,10 @@ theorem repeated_spectralMap (f : ℝ → ℝ) :
     rfl
   · rw [hf rotation, ← Finset.smul_sum, distinct_frames.2.1.sum_eq]
 
-/-- The identity is an idempotent but it is not primitive in size two. -/
 theorem identity_not_primitive : ¬(J).Primitive 1 := by
   rw [primitive_iff_rank_one (jordanProduct_one _)]
   norm_num
 
-/-- Zero-dimensional spectral sums are empty and the determinant is the empty product. -/
 theorem empty_spectrum (x : SymmetricMatrix (Fin 0)) (f : ℝ → ℝ) :
     let h := jordanProduct_isJordanProduct (Fin 0)
     h.jordanRank = 0 ∧ h.jordanSpectrum x = 0 ∧ h.jordanTrace x = 0 ∧ h.jordanDet x = 1 ∧
@@ -77,7 +67,6 @@ theorem empty_spectrum (x : SymmetricMatrix (Fin 0)) (f : ℝ → ℝ) :
   simp [jordanRank_eq_card, IsJordanProduct.jordanTrace, IsJordanProduct.jordanDet,
     jordanSpectrum_eq_eigenvalues, hs]
 
-/-- The rank-zero formula cannot give a conic barrier of the required positive degree. -/
 theorem empty_degree_fails :
     let h := jordanProduct_isJordanProduct (Fin 0)
     ¬ConicBarrier h.squareCone negLogDet logDetHessian h.jordanRank := by
@@ -85,7 +74,6 @@ theorem empty_degree_fails :
   have hone := hb.one_le
   norm_num [h, jordanRank_eq_card] at hone
 
-/-- A pair of rotated rank-one projectors is complementary. The projection keeps the first. -/
 theorem complementary_projection :
     let p := columnProjector rotation 0
     let q := columnProjector rotation 1
@@ -105,7 +93,6 @@ theorem complementary_projection :
   · rw [← coneProjection_squareCone_eq_posPart]
     exact hp
 
-/-- The scalar pair `(-1,0)` has zero product but fails the projection test. -/
 theorem zero_product_without_feasibility :
     let x := -(1 : SymmetricMatrix (Fin 1))
     let h := jordanProduct_isJordanProduct (Fin 1)
@@ -119,17 +106,14 @@ theorem zero_product_without_feasibility :
     norm_num [x] at ht
   exact ⟨by simp, hx, fun he => hx ((h.coneProjection_squareCone_sub_eq_iff x 0).mp he).1⟩
 
-/-- A diagonal base point with arbitrary spectral coefficients. -/
 def diag (a b : ℝ) : S := ofMatrix _ (Matrix.isHermitian_diagonal ![a, b])
 
-/-- The off-diagonal test direction. -/
 def exchange : S := ofMatrix !![0, 1; 1, 0] (by
   ext i j
   fin_cases i <;> fin_cases j <;> simp)
 
 theorem toMatrix_exchange : exchange.toMatrix = !![0, 1; 1, 0] := rfl
 
-/-- In the coordinate frame even a discontinuous scalar function acts entrywise. -/
 theorem spectralMap_diag (f : ℝ → ℝ) (a b : ℝ) :
     (J).spectralMap f (diag a b) = diag (f a) (f b) := by
   have hd : diag a b = ∑ i, ![a, b] i • columnProjector (1 : U) i := by
@@ -141,7 +125,6 @@ theorem spectralMap_diag (f : ℝ → ℝ) (a b : ℝ) :
   rw [toMatrix_sum_columnProjector]
   simp [diag]
 
-/-- The quadratic action on the exchange direction uses the product of the two coefficients. -/
 theorem sandwich_exchange (a b : ℝ) :
     (J).quadraticRepresentation (diag a b) exchange = (a * b) • exchange := by
   ext i j
@@ -149,13 +132,11 @@ theorem sandwich_exchange (a b : ℝ) :
     simp [toMatrix_quadraticRepresentation, diag, toMatrix_exchange, Matrix.mul_apply,
       Matrix.diagonal_apply, mul_comm]
 
-/-- Each off-diagonal entry contributes once to the Frobenius trace pairing. -/
 theorem exchange_trace :
     (J).jordanTrace (jordanProduct exchange exchange) = 2 ∧ ⟪exchange, exchange⟫ = 2 := by
   rw [jordanTrace_jordanProduct, inner_eq_trace]
   norm_num [toMatrix_exchange, Matrix.mul_fin_two, Matrix.trace_fin_two]
 
-/-- The two-by-two barrier has degree two and acts on a noncommuting direction by `1/10`. -/
 theorem barrier_noncommuting :
     let x := diag 2 5
     x ∈ interior (K : Set S) ∧ x.toMatrix * exchange.toMatrix ≠ exchange.toMatrix * x.toMatrix ∧
@@ -179,8 +160,6 @@ theorem barrier_noncommuting :
   · rw [negLogDet_degree hx]
     norm_num
 
-/-- Singular matrices are outside the barrier domain. The total matrix inverse vanishes,
-whereas the spectral reciprocal keeps the positive eigenspace. -/
 theorem singular_boundary :
     let p := diag 1 0
     p ∈ K ∧ p ∉ interior (K : Set S) ∧ (J).jordanDet p = 0 ∧ sdpLogBarrier p = ⊤ ∧
@@ -202,7 +181,6 @@ theorem singular_boundary :
     simp only [toMatrix_logDetHessian, hi, Matrix.zero_mul, toMatrix_quadraticRepresentation] at h
     norm_num [p, diag, Matrix.diagonal_mul_diagonal] at h
 
-/-- A positive determinant alone does not suffice in even matrix size. -/
 theorem negative_identity :
     (J).jordanDet (-1) = 1 ∧ -(1 : S) ∉ interior (K : Set S) := by
   constructor

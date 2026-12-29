@@ -20,7 +20,6 @@ private theorem ray_id_bound :
   refine ⟨1, one_pos, .of_forall fun a b hb => ⟨b, hb, ?_⟩⟩
   rw [one_mul, id_eq, norm_sub_rev]
 
-/-- A positive step into the ray lifts through the identity map. -/
 theorem ray_id_tangent : 1 ∈ posTangentConeAt (id ⁻¹' R) 0 := by
   apply mem_posTangentConeAt_preimage_of_bound Set.self_mem_Ici contDiffAt_id ray_id_bound
   rw [fderiv_id, ContinuousLinearMap.id_apply]
@@ -29,7 +28,6 @@ theorem ray_id_tangent : 1 ∈ posTangentConeAt (id ⁻¹' R) 0 := by
   filter_upwards [ht.eventually self_mem_nhdsWithin] with i (hi : 0 < t i)
   simpa using hi.le
 
-/-- At zero velocity, positive acceleration into the ray still lifts. -/
 theorem ray_id_secondOrder : 1 ∈ secondOrderTangentSet (id ⁻¹' R) 0 0 := by
   apply mem_secondOrderTangentSet_preimage_of_bound Set.self_mem_Ici contDiffAt_id ray_id_bound
   rw [map_zero, map_zero, add_zero, fderiv_id, ContinuousLinearMap.id_apply]
@@ -41,13 +39,10 @@ theorem ray_id_secondOrder : 1 ∈ secondOrderTangentSet (id ⁻¹' R) 0 0 := by
 private theorem ray_id_min : IsLocalMinOn id R 0 :=
   IsMinOn.isLocalMinOn fun _ hy => hy
 
-/-- The local minimum of the identity forces every feasible acceleration at rest
-to be nonnegative. -/
 theorem ray_secondOrder_nonneg {p : ℝ} (hp : p ∈ secondOrderTangentSet R 0 0) : 0 ≤ p := by
   have h := isLocalMinOn_secondOrder_nonneg ray_id_min contDiffAt_id (map_zero _) hp
   rwa [map_zero, add_zero, fderiv_id, ContinuousLinearMap.id_apply] at h
 
-/-- Without criticality, a negative acceleration can be feasible at a minimum. -/
 theorem ray_noncritical_acceleration :
     IsLocalMinOn id R 0 ∧ -1 ∈ secondOrderTangentSet R 0 1 ∧
       fderiv ℝ id (0 : ℝ) (-1) + directionalSecond id (0 : ℝ) 1 < 0 := by
@@ -69,8 +64,6 @@ local notation "Z" => ({0} : Set ℝ)
 private theorem square_zero_derivative : fderiv ℝ Q 0 = 0 := by
   simpa using ((hasFDerivAt_id (𝕜 := ℝ) (0 : ℝ)).pow 2).fderiv
 
-/-- The derivative of the square vanishes at zero, but its zero level is isolated.
-Thus linearized tangency alone does not give a lift. -/
 theorem square_firstOrder_lift_fails :
     fderiv ℝ Q 0 1 ∈ posTangentConeAt Z (Q 0) ∧ 1 ∉ posTangentConeAt (Q ⁻¹' Z) 0 := by
   constructor
@@ -82,7 +75,6 @@ theorem square_firstOrder_lift_fails :
       ((hv.eventually_ne one_ne_zero).and h)).exists
     simp [hi.ne', hvi] at hmem
 
-/-- At zero velocity the same example also obstructs the second-order lift. -/
 theorem square_secondOrder_lift_fails :
     fderiv ℝ Q 0 1 + directionalSecond Q 0 0 ∈ secondOrderTangentSet Z (Q 0) (fderiv ℝ Q 0 0) ∧
       1 ∉ secondOrderTangentSet (Q ⁻¹' Z) 0 0 := by
@@ -96,7 +88,6 @@ theorem square_secondOrder_lift_fails :
       ((hv.eventually_ne one_ne_zero).and h)).exists
     simp [hi.ne', hvi] at hmem
 
-/-- No local feasibility bound can hold for this smooth but degenerate map. -/
 theorem square_bound_fails :
     ¬ ∃ C : ℝ, 0 < C ∧ ∀ᶠ a in 𝓝 (0 : ℝ), ∀ b ∈ Z, ∃ u : ℝ,
       Q u ∈ Z ∧ ‖u - a‖ ≤ C * ‖Q a - b‖ := by

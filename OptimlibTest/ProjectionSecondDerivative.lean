@@ -8,7 +8,6 @@ open Filter Topology Asymptotics
 
 namespace Optimlib.Examples
 
-/-- A remainder of either sign stays negligible after taking the positive part. -/
 theorem max_zero_second_remainder {f : ℝ → ℝ} (hf : f =o[𝓝[>] 0] (fun t => t ^ 2)) :
     HasRightExpansion (fun t => max (f t) 0) 0 0 0 := by
   have h : HasRightExpansion f 0 0 0 := by
@@ -20,7 +19,6 @@ theorem max_zero_second_remainder {f : ℝ → ℝ} (hf : f =o[𝓝[>] 0] (fun t
     ring
   simpa using h.max_zero
 
--- Keep the actual parabolic quotient in each limit, not just the formula for its value.
 local notation "Q[" E "]" => (fun z d p : WithLp 2 (ℝ × E) => fun t : ℝ =>
   (t ^ 2 / 2)⁻¹ • (coneProjection (secondOrderCone E) (z + t • d + (t ^ 2 / 2) • p) -
     coneProjection (secondOrderCone E) z - t • socProjectionDirectionalDeriv z d))
@@ -114,26 +112,22 @@ theorem projection_second_negative_tangent :
   apply second_limit_of_eq
   rw [socProjectionSecondDirectionalDeriv_of_neg_boundary_tangent] <;> norm_num
 
-/-- The moving frame contributes `m`, even though the acceleration is zero. -/
 theorem projection_second_mixed_cross_term :
     Tendsto (Q[Plane] (pt (0, n)) (pt (1, m)) 0) (𝓝[>] 0) (𝓝 (pt (1/2, m))) := by
   apply second_limit_of_eq
   rw [socProjectionSecondDirectionalDeriv_of_middle, mixed_plane] <;> norm_num
 
-/-- At and above the curvature threshold, the acceleration is unchanged. -/
 theorem projection_second_positive_tangent_identity (b : ℝ) (hb : 1 ≤ b) :
     Tendsto (Q[Plane] (pt (1, n)) (pt (0, m)) (pt (b, 0))) (𝓝[>] 0) (𝓝 (pt (b, 0))) := by
   apply second_limit_of_eq
   apply socProjectionSecondDirectionalDeriv_of_boundary_tangent_le <;> norm_num [hb]
 
-/-- The mixed formula gives the same answer at equality. -/
 theorem projection_second_positive_threshold :
     Tendsto (Q[Plane] (pt (1, n)) (pt (0, m)) (pt (1, 0))) (𝓝[>] 0) (𝓝 (pt (1, 0))) := by
   apply second_limit_of_eq
   rw [socProjectionSecondDirectionalDeriv_of_boundary_tangent_ge,
     socProjectionSecondMixed_of_boundary] <;> norm_num
 
-/-- In the negative cone, the threshold is `-1`, not `1`. -/
 theorem projection_second_negative_tangent_zero (b : ℝ) (hb : b ≤ -1) :
     Tendsto (Q[Plane] (pt (-1, n)) (pt (0, m)) (pt (b, 0))) (𝓝[>] 0) (𝓝 0) := by
   apply second_limit_of_eq
@@ -146,7 +140,6 @@ theorem projection_second_negative_threshold :
   rw [socProjectionSecondDirectionalDeriv_of_neg_boundary_tangent_ge,
     socProjectionSecondMixed] <;> norm_num
 
-/-- A nonconstant acceleration tending to the positive threshold. -/
 theorem projection_second_varying_acceleration :
     Tendsto (fun t : ℝ => Q[Plane] (pt (1, n)) (pt (0, m)) (pt (1, 0) + t • pt (0, m)) t)
       (𝓝[>] 0) (𝓝 (pt (1, 0))) := by

@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Strict and limiting penalty weights, LP gap and the quadratic obstruction -/
-
 set_option autoImplicit false
 
 open scoped NNReal RealInnerProductSpace
@@ -21,7 +19,6 @@ local notation "R" => Mixed.violation B 0 A 0
 local notation "cost" => (fun x : ℝ => -x)
 local notation "F" => Mixed.penaltyObjective B 0 A 0 cost
 
-/-- There is one inequality row and no equality rows. -/
 theorem halfLine_violation (x : ℝ) : R x = max x 0 := by
   rw [Mixed.violation_zero_eq, ← sq_eq_sq₀ (norm_nonneg _) (le_max_right x 0), Mixed.norm_posPart_sq]
   simp [Mixed.innerRows_apply]
@@ -30,7 +27,6 @@ theorem halfLine_feasible : P = Set.Iic 0 := by
   ext x
   rw [← Mixed.violation_eq_zero_iff, halfLine_violation, max_eq_right_iff, Set.mem_Iic]
 
-/-- Clipping to the nonpositive half-line gives the explicit Hoffman constant `1`. -/
 theorem halfLine_hoffman (x : ℝ) : ∃ p ∈ P, ‖x - p‖ ≤ 1 * R x := by
   rw [halfLine_feasible, halfLine_violation, one_mul]
   rcases le_total x 0 with hx | hx
@@ -46,7 +42,6 @@ theorem halfLine_constrained : optimalValue cost P = 0 ∧ minimizers cost P = {
   rw [Set.mem_singleton_iff]
   exact ⟨fun hx => neg_injective (eq_of_mem_minimizers hx h₀), fun h => h ▸ h₀⟩
 
-/-- Above `L H = 1`, the only penalized minimizer is the feasible optimum. -/
 theorem above_threshold {r : ℝ} (hr : 1 < r) :
     optimalValue (F r) Set.univ = 0 ∧ minimizers (F r) Set.univ = {0} := by
   have hf : LipschitzWith 1 cost := LipschitzWith.id.neg
@@ -55,7 +50,6 @@ theorem above_threshold {r : ℝ} (hr : 1 < r) :
     Mixed.minimizers_penalty hf halfLine_hoffman h]
   exact halfLine_constrained
 
-/-- At the threshold all nonnegative points tie for the minimum, including infeasible points. -/
 theorem at_threshold :
     optimalValue (F 1) Set.univ = 0 ∧ minimizers (F 1) Set.univ = Set.Ici 0 ∧
       (∀ x ∈ Set.Ici (0 : ℝ), F 1 x = 0) ∧ (1 : ℝ) ∉ P := by
@@ -69,7 +63,6 @@ theorem at_threshold :
   rw [mem_minimizers_iff_optimalValue, and_iff_right (Set.mem_univ x), hv, eq_comm,
     ← EReal.coe_zero, EReal.coe_eq_coe_iff, hz, Set.mem_Ici]
 
-/-- Below the threshold, positive points yield arbitrarily negative costs. -/
 theorem below_threshold {r : ℝ} (hr : r < 1) :
     optimalValue (F r) Set.univ = ⊥ ∧ minimizers (F r) Set.univ = ∅ := by
   have hv : optimalValue (F r) Set.univ = ⊥ := by
@@ -86,7 +79,6 @@ theorem below_threshold {r : ℝ} (hr : r < 1) :
   refine ⟨hv, Set.eq_empty_of_forall_notMem fun x hx => ?_⟩
   exact EReal.coe_ne_bot _ ((mem_minimizers_iff_optimalValue.mp hx).2.symm.trans hv)
 
-/-- At weight two the infeasible point `1` has gap one. A repair preserves the tolerance. -/
 theorem repair_tolerance :
     (1 : ℝ) ∉ P ∧ (F 2 1 : EReal) = optimalValue (F 2) Set.univ + (1 : ℝ) ∧
       ∃ p ∈ P, -p ≤ F 2 1 ∧ ((-p : ℝ) : EReal) ≤ optimalValue cost P + (1 : ℝ) := by
@@ -97,8 +89,6 @@ theorem repair_tolerance :
   exact ⟨by simp [halfLine_feasible], he,
     Mixed.exists_feasible_of_penalty_le hf halfLine_hoffman (by norm_num) he.le⟩
 
-/-- The Lipschitz cost `1/(1+|x|)` approaches zero only at infinity. The strict penalty
-still preserves the finite infimum and the empty minimizer set. -/
 theorem unattained_infimum :
     let f := fun x : ℝ => 1 / (1 + |x|)
     let g := Mixed.penaltyObjective B 0 A 0 f 2
@@ -139,8 +129,6 @@ end HalfLine
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- For an LP with no equality rows the violation of `(-3,4)` is three, not five.
-Every uniform repair bound for this orthant must have constant at least one. -/
 theorem lp_orthant_repair :
     let A := (0 : Plane →L[ℝ] EuclideanSpace ℝ Empty)
     let S := lpFeasible A 0
@@ -175,8 +163,6 @@ theorem lp_orthant_repair :
   rw [hr] at hle
   linarith
 
-/-- On the simplex segment the unique minimizer is `(0,1)`. The gap of `(1,0)` is one,
-so every Hoffman bound from the cost row must pay at least `√2`. -/
 theorem simplex_lp_gap :
     let A := innerSL ℝ (!₂[1, 1] : Plane)
     let c : Plane := !₂[1, 0]
@@ -219,8 +205,6 @@ theorem simplex_lp_gap :
   refine ⟨hval.trans EReal.coe_zero, hM, hcs, hcc, hd, H, ?_, hbound⟩
   simpa only [hcc, hd, mul_one] using hbound c hcs
 
-/-- Packing both kinds of QP rows: `-x ≤ 0`, `2x = 4`. The two violations at `-1`
-are `1` and `6`, while the only possible repair is `2`. -/
 theorem packed_qp :
     let a := fun _ : Unit => (-1 : ℝ)
     let d := fun _ : Unit => (2 : ℝ)
@@ -259,8 +243,6 @@ theorem packed_qp :
   norm_num [hr, Real.norm_eq_abs] at hb
   exact hb
 
-/-- The LP gap estimate fails on the half-line for the convex quadratic `x²`:
-for any proposed constant, a sufficiently small positive point violates it. -/
 theorem quadratic_gap_failure :
     let Q := (2 : ℝ) • ContinuousLinearMap.id ℝ ℝ
     let f := quadraticObjective Q 0

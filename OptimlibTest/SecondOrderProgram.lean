@@ -15,7 +15,6 @@ section NormEpigraph
 local notation "P" => WithLp.sndL 2 ℝ ℝ ℝ
 local notation "e" => WithLp.toLp 2 ((1 : ℝ), (0 : ℝ))
 
-/-- At the origin zero is an optimal multiplier; no unit vector is needed. -/
 theorem socNorm_zero :
     WithLp.toLp 2 ((0 : ℝ), (0 : ℝ)) ∈ minimizers (fun z => ⟪e, z⟫)
         (conicFeasible (secondOrderCone ℝ) P 0) ∧
@@ -23,7 +22,6 @@ theorem socNorm_zero :
         (conicDualFeasible (secondOrderCone ℝ) P e) := by
   simpa only [norm_zero, NormedSpace.normalize_zero_eq_zero] using socNorm_optimal (0 : ℝ)
 
-/-- For a negative input the multiplier points left, not right. -/
 theorem socNorm_neg_two :
     (2 : ℝ) ∈ minimizers id {t : ℝ | WithLp.toLp 2 (t, (-2 : ℝ)) ∈ secondOrderCone ℝ} ∧
       (-1 : ℝ) ∈ minimizers (fun y => -⟪(-2 : ℝ), y⟫) {y : ℝ | ‖y‖ ≤ 1} := by
@@ -31,14 +29,12 @@ theorem socNorm_neg_two :
   norm_num [NormedSpace.normalize, Real.norm_eq_abs] at h ⊢
   exact h
 
-/-- The dual is a maximum, so negate the infimum of its negative objective. -/
 theorem socNorm_values_two :
     optimalValue (fun z => ⟪e, z⟫) (conicFeasible (secondOrderCone ℝ) P (-2)) = (2 : ℝ) ∧
       -optimalValue (fun y => -⟪(-2 : ℝ), y⟫)
         (conicDualFeasible (secondOrderCone ℝ) P e) = (2 : ℝ) := by
   simpa [Real.norm_eq_abs] using socNorm_optimalValue (-2 : ℝ)
 
-/-- An oversized multiplier is not a lower-bound certificate. -/
 theorem socNorm_bad_dual :
     (2 : ℝ) ∉ conicDualFeasible (secondOrderCone ℝ) P e := by
   rw [mem_socNorm_dualFeasible]
@@ -52,7 +48,6 @@ local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "B" => PiLp 2 (fun _ : Fin 2 => V)
 local notation "K" => productCone (fun _ : Fin 2 => secondOrderCone ℝ)
 
-/-- A nonzero point and its reflected slack form a one-block certificate. -/
 theorem socp_reflected_slack :
     let x : V := WithLp.toLp 2 (1, -1)
     let c : V := WithLp.toLp 2 (2, 0)
@@ -63,8 +58,6 @@ theorem socp_reflected_slack :
   apply socp_optimal_of_complementary rfl
   norm_num [socComplementaritySet, WithLp.prod_inner_apply]
 
-/-- Minimize the sum of the two scalar coordinates when the vector coordinates
-sum to three. Both blocks are active at this split. -/
 theorem socp_two_blocks :
     let u : B := WithLp.toLp 2 (fun _ => WithLp.toLp 2 (0, 1))
     let A := innerSL ℝ u
@@ -85,7 +78,6 @@ theorem socp_two_blocks :
   · rw [ha, Fin.forall_fin_two]
     norm_num [socComplementaritySet, c, x, u, WithLp.prod_inner_apply]
 
-/-- Violating only the second block still makes the dual point infeasible. -/
 theorem socp_bad_second_slack :
     let c : B := WithLp.toLp 2 ![WithLp.toLp 2 (1, 0), WithLp.toLp 2 (1, 2)]
     (0 : ℝ) ∉ conicDualFeasible K 0 c := by
@@ -99,7 +91,6 @@ section Rotated
 
 local notation "K" => secondOrderCone (WithLp 2 (ℝ × ℝ))
 
-/-- The squared norm of two reaches the bound four, but exceeds three. -/
 theorem socp_quadratic_threshold :
     WithLp.toLp 2 (5, WithLp.toLp 2 (3, (4 : ℝ))) ∈ K ∧
       WithLp.toLp 2 (4, WithLp.toLp 2 (2, (4 : ℝ))) ∉ K := by
@@ -108,8 +99,6 @@ theorem socp_quadratic_threshold :
   norm_num [-mem_secondOrderCone, smul_eq_mul] at h₄ h₃
   exact ⟨h₄, h₃⟩
 
-/-- A zero factor is allowed at zero. Two negative factors are not, even if
-their product bounds the squared norm. -/
 theorem socp_rotated_signs :
     WithLp.toLp 2 (2, WithLp.toLp 2 (-2, (0 : ℝ))) ∈ K ∧
       WithLp.toLp 2 (-2, WithLp.toLp 2 (0, (0 : ℝ))) ∉ K := by

@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# The same spectral test on three concrete cones
-
-Only the two projection results already proved for Lorentz cones and PSD
-matrices are used to infer strong semismoothness of the positive parts.
--/
-
 set_option autoImplicit false
 
 open scoped Matrix RealInnerProductSpace
@@ -81,7 +74,6 @@ theorem psd_regular (X : SymmetricMatrix ι) :
   rw [← he]
   exact stronglySemismoothAt_psdProjection X
 
-/-- The negative eigenvalue is removed, not replaced by its magnitude. -/
 theorem matrix_sign (Z : SymmetricMatrix (Fin 2))
     (hZ : Z.toMatrix = !![1, 3; 3, 1]) :
     Z.posPart.toMatrix = !![2, 2; 2, 2] ∧ (-Z).posPart.toMatrix = !![1, -1; -1, 1] := by

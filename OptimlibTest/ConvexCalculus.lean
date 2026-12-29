@@ -33,7 +33,6 @@ theorem oppositeLines_iSup_convex :
 theorem emptyFamily_iSup (f : Empty → ℝ → EReal) (x : ℝ) : (⨆ i, f i x) = ⊥ := by
   simp
 
-/-- These constant functions have no real upper bound at any point. -/
 theorem unboundedConstants_iSup (x : ℝ) :
     (⨆ r : ℝ, ((fun _ : ℝ => r) x : EReal)) = ⊤ := by
   apply iSup_eq_top.mpr
@@ -51,7 +50,6 @@ theorem oppositeLines_iInf (x : ℝ) :
   rw [iInf_bool_eq, ← h, EReal.coe_strictMono.monotone.map_min]
   simp [oppositeLines]
 
-/-- Both lines are convex, but their minimum violates the midpoint inequality. -/
 theorem oppositeLines_iInf_not_convex :
     ¬ Convex ℝ (realEpigraph (fun x => ⨅ b, (oppositeLines b x : EReal))) := by
   intro h

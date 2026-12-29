@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Hoffman–Kruskal: integer right-hand sides and nonnegativity
-
-A scalar interval distinguishes one right-hand side from all of them. A half-space
-with a line shows why the vertex formulation needs nonnegativity.
--/
-
 set_option autoImplicit false
 
 namespace Optimlib.Examples.HoffmanKruskal
@@ -21,7 +14,6 @@ local notation "Line" => EuclideanSpace ℝ (Fin 1)
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 local notation "Scalar" => Matrix (Fin 1) (Fin 1) ℤ
 
-/-- Apply the converse: every vertex of `0 ≤ x ≤ b` must be one of its endpoints. -/
 theorem identity_via_vertices : (1 : Scalar).IsTotallyUnimodular := by
   apply (hoffmanKruskal_extremePoints _).mpr
   intro b x hx
@@ -35,7 +27,6 @@ theorem identity_via_vertices : (1 : Scalar).IsTotallyUnimodular := by
     exact one_ne_zero (congrFun he 0)
   exact ⟨b, PiLp.ext (by simp [Fin.forall_fin_one, hb])⟩
 
-/-- The shifted ray `[1,∞)` is unbounded but is the actual hull of its integer points. -/
 theorem unbounded_ray :
     let S := P (-1 : Scalar) ![-1]
     S = {x : Line | 1 ≤ x 0} ∧ ¬ Bornology.IsBounded S ∧ Integral S := by
@@ -61,7 +52,6 @@ theorem unbounded_ray :
   rw [Real.norm_eq_abs] at h
   linarith [le_abs_self R, le_abs_self (|R| + 1)]
 
-/-- The TU system `0 ≤ x ≤ -1` has an empty integer hull and an empty relaxation. -/
 theorem empty_domain :
     P (1 : Scalar) ![-1] = ∅ ∧ Integral (P (1 : Scalar) ![-1]) := by
   refine ⟨Set.eq_empty_of_forall_notMem ?_, integral_of_tu identity_via_vertices _⟩
@@ -71,13 +61,11 @@ theorem empty_domain :
   norm_num [integerPoint, mulVec, dotProduct] at h₁
   linarith
 
-/-- An integer coordinate cannot be `1/2`. -/
 theorem not_half (z : ℤ) : (z : ℝ) ≠ 1 / 2 := by
   intro h
   have hz : 2 * z = 1 := by exact_mod_cast (show (2 : ℝ) * z = 1 by linarith)
   omega
 
-/-- The right endpoint of `0 ≤ 2x ≤ 1` is a fractional vertex. -/
 theorem half_vertex :
     let x : Line := !₂[1 / 2]
     x ∈ (P !![2] ![1]).extremePoints ℝ ∧ x ∉ Set.range ι := by
@@ -96,7 +84,6 @@ theorem half_vertex :
   · rintro ⟨z, hz⟩
     exact not_half (z 0) (congrArg (fun y : Line => y 0) hz)
 
-/-- A single integral interval is not enough: `[2]` works for `b=2`, not `b=1`. -/
 theorem one_rhs_not_enough :
     Integral (P !![2] ![2]) ∧ ¬ Integral (P !![2] ![1]) ∧
       ¬ (!![2] : Scalar).IsTotallyUnimodular := by
@@ -109,7 +96,6 @@ theorem one_rhs_not_enough :
   rw [he]
   exact ⟨integral_of_tu identity_via_vertices _, hn, fun h => hn ((hoffmanKruskal _).mp h _)⟩
 
-/-- Even `[1]` fails with a noninteger right-hand side. -/
 theorem half_rhs :
     let A := (1 : Scalar)
     A.IsTotallyUnimodular ∧
@@ -125,8 +111,6 @@ theorem half_rhs :
   rw [he]
   exact ⟨identity_via_vertices, one_rhs_not_enough.2.1⟩
 
-/-- On the bounded interval `[-1,1]` the vertex test works without nonnegativity.
-The interval is integral even though it contains the fractional point `1/2`. -/
 theorem signed_interval :
     let M : Matrix (Fin 2) (Fin 1) ℝ := !![1; -1]
     let S := {x : Line | M *ᵥ x.ofLp ≤ ![1, 1]}
@@ -152,19 +136,15 @@ theorem signed_interval :
     norm_num [M, Fin.forall_fin_two, mulVec, dotProduct, hp, hm])
   exact (one_ne_zero (congrFun he 0)).elim
 
-/-- Dropping both lower bounds leaves the half-space `2x + 2y ≤ b`. -/
 def freeHalfspace (b : Fin 1 → ℤ) : Set Plane :=
   {x | (!![2, 2] : Matrix (Fin 1) (Fin 2) ℤ).map (Int.castRingHom ℝ) *ᵥ x.ofLp ≤ integerPoint b}
 
-/-- `(1,-1)` is always a two-sided direction, even on the boundary. -/
 theorem free_no_vertices (b : Fin 1 → ℤ) : (freeHalfspace b).extremePoints ℝ = ∅ := by
   refine Set.eq_empty_of_forall_notMem fun x hx => ?_
   have h := (mem_extremePoints_iff_mulVec_activeKer hx.1).mp hx ![1, -1] (by
     norm_num [Fin.forall_fin_one, mulVec, dotProduct, Fin.sum_univ_two])
   exact one_ne_zero (congrFun h 0)
 
-/-- With nonnegative variables, a proper one-column minor gives a fractional
-vertex. Without them the all-vertices condition holds vacuously for every `b`. -/
 theorem nonnegativity_essential :
     let A : Matrix (Fin 1) (Fin 2) ℤ := !![2, 2]
     (∃ b x, x ∈ (P A b).extremePoints ℝ ∧ x 0 = 1 / 2) ∧ ¬ A.IsTotallyUnimodular ∧
@@ -181,8 +161,6 @@ theorem nonnegativity_essential :
   obtain ⟨z, hz⟩ := (hoffmanKruskal_extremePoints A).mp hA b hx
   exact not_half (z 0) ((congrArg (fun y : Plane => y 0) hz).trans h₀)
 
-/-- At `b=1` every integer point satisfies `x+y ≤ 0`, but `(1/2,0)` does not.
-Thus the empty vertex set does not imply integrality of this unbounded polyhedron. -/
 theorem free_not_integral : ¬ Integral (freeHalfspace ![1]) := by
   let L : Plane →L[ℝ] ℝ := EuclideanSpace.proj 0 + EuclideanSpace.proj 1
   have hs : ι '' Z (freeHalfspace ![1]) ⊆ {x : Plane | L x ≤ 0} := by

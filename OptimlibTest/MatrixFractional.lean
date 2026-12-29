@@ -10,14 +10,11 @@ open scoped Matrix RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- The continuous linear operator convention agrees with the coordinate formula. -/
 theorem matrixFractional_inner {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x : EuclideanSpace ℝ ι) (X : SymmetricMatrix ι) :
     matrixFractional x X = ⟪x, Matrix.toEuclideanCLM (𝕜 := ℝ) (n := ι) X.toMatrix⁻¹ x⟫ :=
   (Matrix.inner_toEuclideanCLM _ _ _).symm
 
-/-- In one dimension the epigraph is exactly that of quadratic-over-linear
-on the positive scale domain. -/
 theorem matrixFractional_scalar (u t : ℝ) {s : ℝ} (hs : 0 < s) :
     let x : EuclideanSpace ℝ Unit := WithLp.toLp 2 (fun _ => u)
     let X := SymmetricMatrix.ofMatrix _ (Matrix.isHermitian_diagonal (fun _ : Unit => s))
@@ -30,8 +27,6 @@ theorem matrixFractional_scalar (u t : ℝ) {s : ℝ} (hs : 0 < s) :
     ring
   exact ⟨hX, he, he ▸ matrixFractional_le_iff x hX t⟩
 
-/-- At `X = [[2,1],[1,1]]`, the inverse quadratic form on `(1,2)` equals 5.
-The block is semidefinite at that height, but not at 4. -/
 theorem matrixFractional_off_diagonal :
     let X : SymmetricMatrix (Fin 2) := SymmetricMatrix.ofMatrix !![2, 1; 1, 1] (by
       ext i j
@@ -60,8 +55,6 @@ theorem matrixFractional_off_diagonal :
   rw [← matrixFractional_le_iff x hX, h]
   norm_num
 
-/-- Total inversion assigns zero to the zero matrix. For a nonzero vector the
-resulting bound at height zero is true, but the block has a negative direction. -/
 theorem matrixFractional_singular :
     let x : EuclideanSpace ℝ Unit := WithLp.toLp 2 (fun _ => 1)
     let X : SymmetricMatrix Unit := 0

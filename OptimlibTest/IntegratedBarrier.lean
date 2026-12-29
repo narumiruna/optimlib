@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# From the Newton equation to an objective certificate
-
-The final solve supplies the multiplier for the very same point whose cost
-is compared with every feasible objective. No optimizer is assumed.
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -40,8 +33,6 @@ theorem path_certificate {E F : Type*}
     fun _ hv => conic_weak_duality hv hy,
     sub_le_iff_le_add'.mp (h.gap_le_epsilon hA hx hε (pathCount_le_sqrtCount h.one_le))⟩
 
-/-- The positive dual requires c − A* y, even if c = 0. For the fixed point
-x = 1, using a plus sign admits y = 1 and would give the false bound 1 ≤ 0. -/
 theorem wrong_slack_breaks_weak_duality :
     let K := nonnegOrthant (Fin 1)
     let A := ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))

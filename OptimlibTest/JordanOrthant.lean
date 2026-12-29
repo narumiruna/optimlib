@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Coordinate frames, complementarity and the orthant barrier
-
-The algebra also works in dimension zero. A conic barrier has positive
-degree, and testing the product alone does not enforce feasibility.
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -25,7 +18,6 @@ local notation "v₀" => (!₂[0, 9] : V)
 local notation "z₀" => (!₂[4, -9] : V)
 local notation "x₀" => (!₂[2, 3] : V)
 
-/-- The mixed-sign input loses just its negative coordinate. -/
 theorem mixed_projection :
     coneProjection (J).squareCone z₀ = z₀⁺ ∧ coneProjection (J).squareCone z₀ = u₀ := by
   refine ⟨orthant_coneProjection_squareCone _, ?_⟩
@@ -34,7 +26,6 @@ theorem mixed_projection :
   change max _ (0 : ℝ) = _
   fin_cases i <;> norm_num
 
-/-- Both nonzero factors are feasible, with disjoint supports. -/
 theorem complementary_pair :
     u₀ ∈ K ∧ v₀ ∈ K ∧ (∀ i, u₀ i * v₀ i = 0) ∧ ⟪u₀, v₀⟫ = 0 ∧
       coneProjection (J).squareCone (u₀ - v₀) = u₀ := by
@@ -44,7 +35,6 @@ theorem complementary_pair :
   exact ⟨hu, hv, hm, (orthant_inner_eq_zero_iff hu hv).mpr hm,
     (orthant_coneProjection_squareCone_sub_eq_iff hu hv).mpr hm⟩
 
-/-- On the ray, `-1` times zero passes the product test but not the projection test. -/
 theorem negative_times_zero :
     let x : EuclideanSpace ℝ (Fin 1) := !₂[-1]
     let y : EuclideanSpace ℝ (Fin 1) := 0
@@ -59,7 +49,6 @@ theorem negative_times_zero :
   exact hx (((orthantJordanProduct_isJordanProduct (Fin 1)).coneProjection_squareCone_sub_eq_iff
     x y).mp he).1
 
-/-- The first coordinate line is primitive in the two-element Jordan frame. -/
 theorem coordinate_frame :
     (J).JordanFrame (EuclideanSpace.basisFun (Fin 2) ℝ) ∧ (J).Primitive !₂[1, 0] := by
   refine ⟨orthant_jordanFrame _, ?_⟩
@@ -69,7 +58,6 @@ theorem coordinate_frame :
   rw [← he]
   exact orthant_basisFun_primitive _
 
-/-- A repeated coefficient still contributes twice to the trace and determinant. -/
 theorem repeated_spectrum :
     let z := (3 : ℝ) • orthantUnit (Fin 2)
     (J).jordanRank = 2 ∧ (J).jordanSpectrum z = Multiset.replicate 2 3 ∧
@@ -80,7 +68,6 @@ theorem repeated_spectrum :
     hc, Multiset.map_const']
   norm_num [Fin.sum_univ_two, Fin.prod_univ_two]
 
-/-- The trace pairing is unscaled even for signed, nonorthogonal vectors. -/
 theorem trace_scale :
     (J).jordanTrace (orthantJordanProduct x₀ z₀) = ⟪x₀, z₀⟫ ∧ ⟪x₀, z₀⟫ = -19 := by
   refine ⟨orthant_jordanTrace_prod _ _, ?_⟩
@@ -88,21 +75,18 @@ theorem trace_scale :
 
 local notation "J₀" => orthantJordanProduct_isJordanProduct (Fin 0)
 
-/-- With no indices, the frame is empty and the empty determinant is one. -/
 theorem empty_frame :
     (J₀).JordanFrame (EuclideanSpace.basisFun (Fin 0) ℝ) ∧ orthantUnit (Fin 0) = 0 ∧
       (J₀).jordanRank = 0 ∧ (J₀).jordanTrace 0 = 0 ∧ (J₀).jordanDet 0 = 1 := by
   refine ⟨orthant_jordanFrame _, Subsingleton.elim _ _, ?_⟩
   simp [orthant_jordanRank, orthant_jordanTrace, orthant_jordanDet]
 
-/-- A rank-zero model cannot supply the positive degree in `ConicBarrier`. -/
 theorem zero_degree_failure :
     ¬ ConicBarrier (J₀).squareCone lpLogBarrier lpBarrierHessian (J₀).jordanRank := by
   intro h
   have hd := h.one_le
   norm_num [orthant_jordanRank] at hd
 
-/-- A zero coordinate prevents any Jordan inverse at this nonzero boundary point. -/
 theorem boundary_no_inverse :
     u₀ ∈ K ∧ u₀ ∉ interior (K : Set V) ∧ (J).jordanDet u₀ = 0 ∧
       ∀ y : V, orthantJordanProduct u₀ y ≠ orthantUnit (Fin 2) := by
@@ -113,13 +97,11 @@ theorem boundary_no_inverse :
     have h₁ := congrArg (fun z : V => z 1) h
     norm_num at h₁
 
-/-- Even a strictly positive determinant does not certify strict feasibility. -/
 theorem positive_det_outside :
     (J).jordanDet (-orthantUnit (Fin 2)) = 1 ∧
       -orthantUnit (Fin 2) ∉ interior (K : Set V) := by
   norm_num [orthant_jordanDet, Fin.prod_univ_two, mem_interior_nonnegOrthant, Fin.forall_fin_two]
 
-/-- A positive point of unequal coordinates and a direction of mixed signs test both scales. -/
 theorem barrier_scales :
     x₀ ∈ interior (K : Set V) ∧ lpLogBarrier x₀ = -Real.log 6 ∧
       gradient lpLogBarrier x₀ = !₂[-1 / 2, -1 / 3] ∧

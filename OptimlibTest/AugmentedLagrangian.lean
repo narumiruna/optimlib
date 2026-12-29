@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Signed multiplier updates and nonunique exact solves -/
-
 set_option autoImplicit false
 
 open Filter Set
@@ -16,7 +14,6 @@ namespace Optimlib.Examples.AugmentedLagrangian
 local notation "cost" => halfSquaredDist (1 : ℝ)
 local notation "row" => ContinuousLinearMap.id ℝ ℝ
 
-/-- For `(x - 1)² / 2` subject to `x = 0`, the multiplier is `1`, not `-1`. -/
 theorem scalar_kkt :
     ConvexOn ℝ univ cost ∧ Differentiable ℝ cost ∧ kktResidual row 0 cost (0, 1) = 0 ∧
       kktResidual row 0 cost (0, -1) ≠ 0 := by
@@ -27,7 +24,6 @@ theorem scalar_kkt :
       hc.smul (by norm_num : (0 : ℝ) ≤ 2⁻¹)
   · norm_num [kktResidual, Prod.ext_iff, (hasGradientAt_halfSquaredDist (1 : ℝ) 0).gradient]
 
-/-- Completing the square gives the exact global solve for any current multiplier. -/
 theorem scalar_solve (y : ℝ) :
     IsMinOn (augmentedLagrangian cost row 0 1 y) univ ((1 - y) / 2) := by
   refine isMinOn_univ_iff.mpr fun v => ?_
@@ -35,7 +31,6 @@ theorem scalar_solve (y : ℝ) :
     sub_zero, Real.norm_eq_abs, sq_abs, Real.inner_apply]
   linarith only [sq_nonneg (v - (1 - y) / 2)]
 
-/-- At unit weight, the plus update halves the signed error and its norm. -/
 theorem plus_update (y : ℝ) :
     let u := (1 - y) / 2
     let y' := y + u
@@ -52,8 +47,6 @@ theorem plus_update (y : ℝ) :
   · simpa only [ContinuousLinearMap.id_apply, sub_zero, one_pow, one_mul] using
       multiplier_descent one_pos hc hd hp (scalar_solve y) (y' := y') (by simp [y', u])
 
-/-- The same exact solve with a minus update multiplies the error by `3/2`.
-Away from the KKT multiplier, both stationarity and the descent inequality fail. -/
 theorem minus_update_failure {y : ℝ} (hy : y ≠ 1) :
     let u := (1 - y) / 2
     let y' := y - u
@@ -75,7 +68,6 @@ theorem minus_update_failure {y : ℝ} (hy : y ≠ 1) :
   · exact hg.not_ge (le_of_sq_le_sq ((le_add_of_nonneg_right (sq_nonneg _)).trans h)
       (norm_nonneg _))
 
-/-- From multiplier zero, the plus updates form a trajectory with vanishing residuals. -/
 theorem plus_orbit :
     let y (n : ℕ) := 1 - (1 / 2 : ℝ) ^ n
     let u (n : ℕ) := (1 - y n) / 2
@@ -90,8 +82,6 @@ theorem plus_orbit :
   simpa only [ContinuousLinearMap.id_apply, sub_zero] using
     multiplier_residual_tendsto one_pos hc hd hp hu (by simpa using hy)
 
-/-- With the opposite sign and the same initial multiplier, every exact solve
-has residual at least `1/2`. -/
 theorem minus_orbit_failure :
     let y (n : ℕ) := 1 - (3 / 2 : ℝ) ^ n
     let u (n : ℕ) := (1 - y n) / 2
@@ -108,8 +98,6 @@ theorem minus_orbit_failure :
       exact one_le_pow₀ (by norm_num)
     exact ⟨hb, fun h => (by norm_num : ¬ (1 / 2 : ℝ) ≤ 0) (ge_of_tendsto' h hb)⟩
 
-/-- Even a surjective row can leave a whole line of distinct primal solutions
-and augmented minimizers at the optimal multiplier. -/
 theorem nonunique_primal :
     let A := WithLp.fstL 2 ℝ ℝ ℝ
     let f := fun _ : WithLp 2 (ℝ × ℝ) => (0 : ℝ)

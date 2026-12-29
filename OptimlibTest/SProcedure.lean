@@ -10,7 +10,6 @@ open Matrix Optimlib.QuadraticPolynomial
 
 namespace Optimlib.Examples.SProcedure
 
-/-- On the interval `x² ≤ 1`, the target `1 - x²` is the negative of the constraint. -/
 noncomputable def intervalTarget : QuadraticPolynomial Unit :=
   ⟨-1, 0, 1, isSymm_one.neg⟩
 
@@ -19,7 +18,6 @@ private theorem interval_eval (x : Unit → ℝ) :
   simp [eval, intervalTarget, unitBall, neg_mulVec, dotProduct, sq, sub_eq_add_neg]
   exact add_comm _ _
 
-/-- The multiplier `1` gives the zero polynomial and hence a PSD matrix. -/
 theorem interval_certificate :
     (intervalTarget.matrix + (1 : ℝ) • (unitBall Unit).matrix).PosSemidef := by
   rw [posSemidef_add_smul_iff]
@@ -33,8 +31,6 @@ theorem interval_nonneg (x : ℝ) (hx : x ^ 2 - 1 ≤ 0) : 0 ≤ 1 - x ^ 2 := by
   apply nonneg_of_posSemidef_add_smul _ _ zero_le_one interval_certificate
   rwa [(interval_eval y).2]
 
-/-- Subtracting the multiplier instead of adding it fails for every `μ ≥ 0`.
-The test point `2` is outside the feasible interval. -/
 theorem interval_wrong_sign (μ : ℝ) (hμ : 0 ≤ μ) :
     ¬ (intervalTarget.matrix - μ • (unitBall Unit).matrix).PosSemidef := by
   rw [sub_eq_add_neg, ← neg_smul, posSemidef_add_smul_iff]
@@ -45,11 +41,9 @@ theorem interval_wrong_sign (μ : ℝ) (hμ : 0 ≤ μ) :
   norm_num [y] at h
   linarith
 
-/-- A nonconvex target with a linear term: `2 + 2x₁ - x₂²`. -/
 noncomputable def diskTarget : QuadraticPolynomial (Fin 2) :=
   ⟨!![0, 0; 0, -1], ![1, 0], 2, IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl⟩
 
-/-- On adding the disk constraint, only the square `(x₁ + 1)²` remains. -/
 theorem disk_certificate :
     (diskTarget.matrix + (1 : ℝ) • (unitBall (Fin 2)).matrix).PosSemidef := by
   rw [posSemidef_add_smul_iff]
@@ -64,11 +58,9 @@ theorem disk_exists_multiplier :
     ∃ μ : ℝ, 0 ≤ μ ∧ (diskTarget.matrix + μ • (unitBall (Fin 2)).matrix).PosSemidef :=
   diskTarget.nonneg_unitBall_iff_posSemidef.mp disk_nonneg
 
-/-- Without a strict point, the implication for `g = x²`, `q = x` still holds. -/
 theorem flat_implication : (∀ x : ℝ, x ^ 2 ≤ 0 → 0 ≤ x) ∧ ¬ ∃ x : ℝ, x ^ 2 < 0 := by
   exact ⟨fun x hx => ((sq_nonpos_iff x).mp hx).ge, fun ⟨x, hx⟩ => (sq_nonneg x).not_gt hx⟩
 
-/-- No real multiplier works, even if its sign is unrestricted. -/
 theorem flat_no_multiplier : ¬ ∃ μ : ℝ, ∀ x : ℝ, 0 ≤ x + μ * x ^ 2 := by
   rintro ⟨μ, h⟩
   specialize h (-1 / (|μ| + 1))
@@ -76,7 +68,6 @@ theorem flat_no_multiplier : ¬ ∃ μ : ℝ, ∀ x : ℝ, 0 ≤ x + μ * x ^ 2 
   field_simp at h
   linarith [le_abs_self μ]
 
-/-- The same obstruction expressed in the polynomial and matrix API. -/
 theorem flat_no_certificate :
     let q : QuadraticPolynomial Unit := ⟨0, fun _ => 1 / 2, 0, isSymm_zero⟩
     let g : QuadraticPolynomial Unit := ⟨1, 0, 0, isSymm_one⟩
@@ -90,7 +81,6 @@ theorem flat_no_certificate :
   rintro ⟨μ, _, hμ⟩
   exact flat_no_multiplier ⟨μ, fun x => hμ (fun _ => x)⟩
 
-/-- Minimize `x₁² + 3` subject to `1 - 2x₁x₂ ≤ 0`. -/
 noncomputable def hyperbolaObjective : QuadraticPolynomial (Fin 2) :=
   ⟨!![1, 0; 0, 0], 0, 3, IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl⟩
 
@@ -108,7 +98,6 @@ private theorem hyperbola_strict : ∃ x, hyperbolaConstraint.eval x < 0 := by
   rw [(hyperbola_eval _).2]
   norm_num
 
-/-- The bound `3` has a matrix certificate. Points `(t, 1/t)` approach it. -/
 theorem hyperbola_value :
     optimalValue hyperbolaObjective.eval {x | hyperbolaConstraint.eval x ≤ 0} = (3 : ℝ) := by
   apply le_antisymm
@@ -136,7 +125,6 @@ theorem hyperbola_value :
     rw [eval_subConst, (hyperbola_eval x).1, add_sub_cancel_right]
     exact sq_nonneg _
 
-/-- The multiplier attains the dual value, but the primal infimum is not attained. -/
 theorem hyperbola_dual_only :
     (∃ μ : ℝ, 0 ≤ μ ∧ lagrangeDualFunction hyperbolaObjective.eval hyperbolaConstraint.eval μ =
       (3 : ℝ) ∧ lagrangeDualValue (ProperCone.nonneg ℝ ℝ) hyperbolaObjective.eval

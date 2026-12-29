@@ -15,7 +15,6 @@ local notation "I₁" => ContinuousLinearMap.id ℝ ℝ
 local notation "noEq" => (0 : Empty → ℝ)
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- Empty families give zero row maps and no restriction on the full step. -/
 theorem empty_rows (a b : Empty → ℝ) (x p : ℝ) (w : EuclideanSpace ℝ Empty) :
     rowMap a x = 0 ∧ (rowMap a).adjoint w = 0 ∧ blockingStep a b x p = 1 := by
   have hW : WorkingSet a b noEq 0 ∅ x :=
@@ -27,7 +26,6 @@ theorem empty_rows (a b : Empty → ℝ) (x p : ℝ) (w : EuclideanSpace ℝ Emp
   exact ⟨PiLp.ext (fun i => nomatch i), by simp [adjoint_rowMap_apply],
     le_antisymm hm.1.1.2 (hm.2 ⟨by simp, by simp [mem_qpFeasible_iff]⟩)⟩
 
-/-- A nonzero multiplier cancels on repeated rows. Arbitrary right sides are impossible. -/
 theorem repeated_rows :
     let a : Fin 2 → ℝ := fun _ => 1
     let w : Plane := !₂[1, -1]
@@ -38,8 +36,6 @@ theorem repeated_rows :
   · rw [surjective_rowMap_iff]
     exact fun h => (show (0 : Fin 2) ≠ 1 by decide) (h.injective rfl)
 
-/-- For `q(x) = x²/2 - 2x` at zero, the tangent minimizer is 2. The upper bound
-`x ≤ 1` cuts the step in half and becomes an independent working row. -/
 theorem half_step :
     let a : Unit → ℝ := fun _ => 1
     let b : Unit → ℝ := fun _ => 1
@@ -68,8 +64,6 @@ theorem half_step :
   · simpa [workingRows_tangent_iff] using WorkingStep.minimizers_model hp (fun _ _ => rfl) hQ
   · norm_num [ht]
 
-/-- The same problem at 1 with its tight row missing has nonzero direction but
-zero blocking step. The objective therefore does not strictly decrease. -/
 theorem omitted_tight_row :
     let a : Unit → ℝ := fun _ => 1
     let b : Unit → ℝ := fun _ => 1
@@ -88,8 +82,6 @@ theorem omitted_tight_row :
     simpa [a, b, t, Real.inner_apply] using hf
   exact ⟨hp, ht, by simp [ht]⟩
 
-/-- With `x ≥ 0` in the working set at zero, `q(x) = x²/2 - x` has multiplier
-`-1`. After deletion the unique direction is 1, regardless of omitted rows. -/
 theorem solve_lower_bound {ι : Type*} [DecidableEq ι] (a : ι → ℝ) (i : ι) (ha : a i = -1) :
     let W : Finset ι := {i}
     let w : EuclideanSpace ℝ (W ⊕ Empty) := WithLp.toLp 2 fun _ => -1
@@ -122,7 +114,6 @@ theorem solve_lower_bound {ι : Type*} [DecidableEq ι] (a : ι → ℝ) (i : ι
   rw [he] at hneg
   exact ⟨hW, hz, by simp [workingMultiplier, W, w], hone, hneg⟩
 
-/-- Without a second blocking row, deletion permits the full step to the minimizer 1. -/
 theorem delete_then_move :
     let a : Unit → ℝ := fun _ => -1
     let t := blockingStep a 0 0 1
@@ -145,8 +136,6 @@ theorem delete_then_move :
       one_ne_zero (t := 1) (by simp)
   exact hlt.not_ge (h.2 hf)
 
-/-- The omitted opposite inequality `x ≤ 0` can block the newly computed direction
-immediately, even though the direction points strictly inside the deleted row. -/
 theorem blocked_after_deletion :
     let a : Fin 2 → ℝ := ![-1, 1]
     WorkingStep I₁ 1 a noEq ∅ 0 1 0 ∧ ⟪a 0, (1 : ℝ)⟫ < 0 ∧ blockingStep a 0 0 1 = 0 := by
@@ -156,8 +145,6 @@ theorem blocked_after_deletion :
   refine ⟨hp, hneg, le_antisymm ?_ hm.1.1.1⟩
   simpa [a, Real.inner_apply] using (mem_qpFeasible_iff.mp hm.1.2).1 1
 
-/-- On `0 ≤ x₁ ≤ 1, x₂ = 1`, the point `(1,1)` has inequality multipliers `(1,0)`
-and equality multiplier `-1`. Only the upper bound and equality are working rows. -/
 theorem mixed_certificate :
     let Q := ContinuousLinearMap.id ℝ Plane
     let a : Fin 2 → Plane := ![EuclideanSpace.single 0 1, EuclideanSpace.single 0 (-1)]

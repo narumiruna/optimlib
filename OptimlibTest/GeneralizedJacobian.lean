@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Generalized derivatives of linear maps and a continuous cusp
--/
-
 set_option autoImplicit false
 
 open Filter Set Topology
@@ -25,7 +21,6 @@ theorem linear {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     exact tendsto_nhds_unique hv tendsto_const_nhds
   exact ⟨h, by rw [clarkeJacobian, h, convexHull_singleton]⟩
 
-/-- A continuous map for which the norms of all nearby derivatives diverge. -/
 noncomputable def cusp (x : ℝ) : ℝ × ℝ := (√x, √(-x))
 
 theorem continuous_cusp : Continuous cusp :=
@@ -48,7 +43,6 @@ theorem derivative_identity {x : ℝ} (h : DifferentiableAt ℝ cusp x) :
   rw [hi] at hd
   simpa using hd.unique (hasDerivAt_id x)
 
-/-- A default derivative of zero at a nondifferentiable point is not a limit. -/
 theorem no_derivative_limit :
     fderiv ℝ cusp 0 = 0 ∧ bJacobian cusp 0 = ∅ ∧ clarkeJacobian cusp 0 = ∅ := by
   have h : bJacobian cusp 0 = ∅ := by

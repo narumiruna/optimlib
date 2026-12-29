@@ -16,13 +16,11 @@ local notation "c" => (!₂[1, 2] : V)
 local notation "z₀" => (⟨!₂[2, 1], 0, c⟩ : LPPoint (Fin 2) ℝ)
 local notation "z₁" => (⟨!₂[81 / 40, 39 / 40], 3 / 40, !₂[37 / 40, 77 / 40]⟩ : LPPoint (Fin 2) ℝ)
 
-/-- The equality `x₁ + x₂ = 3` has full row rank. -/
 theorem lpShort_surjective : Function.Surjective A := by
   intro t
   refine ⟨!₂[t, 0], ?_⟩
   simp [PiLp.inner_apply, Fin.sum_univ_two]
 
-/-- For `min x₁ + 2x₂`, the initial pair is central at `μ = 2`. -/
 theorem lpShort_central : LPCentral A 3 c 2 z₀ := by
   refine ⟨⟨?_, ?_, ?_, ?_⟩, by simp, by norm_num, ?_⟩
   · norm_num [PiLp.inner_apply, Real.inner_apply, Fin.sum_univ_two]
@@ -35,7 +33,6 @@ theorem lpShort_initial : LPNeighborhood A 3 c 2 z₀ ∧ (z₀).gap 3 c = 4 ∧
   rw [LPPoint.gap, lpShort_central.gap_eq]
   norm_num
 
-/-- The feasible line in direction `(1, -1)` has zero barrier-objective derivative. -/
 theorem lpShort_stationary :
     let v : V := !₂[1, -1]
     HasDerivAt (fun t : ℝ => ⟪c, (z₀).x + t • v⟫ + 2 * lpLogBarrier ((z₀).x + t • v)) 0 0 := by
@@ -43,7 +40,6 @@ theorem lpShort_stationary :
   apply lpShort_central.stationary
   norm_num [v, PiLp.inner_apply, Real.inner_apply, Fin.sum_univ_two]
 
-/-- Both primal variables move and the multiplier increases. -/
 theorem lpShort_step : lpShortStep A 2 z₀ = z₁ := by
   let d : LPPoint (Fin 2) ℝ := ⟨!₂[1 / 40, -1 / 40], 3 / 40, !₂[-3 / 40, -3 / 40]⟩
   have hd : LPNewtonDirection A z₀ (lpShortRatio (Fintype.card (Fin 2)) * 2) d := by
@@ -58,7 +54,6 @@ theorem lpShort_step : lpShortStep A 2 z₀ = z₁ := by
   refine LPPoint.ext (PiLp.ext fun i => ?_) (by simp [LPPoint.shift, d]) (PiLp.ext fun i => ?_) <;>
     fin_cases i <;> norm_num [LPPoint.shift, d]
 
-/-- The next triple lies in the neighborhood but is no longer exactly central. -/
 theorem lpShort_noncentral : LPNeighborhood A 3 c (15 / 8) z₁ ∧
     (z₁).gap 3 c = 15 / 4 ∧ ¬ LPCentral A 3 c (15 / 8) z₁ := by
   have h := lpShort_initial.1.step lpShort_surjective
@@ -70,13 +65,11 @@ theorem lpShort_noncentral : LPNeighborhood A 3 c (15 / 8) z₁ ∧
   · have hp := hc.product 0
     norm_num at hp
 
-/-- The threshold for tolerance `15/4` is one step. -/
 theorem lpShort_tolerance : (lpShortIterate A 2 z₀ 1).gap 3 c ≤ 15 / 4 := by
   apply lpShort_initial.1.gap_le_epsilon lpShort_surjective (by norm_num)
   have h : Real.log (15 / 16) ≠ 0 := (Real.log_neg (by norm_num) (by norm_num)).ne
   norm_num [lpShortRatio, div_self h]
 
-/-- Strict feasibility alone is insufficient, even with the correct average parameter. -/
 theorem lpShort_outside :
     let z : LPPoint (Fin 2) ℝ := ⟨!₂[1, 2], 0, c⟩
     LPStrictFeasible A 3 c z ∧ ¬ LPNeighborhood A 3 c (5 / 2) z := by
@@ -89,8 +82,6 @@ theorem lpShort_outside :
   · have hd := h.deviation
     norm_num [z, Fin.sum_univ_two] at hd
 
-/-- At a feasible boundary pair with `x₁ = s₁ = 0`, no Newton direction can
-reach a positive target, even though the equality map is surjective. -/
 theorem lpShort_boundary :
     let z : LPPoint (Fin 2) ℝ := ⟨!₂[0, 3], 1, !₂[0, 1]⟩
     z.x ∈ lpFeasible A 3 ∧ z.y ∈ lpDualFeasible A c ∧ z.s = c - (A).adjoint z.y ∧
@@ -121,7 +112,6 @@ theorem lpShort_nonpositive_parameter {μ : ℝ} (hμ : μ ≤ 0) :
     ¬ LPCentral A 3 c μ z₀ ∧ ¬ LPNeighborhood A 3 c μ z₀ :=
   ⟨fun h => h.param_pos.not_ge hμ, fun h => h.param_pos.not_ge hμ⟩
 
-/-- Without surjectivity, even at a central point the multiplier step need not be unique. -/
 theorem lpShort_redundant_equality :
     LPCentral 0 0 c 2 z₀ ∧ ¬ ∃! d, LPNewtonDirection 0 z₀ 2 d := by
   refine ⟨⟨⟨rfl, by simp, lpShort_central.x_pos, lpShort_central.s_pos⟩,
@@ -131,7 +121,6 @@ theorem lpShort_redundant_equality :
     simp [lpShort_central.product]
   exact zero_ne_one (congrArg LPPoint.y (hu.unique (hd 0) (hd 1)))
 
-/-- Empty products would make the central equations vacuous. -/
 theorem lpShort_empty_dimension :
     let z : LPPoint (Fin 0) ℝ := ⟨0, 0, 0⟩
     ¬ LPCentral 0 0 0 1 z ∧ ¬ LPNeighborhood 0 0 0 1 z := by

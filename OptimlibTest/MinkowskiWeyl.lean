@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Finite point and direction representations
-
-The empty set separates the zero slice from the recession cone. An unbounded
-half-strip needs both convex combinations and a nonzero recession direction.
--/
-
 set_option autoImplicit false
 
 open Set
@@ -18,8 +11,6 @@ open scoped Pointwise
 
 namespace Optimlib.Examples.MinkowskiWeyl
 
-/-- With no points the unit slice is empty even when a nonzero direction is
-listed. Its recession cone contains `-1`, which the listed direction cannot generate. -/
 theorem empty_points :
     let K := (PointedCone.hull ℝ {(2 : ℝ)} : Set ℝ)
     (∅ : Set ℝ) = convexHull ℝ ∅ + K ∧ IsPolyhedralSet (∅ : Set ℝ) ∧
@@ -33,10 +24,8 @@ theorem empty_points :
   rw [smul_eq_mul] at heq
   linarith
 
-/-- The half-strip `[1,3] × [2,∞)` in the ordinary product norm. -/
 def halfStrip : Set (ℝ × ℝ) := Icc 1 3 ×ˢ Ici 2
 
-/-- Interpolate on the bottom edge, then move up by a nonnegative multiple of `(0,2)`. -/
 theorem halfStrip_generators :
     halfStrip = convexHull ℝ {(1, 2), (3, 2)} +
       (PointedCone.hull ℝ ({(0, 2)} : Set (ℝ × ℝ)) : Set (ℝ × ℝ)) := by
@@ -57,8 +46,6 @@ theorem halfStrip_generators :
     simp only [halfStrip, mem_prod, mem_Icc, mem_Ici, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]
     exact ⟨⟨by linarith, by linarith⟩, by linarith⟩
 
-/-- The reverse implication supplies the half-space description; the direction
-cone consists of exactly the upward vectors, including zero. -/
 theorem halfStrip_recession :
     IsPolyhedralSet halfStrip ∧ recessionCone halfStrip = {d | d.1 = 0 ∧ 0 ≤ d.2} := by
   have hV : ({(1, 2), (3, 2)} : Set (ℝ × ℝ)).Finite := (finite_singleton _).insert _
@@ -75,7 +62,6 @@ theorem halfStrip_recession :
   · rintro ⟨rfl, hy⟩
     exact ⟨y / 2, div_nonneg hy (by norm_num), by ext <;> simp [smul_eq_mul]⟩
 
-/-- The same first coordinate lies in the unit slice but not in the zero slice. -/
 theorem distinct_slices :
     let K := PointedCone.hull ℝ (liftedGenerators ({(1, 2), (3, 2)} : Set (ℝ × ℝ)) {(0, 2)})
     ((2, 4), (1 : ℝ)) ∈ K ∧ ((2, 4), (0 : ℝ)) ∉ K := by
@@ -84,7 +70,6 @@ theorem distinct_slices :
     PointedCone.mem_hull_singleton]
   norm_num [halfStrip, Prod.smul_mk, smul_eq_mul]
 
-/-- Starting with opposite rows, boundedness removes the entire direction term. -/
 theorem bounded_interval :
     ∃ V : Set ℝ, V.Finite ∧ Icc (-2) 1 = convexHull ℝ V := by
   let L := ContinuousLinearMap.id ℝ ℝ

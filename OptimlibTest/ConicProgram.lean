@@ -49,7 +49,6 @@ theorem conic_strict_dual :
   change (2 : ℝ) ∈ interior (Set.Ici 0)
   norm_num [interior_Ici]
 
-/-- Reversing the slack sign accepts a spurious upper bound on the minimum. -/
 theorem conic_wrong_slack :
     (A).adjoint 3 - 2 ∈ ProperCone.innerDual (K : Set ℝ) ∧ (3 : ℝ) ∉ conicDualFeasible K A 2 ∧
       ⟪(2 : ℝ), (1 : ℝ)⟫ < ⟪(1 : ℝ), (3 : ℝ)⟫ := by

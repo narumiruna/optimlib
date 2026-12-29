@@ -18,7 +18,6 @@ local notation "ray" => (WithLp.toLp 2 : ℝ × Ray → R)
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- The inverse image of a graph normal uses the adjoint, not the forward map. -/
 theorem soc_graph_order :
     let T := projectionGraphEquiv ℝ
     T (vec (3, 1)) = vec (2, 3) ∧
@@ -29,7 +28,6 @@ theorem soc_graph_order :
   change vec (3 - 1, 3) = _ ∧ _ ∧ _
   norm_num
 
-/-- Along the scalar axis only the sign determines which smooth formula applies. -/
 theorem soc_regular_axis (u v : V) :
     (u ∈ socProjectionRegularCoderivative (vec (1, 0)) v ↔ u = v) ∧
       (u ∈ socProjectionRegularCoderivative (vec (-1, 0)) v ↔ u = 0) :=
@@ -38,7 +36,6 @@ theorem soc_regular_axis (u v : V) :
 
 local notation "pt" => (WithLp.toLp 2 : ℝ × V → WithLp 2 (ℝ × V))
 
-/-- Transverse components see the weight `3/4` at `(1, 2, 0)`. -/
 theorem soc_regular_mixed_transverse (u : WithLp 2 (ℝ × V)) :
     u ∈ socProjectionRegularCoderivative (pt (1, vec (2, 0))) (pt (0, vec (0, 4))) ↔
       u = pt (0, vec (0, 3)) := by
@@ -50,7 +47,6 @@ theorem soc_regular_mixed_transverse (u : WithLp 2 (ℝ × V)) :
   apply WithLp.ofLp_injective
   norm_num
 
-/-- Independently test the two scalar signs at the kink of `max x 0`. -/
 theorem soc_regular_fin_zero (u v : R) :
     u ∈ socProjectionRegularCoderivative 0 v ↔ 0 ≤ u.fst ∧ u.fst ≤ v.fst := by
   have he (d : R) : socProjectionDirectionalDeriv 0 d = ray (max d.fst 0, 0) := by
@@ -82,7 +78,6 @@ theorem soc_regular_fin_zero_negative (u : R) :
   rintro ⟨hu, hv⟩
   exact (by norm_num : ¬(0 : ℝ) ≤ -1) (hu.trans hv)
 
-/-- At `(1,1)` the gap `(1,-1)` is on the minimum frame ray. -/
 theorem soc_regular_boundary_between :
     vec (1, -1) ∈ socProjectionRegularCoderivative (vec (1, 1)) (vec (2, -2)) := by
   rw [mem_socProjectionRegularCoderivative_boundary (by simp) (by simp)]
@@ -91,7 +86,6 @@ theorem soc_regular_boundary_between :
     norm_num [NormedSpace.normalize, socFrameMin]
   · norm_num [NormedSpace.normalize, socFrameMin, WithLp.prod_inner_apply, Real.inner_apply]
 
-/-- An endpoint of the limiting formula need not be a regular value. -/
 theorem soc_regular_boundary_wrong_sign :
     vec (-1, 1) ∉ socProjectionRegularCoderivative (vec (1, 1)) (vec (-1, 1)) := by
   rw [mem_socProjectionRegularCoderivative_boundary (by simp) (by simp)]

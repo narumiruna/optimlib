@@ -17,7 +17,6 @@ private theorem lasso_abs_data :
   simpa only [realEpigraph, Set.mem_univ, true_and, Real.norm_eq_abs, EReal.coe_le_coe_iff]
     using (convexOn_norm (convex_univ (𝕜 := ℝ) (E := ℝ))).convex_epigraph
 
-/-- Soft thresholding gives the unique minimizer of scalar Lasso with penalty `t`. -/
 theorem lasso_minimizer_iff {t : ℝ} (ht : 0 < t) (z p : ℝ) :
     p ∈ minimizers (fun y => halfSquaredDist z y + t * |y|) Set.univ ↔
       p = softThreshold t z := by
@@ -29,8 +28,6 @@ theorem lasso_minimizer_iff {t : ℝ} (ht : 0 < t) (z p : ℝ) :
     ← mul_le_mul_iff_right₀ (b := |p| + _) ht, mul_add, mul_add, mul_inv_cancel_left₀ ht.ne',
     mul_inv_cancel_left₀ ht.ne', add_comm, add_comm (halfSquaredDist z y)]
 
-/-- Dividing the Lasso objective by `t` leaves `|y|` as the backward term. One step
-of length `t` reaches the solution from every starting point. -/
 theorem lasso_proximalGradient_step {t : ℝ} (ht : 0 < t) (z a : ℝ) :
     prox (fun y : ℝ => (↑|y| : EReal)) t
         (a - t • gradient (fun y => halfSquaredDist z y / t) a) ∈
@@ -39,8 +36,6 @@ theorem lasso_proximalGradient_step {t : ℝ} (ht : 0 < t) (z a : ℝ) :
   rw [lasso_minimizer_iff ht, hd.gradient, smul_eq_mul, mul_div_cancel₀ _ ht.ne',
     sub_sub_cancel, prox_abs ht]
 
-/-- For the absolute value alone, the proximal point estimate bounds the final
-soft-thresholded iterate, not just the best iterate. -/
 theorem softThreshold_last_gap {t : ℝ} (ht : 0 < t) {x : ℕ → ℝ}
     (hx : ∀ i, x (i + 1) = softThreshold t (x i)) {k : ℕ} (hk : 0 < k) :
     |x k| ≤ (x 0) ^ 2 / (2 * t * k) := by
@@ -50,8 +45,6 @@ theorem softThreshold_last_gap {t : ℝ} (ht : 0 < t) {x : ℕ → ℝ}
   simpa [Real.norm_eq_abs] using proximalPoint_gap_le hg hc hl ht hp (x := x)
     (fun i => by rw [prox_abs ht, hx]) hk
 
-/-- The real value at an infeasible comparison point cannot be used in the potential
-bound: the indicator of `{0}` projects the starting point `1` to `0`. -/
 theorem proximalGradient_infeasible_comparison :
     let g := convexIndicator ({0} : Set ℝ)
     let f := fun _ : ℝ => (0 : ℝ)
@@ -66,8 +59,6 @@ theorem proximalGradient_infeasible_comparison :
   rw [hb]
   norm_num [g, f, compositeValue, Real.norm_eq_abs]
 
-/-- At twice the reciprocal smoothness constant the smooth step reflects `1` to `-1`;
-the one-step potential bound against the minimizer fails. -/
 theorem proximalGradient_large_step :
     let f := halfSquaredDist (0 : ℝ)
     let b := prox (fun _ : ℝ => 0) 2 (1 - (2 : ℝ) • gradient f 1)

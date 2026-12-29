@@ -8,7 +8,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- For `x₁ + x₂ = 2`, the nonnegative vector `(1, 1)` rules out a separating vector. -/
 theorem farkas_primal_certificate :
     let v : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 (fun _ => 1)
     let A := innerSL ℝ v
@@ -21,7 +20,6 @@ theorem farkas_primal_certificate :
     norm_num [Real.inner_apply, v]
   exact ⟨hv, (xor_iff_iff_not.mp (farkas A 2)).mp ⟨v, hv⟩⟩
 
-/-- For `x₁ + x₂ = -1`, the scalar `1` certifies infeasibility. -/
 theorem farkas_dual_certificate :
     let v : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 (fun _ => 1)
     let A := innerSL ℝ v
@@ -36,7 +34,6 @@ theorem farkas_dual_certificate :
     · norm_num [Real.inner_apply]
   exact ⟨hy, (xor_iff_not_iff'.mp (farkas A (-1))).mpr ⟨1, hy⟩⟩
 
-/-- A weak inequality would make zero a spurious certificate, even for feasible systems. -/
 theorem farkas_weak_certificate_counterexample {ι : Type*} [Fintype ι]
     (A : EuclideanSpace ℝ ι →L[ℝ] ℝ) :
     (∃ x, 0 ≤ x ∧ A x = 0) ∧ (∃ y, 0 ≤ A.adjoint y ∧ ⟪(0 : ℝ), y⟫ ≤ 0) :=

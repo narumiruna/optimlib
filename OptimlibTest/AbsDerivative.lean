@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Matrix absolute value: repeated, mixed, and zero eigenvalues
--/
-
 set_option autoImplicit false
 
 noncomputable section
@@ -16,7 +12,6 @@ open Optimlib.SymmetricMatrix Matrix
 
 namespace Optimlib.Examples.AbsDerivative
 
-/-- A rotating eigenframe, not a signed permutation. -/
 def rotation : Matrix.unitaryGroup (Fin 2) ℝ :=
   ⟨!![3/5, -4/5; 4/5, 3/5], by
     apply Matrix.mem_unitaryGroup_iff.mpr
@@ -24,7 +19,6 @@ def rotation : Matrix.unitaryGroup (Fin 2) ℝ :=
     fin_cases i <;> fin_cases j <;>
       norm_num [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]⟩
 
-/-- Eigenvalues `2,-1` in the rotated frame. -/
 def rotated : SymmetricMatrix (Fin 2) :=
   ofMatrix !![2/25, 36/25; 36/25, 23/25] (by
     ext i j
@@ -36,8 +30,6 @@ theorem rotated_frame : (inFrame rotation rotated).toMatrix = diagonal ![2, -1] 
     norm_num [toMatrix_inFrame, rotation, rotated, Matrix.star_eq_conjTranspose,
       Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply]
 
-/-- The square root and the reflected projection both have eigenvalues `2,1`
-in this same frame, although `rotated` has a negative eigenvalue. -/
 theorem rotated_square_root :
     let Y := (ofMatrix _ rotated.posSemidef_square.isHermitian).sqrt
     Y = (2 : ℝ) • rotated.posPart - rotated ∧ (inFrame rotation Y).toMatrix = diagonal ![2, 1] := by
@@ -48,8 +40,6 @@ theorem rotated_square_root :
   funext i
   fin_cases i <;> norm_num
 
-/-- The opposite-sign coefficient `1/3` acts on the rotated perturbation,
-not on the off-diagonal of the input, which is zero. -/
 theorem rotated_frechet :
     let H := ofMatrix _ (isHermitian_diagonal (![1, -1] : Fin 2 → ℝ))
     (inFrame rotation (fderiv ℝ spectralAbs rotated H)).toMatrix 0 1 = -8/25 := by
@@ -60,7 +50,6 @@ theorem rotated_frechet :
   norm_num [absDD, toMatrix_inFrame, rotation, H, Matrix.star_eq_conjTranspose,
     Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply]
 
-/-- A repeated negative root does not prevent differentiability. -/
 theorem repeated_negative (H : SymmetricMatrix (Fin 3)) :
     let X := ofMatrix _ (isHermitian_diagonal (![-2, -2, 1] : Fin 3 → ℝ))
     DifferentiableAt ℝ spectralAbs X ∧ (fderiv ℝ spectralAbs X H).toMatrix 0 1 = -H.toMatrix 0 1 := by
@@ -71,11 +60,9 @@ theorem repeated_negative (H : SymmetricMatrix (Fin 3)) :
   refine ⟨hd, ?_⟩
   simpa [Real.sign] using inFrame_fderiv_spectralAbs hX hd H 0 1
 
-/-- The zero-dimensional matrix has no zero eigenvalue. -/
 theorem empty_differentiable : DifferentiableAt ℝ spectralAbs (0 : SymmetricMatrix (Fin 0)) :=
   (differentiableAt_spectralAbs_iff _).mpr fun i => Fin.elim0 i
 
-/-- A repeated positive eigenvalue, a two-dimensional kernel, and a negative root. -/
 def d : Fin 5 → ℝ := ![2, 2, 0, 0, -1]
 
 def base : SymmetricMatrix (Fin 5) := ofMatrix _ (isHermitian_diagonal d)
@@ -89,7 +76,6 @@ theorem perturbation_matrix : perturbation.toMatrix =
 
 theorem base_frame : (inFrame 1 base).toMatrix = diagonal d := by rw [inFrame_one]; rfl
 
-/-- The repeated positive, mixed, and negative blocks have coefficients `1, 1/3, -1`. -/
 theorem three_coefficients :
     let D := spectralAbsDirectionalDeriv base perturbation
     D.toMatrix 0 1 = 3 ∧ D.toMatrix 0 4 = 2 ∧ D.toMatrix 4 4 = -1 := by
@@ -112,7 +98,6 @@ theorem kernel_cases (i : K) : i = k₂ ∨ i = k₃ := by
   rcases i with ⟨i, hi⟩
   fin_cases i <;> first | exact .inl rfl | exact .inr rfl | norm_num [d] at hi
 
-/-- Squaring the compressed perturbation `!![0,2;2,0]` gives `4 I`. -/
 theorem compressed_abs :
     (kernelCompression d perturbation).spectralAbs = (2 : ℝ) • (1 : SymmetricMatrix K) := by
   have hu : (Finset.univ : Finset K) = {k₂, k₃} := by
@@ -128,7 +113,6 @@ theorem compressed_abs :
     simp only [Matrix.smul_apply, Matrix.one_apply, hne, Ne.symm hne, ↓reduceIte] <;>
     norm_num [k₂, k₃, perturbation_matrix]
 
-/-- The two kernel derivatives coincide for opposite perturbations. -/
 theorem kernel_even :
     kernelCompression d (spectralAbsDirectionalDeriv base perturbation) = (2 : ℝ) • 1 ∧
       kernelCompression d (spectralAbsDirectionalDeriv base (-perturbation)) = (2 : ℝ) • 1 := by
@@ -138,7 +122,6 @@ theorem kernel_even :
   · simpa only [inFrame_one, map_neg, spectralAbs_neg, compressed_abs] using
       kernelCompression_spectralAbsDirectionalDeriv base_frame (-perturbation)
 
-/-- The compressed absolute value has a one-sided derivative `2 I` along the line. -/
 theorem compressed_right_derivative :
     HasDerivWithinAt (fun t : ℝ => kernelCompression d (base + t • perturbation).spectralAbs)
       ((2 : ℝ) • 1) (Set.Ici 0) 0 := by
@@ -146,14 +129,12 @@ theorem compressed_right_derivative :
   exact (kernelCompression d).hasFDerivAt.comp_hasDerivWithinAt 0
     (hasDerivWithinAt_spectralAbs base perturbation)
 
-/-- The kernel diagonal increases even though that entry of the direction is zero. -/
 theorem not_entrywise :
     (spectralAbsDirectionalDeriv base perturbation).toMatrix 2 2 ≠ |perturbation.toMatrix 2 2| := by
   have he := congrArg (fun A : SymmetricMatrix K => A.toMatrix k₂ k₂) kernel_even.1
   norm_num [toMatrix_kernelCompression, k₂] at he
   norm_num [he, perturbation_matrix]
 
-/-- A right derivative in every direction does not suffice for Fréchet differentiability. -/
 theorem singular_not_differentiable : ¬ DifferentiableAt ℝ spectralAbs base := by
   intro h
   exact (differentiableAt_spectralAbs_iff_of_frame base_frame).mp h 2 (by norm_num [d])

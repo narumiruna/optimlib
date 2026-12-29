@@ -24,7 +24,6 @@ theorem logSumExp_two_zero :
   · norm_num [softmax, Fin.sum_univ_two, Fin.forall_fin_two]
   · simp only [fenchelConjugate_simplexNegEntropy, h]
 
-/-- The two-point vertex has finite reverse conjugate but no maximizing logits. -/
 theorem logSumExp_vertex_unattained :
     let p : V := !₂[1, 0]
     fenchelConjugate (fun x => (logSumExp x : EReal)) p = 0 ∧
@@ -39,15 +38,12 @@ theorem logSumExp_vertex_unattained :
   · rw [fenchelConjugate_logSumExp_attained_iff hp]
     exact fun h => lt_irrefl (0 : ℝ) (h 1)
 
-/-- Unit total mass without nonnegativity, or nonnegativity without unit total mass,
-is insufficient for a finite reverse conjugate. -/
 theorem logSumExp_outside_simplex :
     fenchelConjugate (fun x => (logSumExp x : EReal)) !₂[2, -1] = ⊤ ∧
     fenchelConjugate (fun x => (logSumExp x : EReal)) !₂[1, 1] = ⊤ := by
   constructor <;> apply fenchelConjugate_logSumExp_of_notMem <;>
     norm_num [mem_probabilitySimplex, Fin.sum_univ_two, Fin.forall_fin_two]
 
-/-- With no coordinates the translation identity fails for the totalized logarithm. -/
 theorem logSumExp_empty_shift_fails :
     let x : EuclideanSpace ℝ (Fin 0) := 0
     logSumExp (x + (1 : ℝ) • WithLp.toLp 2 (fun _ => (1 : ℝ))) ≠ logSumExp x + 1 := by

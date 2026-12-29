@@ -35,7 +35,6 @@ private theorem feasible : A x₀ = 3 := by
 private theorem barrier : ConicBarrier K lpLogBarrier lpBarrierHessian 2 := by
   simpa using orthantBarrier (Fin 2)
 
-/-- The same strictly feasible point gives different Newton solves as the weight varies. -/
 theorem pair (t : ℝ) :
     pathPair A c lpLogBarrier lpBarrierHessian t x₀ =
       (!₂[(2 - 4 * t) / 5, (4 * t - 2) / 5], (3 - t) / 5) := by
@@ -59,7 +58,6 @@ private theorem decrement_nonneg (t : ℝ) :
     0 ≤ pathDecrement A c lpLogBarrier lpBarrierHessian t x₀ :=
   localNorm_nonneg _ _
 
-/-- This weight gives a nonzero decrement below `1/8`. -/
 theorem initial_decrement :
     pathDecrement A c lpLogBarrier lpBarrierHessian (3 / 5) x₀ = 1 / (5 * Real.sqrt 5) := by
   apply (sq_eq_sq₀ (decrement_nonneg _) (by positivity)).mp
@@ -71,7 +69,6 @@ theorem initial : PathNear K A 3 c lpLogBarrier lpBarrierHessian (3 / 5) x₀ :=
   rw [decrement_sq]
   norm_num
 
-/-- The first correction uses the new weight. It moves the first coordinate strictly down. -/
 theorem first_step :
     let s := pathWeight 2 (3 / 5) 1
     let x₁ := pathPoint A c lpLogBarrier lpBarrierHessian 2 (3 / 5) x₀ 1
@@ -83,7 +80,6 @@ theorem first_step :
   norm_num
   linarith only [one_lt_pathFactor (by norm_num : (1 : ℝ) ≤ 2)]
 
-/-- The primal iterates stay near the path, and the recomputed dual points are LP feasible. -/
 theorem iterate (k : ℕ) :
     let t := pathWeight 2 (3 / 5) k
     let x := pathPoint A c lpLogBarrier lpBarrierHessian 2 (3 / 5) x₀ k
@@ -112,7 +108,6 @@ theorem sqrt_count {ε : ℝ} (hε : 0 < ε) :
     pathGap A 3 c lpLogBarrier lpBarrierHessian 2 (3 / 5) x₀ (pathSqrtCount 2 (3 / 5) ε) ≤ ε :=
   tolerance hε (pathCount_le_sqrtCount barrier.one_le)
 
-/-- At weight one strict feasibility still holds, but the near-path hypothesis fails. -/
 theorem outside : 1 / 8 < pathDecrement A c lpLogBarrier lpBarrierHessian 1 x₀ ∧
     ¬ PathNear K A 3 c lpLogBarrier lpBarrierHessian 1 x₀ := by
   have h : 1 / 8 < pathDecrement A c lpLogBarrier lpBarrierHessian 1 x₀ := by
@@ -121,7 +116,6 @@ theorem outside : 1 / 8 < pathDecrement A c lpLogBarrier lpBarrierHessian 1 x₀
     norm_num
   exact ⟨h, fun hn => h.not_ge hn.small⟩
 
-/-- At weight `1/2`, the central LP triple uses `μ = 2` and both gap formulas give four. -/
 theorem exact_center :
     let y := pathDual A c lpLogBarrier lpBarrierHessian (1 / 2) x₀
     pathDecrement A c lpLogBarrier lpBarrierHessian (1 / 2) x₀ = 0 ∧

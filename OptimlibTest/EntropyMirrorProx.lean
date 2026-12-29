@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! Boundary tests and explicit entropy steps on one and two simplices. -/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -14,7 +12,6 @@ namespace Optimlib.Examples.EntropyMirrorProx
 
 local notation "V" => EuclideanSpace ℝ (Fin 2)
 
-/-- A point mass can test the divergence but cannot serve as the reference. -/
 theorem pointMass_test :
     let u : V := !₂[1, 0]
     let x : V := !₂[1 / 2, 1 / 2]
@@ -30,8 +27,6 @@ theorem pointMass_test :
   rw [bregman_negEntropy hu hx]
   norm_num [relativeEntropy, Fin.sum_univ_two, u, x]
 
-/-- The totalized logarithm at zero does not give a support of positive modulus:
-the proposed divergence between two different point masses would vanish. -/
 theorem no_boundary_centers (σ : ℝ) :
     ¬ IsBregmanOn (probabilitySimplex (Fin 2)) (probabilitySimplex (Fin 2))
       negEntropy negEntropyGrad σ := by
@@ -45,7 +40,6 @@ theorem no_boundary_centers (σ : ℝ) :
     Fin.sum_univ_two] at hs
   linarith [h.pos]
 
-/-- Charging the first action `log 2` halves its unnormalized weight. -/
 theorem tilted_uniform :
     let x : V := !₂[1 / 2, 1 / 2]
     let v : V := !₂[Real.log 2, 0]
@@ -63,7 +57,6 @@ theorem tilted_uniform :
   rw [← hp]
   exact (isBregmanProx_entropyProx _ x hx v).minimizers_eq (isBregmanOn_negEntropy _)
 
-/-- Two blocks of different sizes retain mass one separately after the step. -/
 theorem separate_normalizers (v : WithLp 2 (V × EuclideanSpace ℝ (Fin 1))) :
     let z := WithLp.toLp 2 (softmax (0 : V), softmax (0 : EuclideanSpace ℝ (Fin 1)))
     pairEntropyProx z v ∈ positiveSimplexPair (Fin 2) (Fin 1) ∧

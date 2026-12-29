@@ -25,7 +25,6 @@ private theorem multiplier_clarke_tangent_singleton :
     exact real_inner_self_nonpos.mp (inner_nonpos_of_mem_regularNormalConeAt
       (multiplier_regular_singleton d) (clarkeTangentConeAt_subset_posTangentConeAt _ _ hd))
 
-/-- Minimizing the identity subject to `x = 0` fixes the sign of all three multipliers. -/
 theorem normalMultiplier_identity_singleton :
     normalMultiplierSet id (ContinuousLinearMap.id ℝ ℝ) 0 (regularNormalConeAt {0} 0) = {-1} ∧
       normalMultiplierSet id (ContinuousLinearMap.id ℝ ℝ) 0 (limitingNormalConeAt {0} 0) = {-1} ∧
@@ -41,7 +40,6 @@ theorem normalMultiplier_identity_singleton :
   subst w
   exact ⟨hr, hl, hc⟩
 
-/-- At the left endpoint of the positive ray, no nonzero tangent can be critical for `id`. -/
 theorem normalMultiplier_critical_ray {d : ℝ} (hd : d ∈ posTangentConeAt (Set.Ici 0) 0)
     (hle : d ≤ 0) : d = 0 := by
   have hm : IsMinOn id (id ⁻¹' Set.Ici (0 : ℝ)) 0 := fun _ hx => hx
@@ -49,8 +47,6 @@ theorem normalMultiplier_critical_ray {d : ℝ} (hd : d ∈ posTangentConeAt (Se
     differentiableAt_id hm.isLocalMinOn (ContinuousLinearMap.id ℝ ℝ) (fun _ h => h)
     (d := d) hd (by simpa using hle)
 
-/-- With constant zero constraint and objective, nondegeneracy fails and every real
-number is a regular multiplier. -/
 theorem normalMultiplier_constant_degenerate :
     (¬ ∀ z : ℝ, ∃ d : ℝ, ∃ l ∈ clarkeTangentConeAt {0} (0 : ℝ),
       z = (0 : ℝ →L[ℝ] ℝ) d + l) ∧

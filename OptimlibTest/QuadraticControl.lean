@@ -11,8 +11,6 @@ open scoped Topology
 
 namespace Optimlib.Examples
 
-/-- Hilbert-space optimal controls solve the adjoint equation, and every starting point
-converges to the same solution. No finite-dimensionality hypothesis is needed. -/
 theorem quadraticControl_hilbert {U Y : Type*}
     [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -26,7 +24,6 @@ theorem quadraticControl_hilbert {U Y : Type*}
   · exact (mem_minimizers_quadraticTracking_iff _ _ _ _ _).mpr ⟨rfl, hu⟩
   · exact fun v hv => huniq v ((mem_minimizers_quadraticTracking_iff _ _ _ _ _).mp hv.2.1).2
 
-/-- With identity dynamics and unit weight, target six gives control and state three. -/
 theorem quadraticControl_identity :
     minimizers (quadraticTracking (6 : ℝ) 1) {p : ℝ × ℝ | p.2 = p.1} = {(3, 3)} := by
   have h := minimizers_quadraticTracking (ContinuousLinearMap.id ℝ ℝ) 6 1
@@ -34,7 +31,6 @@ theorem quadraticControl_identity :
   norm_num at h
   exact h
 
-/-- The identity example has `L = 2` and `m = 1`, so the gap bound halves per step. -/
 theorem quadraticControl_identity_rate (k : ℕ) :
     let f := tikhonov (ContinuousLinearMap.id ℝ ℝ) 6 1
     f (gradientDescent f 2⁻¹ 0 k) - f 3 ≤ (1 / 2) ^ k * (f 0 - f 3) := by
@@ -44,7 +40,6 @@ theorem quadraticControl_identity_rate (k : ℕ) :
   norm_num [ContinuousLinearMap.norm_id, f] at h ⊢
   exact h
 
-/-- At zero weight the zero state map admits distinct optimal controls with the same state. -/
 theorem quadraticControl_zero_nonunique :
     ¬ (∃! u, u ∈ minimizers (tikhonov (0 : ℝ →L[ℝ] ℝ) 1 0) univ) ∧
     ¬ (∃! p, p ∈ minimizers (quadraticTracking (1 : ℝ) 0) {p : ℝ × ℝ | p.2 = 0}) := by

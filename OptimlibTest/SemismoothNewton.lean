@@ -13,7 +13,6 @@ namespace Optimlib.Examples.SemismoothNewton
 
 local notation "I₁" => ContinuousLinearMap.id ℝ ℝ
 
-/-- Opposite directions must have opposite derivatives at a smooth point. -/
 theorem not_smooth_of_directions {f : ℝ → ℝ} {a b : ℝ}
     (ha : HasRightDerivative f 0 1 a) (hb : HasRightDerivative f 0 (-1) b) (hne : -a ≠ b) :
     ¬ DifferentiableAt ℝ f 0 := by
@@ -22,8 +21,6 @@ theorem not_smooth_of_directions {f : ℝ → ℝ} {a b : ℝ}
   have hn := tendsto_nhds_unique (hasRightDerivative_fderiv hd (-1)) hb
   rw [map_neg, hp] at hn
   exact hne hn
-
-/-! ## Absolute value: Bouligand regularity does not imply Clarke regularity. -/
 
 theorem abs_positive {x : ℝ} (hx : 0 < x) : HasFDerivAt abs I₁ x := by
   apply (hasFDerivAt_id x).congr_of_eventuallyEq
@@ -42,7 +39,6 @@ theorem abs_direction (d : ℝ) : HasRightDerivative abs 0 d |d| := by
 theorem abs_not_smooth : ¬ DifferentiableAt ℝ (abs : ℝ → ℝ) 0 :=
   not_smooth_of_directions (abs_direction 1) (abs_direction (-1)) (by norm_num)
 
-/-- Both slopes occur as limits, and no third slope can occur. -/
 theorem abs_bJacobian : bJacobian abs 0 = {I₁, -I₁} := by
   apply Subset.antisymm
   · apply bJacobian_subset_of_eventually ((finite_singleton _).insert _).isClosed
@@ -73,7 +69,6 @@ theorem abs_clarke_zero : (0 : ℝ →L[ℝ] ℝ) ∈ clarkeJacobian abs 0 := by
   rw [abs_bJacobian, insert_subset_iff, singleton_subset_iff] at hs
   simpa only [midpoint_self_neg] using (convex_clarkeJacobian abs 0).midpoint_mem hs.1 hs.2
 
-/-- The singular Clarke matrix at the root admits every next point. -/
 theorem abs_clarke_failure :
     (¬ ∀ V ∈ clarkeJacobian (abs : ℝ → ℝ) 0, V.IsInvertible) ∧
     ∃ V ∈ clarkeJacobian (abs : ℝ → ℝ) 0, ¬ ∃! y, V (y - 0) = -|0| := by
@@ -90,12 +85,10 @@ theorem abs_strong : StronglySemismoothAt (abs : ℝ → ℝ) 0 := by
   · exact (abs_not_smooth hy).elim
   · simp [(abs_positive h).fderiv, abs_of_pos h, sq_nonneg]
 
-/-- All Bouligand selections have the local quadratic guarantee. -/
 theorem abs_b_quadratic :
     ∃ r C, SemismoothNewtonQuadraticBall (abs : ℝ → ℝ) (bJacobian abs) 0 r C :=
   abs_strong.semismoothNewton_local_bJacobian abs_zero abs_b_regular
 
-/-- A singular selection can send the root to `1` on every other step. -/
 theorem abs_clarke_oscillation :
     ∃ (u : ℕ → ℝ) (V : ℕ → ℝ →L[ℝ] ℝ), u 0 = 0 ∧
       IsSemismoothNewtonOrbit abs (clarkeJacobian abs) u V ∧ ¬ Tendsto u atTop (𝓝 0) := by
@@ -111,8 +104,6 @@ theorem abs_clarke_oscillation :
       refine (ht.add (ht.comp (tendsto_add_atTop_nat 1))).congr fun k => ?_
       by_cases hk : Even k <;> simp [u, Nat.even_add_one, hk]
     simpa using tendsto_nhds_unique (tendsto_const_nhds (x := (1 : ℝ))) h
-
-/-! ## The square: a strongly semismooth equation with a singular root. -/
 
 local notation "square" => (fun x : ℝ => x ^ 2)
 
@@ -145,7 +136,6 @@ theorem square_strong_singular : StronglySemismoothAt square 0 ∧
     simp [norm_pow]
   · exact one_ne_zero (hi.injective (a₁ := 1) (a₂ := 0) (by rw [hz]; simp))
 
-/-- No alternate selection can improve the factor of one half at a positive iterate. -/
 theorem square_half_step {x : ℝ} (hx : 0 < x) {V : ℝ →L[ℝ] ℝ} (hV : V ∈ clarkeJacobian square x)
     (y : ℝ) : V (y - x) = -(x ^ 2) ↔ y = x / 2 := by
   rw [square_clarke, mem_singleton_iff] at hV
@@ -158,7 +148,6 @@ theorem square_half_step {x : ℝ} (hx : 0 < x) {V : ℝ →L[ℝ] ℝ} (hV : V 
   · rintro rfl
     ring
 
-/-- From every positive start, convergence occurs but the superlinear conclusion fails. -/
 theorem square_not_superlinear (a : ℝ) (ha : 0 < a) :
     ∃ (u : ℕ → ℝ) (V : ℕ → ℝ →L[ℝ] ℝ), u 0 = a ∧
       IsSemismoothNewtonOrbit square (bJacobian square) u V ∧
@@ -180,8 +169,6 @@ theorem square_not_superlinear (a : ℝ) (ha : 0 < a) :
       abs_of_pos (hpos _), hstep] at hk
     linarith only [hk, hpos k]
 
-/-! ## A nonsmooth, Clarke-regular root with a nonzero quadratic remainder. -/
-
 noncomputable def kink (x : ℝ) : ℝ := x + |x| / 2 + x ^ 2
 
 theorem kink_direction (d : ℝ) : HasRightDerivative kink 0 d (d + |d| / 2) := by
@@ -198,7 +185,6 @@ theorem kink_direction (d : ℝ) : HasRightDerivative kink 0 d (d + |d| / 2) := 
 theorem kink_not_smooth : ¬ DifferentiableAt ℝ kink 0 :=
   not_smooth_of_directions (kink_direction 1) (kink_direction (-1)) (by norm_num)
 
-/-- The two smooth pieces have linear coefficients `1/2` and `3/2`. -/
 theorem kink_model {x : ℝ} (hx : x ≠ 0) :
     ∃ a : ℝ, 1 / 2 ≤ a ∧ kink x = a * x + x ^ 2 ∧ HasDerivAt kink (a + 2 * x) x := by
   have hpiece : ∃ a : ℝ, 1 / 2 ≤ a ∧ kink =ᶠ[𝓝 x] fun y => a * y + y ^ 2 := by
@@ -233,7 +219,6 @@ theorem kink_strong : StronglySemismoothAt kink 0 := by
     show a * x + x ^ 2 - 0 - (x - 0) * (a + 2 * x) = -(x ^ 2) by ring]
   simp [norm_pow]
 
-/-- The limiting lower slope bound survives convexification. -/
 theorem kink_slope {V : ℝ →L[ℝ] ℝ} (hV : V ∈ clarkeJacobian kink 0) : 1 / 2 ≤ V 1 := by
   let ev := ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)
   have hb : bJacobian kink 0 ⊆ {W | 1 / 2 ≤ ev W} := by
@@ -257,8 +242,6 @@ theorem kink_clarke_regular : ∀ V ∈ clarkeJacobian kink 0, V.IsInvertible :=
   rw [Real.inner_apply, he, mul_right_comm, ← sq]
   exact mul_pos (sq_pos_of_ne_zero hu) hp
 
-/-- Every start in a common closed ball admits an orbit. All orbits there have
-one quadratic bound, the superlinear estimate and the root as limit. -/
 theorem kink_all_orbits :
     ∃ r > 0, ∃ C > 0,
       (∀ z ∈ closedBall (0 : ℝ) r, ∃ u V, u 0 = z ∧
@@ -275,9 +258,6 @@ theorem kink_all_orbits :
     ⟨fun k => ⟨h.mem hu h₀ k, h.dist_succ_le_sq hu h₀ k⟩, h.tendsto hu h₀,
       h.superlinear hu h₀, fun _ hn => h.stays_at_root hu h₀ hn⟩⟩
 
-/-! ## A family not equal to the generalized Jacobian of its equation. -/
-
-/-- Perturb the identity by the current point times any Clarke slope of absolute value. -/
 noncomputable def tilted (x : ℝ) : Set (ℝ →L[ℝ] ℝ) :=
   (fun V => I₁ + x • V) '' clarkeJacobian abs 0
 
@@ -288,7 +268,6 @@ theorem tilted_family : IsNewtonFamilyAt tilted 0 := by
   unfold Function.uncurry
   fun_prop
 
-/-- Away from the root at least one model is not a Clarke matrix for the identity. -/
 theorem tilted_not_jacobian {x : ℝ} (hx : x ≠ 0) :
     ¬ tilted x ⊆ clarkeJacobian id x := by
   have hc : clarkeJacobian id x ⊆ {I₁} := by
@@ -301,8 +280,6 @@ theorem tilted_not_jacobian {x : ℝ} (hx : x ≠ 0) :
   have := DFunLike.congr_fun he 1
   exact hx (by simpa using this)
 
-/-- A root test and a uniform quadratic remainder suffice for all index-dependent
-choices from a continuum of models, even though some are not derivatives. -/
 theorem tilted_selections :
     ∃ r > 0, ∃ C > 0, ∀ a ∈ closedBall (0 : ℝ) r,
       ∀ V : ℕ → ℝ →L[ℝ] ℝ, (∀ k, V k ∈ clarkeJacobian abs 0) →

@@ -4,14 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Linear minima and exact integer relaxations
-
-A face with a line need not have a vertex. On the unit interval the LP and IP
-values agree, but a fractional point can minimize too. Omitting a single integer
-candidate can break the equality for a finite list.
--/
-
 set_option autoImplicit false
 
 open scoped Pointwise RealInnerProductSpace
@@ -24,8 +16,6 @@ local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 local notation "Line" => EuclideanSpace ℝ (Fin 1)
 local notation "Scalar" => Matrix (Fin 1) (Fin 1) ℤ
 
-/-- Minimizing height on a half-plane gives an entire optimal line. The finite
-point representation from Minkowski–Weyl contains a generator on that line. -/
 theorem halfplane_optimal_line :
     let c : Plane := !₂[0, 1]
     let S := {x : Plane | 1 ≤ ⟪c, x⟫}
@@ -51,7 +41,6 @@ theorem halfplane_optimal_line :
     fun t => ⟨⟨(hc t).ge, fun _ hy => (hc t).le.trans hy⟩, hc t⟩,
     V, hV, he, exists_minimizer_mem_of_finite_generators hne hV he hd⟩
 
-/-- With no constraint rows, the unit ray makes both values `⊥` for cost `-x`. -/
 theorem negative_cost_ray :
     let A : Matrix (Fin 0) (Fin 1) ℤ := 0
     let S := P A 0
@@ -72,13 +61,10 @@ theorem negative_cost_ray :
   exact ⟨fun h => hneg.not_ge (((isPolyhedralSet_P A 0).bddBelow_inner_iff hne c).mp h _ hd),
     hb, (optimalValue_eq_integer_of_tu (emptyRows_isTotallyUnimodular A) 0 c).symm.trans hb⟩
 
-/-- Append the identity to the empty system, then select its only row. -/
 theorem identity_tu : (1 : Scalar).IsTotallyUnimodular :=
   (emptyRows_isTotallyUnimodular (0 : Matrix (Fin 0) (Fin 1) ℤ)).fromRows_one.submatrix
     Sum.inr id
 
-/-- On the inconsistent interval `0 ≤ x ≤ -1`, both infima are `⊤`. The empty
-cost set is bounded below despite the negative-cost recession direction. -/
 theorem infeasible_interval :
     let S := P (1 : Scalar) ![-1]
     let c : Line := !₂[-1]
@@ -98,13 +84,11 @@ theorem infeasible_interval :
   · rw [he]; exact fun _ hx => hx.elim
   · norm_num [c, PiLp.inner_apply, Real.inner_apply]
 
-/-- The scalar identity with right-hand side one defines the unit interval. -/
 theorem mem_unit_interval (x : Line) :
     x ∈ P (1 : Scalar) ![1] ↔ 0 ≤ x 0 ∧ x 0 ≤ 1 := by
   change ((∀ i, 0 ≤ x i) ∧ (1 : Scalar).map (Int.castRingHom ℝ) *ᵥ x.ofLp ≤ integerPoint ![1]) ↔ _
   norm_num [Fin.forall_fin_one, Pi.le_def, integerPoint, mulVec, dotProduct]
 
-/-- Zero cost on `[0,1]` admits an integer optimum and also the noninteger optimum `1/2`. -/
 theorem fractional_optimum :
     let S := P (1 : Scalar) ![1]
     let c := (0 : Line)
@@ -124,8 +108,6 @@ theorem fractional_optimum :
     have hh : 2 * z 0 = 1 := by exact_mod_cast (show (2 : ℝ) * z 0 = 1 by linarith)
     omega
 
-/-- A positive slack is free in the objective. A positive multiplier fails even
-when it obeys the adjoint bound from the original column. -/
 theorem slack_and_dual_sign :
     let A := ContinuousLinearMap.id ℝ Line
     let b : Line := !₂[1]
@@ -145,8 +127,6 @@ theorem slack_and_dual_sign :
   · rw [LPSlack.lpDualFeasible_eq]
     exact fun h => one_pos.not_ge (h.2 0)
 
-/-- Minimizing `-x` on `[0,1]` gives a common optimizer at value `-1` and a
-negative optimal multiplier with exactly that value. -/
 theorem common_optimum_and_dual :
     let S := P (1 : Scalar) ![1]
     let c : Line := !₂[-1]
@@ -178,10 +158,8 @@ theorem common_optimum_and_dual :
   refine ⟨z, hz, hzm, hzv, y, hy, ?_, hgap⟩
   simpa [PiLp.inner_apply, Real.inner_apply] using hgap.symm.trans hzv
 
-/-- The same unit interval in ordinary coordinates for `IsIntegerRelaxation`. -/
 def box : Set (Fin 1 → ℝ) := {x | 0 ≤ x 0 ∧ x 0 ≤ 1}
 
-/-- Switching to Euclidean coordinates leaves the interval unchanged. -/
 theorem image_box : WithLp.toLp 2 '' box = P (1 : Scalar) ![1] := by
   ext x
   rw [mem_unit_interval]
@@ -189,7 +167,6 @@ theorem image_box : WithLp.toLp 2 '' box = P (1 : Scalar) ![1] := by
   · rintro ⟨u, hu, rfl⟩; exact hu
   · exact fun hx => ⟨x.ofLp, hx, rfl⟩
 
-/-- Enumerating both endpoints gives exactness for every linear cost. -/
 theorem exhaustive_list (c : Line) :
     let T : Finset (Fin 1 → ℤ) := {0, 1}
     IsIntegerRelaxation T box ∧
@@ -208,8 +185,6 @@ theorem exhaustive_list (c : Line) :
       funext_iff, Fin.forall_fin_one, Pi.zero_apply, Pi.one_apply]
     omega
 
-/-- Keeping only zero still gives a relaxation, but its integer list misses the
-best endpoint for cost `-x`, so integrality of the box alone does not suffice. -/
 theorem incomplete_list_gap :
     let T : Finset (Fin 1 → ℤ) := {0}
     let c : Line := !₂[-1]

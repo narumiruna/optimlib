@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Projection estimates, feasible starts and a flat monotone field
--/
-
 set_option autoImplicit false
 
 open Set Filter Topology

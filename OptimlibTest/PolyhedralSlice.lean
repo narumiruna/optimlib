@@ -4,14 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Generators with and without lineality
-
-The horizontal strip has no vertices. Its vertical slice has two, which
-suffice together with the horizontal recession directions. A translated
-ray instead uses its own endpoint.
--/
-
 set_option autoImplicit false
 
 open Set
@@ -21,27 +13,21 @@ namespace Optimlib.Examples.PolyhedralSlice
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- The horizontal strip `ℝ × [0,1]` in Euclidean coordinates. -/
 def strip : Set Plane := {x | 0 ≤ x 1 ∧ x 1 ≤ 1}
 
-/-- The two rows read the vertical coordinate and its negative. -/
 noncomputable def rows : Plane →L[ℝ] Plane :=
   (EuclideanSpace.proj 1 : Plane →L[ℝ] ℝ).smulRight !₂[1, -1]
 
-/-- The mixed description has no equality restrictions. -/
 theorem strip_mixed : strip = Mixed.polyhedron rows !₂[1, 0] (0 : Plane →L[ℝ] Plane) 0 := by
   ext x
   change (0 ≤ x 1 ∧ x 1 ≤ 1) ↔ (∀ i, rows x i ≤ (!₂[1, 0] : Plane) i) ∧ (0 : Plane) = 0
   simp [rows, Fin.forall_fin_two, and_comm]
 
-/-- Two half-spaces suffice to describe this unbounded set. -/
 theorem strip_polyhedral : IsPolyhedralSet strip :=
   strip_mixed.symm ▸ Mixed.isPolyhedralSet_polyhedron _ _ _ _
 
-/-- The origin supplies the nonempty starting point. -/
 theorem strip_nonempty : strip.Nonempty := ⟨0, by simp [strip]⟩
 
-/-- Every recession direction is horizontal and reversible. -/
 theorem strip_recession_lineality :
     recessionCone strip = {v | v 1 = 0} ∧
       linealitySpace strip = (EuclideanSpace.proj 1 : Plane →L[ℝ] ℝ).ker := by
@@ -56,24 +42,19 @@ theorem strip_recession_lineality :
     change rows v = 0 ∧ (0 : Plane) = 0 ↔ v 1 = 0
     simp [rows]
 
-/-- Moving one unit in either horizontal direction disproves extremality
-at every feasible point, including the two boundary lines. -/
 theorem strip_no_vertices : strip.extremePoints ℝ = ∅ := by
   refine eq_empty_iff_forall_notMem.mpr fun x hx => ?_
   obtain ⟨h, he⟩ := strip_polyhedral.convex.mem_extremePoints_iff_forall_add_sub.mp hx
   have hz := he !₂[1, 0] (by simpa [strip] using h) (by simpa [strip] using h)
   exact one_ne_zero (congrArg (fun v : Plane => v 0) hz)
 
-/-- Without slicing, the proposed representation is empty. -/
 theorem strip_own_vertices_fail :
     strip ≠ convexHull ℝ (strip.extremePoints ℝ) + recessionCone strip := by
   rw [strip_no_vertices, convexHull_empty, empty_add]
   exact strip_nonempty.ne_empty
 
-/-- Take one orthogonal representative of each horizontal line. -/
 noncomputable def slice : Set Plane := strip ∩ (linealitySpace strip)ᗮ
 
-/-- Orthogonality to the lineality space fixes the horizontal coordinate to zero. -/
 theorem mem_strip_slice (x : Plane) : x ∈ slice ↔ x 0 = 0 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1 := by
   rw [slice, mem_inter_iff, SetLike.mem_coe, Submodule.mem_orthogonal]
   have hL (u : Plane) : u ∈ linealitySpace strip ↔ u 1 = 0 := by
@@ -87,7 +68,6 @@ theorem mem_strip_slice (x : Plane) : x ∈ slice ↔ x 0 = 0 ∧ 0 ≤ x 1 ∧ 
     refine ⟨hx, fun u hu => ?_⟩
     simp [PiLp.inner_apply, Fin.sum_univ_two, h0, (hL u).mp hu]
 
-/-- The slice has exactly the two endpoints, not the whole vertical segment. -/
 theorem strip_slice_vertices : slice.extremePoints ℝ = {0, !₂[0, 1]} := by
   have hc : Convex ℝ slice := strip_polyhedral.orthogonalSlice.convex
   have h0 : (0 : Plane) ∈ slice := by simp [mem_strip_slice]
@@ -110,15 +90,12 @@ theorem strip_slice_vertices : slice.extremePoints ℝ = {0, !₂[0, 1]} := by
   rw [heq]
   exact extremePoints_convexHull_subset
 
-/-- The actual generators come from the slice, together with all horizontal shifts. -/
 theorem strip_generated :
     strip = convexHull ℝ {0, (!₂[0, 1] : Plane)} + {v | v 1 = 0} := by
   have h := strip_polyhedral.eq_convexHull_slice_extremePoints_add_recessionCone strip_nonempty
   change strip = convexHull ℝ (slice.extremePoints ℝ) + recessionCone strip at h
   rwa [strip_slice_vertices, strip_recession_lineality.1] at h
 
-/-- An unbounded ray is line-free. Its sole vertex suffices only if we keep
-its recession cone, even though no slicing is needed. -/
 theorem pointed_ray :
     let P := Ici (1 : ℝ)
     linealitySpace P = ⊥ ∧ P.extremePoints ℝ = {1} ∧ recessionCone P = Ici 0 ∧
@@ -156,8 +133,6 @@ theorem pointed_ray :
   rw [h] at hm
   norm_num at hm
 
-/-- Nonemptiness is necessary for identifying the common kernel. Here the
-requirements `x ≤ 0` and `x = 1` conflict, but both rows have zero kernel. -/
 theorem inconsistent_rows :
     let A := ContinuousLinearMap.toSpanSingleton ℝ (!₂[1] : EuclideanSpace ℝ (Fin 1))
     let P := Mixed.polyhedron A 0 A !₂[1]
@@ -175,7 +150,6 @@ theorem inconsistent_rows :
   have h10 := congrArg (fun z : EuclideanSpace ℝ (Fin 1) => z 0) hz
   norm_num [A] at h10
 
-/-- Mathlib's `PointedCone` does not itself exclude nonzero lines. -/
 theorem pointedCone_with_line :
     let K : PointedCone ℝ ℝ := ⊤
     linealitySpace (K : Set ℝ) ≠ ⊥ := by

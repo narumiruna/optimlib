@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Compression, the Peirce one-space and projection on a singular PSD face
--/
-
 set_option autoImplicit false
 
 open scoped Matrix RealInnerProductSpace
@@ -82,7 +78,6 @@ theorem lift_inner (X Y : S₂) : ⟪psdLift U X, psdLift U Y⟫ = ⟪X, Y⟫ :=
   rw [← ContinuousLinearMap.adjoint_inner_right, adjoint_psdLift,
     psdCompress_psdLift orthonormal]
 
-/-- Complementarity is preserved, even though the image misses the interior. -/
 theorem lift_projection (X : S₂) :
     coneProjection K₃ (psdLift U X) = psdLift U (coneProjection K₂ X) := by
   let Y := coneProjection K₂ X

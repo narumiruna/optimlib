@@ -18,7 +18,6 @@ local notation "TwoRays" => PiLp 2 (fun _ : Fin 2 => WithLp 2 (ℝ × Ray))
 local notation "halfStep" =>
   (WithLp.toLp 2 (fun _ : Fin 1 => WithLp.toLp 2 ((1 / 2 : ℝ), (0 : Ray))) : Line)
 
-/-- At index zero, the exact scalar step has positive smoothing less than one. -/
 theorem powerPenalty_exact_half :
     IsPowerPenaltySolution sqrtNegSmoothing id (Real.sqrt 2 / 2) 1 1 halfStep := by
   intro i
@@ -26,8 +25,7 @@ theorem powerPenalty_exact_half :
   norm_num [sqrtNegSmoothing, div_pow, Real.sq_sqrt]
   norm_num [Real.sqrt_eq_rpow]
 
-/-- Equation (20) uses the old penalty. Doubling it at the next index invalidates
-the same step, even if the smoothing is reset to its initial value. -/
+/-- Equation (20). -/
 theorem powerPenalty_wrong_index :
     let α : ℕ → ℝ := fun k => 2 ^ k
     ¬ IsPowerPenaltySolution sqrtNegSmoothing id (Real.sqrt 2 / 2) (α 1) 1 halfStep := by
@@ -39,8 +37,6 @@ theorem powerPenalty_wrong_index :
   have heq := congrArg WithLp.fst ht
   norm_num [α] at heq
 
-/-- For two scalar blocks and power one, a bound on the image gives the same
-feasibility shift for both blocks. -/
 theorem powerPenalty_two_rays
     {F : TwoRays → TwoRays} {x : TwoRays} {μ α r : ℝ}
     (hx : IsPowerPenaltySolution sqrtNegSmoothing F μ α 1 x) (hμ : 0 < μ) (hα : 0 < α)
@@ -55,7 +51,6 @@ theorem powerPenalty_two_rays
     refine hr.trans_le (mul_le_mul_of_nonneg_left ?_ hα.le)
     simpa only [neg_neg] using (le_max_left _ _).trans (sqrtNegSmoothing_bounds μ hμ (-r)).1
 
-/-- A single bound works for the whole family of small scalar subproblems. -/
 theorem powerPenalty_uniform_line :
     ∃ M : ℝ, 0 < M ∧ ∀ {μ α : ℝ} {x : Line}, IsPowerPenaltySolution sqrtNegSmoothing id μ α 1 x →
       0 < μ → 0 < α → α * μ ≤ 1 → ‖x‖ ≤ M := by
@@ -67,8 +62,6 @@ theorem powerPenalty_uniform_line :
   exact (hb hx (antitone_sqrtNegSmoothing μ hμ) hμ hα
     (by rwa [Real.rpow_one, sqrtNegSmoothing_zero μ hμ])).1
 
-/-- With power one half, the same constant controls both negative parts of
-a translated identity problem on two rays, at rate `1 / α²`. -/
 theorem powerPenalty_shifted_rays (b : TwoRays) :
     ∃ C : ℝ, 0 < C ∧ ∃ δ : ℝ → ℝ, (∀ a, 0 < a → 0 < δ a) ∧
       ∀ {μ α : ℝ} {x : TwoRays}, 0 < μ → 0 < α → μ ≤ δ α →

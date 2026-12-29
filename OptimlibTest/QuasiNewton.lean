@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Scalar secant updates and the SR1 angle guard
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -23,8 +19,6 @@ theorem square_gradient (x : ℝ) : HasGradientAt (fun u : ℝ => u ^ 2) (2 * x)
   refine ((hasDerivAt_id' x).fun_pow 2).congr_deriv ?_
   ring
 
-/-- From `x = 1` along `-1`, a half step for `u²` recovers the exact Hessian.
-The same displacement then solves the next model and is a descent direction. -/
 theorem square_half_step_bfgs :
     let f := fun u : ℝ => u ^ 2
     let s := (1 / 2 : ℝ) • (-1 : ℝ)
@@ -56,7 +50,6 @@ theorem square_half_step_bfgs :
   norm_num [s, I, Real.inner_apply]
   ring
 
-/-- Negative curvature replaces the positive scalar Hessian by its negative. -/
 theorem bfgs_negative_curvature :
     let I := ContinuousLinearMap.id ℝ ℝ
     QuasiNewtonSPD I ∧ ⟪(1 : ℝ), -1⟫ < 0 ∧
@@ -71,7 +64,6 @@ theorem bfgs_negative_curvature :
   rw [h] at ht
   norm_num [I, Real.inner_apply] at ht
 
-/-- Inverse DFP maps a gradient difference of two to a unit displacement. -/
 theorem inverseDFP_half :
     let H := ContinuousLinearMap.id ℝ ℝ
     let U := inverseDFP H 1 2
@@ -85,8 +77,6 @@ theorem inverseDFP_half :
   norm_num [U, H, inverseDFP, bfgs_apply, Real.inner_apply]
   ring
 
-/-- With zero gradient difference and nonzero displacement no linear inverse
-secant model exists, regardless of its definiteness. -/
 theorem zero_difference_no_inverse_secant {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {s : E} (hs : s ≠ 0) : ¬ ∃ H : E →L[ℝ] E, H 0 = s := by
   rintro ⟨H, h⟩
@@ -95,8 +85,6 @@ theorem zero_difference_no_inverse_secant {E : Type*} [NormedAddCommGroup E]
 local notation "Plane" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => WithLp.toLp 2 (V := ℝ × ℝ)
 
-/-- When the residual is orthogonal to the step the update is skipped, and the
-unchanged identity fails the secant equation. -/
 theorem sr1_orthogonal_skip (δ : ℝ) :
     let B := ContinuousLinearMap.id ℝ Plane
     let s := vec (1, 0)
@@ -115,8 +103,6 @@ theorem sr1_orthogonal_skip (δ : ℝ) :
   intro he
   exact zero_ne_one (congrArg WithLp.snd he)
 
-/-- SR1 accepts this nonorthogonal residual. The correction meets the norm bound
-and enforces the secant equation, but its second diagonal entry is negative. -/
 theorem sr1_accepted_negative_diagonal :
     let B := ContinuousLinearMap.id ℝ Plane
     let s := vec (1, 0)

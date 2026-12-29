@@ -4,10 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Transport in the PSD cone and loss of invertibility on its boundary
--/
-
 set_option autoImplicit false
 
 noncomputable section
@@ -20,16 +16,13 @@ local notation "S" => SymmetricMatrix (Fin 2)
 local notation "K" => positiveSemidefiniteCone (Fin 2)
 local notation "J" => jordanProduct_isJordanProduct (Fin 2)
 
-/-- A two-by-two diagonal matrix. -/
 def diag (s t : ℝ) : S := ofMatrix _ (Matrix.isHermitian_diagonal ![s, t])
 
-/-- The rank-one matrix with every entry equal to one. -/
 def ones : S := ofMatrix _
   (Matrix.posSemidef_vecMulVec_self_star (fun _ : Fin 2 => (1 : ℝ))).isHermitian
 
 theorem ones_mem : ones ∈ K := Matrix.posSemidef_vecMulVec_self_star _
 
-/-- An indefinite multiplier still takes a nondiagonal square to a square. -/
 theorem indefinite_image :
     let a := diag 1 (-2)
     a ∉ K ∧ -a ∉ K ∧ (J).quadraticRepresentation a ones ∈ K ∧
@@ -47,8 +40,6 @@ theorem indefinite_image :
     fin_cases i <;> fin_cases j <;>
       norm_num [toMatrix_quadraticRepresentation, a, diag, ones, Matrix.vecMulVec_apply]
 
-/-- The transport from `diag(4,1)` to `[[5,4],[4,5]]` tests the order of the factors
-on the boundary projector `diag(1,0)`. The two interior points do not commute. -/
 theorem noncommuting_transport :
     let x := diag 4 1
     let y := 1 + (4 : ℝ) • ones
@@ -98,8 +89,6 @@ theorem noncommuting_transport :
     norm_num [toMatrix_quadraticRepresentation, diag, ones, Matrix.mul_apply, Fin.sum_univ_two,
       Matrix.diagonal_apply, Matrix.vecMulVec_apply]
 
-/-- At `diag(1,0)` the square-root representation kills a nonzero projector. No
-left inverse exists, and the image is a proper subset of the closed cone. -/
 theorem singular_no_inverse :
     let x := diag 1 0
     let q := diag 0 1
@@ -138,7 +127,6 @@ theorem singular_no_inverse :
       have hh := congrArg (fun u : S => u.toMatrix 1 1) he
       norm_num [toMatrix_quadraticRepresentation, x, q, diag] at hh
 
-/-- No positive dimension hypothesis is needed for homogeneity. -/
 theorem empty_transport :
     let h := jordanProduct_isJordanProduct (Fin 0)
     ∃ A : SymmetricMatrix (Fin 0) ≃ₗ[ℝ] SymmetricMatrix (Fin 0),

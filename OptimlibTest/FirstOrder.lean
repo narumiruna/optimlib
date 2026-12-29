@@ -24,7 +24,6 @@ private theorem squareConstraint_min : IsMinOn id (feasibleSet squareConstraint 
   have he : x ^ 2 = 0 := le_antisymm (hx.1 ()) (sq_nonneg x)
   exact (sq_eq_zero_iff.mp he).ge
 
-/-- The linearization of `x² ≤ 0` admits `-1`, but no feasible curve can move left. -/
 theorem squareConstraint_linearization_strict :
     posTangentConeAt (feasibleSet squareConstraint noEqualities) 0 ⊂
       linearizedCone squareConstraint noEqualities 0 := by
@@ -40,7 +39,6 @@ theorem squareConstraint_linearization_strict :
       (hasFDerivAt_id (𝕜 := ℝ) (0 : ℝ)).hasFDerivWithinAt ht
     exact not_le_of_gt neg_one_lt_zero hn
 
-/-- The smooth problem `min x` subject to `x² ≤ 0` has a minimum but no KKT pair. -/
 theorem squareConstraint_no_kkt :
     (0 : ℝ) ∈ feasibleSet squareConstraint noEqualities ∧
     IsMinOn id (feasibleSet squareConstraint noEqualities) 0 ∧
@@ -58,7 +56,6 @@ theorem squareConstraint_no_kkt :
 
 private def duplicateConstraints : Bool → ℝ → ℝ := fun _ => id
 
-/-- Repeating `x ≤ 0` preserves MFCQ, hence also the tangent formula and KKT existence. -/
 theorem duplicateConstraints_mfcq : MFCQ duplicateConstraints noEqualities 0 := by
   refine ⟨fun b => ⟨0, funext fun j => j.elim⟩, -1, fun i _ => ?_, fun j => j.elim⟩
   simp [duplicateConstraints, gradient_eq_deriv']
@@ -77,7 +74,6 @@ theorem duplicateConstraints_exists_kkt :
     hm.isLocalMinOn (hasDerivAt_neg 0).differentiableAt (fun _ => differentiableAt_id)
     (fun j => j.elim)
 
-/-- Either copy of the active inequality can carry the full multiplier. -/
 theorem duplicateConstraints_nonunique :
     ¬ LICQ duplicateConstraints noEqualities 0 ∧
       ∃ μ μ' ν, KKT Neg.neg duplicateConstraints noEqualities 0 μ ν ∧
@@ -91,7 +87,6 @@ theorem duplicateConstraints_nonunique :
   exact ⟨fun hq => hne (hq.kkt_unique (hk true) (hk false)).1,
     μ true, μ false, 0, hk true, hk false, hne⟩
 
-/-- A single independent equality gives a unique multiplier pair, even with no inequalities. -/
 theorem singleEquality_unique_kkt :
     let g : Empty → ℝ → ℝ := Empty.elim
     let h : Unit → ℝ → ℝ := fun _ => id

@@ -26,8 +26,6 @@ private theorem closedInterval_biconjugate :
   · rw [lowerSemicontinuous_iff_isClosed_realEpigraph, indicator_epigraph]
     exact isClosed_Icc.prod isClosed_Ici
 
-/-- A strict separator at `(2, 0)` can have zero height coefficient. The biconjugate
-must still recover the infinite value outside the closed interval. -/
 theorem closedInterval_vertical_separator :
     (∃ F : StrongDual ℝ (ℝ × ℝ), F (0, 1) = 0 ∧
       (∀ p ∈ realEpigraph (convexIndicator (Icc (0 : ℝ) 1)), F p < 3 / 2) ∧
@@ -39,8 +37,6 @@ theorem closedInterval_vertical_separator :
   · norm_num
   · exact convexIndicator_of_notMem (by norm_num)
 
-/-- Taking the closure does not change a support function. The biconjugate of this
-open interval's indicator is therefore the indicator of the closed interval. -/
 theorem openInterval_biconjugate :
     fenchelConjugate (fenchelConjugate (convexIndicator (Ioo (0 : ℝ) 1))) =
       convexIndicator (Icc 0 1) := by
@@ -59,7 +55,6 @@ theorem openInterval_biconjugate :
   rw [fenchelConjugate_convexIndicator, hs, ← fenchelConjugate_convexIndicator,
     closedInterval_biconjugate]
 
-/-- Without lower semicontinuity the biconjugate can be strictly smaller at an endpoint. -/
 theorem openInterval_biconjugate_lt_at_zero :
     let f := convexIndicator (Ioo (0 : ℝ) 1)
     IsProperFunction f ∧ Convex ℝ (realEpigraph f) ∧ ¬ LowerSemicontinuous f ∧

@@ -19,7 +19,6 @@ private theorem indicator_epi_convex {s : Set ℝ} (hs : Convex ℝ s) :
   rw [he]
   exact hs.prod (convex_Ici _)
 
--- Both indicators are discontinuous at 0, but 1 supplies the qualification.
 theorem sum_rule_indicator_boundary :
     convexSubdiff (convexIndicator (Ici (0 : ℝ)) + convexIndicator (Icc 0 2)) 0 =
       convexSubdiff (convexIndicator (Ici (0 : ℝ))) 0 +
@@ -50,8 +49,6 @@ private theorem negRoot_epi_convex : Convex ℝ (realEpigraph negRoot) := by
       (a * (a + b)) * (Real.sq_sqrt hx) + (b * (a + b)) * (Real.sq_sqrt hy)
   linarith [mul_le_mul_of_nonneg_left hr ha, mul_le_mul_of_nonneg_left hs hb]
 
--- At the only common finite point, neither function is continuous. The sum is minimized
--- there, but -√x has no finite supporting slope there.
 theorem sum_rule_failure_without_continuity :
     IsProperFunction negRoot ∧ IsProperFunction (convexIndicator {(0 : ℝ)}) ∧
     Convex ℝ (realEpigraph negRoot) ∧ Convex ℝ (realEpigraph (convexIndicator {(0 : ℝ)})) ∧

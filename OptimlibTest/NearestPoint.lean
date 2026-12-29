@@ -8,7 +8,6 @@ open scoped RealInnerProductSpace
 
 namespace Optimlib.Examples
 
-/-- Both points of the nonconvex set are nearest to zero, so uniqueness fails. -/
 theorem nearestPoint_nonconvex :
     let S : Set ℝ := {-1, 1}
     (-1 : ℝ) ∈ minimizers (halfSquaredDist 0) S ∧ 1 ∈ minimizers (halfSquaredDist 0) S ∧
@@ -20,7 +19,6 @@ theorem nearestPoint_nonconvex :
   have := hu.unique h.1 h.2
   norm_num at this
 
-/-- Replacing the dual cone by the primal cone would incorrectly certify zero. -/
 theorem nearestPoint_top_counterexample :
     let K : ProperCone ℝ ℝ := ⊤
     let z : ℝ := -1
@@ -38,7 +36,6 @@ theorem nearestPoint_top_counterexample :
 local notation "V" => WithLp 2 (ℝ × ℝ)
 local notation "vec" => (WithLp.toLp 2 : ℝ × ℝ → V)
 
-/-- All four optimality tests identify the same unique nearest point on the SOC boundary. -/
 theorem nearestPoint_soc_vector_axis :
     let K := secondOrderCone ℝ
     let z := vec (0, 2)

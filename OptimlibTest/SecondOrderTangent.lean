@@ -45,7 +45,6 @@ private theorem xy_complementary : (x, y) ∈ Ω := by
   norm_num [socComplementaritySet, WithLp.prod_norm_eq_of_L2, WithLp.prod_inner_apply,
     Real.inner_apply]
 
-/-- A unit transverse speed requires unit normal acceleration, also after reflection. -/
 theorem secondTangent_curvature :
     (0 : V) ∉ S₂ K x v ∧ e ∈ frontier (S₂ K x v) ∧
       -e ∈ frontier (S₂ (-K) (-x) (-v)) := by
@@ -65,7 +64,7 @@ theorem secondTangent_outer_distance :
     mem_secondOrderTangentSet_soc_boundary x_boundary x_positive v_tangent]
   norm_num [socReflect, socUnit, WithLp.prod_inner_apply, WithLp.prod_norm_eq_of_L2]
 
-/-- Theorem 4.5 (i) and (ii): the free acceleration can be outside the cone. -/
+/-- Theorem 4.5 (i) and (ii). -/
 theorem secondTangent_interiors :
     (-e, 0) ∈ S₂ Ω (e, 0) (v, 0) ∧ (-e, e) ∉ S₂ Ω (e, 0) (v, 0) ∧
     (0, -e) ∈ S₂ Ω (0, e) (0, v) ∧ (e, -e) ∉ S₂ Ω (0, e) (0, v) := by
@@ -85,8 +84,7 @@ private theorem xy_tangent : (d, w) ∈ posTangentConeAt Ω (x, y) := by
   · norm_num [WithLp.prod_inner_apply, Real.inner_apply]
   · norm_num [socReflect, WithLp.ext_iff]
 
-/-- Theorem 4.5 (iii): the scalar velocities differ, so the coupling
-includes a transverse cross term. -/
+/-- Theorem 4.5 (iii). -/
 theorem secondTangent_both :
     (p, q) ∈ S₂ Ω (x, y) (d, w) ∧
     p ∈ frontier (S₂ K x d) ∧ pt (0, n + m) ∈ frontier (S₂ K y w) ∧
@@ -114,15 +112,13 @@ theorem secondTangent_projection :
   (mem_secondOrderTangentSet_socComplementaritySet_iff xy_complementary xy_tangent p q).mp
     secondTangent_both.1
 
-/-- Theorem 4.5 (iv), strictly inward direction. -/
+/-- Theorem 4.5 (iv). -/
 theorem secondTangent_inward :
     (-e, 0) ∈ S₂ Ω (x, 0) (e, 0) ∧ (-e, y) ∉ S₂ Ω (x, 0) (e, 0) := by
   have he : 0 < ⟪socReflect x, e⟫ := by simp [socReflect, socUnit, WithLp.prod_inner_apply]
   simp [mem_secondOrderTangentSet_socComplementaritySet_left_interior x_boundary x_positive he,
     WithLp.ext_iff]
 
-/-- When the second velocity is zero, a nonzero normal acceleration requires equality
-in the curvature condition, and the normal multiplier cannot be negative. -/
 theorem secondTangent_zero_normal :
     ((2 : ℝ) • e, 0) ∈ S₂ Ω (x, 0) (v, 0) ∧
     (e, y) ∈ S₂ Ω (x, 0) (v, 0) ∧
@@ -137,7 +133,6 @@ theorem secondTangent_zero_normal :
 local notation "a" => pt (0, -n)
 local notation "b" => pt (0, (-2 : ℝ) • m)
 
-/-- With unit normal velocity and zero scalar acceleration, the cross term is `-2m`. -/
 theorem secondTangent_positive_normal :
     (a, b) ∈ S₂ Ω (x, 0) (v, y) ∧ (a, 0) ∉ S₂ Ω (x, 0) (v, y) := by
   have hy : ∃ c : ℝ, 0 < c ∧ y = c • socReflect x := ⟨1, one_pos, (one_smul ℝ _).symm⟩
@@ -146,14 +141,12 @@ theorem secondTangent_positive_normal :
   norm_num [socReflect, unitFirst, radialFirst, NormedSpace.normalize, WithLp.prod_inner_apply,
     WithLp.prod_norm_eq_of_L2, WithLp.ext_iff]
 
-/-- Theorem 4.5 (v): all three pairs must be swapped. -/
+/-- Theorem 4.5 (v). -/
 theorem secondTangent_swap :
     (b, a) ∈ S₂ Ω (0, x) (y, v) ∧ (0, a) ∉ S₂ Ω (0, x) (y, v) := by
   simpa only [mem_secondOrderTangentSet_socComplementaritySet_swap x 0 v y] using
     secondTangent_positive_normal
 
-/-- Apply the six-case criterion to a zero first velocity and a nonzero first
-acceleration on the reflected ray. -/
 theorem secondTangent_cases :
     ((2 : ℝ) • y, e) ∈ S₂ Ω (0, x) (0, v) := by
   have hx : (0, x) ∈ Ω := ⟨(secondOrderCone Plane).zero_mem, xy_complementary.1,
@@ -166,7 +159,7 @@ theorem secondTangent_cases :
   refine ⟨rfl, x_boundary, x_positive, .inr (.inl ⟨v_tangent, rfl, .inr ?_⟩)⟩
   exact ⟨secondTangent_curvature.2.1, 2, by norm_num, rfl⟩
 
-/-- Theorem 4.5 (vi): the set at the origin depends on the velocity. -/
+/-- Theorem 4.5 (vi). -/
 theorem secondTangent_origin :
     S₂ Ω (0, 0) (0, 0) = Ω ∧ S₂ Ω (0, 0) (e, 0) = Set.univ ×ˢ {0} := by
   have h₀ : ((0 : V), 0) ∈ Ω := by simp [socComplementaritySet]

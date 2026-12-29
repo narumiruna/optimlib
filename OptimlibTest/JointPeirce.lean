@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Joint Peirce spaces in dimension three and dimension zero
-
-In the Lorentz algebra the two idempotents lie in a plane. Their joint half-weight
-space supplies the missing direction, even when the two spectral coefficients agree.
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -51,7 +44,6 @@ theorem transverse_mem : transverse ∈ (H).jointPeirce axes 0 1 := by
   norm_num [Submodule.mem_inf, (H).mem_peirce, axes, transverse, socJordanProduct,
     WithLp.ext_iff, Prod.ext_iff, WithLp.prod_inner_apply, Real.inner_apply]
 
-/-- The diagonal idempotents alone do not span this algebra. -/
 theorem diagonal_span_insufficient :
     transverse ∉ Submodule.span ℝ (Set.range axes) ∧
     transverse ∈ Submodule.span ℝ (⋃ i, ⋃ j, ((H).jointPeirce axes i j : Set V)) := by
@@ -61,20 +53,17 @@ theorem diagonal_span_insufficient :
   have := congrArg (fun z : V => z.snd.snd) ha
   norm_num [Fin.sum_univ_two, axes, transverse] at this
 
-/-- Changing one endpoint produces an orthogonal pair of spaces. -/
 theorem distinct_pairs : ⟪transverse, axes 0⟫ = 0 := by
   have hdiag : axes 0 ∈ (H).jointPeirce axes 0 0 := by
     rw [axes_spectral.jointPeirce_diag, (H).mem_peirce_one]
     exact axes_spectral.idem 0
   exact (H).jointPeirce_orthogonal (by decide) transverse_mem hdiag
 
-/-- Different ordered pairs need not be orthogonal: reversing the indices does nothing. -/
 theorem reversed_pair_not_orthogonal :
     transverse ∈ (H).jointPeirce axes 1 0 ∧ ⟪transverse, transverse⟫ ≠ 0 := by
   rw [(H).jointPeirce_comm axes 1 0]
   exact ⟨transverse_mem, inner_self_ne_zero.mpr transverse_ne_zero⟩
 
-/-- The multiplier has an eigenvalue distinct from both spectral coefficients. -/
 theorem extra_eigenvalue :
     let z := (2 : ℝ) • axes 0 + (6 : ℝ) • axes 1
     (H).leftMul z transverse = (4 : ℝ) • transverse ∧
@@ -86,7 +75,6 @@ theorem extra_eigenvalue :
   rw [show (H).leftMul z transverse = (4 : ℝ) • transverse from he]
   norm_num [smul_left_inj transverse_ne_zero]
 
-/-- A repeated coefficient acts uniformly, including on the transverse space. -/
 theorem repeated_action (x : V) :
     (H).leftMul (∑ i, (3 : ℝ) • axes i) x = (3 : ℝ) • x := by
   refine axes_spectral.jointPeirce_induction
@@ -99,7 +87,6 @@ theorem repeated_action (x : V) :
     rw [show ((3 : ℝ) + 3) / 2 = 3 by norm_num] at he
     exact he
 
-/-- With the whole unit as one idempotent, the diagonal space need not be a line. -/
 theorem nonprimitive_diagonal :
     let c : Fin 1 → V := fun _ => socUnit W
     (H).SpectralIdempotents c ∧ (H).jointPeirce c 0 0 ≠ Submodule.span ℝ {c 0} := by
@@ -118,7 +105,6 @@ theorem nonprimitive_diagonal :
   have := congrArg (fun z : V => z.snd.snd) ha
   norm_num [c, socUnit, transverse] at this
 
-/-- In dimension zero the empty system is complete and its empty span suffices. -/
 theorem empty_system (x : SymmetricMatrix (Fin 0)) :
     let c : Fin 0 → SymmetricMatrix (Fin 0) := Fin.elim0
     (SymmetricMatrix.jordanProduct_isJordanProduct (Fin 0)).SpectralIdempotents c ∧ x = 0 := by

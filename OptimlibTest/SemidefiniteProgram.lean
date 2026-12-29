@@ -16,8 +16,6 @@ local notation "S" => SymmetricMatrix (Fin 2)
 local notation "K" => positiveSemidefiniteCone (Fin 2)
 local notation "A" => traceCLM (Fin 2)
 
-/-- For `C = diag(1, 2)` and `tr X = 1`, the first coordinate projection and the
-multiplier `1` attain the common value `1`. -/
 theorem sdp_diagonal_optimal :
     let c : S := ofMatrix _ (Matrix.isHermitian_diagonal ![(1 : ℝ), 2])
     let x : S := ofMatrix _ (Matrix.isHermitian_diagonal ![(1 : ℝ), 0])
@@ -41,8 +39,6 @@ theorem sdp_diagonal_optimal :
   refine ⟨hp, by simpa [Real.inner_apply] using hd, ?_⟩
   rw [(mem_minimizers_iff_optimalValue.mp hp).2, hval, EReal.coe_one]
 
-/-- Neither the primal matrix nor the slack is diagonal: they are outer products
-of the orthogonal vectors `(1, 1)` and `(1, -1)`. -/
 theorem sdp_nondiagonal_optimal :
     let u : Fin 2 → ℝ := ![1, 1]
     let v : Fin 2 → ℝ := ![1, -1]
@@ -66,8 +62,6 @@ theorem sdp_nondiagonal_optimal :
       norm_num [x, s, u, v, Matrix.mul_apply, Matrix.vecMulVec_apply, Fin.sum_univ_two]
   simpa [Real.inner_apply, mul_comm] using sdp_optimal_of_mul_eq_zero hx hy hmul
 
-/-- The second coordinate projection annihilates the slack for `y = 2`, but the
-slack has a negative first diagonal entry. This pair cannot certify optimality. -/
 theorem sdp_invalid_slack :
     let c : S := ofMatrix _ (Matrix.isHermitian_diagonal ![(1 : ℝ), 2])
     let x : S := ofMatrix _ (Matrix.isHermitian_diagonal ![(0 : ℝ), 1])

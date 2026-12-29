@@ -11,19 +11,15 @@ open scoped Topology
 
 namespace Optimlib.Examples
 
-/-- Above the threshold, the next smoothing value is the initial one, not the current one. -/
 theorem penaltyUpdate_above_threshold :
     penaltyUpdate (1 / 2) 3 (1 / 2) (1 / 4) (1 / 2) (1 / 8) 2 = (1 / 2, 6) := by
   norm_num [penaltyUpdate]
 
-/-- Equality and strict inequality below the threshold both select reduction. -/
 theorem penaltyUpdate_at_or_below_threshold :
     penaltyUpdate (1 / 2) 3 (1 / 2) (1 / 4) (1 / 4) (1 / 8) 2 = (1 / 16, 2) ∧
     penaltyUpdate (1 / 2) 3 (1 / 2) (1 / 4) 0 (1 / 8) 2 = (1 / 16, 2) := by
   norm_num [penaltyUpdate]
 
-/-- A test fixed at the threshold gives a vanishing smoothing parameter but no
-divergence of the penalty. -/
 theorem penaltyUpdate_always_reduce :
     let μ := fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)
     let α := fun _ : ℕ => (1 : ℝ)
@@ -38,8 +34,6 @@ theorem penaltyUpdate_always_reduce :
     (.of_forall fun _ => le_rfl)
   exact ⟨h, ht, fun ha => h.not_tendsto_both hμ ⟨ht, ha⟩⟩
 
-/-- Repeated strict violations force the penalty to diverge but prevent smoothing
-from tending to zero. -/
 theorem penaltyUpdate_always_reset :
     let μ := fun _ : ℕ => (1 / 2 : ℝ)
     let α := fun k : ℕ => (3 : ℝ) ^ k
@@ -53,8 +47,6 @@ theorem penaltyUpdate_always_reset :
     (Eventually.of_forall fun _ => by norm_num).frequently
   exact ⟨h, ht, fun hm => h.not_tendsto_both (by norm_num [μ]) ⟨hm, ht⟩⟩
 
-/-- Only the constant-penalty schedule eventually satisfies the capped
-threshold. This holds no matter which positive function the estimate gives. -/
 theorem penaltyUpdate_coupled_paths {δ : ℝ → ℝ} (hδ : ∀ a, 0 < a → 0 < δ a) :
     (∀ᶠ k : ℕ in atTop, (1 / 2 : ℝ) ^ (k + 1) ≤ min (δ 1) (1 / 1)) ∧
       ¬ (∀ᶠ k : ℕ in atTop, (1 / 2 : ℝ) ≤ min (δ (3 ^ k)) (1 / 3 ^ k)) := by

@@ -14,7 +14,6 @@ private abbrev noRows : ℝ →L[ℝ] EuclideanSpace ℝ Empty := 0
 
 private def noFunctions : Empty → ℝ → ℝ := Empty.elim
 
-/-- The positive ray contributes the nonzero outward normal `-1`. -/
 theorem ray_needs_normal :
     Mixed.KKT (Ici 0) id noFunctions noRows 0 noRows 0 0 0 0 0 ∧
       -(gradient (id : ℝ → ℝ) 0) ∈ regularNormalConeAt (Ici 0) 0 ∧
@@ -27,8 +26,6 @@ theorem ray_needs_normal :
   · simp [isMinOn_iff, Mixed.lagrangian]
   · simp [(hasDerivAt_id (0 : ℝ)).hasGradientAt'.gradient]
 
-/-- Minimize `x` subject to `x² ≤ 1`, `x ≤ 0` and `x = 0`. The affine
-inequality cannot be strict. The equality multiplier may be negative. -/
 theorem mixed_rows_nlp :
     let g := fun _ : Unit => fun x : ℝ => x ^ 2 - 1
     let A := (ContinuousLinearMap.id ℝ ℝ).smulRight
@@ -62,8 +59,6 @@ theorem mixed_rows_nlp :
   rw [hrow] at h'
   exact ⟨hk, l.ofLp, m.ofLp, n.ofLp, h'⟩
 
-/-- A convex nonlinear row with zero derivative can isolate the minimizer
-without admitting any multiplier. -/
 theorem square_no_multiplier :
     let g := fun _ : Unit => fun x : ℝ => x ^ 2
     0 ∈ minimizers id (Mixed.feasibleSet univ g noRows 0 noRows 0) ∧

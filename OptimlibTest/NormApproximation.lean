@@ -10,7 +10,6 @@ open Set
 
 namespace Optimlib.Examples
 
-/-- A nonzero target and zero operator give positive cost but no unique control. -/
 theorem zero_map_positive_residual :
     let A : ℝ →L[ℝ] ℝ := 0
     let T := socResidualEpigraph A 2 univ
@@ -26,7 +25,6 @@ theorem zero_map_positive_residual :
   refine ⟨(optimalValue_socResidualEpigraph A 2 univ).symm.trans hv, hv, hm 0, hm 1, ?_⟩
   exact fun h => zero_ne_one (congrArg Prod.fst (h.unique (hm 0) (hm 1)))
 
-/-- The control minimizes the residual, but a slack height is not optimal. -/
 theorem residual_slack_height :
     let T := socResidualEpigraph (0 : ℝ →L[ℝ] ℝ) 2 univ
     (0, 3) ∈ T ∧ (0, 3) ∉ minimizers Prod.snd T := by
@@ -44,7 +42,6 @@ theorem empty_residual_epigraph :
   · rw [optimalValue_socResidualEpigraph, optimalValue_empty]
   · simp [he, minimizers]
 
-/-- Even an exact fit need not determine a unique preimage in a finite-rank problem. -/
 theorem zero_residual_many_preimages :
     let A : ℝ →L[ℝ] ℝ := 0
     let f := fun x => ‖A x - 0‖
@@ -61,7 +58,6 @@ private theorem nonpos_target_projects_to_zero {b : ℝ} (hb : b ≤ 0) :
   rw [Real.inner_apply, sub_zero, zero_sub]
   exact mul_nonneg (neg_nonneg.mpr hb) hw
 
-/-- At target `-2`, distance and half squared distance happen to agree. -/
 theorem nonnegative_projection_neg_two :
     let T := socResidualEpigraph (ContinuousLinearMap.id ℝ ℝ) (-2) (Ici 0)
     (0, 2) ∈ minimizers Prod.snd T ∧
@@ -74,7 +70,6 @@ theorem nonnegative_projection_neg_two :
   simp only [ContinuousLinearMap.id_apply, hm, hv, hh]
   norm_num [Real.norm_eq_abs]
 
-/-- Target `-3` separates all three distance scales and the QP offset. -/
 theorem nonnegative_projection_neg_three :
     let S := Ici (0 : ℝ)
     minimizers (fun x => ‖x - (-3)‖) S = {0} ∧
@@ -91,7 +86,6 @@ theorem nonnegative_projection_neg_three :
   rw [show S = Ici 0 from rfl, hv, hs, hh, hq]
   norm_num [Real.norm_eq_abs]
 
-/-- Positive regularization shrinks `2` to `1`; the two objective values differ. -/
 theorem regularized_identity_two :
     let A := ContinuousLinearMap.id ℝ ℝ
     minimizers (regularizedLeastSquares A 2 1) univ = {1} ∧
@@ -109,7 +103,6 @@ theorem regularized_identity_two :
     regularizedLeastSquares_eq_two_mul_tikhonov]
   norm_num [A, tikhonov, quadraticTracking, halfSquaredDist, Real.norm_eq_abs]
 
-/-- Without a penalty, the zero operator leaves every control optimal. -/
 theorem unregularized_zero_map :
     let f := regularizedLeastSquares (0 : ℝ →L[ℝ] ℝ) 2 0
     minimizers f univ = univ ∧ ¬ ∃! x, x ∈ minimizers f univ := by

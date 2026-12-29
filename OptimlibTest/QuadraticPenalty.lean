@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Exact scalar penalties: finite weights, divergence and tied solves -/
-
 set_option autoImplicit false
 
 open Filter Set
@@ -15,13 +13,11 @@ namespace Optimlib.Examples.QuadraticPenalty
 
 local notation "cost" => halfSquaredDist (1 : ℝ)
 
-/-- For `(x - 1)² / 2` with constraint `x = 0`, the subproblem is identity Tikhonov. -/
 theorem scalar_minimizers {ρ : ℝ} (hρ : 0 < ρ) :
     minimizers (quadraticPenalty cost id ρ) univ = {1 / (1 + ρ)} := by
   change minimizers (tikhonov (ContinuousLinearMap.id ℝ ℝ) 1 ρ) univ = _
   rw [minimizers_tikhonov_id _ hρ.le, smul_eq_mul, mul_one, one_div]
 
-/-- No finite positive weight attains feasibility, even with a unique subproblem solution. -/
 theorem finite_weight_infeasible {ρ : ℝ} (hρ : 0 < ρ) :
     IsMinOn (quadraticPenalty cost id ρ) univ (1 / (1 + ρ)) ∧
       ∀ x, IsMinOn (quadraticPenalty cost id ρ) univ x → x ≠ 0 := by
@@ -34,8 +30,6 @@ theorem finite_weight_infeasible {ρ : ℝ} (hρ : 0 < ρ) :
   rw [he]
   positivity
 
-/-- For `ρₙ = n + 1`, the residual bound gives convergence. Apply the cluster theorem
-on the even subsequence to recover constrained optimality. -/
 theorem diverging_weights :
     let w (n : ℕ) := (n : ℝ) + 1
     let x (n : ℕ) := 1 / (1 + w n)
@@ -57,8 +51,6 @@ theorem diverging_weights :
     exact penalty_cluster_minimizer (by unfold halfSquaredDist; fun_prop) continuous_id
       hb hz hw ht hx hφ (hlim.comp hφ.tendsto_atTop)
 
-/-- Strict increase without divergence is not enough: weights approaching one
-produce an infeasible cluster point at `1/2`. -/
 theorem bounded_weights_failure :
     let w (n : ℕ) := 1 - 1 / ((n : ℝ) + 2)
     let x (n : ℕ) := 1 / (1 + w n)
@@ -82,7 +74,6 @@ theorem bounded_weights_failure :
     exact hx
   · exact fun h => (by norm_num : (1 / 2 : ℝ) ≠ 0) h.1
 
-/-- At equal weights, two different global minimizers can have increasing violation. -/
 theorem tied_weights_failure :
     let f (x : ℝ) := max 0 (1 - x ^ 2) / 2
     IsMinOn (quadraticPenalty f id 1) univ 0 ∧ IsMinOn (quadraticPenalty f id 1) univ 1 ∧

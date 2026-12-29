@@ -8,17 +8,14 @@ set_option autoImplicit false
 
 namespace Optimlib.Examples
 
-/-- Matching pennies: the column player receives one unit on a match and pays one otherwise. -/
 noncomputable def matchingPennies (i j : Bool) : ℝ := if i = j then 1 else -1
 
-/-- The column player can match any fixed row, and the row player can avoid any fixed column. -/
 theorem matchingPennies_no_pure_saddle :
     ¬ ∃ i j, IsSaddlePointOn Set.univ Set.univ matchingPennies i j := by
   rintro ⟨i, j, h⟩
   have hle := h (!j) (Set.mem_univ _) i (Set.mem_univ _)
   cases j <;> norm_num [matchingPennies] at hle
 
-/-- Mixing equally between heads and tails is feasible and optimal for both players. -/
 theorem matchingPennies_uniform_saddle :
     let u : Bool → ℝ := fun _ => 1 / 2
     u ∈ mixedStrategies Bool ∧ IsSaddlePointOn (mixedStrategies Bool) (mixedStrategies Bool)
@@ -31,7 +28,6 @@ theorem matchingPennies_uniform_saddle :
     norm_num [mixedPayoff, Fintype.sum_bool, u, matchingPennies]
     ring
 
-/-- The minimax and maximin values of matching pennies are both zero. -/
 theorem matchingPennies_value :
     (⨅ p ∈ mixedStrategies Bool, ⨆ q ∈ mixedStrategies Bool,
       (mixedPayoff matchingPennies p q : EReal)) = 0 ∧

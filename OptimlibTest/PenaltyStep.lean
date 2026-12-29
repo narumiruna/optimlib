@@ -38,13 +38,11 @@ theorem penaltyPoint_smoothing : sqrtNegSmoothing (1 / 2) (3 / 4) = 1 / 4 := by
     Real.sqrt_sq (by norm_num)]
   norm_num
 
-/-- At positive parameters, the exact scalar equation has a nonzero solution. -/
 theorem penaltyPoint_solution :
     IsPowerPenaltySolution sqrtNegSmoothing id (1 / 2) 3 1 (penaltyPoint (3 / 4)) := by
   rw [penaltyPoint_solution_iff, penaltyPoint_smoothing]
   norm_num
 
-/-- Both tests are exactly at the threshold: take the reduction branch, not a stop. -/
 theorem penaltyStep_threshold :
     IsPenaltyStep sqrtNegSmoothing id 1 (1 / 2) 2 (1 / 2) (1 / 2) (1 / 2)
       (penaltyPoint (-1 / 2)) (1 / 2) 3 (penaltyPoint (3 / 4)) (1 / 4) 3 := by
@@ -52,7 +50,6 @@ theorem penaltyStep_threshold :
   · norm_num [penaltyPoint_residual]
   · norm_num [penaltyUpdate, penaltyPoint_violation]
 
-/-- A larger violation resets smoothing and doubles the penalty at the next index. -/
 theorem penaltyStep_reset :
     IsPenaltyStep sqrtNegSmoothing id 1 (1 / 2) 2 (1 / 2) (1 / 2) (1 / 2)
       (penaltyPoint (-1)) (1 / 2) 3 (penaltyPoint (3 / 4)) (1 / 2) 6 := by
@@ -60,37 +57,31 @@ theorem penaltyStep_reset :
   · norm_num [penaltyPoint_residual]
   · norm_num [penaltyUpdate, penaltyPoint_violation]
 
-/-- The exact next point does not solve the equation at the increased penalty. -/
 theorem penaltyStep_not_updated_alpha :
     ¬ IsPowerPenaltySolution sqrtNegSmoothing id (1 / 2) 6 1 (penaltyPoint (3 / 4)) := by
   rw [penaltyPoint_solution_iff, penaltyPoint_smoothing]
   norm_num
 
-/-- The exact next point does not solve the equation at the reduced smoothing. -/
 theorem penaltyStep_not_updated_mu :
     ¬ IsPowerPenaltySolution sqrtNegSmoothing id (1 / 4) 3 1 (penaltyPoint (3 / 4)) := by
   rw [penaltyPoint_solution_iff, sqrtNegSmoothing]
   intro h
   nlinarith [Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (3 / 4) ^ 2 + 4 * (1 / 4) ^ 2)]
 
-/-- Above the current residual, the stopping tolerance rules out every step. -/
 theorem penaltyStep_stopped :
     ¬ ∃ y μ' α', IsPenaltyStep sqrtNegSmoothing id 1 (1 / 2) 2 (1 / 2) (1 / 2) 1
       (penaltyPoint (-1 / 2)) (1 / 2) 3 y μ' α' := by
   rw [not_exists_isPenaltyStep_iff ⟨_, penaltyPoint_solution⟩, penaltyPoint_residual]
   norm_num
 
-/-- The origin solves the complementarity problem for the identity map. -/
 theorem penaltyPoint_zero : socPenaltyResidual id (penaltyPoint 0) = 0 := by
   rw [penaltyPoint_residual, abs_zero]
 
-/-- Even an exact feasible penalty solution can have a positive residual. -/
 theorem penaltyPoint_feasible_not_complementary :
     socPenaltyViolation (penaltyPoint (3 / 4)) = 0 ∧
     0 < socPenaltyResidual id (penaltyPoint (3 / 4)) := by
   norm_num [penaltyPoint_violation, penaltyPoint_residual]
 
-/-- Equality at the violation threshold cannot reset the parameters. -/
 theorem penaltyStep_no_reset_at_threshold :
     ¬ IsPenaltyStep sqrtNegSmoothing id 1 (1 / 2) 2 (1 / 2) (1 / 2) (1 / 2)
       (penaltyPoint (-1 / 2)) (1 / 2) 3 (penaltyPoint (3 / 4)) (1 / 2) 6 := by
@@ -98,7 +89,6 @@ theorem penaltyStep_no_reset_at_threshold :
   have hupdate := h.2.1
   norm_num [penaltyUpdate, penaltyPoint_violation] at hupdate
 
-/-- Using the next point's zero violation would incorrectly reduce smoothing. -/
 theorem penaltyStep_no_reduction_above_threshold :
     ¬ IsPenaltyStep sqrtNegSmoothing id 1 (1 / 2) 2 (1 / 2) (1 / 2) (1 / 2)
       (penaltyPoint (-1)) (1 / 2) 3 (penaltyPoint (3 / 4)) (1 / 4) 3 := by

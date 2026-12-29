@@ -4,13 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-!
-# Newton corrections on a slice of the Lorentz cone
-
-Minimize the spatial coordinate on the slice `s = 1`. The initial point is
-`(1, 0)`, and the first correction uses the increased weight, not `1/10`.
--/
-
 set_option autoImplicit false
 
 open scoped RealInnerProductSpace
@@ -36,7 +29,6 @@ private theorem adjoint (w : ℝ) : (A).adjoint w = vec (w, 0) := by
 private theorem strict : x₀ ∈ interior (K : Set V) := by
   simp [mem_interior_secondOrderCone, socUnit]
 
-/-- Solve the equality-constrained equations at the initial point for any weight. -/
 theorem initial_pair (t : ℝ) : pathPair A c φ H t x₀ = (vec (0, -t / 2), 2) := by
   apply (socLogBarrier_conicBarrier ℝ).pair_eq surj strict
   refine ⟨?_, rfl⟩
@@ -60,7 +52,6 @@ theorem initial_near : PathNear K A 1 c φ H (1 / 10) x₀ := by
   have hs : Real.sqrt 2 ≤ 2 := Real.sqrt_le_iff.mpr (by norm_num)
   linarith
 
-/-- The first primal update is nonzero and the corrected decrement is at most `1/9`. -/
 theorem first_step :
     let z := pathPoint A c φ H 2 (1 / 10) x₀ 1
     z = vec (1, -pathFactor 2 / 20) ∧ z ≠ x₀ ∧
@@ -77,7 +68,6 @@ theorem first_step :
   · simpa [z, pathPoint, pathWeight] using
       ((socLogBarrier_conicBarrier ℝ).step surj initial_near).2
 
-/-- Each iterate has both a near-center guarantee and a feasible dual certificate. -/
 theorem iterate (k : ℕ) :
     let z := pathPoint A c φ H 2 (1 / 10) x₀ k
     let t := pathWeight 2 (1 / 10) k
@@ -97,7 +87,6 @@ theorem sqrt_count {ε : ℝ} (hε : 0 < ε) :
     pathGap A 1 c φ H 2 (1 / 10) x₀ (pathSqrtCount 2 (1 / 10) ε) ≤ ε :=
   step_count hε (pathCount_le_sqrtCount one_le_two)
 
-/-- On the same slice, `(1, -1/2)` is exactly central for `t = 4/3`. -/
 theorem exact_center :
     let x := vec (1, -(1 / 2))
     pathDecrement A c φ H (4 / 3) x = 0 ∧ pathDual A c φ H (4 / 3) x = -2 ∧
@@ -115,14 +104,12 @@ theorem exact_center :
     (by norm_num) hl).2.2
   simpa only [show (2 / (4 / 3) : ℝ) = 3 / 2 by norm_num] using hg
 
-/-- Feasibility of the boundary point does not put it in the barrier domain. -/
 theorem boundary : vec (1, 1) ∈ conicFeasible K A 1 ∧ socDet (vec (1, 1)) = 0 ∧
     ¬ PathNear K A 1 c φ H (1 / 10) (vec (1, 1)) := by
   refine ⟨⟨rfl, by norm_num⟩, by norm_num [socDet], fun h => ?_⟩
   have hpos := socDet_pos h.mem
   norm_num [socDet] at hpos
 
-/-- On the scalar ray, this determinant barrier is twice the usual negative logarithm. -/
 theorem scalar_ray {s : ℝ} (hs : 0 < s) :
     let x := WithLp.toLp 2 (s, (0 : EuclideanSpace ℝ (Fin 0)))
     φ x = -2 * Real.log s ∧ -⟪gradient φ x, x⟫ = 2 := by

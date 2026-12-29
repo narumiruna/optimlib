@@ -4,8 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 -/
 import Optimlib
 
-/-! # Dual splitting for quadratic consensus and the limits of primal convergence -/
-
 set_option autoImplicit false
 
 open Filter Topology
@@ -16,7 +14,6 @@ private theorem square_convex : Convex ℝ (realEpigraph (fun x : ℝ => ↑(x ^
   have hc := (convexOn_univ_norm (E := ℝ)).pow (fun _ _ => norm_nonneg _) 2
   simpa [realEpigraph, Real.norm_eq_abs, sq_abs, -EReal.coe_pow] using hc.convex_epigraph
 
-/-- Minimize `x² + z²` subject to `x = z`, with the multiplier of `x - z`. -/
 noncomputable def consensus (ρ : ℝ) (hρ : 0 < ρ) : ADMMProblem ℝ ℝ ℝ where
   f x := ↑(x ^ 2 : ℝ)
   g z := ↑(z ^ 2 : ℝ)
@@ -35,7 +32,6 @@ noncomputable def consensus (ρ : ℝ) (hρ : 0 < ρ) : ADMMProblem ℝ ℝ ℝ 
 noncomputable abbrev P₂ := consensus 2 (by norm_num)
 noncomputable abbrev P₁ := consensus 1 one_pos
 
-/-- Completing both squares checks the exact minimizations, not just the multiplier update. -/
 theorem step_of_equations {ρ : ℝ} {hρ : 0 < ρ} {s t : ADMMState ℝ ℝ ℝ}
     (hx : (2 + ρ) * t.x = ρ * s.z - s.y) (hz : (2 + ρ) * t.z = ρ * t.x + s.y)
     (hy : t.y = s.y + ρ * (t.x - t.z)) : (consensus ρ hρ).Step s t := by
@@ -51,14 +47,12 @@ theorem step_of_equations {ρ : ℝ} {hρ : 0 < ρ} {s t : ADMMState ℝ ℝ ℝ
     linarith only [congrArg (fun r => r * (a - t.z)) hz, mul_nonneg hpos (sq_nonneg (a - t.z))]
   · simpa [ADMMProblem.residual, consensus, sub_eq_add_neg] using hy
 
-/-- The zero state is a saddle point for both penalties. -/
 theorem consensus_saddle {ρ : ℝ} {hρ : 0 < ρ} : (consensus ρ hρ).IsSaddle ⟨0, 0, 0⟩ := by
   refine ⟨EReal.coe_ne_top _, EReal.coe_ne_top _, ?_, fun s _ _ => ?_⟩
   · simp [ADMMProblem.residual, consensus]
   simp [ADMMProblem.value, consensus, -EReal.coe_pow]
   positivity
 
-/-- The first two unscaled multiplier updates are `4 → 2 → 1`. -/
 theorem first_two_steps :
     P₂.Step ⟨0, 2, 4⟩ ⟨0, 1, 2⟩ ∧ P₂.Step ⟨0, 1, 2⟩ ⟨0, 1 / 2, 1⟩ ∧
     P₂.dualPoint ⟨0, 2, 4⟩ = 8 ∧ P₂.dualPoint ⟨0, 1, 2⟩ = 4 ∧
@@ -68,7 +62,6 @@ theorem first_two_steps :
   · apply step_of_equations <;> norm_num
   · norm_num [ADMMProblem.dualPoint, P₂, consensus]
 
-/-- Every scalar `w` occurs after a step, so two steps determine the entire DR map. -/
 theorem dr_half (w : ℝ) : P₂.dualDR w = w / 2 := by
   have h₁ : P₂.Step ⟨0, w / 2, w⟩ ⟨0, w / 4, w / 2⟩ := by
     apply step_of_equations <;> ring
@@ -81,7 +74,6 @@ theorem dr_half (w : ℝ) : P₂.dualDR w = w / 2 := by
   rw [← h]
   ring
 
-/-- From the previous initial state, all primal and dual sequences converge to zero. -/
 theorem consensus_convergence :
     ∃ u, u 0 = (⟨0, 2, 4⟩ : ADMMState ℝ ℝ ℝ) ∧ P₂.IsOrbit u ∧
       Tendsto (fun k => P₂.dualPoint (u k)) atTop (𝓝 0) ∧
@@ -111,7 +103,6 @@ theorem consensus_convergence :
   rw [hvalue.2] at hz
   exact ⟨u, by simp [u], hu, hw, hy, hx, hz⟩
 
-/-- A compatible state with `w = 1` gives the actual shadow and DR image at penalty one. -/
 theorem unit_shadow_and_step : prox P₁.dualG 1 1 = 2 / 3 ∧ P₁.dualDR 1 = 5 / 9 := by
   have h₁ : P₁.Step ⟨0, 0, 3 / 2⟩ ⟨-1 / 2, 1 / 3, 2 / 3⟩ := by
     apply step_of_equations <;> norm_num
@@ -126,7 +117,6 @@ theorem unit_shadow_and_step : prox P₁.dualG 1 1 = 2 / 3 ∧ P₁.dualDR 1 = 5
   rw [← he]
   norm_num [ADMMProblem.dualPoint, P₁, consensus]
 
-/-- The same `w = 1` at initialization need not satisfy either identity. -/
 theorem initial_failure :
     P₁.IsSaddle ⟨0, 0, 0⟩ ∧ ∃ u, P₁.IsOrbit u ∧ u 0 = ⟨0, 0, 1⟩ ∧ u 1 = ⟨-1 / 3, 2 / 9, 4 / 9⟩ ∧
       (∀ k : ℕ, P₁.dualPoint (u (k + 1)) = P₁.dualDR^[k] (2 / 3)) ∧
@@ -151,7 +141,6 @@ theorem initial_failure :
   rw [hw, hw', unit_shadow_and_step.1, unit_shadow_and_step.2]
   norm_num [u]
 
-/-- Neither block is visible in the constraint or the cost. -/
 noncomputable def flat : ADMMProblem ℝ ℝ ℝ where
   f _ := 0
   g _ := 0
@@ -167,7 +156,6 @@ noncomputable def flat : ADMMProblem ℝ ℝ ℝ where
   convex_f := convex_realEpigraph_zero ℝ
   convex_g := convex_realEpigraph_zero ℝ
 
-/-- Exact minimizers can oscillate even with a saddle point and identically zero residuals. -/
 theorem oscillating_primal :
     flat.IsSaddle ⟨0, 0, 0⟩ ∧ ¬ Function.Injective flat.A ∧ ¬ Function.Injective flat.B ∧
     ∃ u, flat.IsOrbit u ∧ (∀ k, flat.residual (u k) = 0) ∧ (∀ k, (u k).y = 0) ∧
