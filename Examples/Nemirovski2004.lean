@@ -5,11 +5,7 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Entropy Mirror-Prox in a diagonal game
-
-This example uses the two steps from a common center in Nemirovski's 2004
-prox-method. The particular game and constants are chosen here. The row player
-minimizes, the column player maximizes, and the rate is for the prediction average.
+Nemirovski's 2004 prox-method.
 -/
 
 set_option autoImplicit false
@@ -23,19 +19,15 @@ local notation "Z" => WithLp 2 (V × V)
 local notation "C" => simplexPair (Fin 2) (Fin 2)
 local notation "Δ" => mixedStrategies (Fin 2)
 
-/-- The two pure matches pay two and one, respectively. -/
 noncomputable def A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1]
 
-/-- Row gradient and negative column gradient. -/
 noncomputable def F (z : Z) : Z :=
   WithLp.toLp 2 (WithLp.toLp 2 (A *ᵥ z.snd.ofLp), WithLp.toLp 2 (-(Aᵀ *ᵥ z.fst.ofLp)))
 
-/-- The payoff in coordinates, with no feasibility assumptions. -/
 theorem payoff (p q : Fin 2 → ℝ) : mixedPayoff A p q = 2 * p 0 * q 0 + p 1 * q 1 := by
   norm_num [A, mixedPayoff, Fin.sum_univ_two, Matrix.diagonal_apply]
   ring
 
-/-- The two self-payments at a test pair cancel. -/
 theorem pairing (z u : Z) : ⟪F u, z - u⟫ =
     mixedPayoff A z.fst.ofLp u.snd.ofLp - mixedPayoff A u.fst.ofLp z.snd.ofLp := by
   rw [payoff, payoff]
@@ -43,7 +35,6 @@ theorem pairing (z u : Z) : ⟪F u, z - u⟫ =
     Matrix.mulVec_diagonal, Matrix.diagonal_transpose]
   ring
 
-/-- The operator is skew: the monotonicity inequality is always tight. -/
 theorem skew (z u : Z) : ⟪F z - F u, z - u⟫ = 0 := by
   rw [inner_sub_left, pairing, ← neg_sub u z, inner_neg_right, pairing, neg_sub, sub_self]
 
@@ -51,7 +42,6 @@ theorem monotone_F : IsStronglyMonotoneOn C F 0 := by
   intro z _ u _
   rw [zero_mul, skew]
 
-/-- Both blocks have operator norm at most two in the Euclidean product. -/
 theorem lipschitz_F : LipschitzWith 2 F := by
   refine LipschitzWith.of_dist_le_mul fun z u => ?_
   rw [dist_eq_norm, dist_eq_norm, NNReal.coe_ofNat]
@@ -61,7 +51,6 @@ theorem lipschitz_F : LipschitzWith 2 F := by
     Matrix.diagonal_transpose, Real.norm_eq_abs, sq_abs]
   linarith only [sq_nonneg (z.fst 1 - u.fst 1), sq_nonneg (z.snd 1 - u.snd 1)]
 
-/-- A maximizing column response can be taken pure. -/
 theorem bestColumn (p : Fin 2 → ℝ) :
     IsGreatest (mixedPayoff A p '' Δ) (max (2 * p 0) (p 1)) := by
   constructor
@@ -79,7 +68,6 @@ theorem bestColumn (p : Fin 2 → ℝ) :
           (mul_le_mul_of_nonneg_right (le_max_right _ _) (hq.1 1))
       _ = _ := by rw [← mul_add, h, mul_one]
 
-/-- A minimizing row response can also be taken pure. -/
 theorem bestRow (q : Fin 2 → ℝ) :
     IsLeast ((fun p => mixedPayoff A p q) '' Δ) (min (2 * q 0) (q 1)) := by
   constructor
@@ -98,11 +86,9 @@ theorem bestRow (q : Fin 2 → ℝ) :
           (mul_le_mul_of_nonneg_right (min_le_right _ _) (hp.1 1))
       _ = _ := by ring
 
-/-- Maximum over column strategies minus minimum over row strategies. -/
 noncomputable def saddleGap (z : Z) : ℝ :=
   sSup (mixedPayoff A z.fst.ofLp '' Δ) - sInf ((fun p => mixedPayoff A p z.snd.ofLp) '' Δ)
 
-/-- Both extrema are attained, and their strategies combine into a single VI test pair. -/
 theorem weakVIGap_eq_saddleGap (z : Z) : weakVIGap C F z = saddleGap z := by
   have hmax := bestColumn z.fst.ofLp
   have hmin := bestRow z.snd.ofLp
@@ -121,7 +107,6 @@ theorem weakVIGap_eq_saddleGap (z : Z) : weakVIGap C F z = saddleGap z := by
       (hmax.2 ⟨_, mem_probabilitySimplex_iff_mem_mixedStrategies.mp hu.2, rfl⟩)
       (hmin.2 ⟨_, mem_probabilitySimplex_iff_mem_mixedStrategies.mp hu.1, rfl⟩)
 
-/-- Each player starts at the fair coin. -/
 noncomputable def uniform : V := !₂[1 / 2, 1 / 2]
 
 noncomputable def start : Z := WithLp.toLp 2 (uniform, uniform)
@@ -135,12 +120,10 @@ theorem start_mem : start ∈ positiveSimplexPair (Fin 2) (Fin 2) := by
     softmax_mem_positiveSimplex 0
   exact ⟨h, h⟩
 
-/-- Unlike matching pennies, this game does not start in equilibrium. -/
 theorem initial_gap : weakVIGap C F start = 1 / 2 := by
   rw [weakVIGap_eq_saddleGap, saddleGap, (bestColumn _).csSup_eq, (bestRow _).csInf_eq]
   norm_num [start, uniform]
 
-/-- The positive gap rules out the uniform pair as a solution of the VI. -/
 theorem start_not_solution : ¬ IsVISolution C F start := by
   intro hs
   have h : weakVIGap C F start ≤ 0 := by
@@ -154,7 +137,6 @@ theorem start_not_solution : ¬ IsVISolution C F start := by
     exact hs.2 u hu
   norm_num [initial_gap] at h
 
-/-- The radius relative to the uniform center is sharp at a pair of point masses. -/
 theorem initial_radius :
     IsGreatest ((fun u => bregman pairNegEntropy pairNegEntropyGrad u start) '' C)
       (2 * Real.log 2) := by
@@ -172,13 +154,10 @@ theorem initial_radius :
     simpa using add_le_add (relativeEntropy_softmax_zero_le hu.1)
       (relativeEntropy_softmax_zero_le hu.2)
 
-/-- Each step corrects from the current center, not from the predictor. -/
 noncomputable def center (k : ℕ) : Z := (mirrorProx pairEntropyProx F (1 / 2))^[k] start
 
-/-- The point used to evaluate the second field in step `k`. -/
 noncomputable def prediction (k : ℕ) : Z := mirrorPredict pairEntropyProx F (1 / 2) (center k)
 
-/-- Neither sequence ever loses a positive coordinate. -/
 theorem iterates_positive (k : ℕ) : center k ∈ positiveSimplexPair (Fin 2) (Fin 2) ∧
     prediction k ∈ positiveSimplexPair (Fin 2) (Fin 2) := by
   have hp := isBregmanProx_pairEntropyProx (Fin 2) (Fin 2)
@@ -186,7 +165,6 @@ theorem iterates_positive (k : ℕ) : center k ∈ positiveSimplexPair (Fin 2) (
     mirrorProx_mem hp F _ start_mem k
   exact ⟨hx, (hp _ hx _).1⟩
 
-/-- At equal initial weights a higher cost gives a strictly smaller new weight. -/
 theorem tilt_lt {i j : Fin 2} (v : V) (h : v j < v i) :
     entropyProx uniform v i < entropyProx uniform v j := by
   have hu : uniform i = uniform j := by
@@ -199,7 +177,6 @@ theorem tilt_lt {i j : Fin 2} (v : V) (h : v j < v i) :
   rw [hu]
   exact sub_lt_sub_left h _
 
-/-- The first prediction is nonuniform in both blocks, in opposite directions. -/
 theorem first_prediction_nonuniform :
     (prediction 0).fst 0 < (prediction 0).fst 1 ∧
     (prediction 0).snd 1 < (prediction 0).snd 0 := by
@@ -209,7 +186,6 @@ theorem first_prediction_nonuniform :
   · apply tilt_lt ((1 / 2 : ℝ) • F start).snd
     norm_num [start, uniform, F, A, Matrix.diagonal_transpose, Matrix.mulVec_diagonal]
 
-/-- The first correction also moves, since the column prediction favors action zero. -/
 theorem first_correction_moves : center 1 ≠ start := by
   have h : (center 1).fst 0 < (center 1).fst 1 := by
     apply tilt_lt ((1 / 2 : ℝ) • F (prediction 0)).fst
@@ -219,13 +195,11 @@ theorem first_correction_moves : center 1 ≠ start := by
   rw [he] at h
   exact lt_irrefl (1 / 2 : ℝ) h
 
-/-- Average of the predictions, beginning at the nonuniform prediction above. -/
 noncomputable def average (N : ℕ) : Z := mirrorProxAverage pairEntropyProx F (1 / 2) start N
 
 theorem average_one : average 1 = prediction 0 := by
   simp [average, mirrorProxAverage, iterateAverage, prediction, center]
 
-/-- The endpoint step size `t L = 1` gives the stated saddle gap for every positive horizon. -/
 theorem average_gap_bound (N : ℕ) (hN : 0 < N) :
     average N ∈ C ∧ 0 ≤ saddleGap (average N) ∧ saddleGap (average N) ≤ 4 * Real.log 2 / N := by
   have h := mirrorProx_gap_le (convex_simplexPair _ _) (isBregmanOn_pairNegEntropy _ _)

@@ -5,11 +5,7 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Schrijver, Theory of Linear and Integer Programming (1986), Chapter 19
-
-Our example applies total unimodularity to a two-by-two assignment. A half
-unit on every edge suffices to invoke the integral flow theorem. Separately,
-the marginal equations certify the cost of the crossing assignment.
+Schrijver, Theory of Linear and Integer Programming (1986), Chapter 19.
 -/
 
 set_option autoImplicit false
@@ -24,14 +20,12 @@ local notation "X" => EuclideanSpace ℝ (Fin 2 × Fin 2)
 local notation "edges" => (Set.univ : Set (Fin 2 × Fin 2))
 local notation "F" => assignmentFeasible edges
 
-/-- The real cost vector, indexed by left and right endpoints. -/
 noncomputable def c : X := WithLp.toLp 2 fun e => !![4, 1; 2, 5] e.1 e.2
 
 noncomputable def half : X := WithLp.toLp 2 fun _ => 1 / 2
 
 def crossing : Equiv.Perm (Fin 2) := Equiv.swap 0 1
 
-/-- The starting flow splits each row evenly. It is not an integer point. -/
 theorem fractional : half ∈ F ∧ half ∉ Set.range ι ∧ ⟪c, half⟫ = 6 := by
   refine ⟨mem_assignmentFeasible_univ_iff.mpr ⟨?_, ?_, ?_⟩, ?_, ?_⟩
   · intro e
@@ -47,7 +41,6 @@ theorem fractional : half ∈ F ∧ half ∉ Set.range ι ∧ ⟪c, half⟫ = 6 
     omega
   · norm_num [PiLp.inner_apply, Fintype.sum_prod_type, Fin.sum_univ_two, c, half]
 
-/-- Apply integral flow attainment before identifying the optimal matching. -/
 theorem from_fractional :
     ∃ σ : Equiv.Perm (Fin 2), IsPerfectMatching edges σ ∧
       ι (matchingVector σ) ∈ minimizers (fun x => ⟪c, x⟫) F := by
@@ -67,8 +60,6 @@ theorem diagonal_cost :
   refine ⟨IsPerfectMatching.matchingVector_mem (fun _ => Set.mem_univ _), ?_⟩
   norm_num [inner_matchingVector, Fin.sum_univ_two, c]
 
-/-- Eliminating the two off-diagonal entries by the row sums exposes
-an extra cost of three for each unit on the diagonal. -/
 theorem marginal_cost {x : X} (hx : x ∈ F) :
     ⟪c, x⟫ = 3 + 3 * (x (0, 0) + x (1, 1)) := by
   have hrow := (mem_assignmentFeasible_univ_iff.mp hx).2.1
@@ -77,7 +68,6 @@ theorem marginal_cost {x : X} (hx : x ∈ F) :
   norm_num [PiLp.inner_apply, Fintype.sum_prod_type, Fin.sum_univ_two, c] at h₀ h₁ ⊢
   linarith
 
-/-- A direct certificate for both problems, without invoking integrality. -/
 theorem crossing_optimal :
     ι (matchingVector crossing) ∈ minimizers (fun x => ⟪c, x⟫) F ∧
     matchingVector crossing ∈ minimizers (fun z => ⟪c, ι z⟫) (Z F) := by
@@ -90,7 +80,6 @@ theorem crossing_optimal :
     exact le_add_of_nonneg_right (mul_nonneg (by norm_num) (add_nonneg (hn (0, 0)) (hn (1, 1))))
   exact ⟨hm, crossing_cost.1, fun z hz => hm.2 (mem_Z_iff.mp hz)⟩
 
-/-- The assignment LP, the IP and minimization over bijections have value `3`. -/
 theorem values :
     optimalValue (fun x => ⟪c, x⟫) F = ((3 : ℝ) : EReal) ∧
     optimalValue (fun z => ⟪c, ι z⟫) (Z F) = ((3 : ℝ) : EReal) ∧
@@ -101,10 +90,8 @@ theorem values :
   rw [crossing_cost.2] at hlp hip
   exact ⟨hlp, hip, (assignment_optimalValue_eq_perfectMatching edges c).symm.trans hlp⟩
 
-/-- Remove both edges entering the second right vertex. -/
 def deleted : Set (Fin 2 × Fin 2) := {e | e.2 ≠ 1}
 
-/-- The missing column rules out even a fractional assignment. -/
 theorem isolated_right :
     assignmentFeasible deleted = ∅ ∧ ¬ ∃ σ, IsPerfectMatching deleted σ := by
   rw [← assignmentFeasible_nonempty_iff, Set.not_nonempty_iff_eq_empty, and_self]

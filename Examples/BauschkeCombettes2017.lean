@@ -5,12 +5,8 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Douglas–Rachford splitting: a fixed point is not the primal solution
-
-An example of the splitting framework of Bauschke and Combettes, *Convex Analysis
-and Monotone Operator Theory in Hilbert Spaces* (2nd ed., 2017). Both functions are
-finite, and the step length is one. We compute both proximal maps before applying
-the general convergence theorem.
+Bauschke and Combettes, *Convex Analysis and Monotone Operator Theory in Hilbert Spaces*
+(2nd ed., 2017).
 -/
 
 set_option autoImplicit false
@@ -79,7 +75,6 @@ theorem limits : Tendsto (fun n => step^[n] 0) atTop (𝓝 2) ∧
   rw [prox_f, show (2 : ℝ) / 2 = 1 by norm_num] at hs
   exact ⟨h, hs⟩
 
-/-- Completing the square confirms the unique solution and rules out the state limit. -/
 theorem minimum (x : ℝ) : IsMinOn (f + g) Set.univ x ↔ x = 1 := by
   rw [isMinOn_univ_iff]
   simp only [Pi.add_apply, f, g, ← EReal.coe_add, EReal.coe_le_coe_iff]

@@ -5,23 +5,17 @@ Released under the MIT license as described in the file LICENSE.
 import Optimlib
 
 /-!
-# Tangent formulas for SOC complementarity sets
-
 Chen, Ye, Zhang and Zhou (2019), [§§2–5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=4).
-The scalar coordinate comes first. The paper writes `x̂ = (x₁,-x₂)` for `socReflect x`.
-Steps tend to zero from above. The acceleration `(p,q)` has coefficient `h²/2`,
-not `h²`. The case `n = 0` is a ray: there is no nonzero boundary vector to normalize.
 -/
 
 open scoped RealInnerProductSpace
 
 namespace Optimlib.ChenYeZhangZhou2019
 
--- The ambient dimension m = n + 1 includes the scalar coordinate.
 variable (n : ℕ)
 local notation "V" => WithLp 2 (ℝ × EuclideanSpace ℝ (Fin n))
 
-/-- The SOC complementarity set Ω on p. 2987. -/
+/-- p. 2987. -/
 noncomputable def complementaritySet : Set (V × V) :=
   let K := secondOrderCone (EuclideanSpace ℝ (Fin n))
   {p | p.1 ∈ K ∧ p.2 ∈ K ∧ ⟪p.1, p.2⟫ = 0}
@@ -39,34 +33,33 @@ local notation "Ω" => complementaritySet n
 
 theorem complementaritySet_eq : Ω = socComplementaritySet (EuclideanSpace ℝ (Fin n)) := rfl
 
-/-- Equation (3): the direction is a fixed point of the first-order projection test. -/
+/-- Equation (3). -/
 theorem mem_tangent_iff {x y : V} (hxy : (x, y) ∈ Ω) (d w : V) :
     (d, w) ∈ posTangentConeAt Ω (x, y) ↔ socProjectionDirectionalDeriv (x - y) (d - w) = d :=
   mem_posTangentConeAt_socComplementaritySet_iff hxy d w
 
-/-- Equation (4), Proposition 4.1: accelerations use the same projection of differences. -/
+/-- Equation (4), Proposition 4.1. -/
 theorem mem_secondOrderTangent_iff {x y d w : V} (hxy : (x, y) ∈ Ω)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) (p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (x, y) (d, w) ↔
       socProjectionSecondDirectionalDeriv (x - y) (d - w) (p - q) = p :=
   mem_secondOrderTangentSet_socComplementaritySet_iff hxy hdw p q
 
-/-- Theorem 4.3: both inner and outer constructions agree at each order. -/
+/-- Theorem 4.3. -/
 theorem inner_eq_outer {x y d w : V} (hxy : (x, y) ∈ Ω)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) :
     innerTangentConeAt Ω (x, y) = posTangentConeAt Ω (x, y) ∧
     innerSecondOrderTangentSet Ω (x, y) (d, w) = secondOrderTangentSet Ω (x, y) (d, w) :=
   socComplementaritySet_secondOrder_directionallyDifferentiable hxy hdw
 
-/-- In the tangential cases of Theorem 4.5, `unitFirst` is the paper's angular velocity
-`(d₂ - d₁ x̄₂) / x₁`. Here `x₁ = ‖x₂‖ > 0` and `x̄₂ = normalize x₂`. -/
+/-- Theorem 4.5. -/
 theorem angular_velocity {x d : V} (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
     (hd : ⟪socReflect x, d⟫ = 0) :
     unitFirst x.snd d.snd = x.fst⁻¹ • (d.snd - d.fst • NormedSpace.normalize x.snd) := by
   rw [socReflect_inner_radial hx, mul_eq_zero_iff_left hp.ne', sub_eq_zero] at hd
   rw [unitFirst, ← hx, hd]
 
-/-- The two cross terms in case (iv), and in case (v) after swapping the pair. -/
+/-- Cases (iv) and (v). -/
 theorem normal_acceleration {x d w : V} (hx : x.fst = ‖x.snd‖) (hp : 0 < x.fst)
     (hd : ⟪socReflect x, d⟫ = 0) (hw : ∃ c : ℝ, 0 < c ∧ w = c • socReflect x) (q : V) :
     (-q.fst) • NormedSpace.normalize x.snd - (2 * w.fst) • unitFirst x.snd d.snd =
@@ -81,8 +74,7 @@ theorem normal_acceleration {x d w : V} (hx : x.fst = ‖x.snd‖) (hp : 0 < x.f
     neg_smul (2 * w.fst / x.fst * d.fst)]
   abel
 
-/-- Theorem 4.5, pp. 2997–2998. Cases (iv) and (v) use the three alternatives of
-`socBoundarySecondCondition`: inward, tangent with zero partner, or moving normal. -/
+/-- Theorem 4.5, pp. 2997–2998, cases (iv) and (v). -/
 theorem secondOrder_cases {x y d w : V} (hxy : (x, y) ∈ Ω)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) (p q : V) :
     (p, q) ∈ secondOrderTangentSet Ω (x, y) (d, w) ↔
@@ -99,8 +91,7 @@ theorem secondOrder_cases {x y d w : V} (hxy : (x, y) ∈ Ω)
 
 open scoped Pointwise
 
-/-- Corollary 4.4 (p. 2997): each inner set equals the outer product, with
-the same positive step sequence for every block. -/
+/-- Corollary 4.4 (p. 2997). -/
 theorem product_tangents {ι : Type*} [Fintype ι] {x d : ι → V × V}
     (hx : x ∈ Set.univ.pi fun _ => Ω)
     (hd : d ∈ posTangentConeAt (Set.univ.pi fun _ => Ω) x) :
@@ -115,8 +106,7 @@ theorem product_tangents {ι : Type*} [Fintype ι] {x d : ι → V × V}
   exact ⟨h₁, posTangentConeAt_pi_socComplementaritySet (E := E) hx, h₂,
     secondOrderTangentSet_pi_socComplementaritySet (E := E) hx hd⟩
 
-/-- Proposition 5.1: the regular tangent is the greatest translation
-subspace of the contingent cone, not its linear span. -/
+/-- Proposition 5.1. -/
 theorem regular_tangent {x y : V} (hxy : (x, y) ∈ Ω) :
     ∃ L : Submodule ℝ (V × V), clarkeTangentConeAt Ω (x, y) = (L : Set (V × V)) ∧
       IsGreatest {W : Submodule ℝ (V × V) |
@@ -124,8 +114,7 @@ theorem regular_tangent {x y : V} (hxy : (x, y) ∈ Ω) :
   ⟨socTangentLinealitySubmodule hxy, clarkeTangentConeAt_socComplementaritySet hxy,
     isGreatest_socTangentLinealitySubmodule hxy⟩
 
-/-- Corollary 5.2 and Proposition 5.3 (pp. 3003–3004): tangency is unchanged at
-either order when a regular tangent is added. -/
+/-- Corollary 5.2 and Proposition 5.3 (pp. 3003–3004). -/
 theorem add_regular_tangent {x y d w : V} (hxy : (x, y) ∈ Ω)
     (hdw : (d, w) ∈ posTangentConeAt Ω (x, y)) :
     posTangentConeAt Ω (x, y) + clarkeTangentConeAt Ω (x, y) = posTangentConeAt Ω (x, y) ∧
@@ -143,10 +132,8 @@ noncomputable section
 
 set_option autoImplicit false
 
-/-! ### Example 5.1 (pp. 3009–3010)
-
-The four decision variables have indices 0 to 3. In each SOC block, the scalar
-coordinate comes first. We prove optimality directly from the primal constraints.
+/-!
+Example 5.1 (pp. 3009–3010).
 -/
 
 local notation "X" => EuclideanSpace ℝ (Fin 4)
@@ -160,7 +147,6 @@ def vec (a b c : ℝ) : V := WithLp.toLp 2 (a, WithLp.toLp 2 (b, c))
 
 def f (x : X) : ℝ := -(x 1) ^ 2 + x 0 - x 3
 
-/-- The two blocks `G` and `H` in the constraint `F x ∈ Ω`. -/
 def F (x : X) : W :=
   pair (vec (x 0) (x 2 - x 0) (x 0 - x 1), vec (1 - x 1) (x 0) (x 0 - x 3))
 
@@ -238,7 +224,7 @@ private theorem pos : 0 < (y).fst := zero_lt_one
 private theorem reflected (w : V) : ⟪socReflect y, w⟫ = w.fst + w.snd.snd := by
   simp [socReflect, vec, WithLp.prod_inner_apply]
 
-/-- Equation (40): the tangent has two branches, including the zero left block. -/
+/-- Equation (40). -/
 theorem tangent_iff (d w : V) : pair (d, w) ∈ posTangentConeAt Ω (F xStar) ↔
     (0 ≤ w.fst + w.snd.snd ∧ d = 0) ∨
     (w.fst + w.snd.snd = 0 ∧ ∃ t : ℝ, 0 ≤ t ∧ d = vec t 0 t) := by
@@ -255,7 +241,7 @@ theorem lineality_iff (d w : V) :
   rw [F_xStar, WithLp.toLp_fst, WithLp.toLp_snd, mem_socTangentLineality_right boundary pos,
     reflected]
 
-/-- The explicit decomposition into the derivative range and lineality in (32). -/
+/-- (32). -/
 theorem nondegenerate : socNondegenerate F xStar := by
   intro z
   let a := z.fst.fst - z.fst.snd.snd
@@ -282,7 +268,7 @@ private theorem stationary :
   simp [multiplier, vec, WithLp.prod_inner_apply]
   ring
 
-/-- Theorem 5.4 identifies the same singleton for all three multiplier sets. -/
+/-- Theorem 5.4. -/
 theorem multipliers :
     normalMultiplierSet f (fderiv ℝ F xStar) xStar (regularNormalConeAt Ω (F xStar)) = {multiplier} ∧
     normalMultiplierSet f (fderiv ℝ F xStar) xStar (limitingNormalConeAt Ω (F xStar)) = {multiplier} ∧
@@ -292,7 +278,6 @@ theorem multipliers :
   have hw : multiplier = w := Set.mem_singleton_iff.mp (hr ▸ stationary)
   exact hw.symm ▸ ⟨hr, hl, hc⟩
 
-/-- Exactly the ray `(t,0,t,t)` with `t ≥ 0`. -/
 theorem critical_iff (d : X) : d ∈ preimageCriticalCone f F Ω xStar ↔
     ∃ t : ℝ, 0 ≤ t ∧ d = direction t := by
   simp [preimageCriticalCone, fderiv_f, fderiv_F, tangent_iff, vec]
@@ -309,7 +294,7 @@ private theorem lagrangian (x : X) : preimageLagrangian f F multiplier x = -(x 1
   simp [preimageLagrangian, f, F, multiplier, vec, WithLp.prod_inner_apply]
   ring
 
-/-- Equation (41): the Lagrangian is constant along every critical line. -/
+/-- Equation (41). -/
 theorem hessian_zero {d : X} (hd : d ∈ preimageCriticalCone f F Ω xStar) :
     directionalSecond (preimageLagrangian f F multiplier) xStar d = 0 := by
   have hs : ContDiffAt ℝ 2 (preimageLagrangian f F multiplier) xStar :=
@@ -322,7 +307,7 @@ theorem fderiv_F_direction (t : ℝ) : fderiv ℝ F xStar (direction t) =
     pair (vec t 0 t, vec 0 t 0) := by
   simp [fderiv_F, direction]
 
-/-- Proposition 5.5: the right boundary contributes `−t²`, also for `t = 0`. -/
+/-- Proposition 5.5. -/
 theorem support {t : ℝ} (ht : 0 ≤ t) :
     supportFunction (secondOrderTangentSet Ω (F xStar) (fderiv ℝ F xStar (direction t)))
       multiplier = ↑(-(t ^ 2)) := by
@@ -338,12 +323,11 @@ theorem support {t : ℝ} (ht : 0 ≤ t) :
   rw [socSecondSupport_right boundary pos hw hd hn ho]
   simp [vec, WithLp.prod_inner_apply]
 
-/-- The Hessian term minus the support of the second-order tangent set. -/
 def corrected (d : X) : EReal :=
   ↑(directionalSecond (preimageLagrangian f F multiplier) xStar d) -
     supportFunction (secondOrderTangentSet Ω (F xStar) (fderiv ℝ F xStar d)) multiplier
 
-/-- Equation (42) on the entire critical ray. -/
+/-- Equation (42). -/
 theorem corrected_eq {t : ℝ} (ht : 0 ≤ t) : corrected (direction t) = ↑(t ^ 2) := by
   have hd := (critical_iff (direction t)).mpr ⟨t, ht, rfl⟩
   rw [corrected, hessian_zero hd, support ht, ← EReal.coe_sub]
@@ -353,8 +337,6 @@ theorem corrected_pos {t : ℝ} (ht : 0 < t) : 0 < corrected (direction t) := by
   rw [corrected_eq ht.le, EReal.coe_pos]
   exact sq_pos_of_pos ht
 
-/-- Strict positivity away from zero is a calculation for this example,
-not a general sufficient condition for optimality. -/
 theorem corrected_pos_of_ne_zero {d : X} (hd : d ∈ preimageCriticalCone f F Ω xStar)
     (hne : d ≠ 0) : 0 < corrected d := by
   obtain ⟨t, ht, rfl⟩ := (critical_iff d).mp hd
