@@ -4,7 +4,7 @@ The results below use `import Optimlib`. Names are relative to `Optimlib`.
 Run `lake build` first, then `lake env lean` with any linked test or example
 path, for example `lake env lean Examples/BauschkeCombettes2017.lean`.
 The examples are applications of the cited results, not transcriptions of the
-sources. The [theorem index](theorem-index.md) also lists related results by task.
+sources.
 
 ## Monotone operators and splitting
 

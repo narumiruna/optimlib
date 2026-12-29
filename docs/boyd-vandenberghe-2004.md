@@ -91,7 +91,5 @@ These are exact real-valued theorems, not a numerical solver. They do not
 cover a general Phase I method, inexact Newton solves, arbitrary barriers,
 unrestricted global convergence from an infeasible start, or necessity of
 the S-procedure with multiple constraints. The ellipsoid results do not
-assert universal existence or uniqueness. For foundational cones, LP, QP,
-SDP and convex optimization results already in the library, use the
-[theorem index](theorem-index.md). This is not a chapter-by-chapter
+assert universal existence or uniqueness. This is not a chapter-by-chapter
 formalization of the book or its exercises.

@@ -6,8 +6,6 @@ The library covers convex analysis, duality, constrained optimality, conic
 programs, iterative methods and applications. It also formalizes the geometry
 of second-order cone complementarity problems.
 
-Use the [theorem index](docs/theorem-index.md) to find results by problem,
-check their assumptions and run the linked examples and counterexamples.
 The [optimization foundations guide](docs/optimization-foundations.md) connects
 source results to the Lean API. For example, it shows why a splitting method's
 fixed point can differ from the solution and when a constraint violation

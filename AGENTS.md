@@ -12,7 +12,7 @@
 - `OptimlibTest/` — Public API tests, counterexamples and cross-checks between results.
 - `Examples/` — Worked examples from books and papers using the public API.
 - `Wanted/` — Open research goals stated with `def_wanted` and `proof_wanted`.
-- `docs/` — [Theorem index](docs/theorem-index.md), assumptions, source references and replay commands.
+- `docs/` — Guides to source references, theorem assumptions and replay commands.
 
 ## Verification
 
