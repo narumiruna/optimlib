@@ -93,14 +93,15 @@ If M₀ ≥ L, including L=0, the method uses the fixed step 1/M₀.
 This adapts curvature, not the [restart interval](convex-analysis.md#restart).
 
 - [ISTA](../Optimlib/Algorithm/BacktrackingISTA.lean) takes y=xₖ.
-  Iterates converge to a minimizer. For N ≥ 1, `ista_gap_le_sum`
-  bounds F(x_N)−F(p) by ‖x₀−p‖² divided by twice the sum of 1/Mᵢ for
+  Iterates converge to a minimizer. For N ≥ 1,
+  `ProximalBacktracking.ista_gap_le_sum` bounds F(x_N)−F(p) by
+  ‖x₀−p‖² divided by twice the sum of 1/Mᵢ for
   i=1,…,N, hence by M̄‖x₀−p‖²/(2N).
 - [FISTA](../Optimlib/Algorithm/BacktrackingFISTA.lean) uses
   `acceleratedExtrapolate` with momentum (k−1)/(k+2) after the initial
   step, rather than the recursive momentum of Beck and Teboulle (2009).
   The potential starts at ‖x₀−p‖² and does not increase.
-  `fista_gap_le` gives 2M_N‖x₀−p‖²/(N+1)² for N ≥ 1.
+  `ProximalBacktracking.fista_gap_le` gives 2M_N‖x₀−p‖²/(N+1)² for N ≥ 1.
   For ε > 0 it suffices that N+1 ≥ √(2M̄‖x₀−p‖²/ε).
   [BacktrackingFISTA](../OptimlibTest/BacktrackingFISTA.lean) checks
   infeasible extrapolation and a nonmonotone objective.
