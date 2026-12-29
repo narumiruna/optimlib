@@ -6,6 +6,10 @@
 - Keep `Wanted/`, `OptimlibTest/` and `Examples/` out of the library's import graph.
 - Use only `import Optimlib` in public API tests and examples to catch missing exports.
 
+## Comments
+
+- Use Lean comments, including module and declaration docstrings, only for literature citations.
+
 ## Repository structure
 
 - `Optimlib/` — Reusable definitions and theorems grouped by mathematical concept.
