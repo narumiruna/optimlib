@@ -19,18 +19,8 @@ noncomputable def objective (r : ℝ) (x : H) : ℝ :=
   ‖x - b‖ ^ 2 / 2 + r * VectorNorm.l1 ι (A x)
 
 private theorem penalty_conjugate (hr : 0 < r) (y : EuclideanSpace ℝ ι) :
-    fenchelConjugate (penalty r) y = convexIndicator {u | VectorNorm.linfty ι u ≤ r} y := by
-  have he : (penalty r : EuclideanSpace ℝ ι → EReal) =
-      fun z => (VectorNorm.l1 ι (r • z) : EReal) := by
-    funext z
-    rw [penalty, map_smul_eq_mul, Real.norm_of_nonneg hr.le]
-  rw [he, fenchelConjugate_comp_smul (fun z => (VectorNorm.l1 ι z : EReal)) hr.ne',
-    fenchelConjugate_vectorNorm, dualNorm_l1]
-  have h : VectorNorm.linfty ι (r⁻¹ • y) ≤ 1 ↔ VectorNorm.linfty ι y ≤ r := by
-    rw [map_smul_eq_mul, Real.norm_of_nonneg (inv_nonneg.mpr hr.le), inv_mul_le_iff₀ hr, mul_one]
-  by_cases hy : VectorNorm.linfty ι y ≤ r
-  · rw [convexIndicator_of_mem (h.mpr hy), convexIndicator_of_mem hy]
-  · rw [convexIndicator_of_notMem (mt h.mp hy), convexIndicator_of_notMem hy]
+    fenchelConjugate (penalty r) y = convexIndicator {u | VectorNorm.linfty ι u ≤ r} y :=
+  fenchelConjugate_lassoPenalty hr y
 
 variable [FiniteDimensional ℝ H]
 
@@ -108,6 +98,100 @@ theorem certificate (hr : 0 < r) (x : H) {y : EuclideanSpace ℝ ι} (hy : Vecto
       (gap_eq A b hr x hy).le
     rwa [div_one] at hd
 
+section Iterates
+
+variable (B : H →L[ℝ] EuclideanSpace ℝ ι) {t : ℝ}
+
+private theorem box_nonempty (hr : 0 < r) :
+    {y | VectorNorm.linfty ι y ≤ r}.Nonempty :=
+  ⟨0, by simpa using hr.le⟩
+
+private theorem box_closed (ι : Type*) [Fintype ι] (r : ℝ) :
+    IsClosed {y | VectorNorm.linfty ι y ≤ r} :=
+  isClosed_le (PiLp.continuous_ofLp 2 (fun _ : ι => ℝ)).norm continuous_const
+
+private theorem box_convex (ι : Type*) [Fintype ι] (r : ℝ) :
+    Convex ℝ {y | VectorNorm.linfty ι y ≤ r} := by
+  simpa using! (VectorNorm.linfty ι).toSeminorm.convexOn.convex_le r
+
+theorem recovery (y : EuclideanSpace ℝ ι) : dualRecovery (loss b) B y = b - B.adjoint y :=
+  dualRecovery_halfSquaredDist B b y
+
+theorem projected_step (hr : 0 < r) (ht : 0 < t) (y : EuclideanSpace ℝ ι) :
+    dualGradientStep (loss b) (penalty r) B t y =
+      metricProjection (box_nonempty hr) (box_closed ι r) (box_convex ι r)
+        (y + t • B (b - B.adjoint y)) := by
+  rw [dualGradientStep_of_indicator (funext (penalty_conjugate hr)) (box_nonempty hr)
+    (box_closed ι r) (box_convex ι r) ht, recovery]
+
+theorem recovery_gap (hr : 0 < r) {y : EuclideanSpace ℝ ι} (hy : VectorNorm.linfty ι y ≤ r) :
+    let x := b - B.adjoint y
+    gap B.toLinearMap b r x y = r * VectorNorm.l1 ι (B x) - ⟪y, B x⟫ := by
+  intro x
+  have hd : IsDualGradientData (loss b) (penalty r : EuclideanSpace ℝ ι → EReal) 1 :=
+    ⟨isProperFunction_lassoLoss b, lowerSemicontinuous_lassoLoss b, isStronglyConvex_lassoLoss b,
+      zero_lt_one, isProperFunction_lassoPenalty ι r, convex_realEpigraph_lassoPenalty ι hr.le,
+      lowerSemicontinuous_lassoPenalty ι r⟩
+  have h := hd.fenchelGap_dualRecovery B y
+  rw [recovery, gap_eq _ _ hr _ hy, fenchelYoungGap, penalty_conjugate hr,
+    convexIndicator_of_mem hy, add_zero, penalty, ← EReal.coe_sub, EReal.coe_eq_coe_iff] at h
+  exact h
+
+theorem iterate_certificate (hr : 0 < r) (ht : 0 < t) (y₀ : EuclideanSpace ℝ ι) (n : ℕ) :
+    let y := (dualGradientStep (loss b) (penalty r) B t)^[n + 1] y₀
+    let x := b - B.adjoint y
+    let Δ := r * VectorNorm.l1 ι (B x) - ⟪y, B x⟫
+    VectorNorm.linfty ι y ≤ r ∧ fenchelGap (loss b) (penalty r) B.toLinearMap x y = ↑Δ ∧
+      ∃ p, IsMinOn (objective B.toLinearMap b r) univ p ∧
+        objective B.toLinearMap b r x - objective B.toLinearMap b r p ≤ Δ ∧
+        ‖x - p‖ ≤ Real.sqrt (2 * Δ) := by
+  intro y x Δ
+  have hy : VectorNorm.linfty ι y ≤ r := by
+    dsimp only [y]
+    rw [Function.iterate_succ_apply', projected_step b B hr ht]
+    exact metricProjection_mem (box_nonempty hr) (box_closed ι r) (box_convex ι r) _
+  have he : gap B.toLinearMap b r x y = Δ := recovery_gap b B hr hy
+  rw [← he]
+  exact ⟨hy, gap_eq B.toLinearMap b hr x hy, certificate B.toLinearMap b hr x hy⟩
+
+theorem primal_dual_certificate (hr : 0 < r) {τ σ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ)
+    {x p : H} {y q : EuclideanSpace ℝ ι}
+    (hs : IsPrimalDualStep (loss b) (penalty r) (fun _ => 0) B τ σ x y p q) :
+    VectorNorm.linfty ι q ≤ r ∧
+      fenchelGap (loss b) (penalty r) B.toLinearMap p q = ↑(gap B.toLinearMap b r p q) ∧
+      ∃ z, IsMinOn (objective B.toLinearMap b r) univ z ∧
+        objective B.toLinearMap b r p - objective B.toLinearMap b r z ≤ gap B.toLinearMap b r p q ∧
+        ‖p - z‖ ≤ Real.sqrt (2 * gap B.toLinearMap b r p q) := by
+  have hd := ((isPrimalDualStep_iff (isProperFunction_lassoLoss b)
+    (convex_realEpigraph_lassoLoss b) (lowerSemicontinuous_lassoLoss b)
+    (isProperFunction_lassoPenalty ι r) (convex_realEpigraph_lassoPenalty ι hr.le)
+    (lowerSemicontinuous_lassoPenalty ι r) hτ hσ).mp hs).2.1
+  have hq : VectorNorm.linfty ι q ≤ r := by
+    by_contra hn
+    exact hd ((fenchelConjugate_lassoPenalty hr q).trans (convexIndicator_of_notMem hn))
+  exact ⟨hq, gap_eq B.toLinearMap b hr p hq, certificate B.toLinearMap b hr p hq⟩
+
+theorem full_saddle_gap (hr : 0 < r) (x : H) {y : EuclideanSpace ℝ ι}
+    (hy : VectorNorm.linfty ι y ≤ r) :
+    restrictedSaddleGap (loss b) (penalty r) (fun _ => 0) B univ
+      {v | VectorNorm.linfty ι v ≤ r} x y = ↑(gap B.toLinearMap b r x y) := by
+  have hy' : y ∈ effectiveDomain (fenchelConjugate (penalty r)) := by
+    rw [mem_effectiveDomain, penalty_conjugate hr, convexIndicator_of_mem hy]
+    exact EReal.zero_ne_top
+  have h := restrictedSaddleGap_eq_fenchelGap (h := fun _ => 0) (A := B)
+    (isProperFunction_lassoLoss b) (isProperFunction_lassoPenalty ι r)
+    (convex_realEpigraph_lassoPenalty ι hr.le) (lowerSemicontinuous_lassoPenalty ι r)
+    (show x ∈ effectiveDomain (lassoLoss b) from EReal.coe_ne_top _) hy'
+  have he : effectiveDomain (fenchelConjugate (lassoPenalty r : EuclideanSpace ℝ ι → EReal)) =
+      {v | VectorNorm.linfty ι v ≤ r} := by
+    rw [funext (fenchelConjugate_lassoPenalty hr), effectiveDomain_convexIndicator]
+  rw [he, show effectiveDomain (lassoLoss b) = univ from Set.eq_univ_of_forall fun _ =>
+    EReal.coe_ne_top _] at h
+  simp only [EReal.coe_zero, add_zero] at h
+  exact h.trans (gap_eq B.toLinearMap b hr x hy)
+
+end Iterates
+
 noncomputable def scalar (t : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ => t
 
 private theorem scalar_linfty (t : ℝ) : VectorNorm.linfty (Fin 1) (scalar t) = |t| := by
@@ -142,6 +226,31 @@ theorem sharp_distance :
   · rw [scalar_gap]
     norm_num [EuclideanSpace.norm_eq, scalar, Real.norm_eq_abs]
 
+theorem first_step :
+    let A := ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))
+    let y := dualGradientStep (loss (scalar 2)) (penalty 1) A 1 0
+    y = scalar 1 ∧ fenchelGap (loss (scalar 2)) (penalty 1) A.toLinearMap
+      (dualRecovery (loss (scalar 2)) A y) y = 0 := by
+  intro A y
+  have hy : y = scalar 1 := by
+    dsimp only [y]
+    rw [projected_step _ _ zero_lt_one zero_lt_one, map_zero, sub_zero, one_smul, zero_add,
+      metricProjection_eq_iff]
+    refine ⟨by norm_num [scalar_linfty], ?_⟩
+    intro z hz
+    have hz' : ‖z.ofLp‖ ≤ 1 := hz
+    have h := le_trans (le_abs_self (z 0)) ((pi_norm_le_iff_of_nonneg zero_le_one).mp hz' 0)
+    simp [A, PiLp.inner_apply, scalar]
+    linarith
+  refine ⟨hy, ?_⟩
+  rw [hy, recovery, show scalar 2 - A.adjoint (scalar 1) = scalar 1 by
+    dsimp only [A]
+    rw [ContinuousLinearMap.adjoint_id]
+    ext i
+    change ((2 : ℝ) - 1) = 1
+    norm_num]
+  exact sharp_distance.2.1
+
 theorem infeasible_dual (t : ℝ) :
     fenchelGap (loss (scalar 2)) (penalty 1) LinearMap.id (scalar t) (scalar 2) = ⊤ := by
   apply gap_eq_top _ _ zero_lt_one
@@ -158,6 +267,13 @@ end Optimlib.Examples.FenchelCertificate
 #print axioms Optimlib.Examples.FenchelCertificate.gap_eq
 #print axioms Optimlib.Examples.FenchelCertificate.gap_eq_top
 #print axioms Optimlib.Examples.FenchelCertificate.certificate
+#print axioms Optimlib.Examples.FenchelCertificate.recovery
+#print axioms Optimlib.Examples.FenchelCertificate.projected_step
+#print axioms Optimlib.Examples.FenchelCertificate.recovery_gap
+#print axioms Optimlib.Examples.FenchelCertificate.iterate_certificate
+#print axioms Optimlib.Examples.FenchelCertificate.primal_dual_certificate
+#print axioms Optimlib.Examples.FenchelCertificate.full_saddle_gap
+#print axioms Optimlib.Examples.FenchelCertificate.first_step
 #print axioms Optimlib.Examples.FenchelCertificate.scalar
 #print axioms Optimlib.Examples.FenchelCertificate.scalar_gap
 #print axioms Optimlib.Examples.FenchelCertificate.sharp_distance
