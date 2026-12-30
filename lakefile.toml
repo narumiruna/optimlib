@@ -1,0 +1,24 @@
+name = "optimlib"
+version = "0.0.0"
+testDriver = "OptimlibTest"
+builtinLint = true
+requiresModuleSystem = true
+defaultTargets = ["Optimlib"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "master"
+
+[[lean_lib]]
+name = "Optimlib"
+leanOptions = {autoImplicit = false}
+
+[[lean_lib]]
+name = "OptimlibTest"
+globs = ["OptimlibTest.+"]
+allowNonModules = true
+
+[[lean_lib]]
+name = "Wanted"
+globs = ["Wanted.+"]

@@ -23,3 +23,4 @@
 - `lake --wfail build` — Build the library and fail on warnings.
 - `lake lint` — Run the built-in linters.
 - `lake test` — Run the public API tests.
+- For changes that need a release, add or update a [changenote](.changenote/README.md) and run `changenote status`.

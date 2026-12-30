@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/changenote/changenote/main/schema.json",
+  "packages": {
+    "optimlib": {
+      "path": ".",
+      "version_file": "lakefile.toml"
+    }
+  },
+  "changelog": {
+    "generator": { "type": "github" },
+    "source_repository_url": "https://github.com/narumiruna/optimlib"
+  }
+}

@@ -42,6 +42,8 @@ for file in Examples/*.lean; do lake env lean "$file" || exit 1; done
 
 `lake build Wanted` checks the statements of open research goals, not their proofs.
 
+For changes that affect library users, [add a release note](.changenote/README.md).
+
 ## Minimizers and optimal values
 
 [`minimizers f S`](Optimlib/Problem/Basic.lean) contains the feasible points
