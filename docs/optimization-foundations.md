@@ -21,6 +21,121 @@ and the Minty correspondence do not require finite dimension.
 | [Douglas–Rachford](../Optimlib/Algorithm/DouglasRachford.lean) | `IsMaximalMonotoneGraph.douglasRachford_tendsto` assumes a zero of the sum. The first resolvent, applied to the limiting state, gives a solution. `douglasRachford_prox_tendsto` takes a subgradient split rather than an ambient continuity assumption. | [Quadratic plus linear](../Examples/BauschkeCombettes2017.lean): from zero the state tends to 2 and the shadow to 1. [Parallel lines](../OptimlibTest/DouglasRachford.lean) give unbounded drift. |
 | [ADMM dual iteration](../Optimlib/Algorithm/ADMMSplitting.lean) · [Eckstein and Bertsekas (1992)](https://doi.org/10.1007/BF01581204) | For an exact orbit and a saddle point, `ADMMProblem.IsOrbit.tendsto_dual` gives convergence of the unscaled multiplier. The dual state is `y − ρ Bz`; the Douglas–Rachford recurrence starts **after the first step**. The block images converge. Injectivity suffices to recover convergence of the corresponding block. | [ADMMSplitting](../OptimlibTest/ADMMSplitting.lean): at penalty 1 the actual first state is 2/3, not the predicted 5/9. Zero residuals can coexist with oscillating primal blocks. |
 
+## Two-block ADMM
+
+[ADMMProblem](../Optimlib/Algorithm/ADMM.lean) minimizes $F(x,z)=f(x)+g(z)$
+subject to $Ax+Bz=b$. The spaces are finite-dimensional and real. Both
+functions are proper, lower semicontinuous and convex, and can take the value
+$+\infty$. The constraint space has an inner product. The block spaces can
+be normed spaces for the step comparison, last joint bound and self-step
+criterion below. The results using adjoints, block attainment or averages
+use inner products on the corresponding blocks.
+
+With fixed $\rho>0$, `Step` minimizes in $x$, then $z$, then updates the
+unscaled multiplier $y_i=y_{i-1}+\rho r_i$. For $i\ge1$ write
+
+$$
+r_i=Ax_i+Bz_i-b,\qquad d_i=Bz_i-Bz_{i-1},\qquad s_i=\rho A^*d_i.
+$$
+
+**Existence.** `IsOrbit` describes a given sequence; `Solvable` requires a
+step from every state. In [ADMMSolvability](../Optimlib/Algorithm/ADMMSolvability.lean),
+the block objective has the original effective domain. Its recession cost
+is $f^\infty(d)$ on $\ker A$ and $+\infty$ elsewhere. If that cost is positive
+on every nonzero kernel direction for both $(f,A)$ and $(g,B)$,
+`exists_orbit_of_recessionFunction_pos` gives an orbit from any initial state.
+No saddle is needed. `existsUnique_step_of_injective` assumes both maps are
+injective. `existsUnique_step_of_isStronglyConvex` instead assumes both
+functions are strongly convex with positive moduli.
+[Zero-map tests](../OptimlibTest/ADMMSolvability.lean) distinguish the unique
+quadratic update from two possible updates for the indicator of $[0,1]$.
+[ADMM](../OptimlibTest/ADMM.lean) exhibits a saddle but no step from one start.
+
+**Exact optimality.** [step_self_iff](../Optimlib/Algorithm/ADMMOptimality.lean)
+identifies self-steps with saddle points, without uniqueness. `isSaddle_iff_kkt`
+requires feasibility and the subgradients $-A^*y$ and $-B^*y$. After a step,
+`Step.x_subgradient` and `Step.z_subgradient` give $-A^*y_i+s_i\in\partial f(x_i)$
+and $-B^*y_i\in\partial g(z_i)$. Hence `Step.isSaddle_of_residuals_eq_zero`
+needs only $r_i=s_i=0$, not a known solution. The [consensus step](../OptimlibTest/ADMM.lean)
+from $(0,3,2)$ to $(1,1,2)$ has $r_1=0$ but $s_1=4$ and is not optimal.
+See [Boyd et al., §3](https://web.stanford.edu/~boyd/papers/admm_distr_stats.html)
+for the residual convention.
+
+**Last output.** For an exact orbit and a saddle $p$, set $F^*=F(p.x,p.z)$ and
+$\Phi_i=\lVert y_i-p.y\rVert^2/\rho^2+\lVert Bz_i-Bp.z\rVert^2$.
+[Step.potential_le_of_step](../Optimlib/Algorithm/ADMMRate.lean) compares
+any two steps, even without a saddle. Applied to successive steps it makes
+$E_i=\lVert r_i\rVert^2+\lVert d_i\rVert^2$ nonincreasing, not necessarily
+each term. Unlike the best-step result `IsOrbit.exists_residual_sq_le`,
+`IsOrbit.jointResidualSq_le`, `IsOrbit.residual_sq_le` and
+`IsOrbit.dualResidual_sq_le` bound the same output. They give,
+for every $k\ge1$,
+
+$$
+\lVert r_{k+1}\rVert^2\le E_{k+1}\le\Phi_1/k\le\Phi_0/k,\qquad
+\lVert s_{k+1}\rVert^2\le\rho^2\lVert A^*\rVert^2\Phi_0/k.
+$$
+
+`IsOrbit.summable_jointResidualSq` sums from $E_1$;
+`IsOrbit.tendsto_mul_jointResidualSq` gives $kE_{k+1}\to0$.
+[ADMMSplitting](../OptimlibTest/ADMMSplitting.lean) checks $E_1=2$ and $E_2=1/2$.
+Compare [He and Yuan, non-ergodic rates](https://doi.org/10.1007/s00211-014-0673-6).
+
+**Average output.** With the same orbit and saddle, [ADMMState.average](../Optimlib/Algorithm/ADMMErgodic.lean)
+uses outputs $1$ through $N$, $N\ge1$. `IsOrbit.average_mem_and_value_le`
+proves domain membership and Jensen's inequality even if the initial point
+is outside the domains. Put $\bar F=F(\bar x,\bar z)$ and
+$\bar r=A\bar x+B\bar z-b$. The gap uses the **fixed** multiplier $p.y$,
+not a supremum over multipliers. The bounds are:
+
+- `IsOrbit.average_gap_le`: $0\le\bar F+\langle p.y,\bar r\rangle-F^*\le\rho\Phi_0/(2N)$.
+- `IsOrbit.average_residual_le`: $\lVert\bar r\rVert\le 2\sqrt{\Phi_0}/N$, from $\rho N\bar r=y_N-y_0$.
+- `IsOrbit.average_value_abs_le`: $|\bar F-F^*|\le(\rho\Phi_0/2+2\lVert p.y\rVert\sqrt{\Phi_0})/N$.
+
+[Consensus](../OptimlibTest/ADMMSplitting.lean) gives $(0,3/4)$ at $N=2$.
+[ADMMErgodic](../OptimlibTest/ADMMErgodic.lean) gives $\bar F-F^*=-1$ but
+zero gap at $N=1$. Compare [He and Yuan, ergodic rates](https://doi.org/10.1137/110836936).
+
+**Joint limit.** With an exact orbit and a saddle, `IsOrbit.tendsto_objective`
+gives convergence of the objective even when the blocks oscillate. With
+inner products on both blocks, [IsOrbit.isSaddle_of_tendsto_subseq](../Optimlib/Algorithm/ADMMConvergence.lean)
+uses one strictly increasing subsequence for all three components. Every
+such limit is a saddle, even on the boundary of the effective domain.
+If both maps are injective, `IsOrbit.tendsto_saddle_of_injective` gives
+convergence of the entire triple to **one** saddle, not necessarily $p$.
+The [zero-map orbit](../OptimlibTest/ADMMSplitting.lean) alternates between
+$(1,1,0)$ and $(-1,-1,0)$, two saddles, without converging.
+
+**Geometric dual rate.** [LinearRateData](../Optimlib/Algorithm/ADMMLinearRate.lean)
+adds these assumptions: $f$ has full domain, is $\mu$-strongly convex and
+differentiable with $L$-Lipschitz gradient, and
+$\lVert A^*v\rVert\ge\alpha\lVert v\rVert$ for all $v$, with $\mu,L,\alpha>0$.
+No smoothness of $g$ or injectivity of $B$ is required. The gradient of
+`dualF` is $b-A\nabla f^*(-A^*y)$, with strong monotonicity modulus
+$m=\alpha^2/L$ and Lipschitz bound $M=\max(m,\lVert A\rVert^2/\mu)$.
+Reflect the prox of `dualG` first, then that of `dualF`. The second
+reflection contracts by $c=\sqrt{1-4\rho m/(1+\rho M)^2}$, so
+`LinearRateData.contractingWith_dualDR` gives $q=(1+c)/2<1$.
+For $w_i=y_i-\rho Bz_i$ and $w_*=p.y-\rho Bp.z$,
+`IsOrbit.dual_linear_rate` gives
+
+$$
+\lVert y_{k+1}-p.y\rVert\le\lVert w_{k+1}-w_*\rVert
+\le q^k\lVert w_1-w_*\rVert,\qquad k\ge0.
+$$
+
+The [quadratic consensus test](../OptimlibTest/ADMMSplitting.lean) gives
+$q=1/2$ for $\mu=L=\rho=2$, $\alpha=1$. The bound starts at $w_1$, not
+$w_0$, and is not a primal rate. Compare the reflection argument in
+[Giselsson and Boyd](https://web.stanford.edu/~boyd/papers/metric_select_DR_ADMM.html).
+
+Replay the ADMM tests and inspect their axiom lists:
+
+```sh
+lake --wfail build
+for f in OptimlibTest/*ADMM*.lean; do lake env lean "$f" || exit 1; done
+```
+
 ## Primal-dual methods
 
 In finite-dimensional real inner product spaces, take linear `A`, proper closed
@@ -64,7 +179,20 @@ Add zero-cost `w=Dx`. Ordinary ADMM updates `(z,w)` before `x`.
 identifies `(yₖ−σAxₖ,−σDxₖ)` with the lifted dual point at **step k+1**,
 after `k` Douglas–Rachford iterations from step one.
 [LiftedADMM](../OptimlibTest/LiftedADMM.lean) shows why starting earlier or
-omitting nonzero `D` can fail. The `D=0` boundary check is algebraic.
+omitting nonzero `D` can fail.
+
+**Step-size boundary.** For $h=0$, $\tau,\sigma>0$ and
+$\tau\sigma\lVert A\rVert^2\le1$, [LinearizedADMM.lift_isSaddle_iff](../Optimlib/Algorithm/LiftedADMMConvergence.lean)
+identifies lifted saddles with $((Ax,Dx),x,(y,0))$ for Fenchel saddles
+$(x,y)$. The lifted maps are injective because the first is $-I$ and
+$\lVert Ax\rVert^2+\lVert Dx\rVert^2=(\tau\sigma)^{-1}\lVert x\rVert^2$.
+Given a Fenchel saddle, `LinearizedADMM.IsOrbit.tendsto` gives
+$(X_n,Z_n,U_n)\to(x,Ax,y)$ and $P.\mathrm{dual}(X_n,U_n)\to y$ for
+some Fenchel saddle $(x,y)$. With $Y_0=P.\mathrm{dual}(X_0,U_0)$,
+`LinearizedADMM.tendsto_primalDualOrbit` gives convergence of PDHG
+to a Fenchel saddle. This does not identify $U_n$ with $Y_n$ step by step.
+The [boundary test](../OptimlibTest/LiftedADMM.lean) uses
+$\tau=1/2$, $\sigma=2$, $A=I$, $D=0$: the factor itself need not be injective.
 
 [FenchelCertificate](../Examples/FenchelCertificate.lean) checks a common full gap,
 not common iterates, for dual gradient and PDHG on `‖x−b‖²/2+λ‖Ax‖₁`, `λ>0`.
