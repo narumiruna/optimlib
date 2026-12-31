@@ -20,6 +20,7 @@ srcDir = "scripts"
 
 [[lean_lib]]
 name = "OptimlibTest"
+needs = ["OptimlibTestAxioms:shared"]
 plugins = ["OptimlibTestAxioms:shared"]
 globs = ["OptimlibTest.+"]
 allowNonModules = true
