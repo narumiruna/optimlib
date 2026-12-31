@@ -432,6 +432,53 @@ tests cover x⁴ near zero and exp, which has no minimizer.
 the rate for μ = 1 and L = 2, a constant objective, and failure of
 PL at a nonoptimal stationary point.
 
+### Piecewise linear-quadratic functions
+
+A [PLQ function](../Optimlib/Convex/PiecewiseLinearQuadratic.lean) here is
+proper and convex. Its effective domain is a finite union of closed
+polyhedra. On cell i it equals ⟪Aᵢx,x⟫/2 − ⟪bᵢ,x⟫ + cᵢ with symmetric Aᵢ.
+Outside the union it is +∞. Lower semicontinuity follows from the finite
+closed cover. Aᵢ need not be positive semidefinite off a lower-dimensional
+cell. Proper polyhedral functions are a special case.
+
+At a shared boundary, v belongs to ∂f(x) exactly when
+v − (Aᵢx − bᵢ) is normal to **every** cell containing x.
+[PiecewiseLinearQuadratic](../OptimlibTest/PiecewiseLinearQuadratic.lean)
+checks f(x) = x² + max(x,0)² + |x|. The epigraph is not polyhedral.
+At zero one cell would admit v = 2, but ∂f(0) = [−1,1].
+`IsPiecewiseLinearQuadratic.convexSubdiff_graph` proves that the
+subgradient graph is a finite union of polyhedra in finite dimension.
+
+For a [finite union of polyhedral graphs](../Optimlib/Variational/PolyhedralErrorBound.lean)
+G, a point (x,y) in G with sufficiently small ‖y‖ satisfies
+dist(x,{u : (u,0) ∈ G}) ≤ C‖y‖. A Hoffman bound applies on each piece
+that meets y = 0. The residual images of all other pieces are closed
+and exclude zero. This does not give a [global bound](../OptimlibTest/LCPResidual.lean).
+
+For an [a-averaged map](../Optimlib/Analysis/AveragedRate.lean), 0 < a < 1,
+let D be its nonempty fixed-point set. Where dist(w,D) ≤ κ‖Tw−w‖ holds
+with κ > 0, squared distance contracts by at most 1 − (1−a)/(aκ²).
+Increase κ if necessary. In finite dimension, residuals tend to zero.
+An eventual bound suffices for a geometric estimate, including for the
+distance to the orbit's own limit: Fejér monotonicity bounds this distance
+by 2 dist(w,D). See [van Treek et al.](https://arxiv.org/abs/2510.27540).
+
+For two PLQ objectives, a common positive prox step and a fixed point,
+[`douglasRachford_linearRate`](../Optimlib/Algorithm/DouglasRachfordRate.lean)
+bounds both dist(wₖ,D) and dist(prox f t wₖ, argmin(f+g)) by M qᵏ with
+M > 0 and 0 < q < 1. The same bound holds relative to the corresponding
+limits. In [PLQSplitting](../Examples/PLQSplitting.lean) the fixed points
+are w ≤ 1 and the minimizers x ≤ 0. With step size 1 from w₀ = 2, the iterates
+are 1 + (1/3)ᵏ and their prox images are (1/3)ᵏ. Compare
+[Peña, Vera and Zuluaga](https://arxiv.org/abs/2111.06071).
+
+```sh
+lake --wfail build
+lake env lean -DwarningAsError=true OptimlibTest/AveragedRate.lean
+lake env lean -DwarningAsError=true OptimlibTest/PiecewiseLinearQuadratic.lean
+lake env lean -DwarningAsError=true Examples/PLQSplitting.lean
+```
+
 ### Local growth for extended values
 
 For proper closed convex f at a minimizer p,

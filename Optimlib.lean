@@ -11,6 +11,7 @@ public import Optimlib.Problem.QuadraticProgram
 public import Optimlib.Problem.ParametricQuadratic
 public import Optimlib.Problem.ExactPenalty
 public import Optimlib.Problem.ConicProgram
+public import Optimlib.Problem.HomogeneousEmbedding
 public import Optimlib.Problem.Robust
 public import Optimlib.Problem.ChebyshevCenter
 public import Optimlib.Problem.Ellipsoid
@@ -94,6 +95,8 @@ public import Optimlib.Convex.PolyhedralImage
 public import Optimlib.Convex.PolyhedralFunction
 public import Optimlib.Convex.PolyhedralGrowth
 public import Optimlib.Convex.PolyhedralGraph
+public import Optimlib.Convex.PolyhedralGraphCalculus
+public import Optimlib.Convex.PiecewiseLinearQuadratic
 public import Optimlib.Convex.PolyhedralVertex
 public import Optimlib.Convex.HomogeneousPolyhedron
 public import Optimlib.Convex.MinkowskiWeyl
@@ -107,6 +110,7 @@ public import Optimlib.Analysis.KuhnCounting
 public import Optimlib.Analysis.Sperner
 public import Optimlib.Analysis.Brouwer
 public import Optimlib.Analysis.Averaged
+public import Optimlib.Analysis.AveragedRate
 public import Optimlib.Analysis.OperatorSquareRoot
 public import Optimlib.Analysis.OperatorPolar
 public import Optimlib.Analysis.Frobenius
@@ -133,6 +137,7 @@ public import Optimlib.Analysis.Jordan.Fundamental
 public import Optimlib.Analysis.Jordan.Trace
 public import Optimlib.Analysis.GeneralizedJacobian
 public import Optimlib.Analysis.Semismooth
+public import Optimlib.Analysis.HadamardDerivative
 public import Optimlib.Analysis.DirectionalJacobian
 public import Optimlib.Analysis.SemismoothCalculus
 public import Optimlib.Analysis.QuadraticModel
@@ -201,6 +206,8 @@ public import Optimlib.Optimality.LinearizedKKT
 public import Optimlib.Optimality.KKTSensitivity
 public import Optimlib.Optimality.RobinsonKKT
 public import Optimlib.Optimality.StrongRegularity
+public import Optimlib.Optimality.KKTDirectional
+public import Optimlib.Optimality.KKTChainRule
 
 public import Optimlib.Algorithm.ProjectedGradient
 public import Optimlib.Algorithm.GradientDescent
@@ -272,6 +279,7 @@ public import Optimlib.Algorithm.Simplex
 public import Optimlib.Algorithm.SimplexVertex
 public import Optimlib.Algorithm.SimplexBland
 public import Optimlib.Algorithm.SimplexPhaseI
+public import Optimlib.Algorithm.HomogeneousLP
 public import Optimlib.Algorithm.DualSimplex
 public import Optimlib.Algorithm.RevisedSimplex
 public import Optimlib.Variational.Monotone
@@ -279,6 +287,7 @@ public import Optimlib.Variational.MaximalMonotone
 public import Optimlib.Variational.CyclicMonotone
 public import Optimlib.Variational.MaximalCyclic
 public import Optimlib.Variational.Hoffman
+public import Optimlib.Variational.PolyhedralErrorBound
 public import Optimlib.Variational.SetLimit
 public import Optimlib.Variational.GraphLimit
 public import Optimlib.Variational.NormalLimit
@@ -307,9 +316,12 @@ public import Optimlib.Algorithm.ADMMSolvability
 public import Optimlib.Algorithm.ADMMErgodic
 public import Optimlib.Algorithm.MoreauEnvelope
 public import Optimlib.Algorithm.DouglasRachford
+public import Optimlib.Algorithm.DouglasRachfordRate
+public import Optimlib.Algorithm.HomogeneousSplitting
 public import Optimlib.Algorithm.ADMMSplitting
 public import Optimlib.Algorithm.ADMMConvergence
 public import Optimlib.Algorithm.ADMMLinearRate
+public import Optimlib.Algorithm.ADMMErrorBound
 public import Optimlib.Algorithm.Extragradient
 public import Optimlib.Algorithm.MirrorProx
 public import Optimlib.Algorithm.MirrorDescent
@@ -319,6 +331,12 @@ public import Optimlib.Algorithm.PowerPenalty
 public import Optimlib.Algorithm.PenaltyRate
 public import Optimlib.Algorithm.PenaltyUpdate
 public import Optimlib.Algorithm.PenaltyStep
+public import Optimlib.Algorithm.PenaltyAccuracy
+public import Optimlib.Algorithm.PenaltyPowerLimit
+public import Optimlib.Algorithm.PenaltySharpness
+public import Optimlib.Algorithm.PenaltyInner
+public import Optimlib.Algorithm.PenaltySchedule
+public import Optimlib.Algorithm.PenaltyRun
 public import Optimlib.Algorithm.StochasticSubgradient
 public import Optimlib.Algorithm.SVRG
 public import Optimlib.Algorithm.SVRGEpoch
@@ -346,6 +364,7 @@ public import Optimlib.Cone.Projection
 public import Optimlib.Cone.Face
 public import Optimlib.Cone.Moreau
 public import Optimlib.Cone.Product
+public import Optimlib.Cone.EmbeddingCone
 public import Optimlib.Cone.Farkas
 public import Optimlib.Cone.Polyhedral
 public import Optimlib.Cone.Symmetric.Squares
@@ -383,6 +402,8 @@ public import Optimlib.Cone.SecondOrder.ProjectionJacobian
 public import Optimlib.Cone.SecondOrder.Projection
 public import Optimlib.Cone.SecondOrder.FischerBurmeister
 public import Optimlib.Cone.SecondOrder.PowerPenalty
+public import Optimlib.Cone.SecondOrder.PenaltyIdentity
+public import Optimlib.Cone.SecondOrder.SmoothingLipschitz
 public import Optimlib.Cone.SecondOrder.Merit
 public import Optimlib.Cone.SecondOrder.JordanInequality
 public import Optimlib.Cone.SecondOrder.MeritAuxiliary

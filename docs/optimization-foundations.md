@@ -129,11 +129,46 @@ $q=1/2$ for $\mu=L=\rho=2$, $\alpha=1$. The bound starts at $w_1$, not
 $w_0$, and is not a primal rate. Compare the reflection argument in
 [Giselsson and Boyd](https://web.stanford.edu/~boyd/papers/metric_select_DR_ADMM.html).
 
+### Geometric rate for PLQ objectives
+
+[`IsOrbit.geometric_rate_of_plq`](../Optimlib/Algorithm/ADMMErrorBound.lean)
+assumes an exact orbit, a saddle point, real inner products on all three
+finite-dimensional spaces and two [PLQ objectives](convex-analysis.md#piecewise-linear-quadratic-functions).
+It does not require `LinearRateData` or injective maps. Use the Euclidean
+product norm on $(x,z,y)$ and write $S$ for the saddle set.
+
+At output $i$, the saddle residual graph contains $(s_i,0,r_i)$.
+For $\lVert s_i\rVert+\lVert r_i\rVert$ sufficiently small, the distance
+to $S$ is at most $K$ times this sum. Put
+$H=K(\lVert A^*\rVert+1/\rho)$ and $C=(1+\rho\lVert B\rVert)H$.
+For $w_i=y_i-\rho Bz_i$ and $D=\mathrm{Fix}(\mathrm{dualDR})$,
+eventually $\mathrm{dist}(w_{i+1},D)\le C\lVert w_{i+1}-w_i\rVert$.
+The triangle inequality gives the bound at $w_i$ with constant $1+C$.
+This shift matters: the dual iteration starts at $w_1$.
+
+For some $M>0$, $0<q<1$ and $N\ge0$, set $E_k=Mq^k$.
+Let $w_\infty$ be the dual limit, $y_\infty$ its `dualG` prox image at step
+$\rho$, and $v=(y_\infty-w_\infty)/\rho$. The bounds in `GeometricRate` are:
+
+| Quantity | Bound | Range |
+| --- | --- | --- |
+| Errors of $w_{k+1}$ and $y_{k+1}$ relative to their limits | $E_k$ each | $k\ge0$ |
+| Error of $Bz_{k+1}$ relative to $v$; norm of $r_{k+2}$ | $E_k/\rho$ each | $k\ge0$ |
+| Error of $Ax_{k+2}$ relative to $b-v$ | $(1+q)E_k/\rho$ | $k\ge0$ |
+| Norm of $s_{k+2}$ | $\lVert A^*\rVert E_k$ | $k\ge0$ |
+| Distance of $(x_{k+2},z_{k+2},y_{k+2})$ to $S$ | $H E_k$ | $k\ge N$ |
+
+The [noninjective example](../OptimlibTest/ADMMErrorBound.lean) takes
+$f=0$, $g(z)=z^2$, $A(x_1,x_2)=x_1$ and $B=I$. The second coordinate of
+$x_k$ alternates between $1$ and $-1$. The distance to the saddle set
+tends to zero, but the distance to the saddle with second coordinate zero
+is always at least one.
+
 Replay the ADMM tests and inspect their axiom lists:
 
 ```sh
 lake --wfail build
-for f in OptimlibTest/*ADMM*.lean; do lake env lean "$f" || exit 1; done
+for f in OptimlibTest/*ADMM*.lean; do lake env lean -DwarningAsError=true "$f" || exit 1; done
 ```
 
 ## Primal-dual methods
@@ -489,6 +524,53 @@ For the game with diagonal entries 2 and 1, the uniform start has saddle gap
 `1/2`. The first prediction is nonuniform. The gap of the averaged predictions is at most
 `4 log(2)/N`. This particular game is an application, not a hypothesis of the method.
 
+## Directional KKT sensitivity
+
+For a finite-dimensional nonlinear program, fix a KKT triple with $C^2$
+data, independent active constraint gradients (LICQ), and `StrongSOSC`.
+[`LICQ.exists_directionalKKT_branch`](../Optimlib/Optimality/KKTDirectional.lean)
+describes the locally unique Lipschitz KKT branch $S$ near this triple,
+not a selection of global minimizers. For $d=(v,a,b)$ the limit of
+$(S(td')-S(0))/t$ as $t\downarrow0$, $d'\to d$ is the unique primal-dual
+response of a quadratic program. With $H$ the Lagrangian Hessian, minimize
+$\langle Hu,u\rangle/2-\langle v,u\rangle$ subject to:
+
+- $Dh\,u=b$ for equalities.
+- $Dg_i\,u=a_i$ for positive multipliers. Their derivatives can have either sign.
+- $Dg_i\,u\le a_i$ for active rows with zero multiplier. Their derivatives
+  are nonnegative and complementary to these inequalities.
+
+Inactive rows impose no constraint and have zero multiplier derivative.
+Only curvature on differences of feasible directions is needed. The
+[directional tests](../OptimlibTest/KKTDirectional.lean) include negative
+normal curvature and loss of uniqueness with dependent rows. Compare
+[Pacaud, \3.2](https://arxiv.org/pdf/2504.15851#page=10).
+
+For a [parameterized residual](../Optimlib/Optimality/KKTChainRule.lean)
+$G(\theta,z)$ on a complete parameter space, assume a strict derivative
+at the base point. The right-hand side is $-D_\theta G\,d$. If the response in direction $d$ is $w$, then
+the upper loss $\ell(\theta,S(\theta))$ has directional derivative
+$D\ell(d,w)$. Under strict complementarity use the active-row system
+$J=D_zG$, $B=D_\theta G$. The forward product solves $Jw=-Bd$.
+For a covector $v$, solve $\lambda\circ J=v$; the reverse product is
+$-\lambda\circ B$. Its evaluation on $d$ equals $v(w)$. Add the direct
+parameter derivative of the loss. These are dual maps, so the product
+space needs no extra inner product.
+
+In [BilevelSensitivity](../Examples/BilevelSensitivity.lean), minimizing
+$x^2$ subject to $x\le r$ gives response $(\min(r,0),\max(-2r,0))$.
+At zero the directional response uses the same formula with $d$ in place
+of $r$. It is not additive. The loss $r+2x$ has derivatives $3$ for
+$r<0$ and $1$ for $r>0$. At zero its directional derivatives along $-1$
+and $1$ are $-3$ and $1$, respectively.
+
+```sh
+lake --wfail build
+lake env lean -DwarningAsError=true OptimlibTest/KKTDirectional.lean
+lake env lean -DwarningAsError=true OptimlibTest/KKTChainRule.lean
+lake env lean -DwarningAsError=true Examples/BilevelSensitivity.lean
+```
+
 ## Semismooth Newton methods
 
 [GeneralizedJacobian](../Optimlib/Analysis/GeneralizedJacobian.lean) takes limits of
@@ -559,6 +641,62 @@ changes the value by `−4s`, ruling out local Lipschitz continuity.
 in the compressed trace-two problem. Weight `1/16` passes the decrement test;
 weight 1 fails. The lifted iterates are primal feasible. The vanishing gap
 bound is for the **reduced** dual.
+
+## Homogeneous self-dual embedding
+
+For $Ax=b$, $x\in K$, use the positive dual cone and slack $c-A^*y$.
+The [embedding](../Optimlib/Problem/HomogeneousEmbedding.lean) adapts
+[O’Donoghue et al.](https://web.stanford.edu/~boyd/papers/scs.html)
+to this sign convention. Use the Euclidean product
+$C=K\times Y\times\mathbb R_+$, with $u=(x,y,\tau)\in C$, and require
+
+$$
+Qu=(\tau c-A^*y,\ Ax-\tau b,\ \langle b,y\rangle-\langle c,x\rangle)
+=(s,0,\kappa)\in C^*.
+$$
+
+Skew-adjointness gives $\langle x,s\rangle=\tau\kappa=0$.
+
+1. If $\tau>0$, normalize **both** $x$ and $y$ by $\tau$. They are
+   feasible with zero gap. Conversely any such pair embeds at $\tau=1$.
+   After facial reduction the primal optimizer lifts, but the normalized
+   multiplier must still satisfy the original dual slack test.
+2. If $\kappa>0$, $\tau=0$ and at least one strict inequality holds.
+   If $\langle b,y\rangle>0$, then $-y$ certifies primal infeasibility.
+   If $\langle c,x\rangle<0$, then $x\in K$, $Ax=0$ certifies dual
+   infeasibility. This ray proves primal unboundedness **only with a
+   feasible base point**. [Both certificates](../OptimlibTest/HomogeneousEmbedding.lean)
+   can hold at once.
+3. If both scalars vanish, this point gives no decision. The zero point
+   always qualifies. In the [weakly infeasible SDP](../OptimlibTest/WeaklyInfeasible.lean),
+   $X\succeq0$, $X_{11}=0$, $X_{12}=1$ are inconsistent, but the matrices
+   $((t,1),(1,1/t))$ approach the requested entries as $t\downarrow0$.
+   There is no strict separator. With zero cost, even the nonzero ray
+   $\mathrm{diag}(0,1)$ gives no decision.
+
+[Two-phase simplex](../Optimlib/Algorithm/HomogeneousLP.lean) gives an
+embedding solution with $\tau+\kappa>0$ for every LP, including dependent
+equations. This is an existence result, not a guarantee about a particular
+iteration. The [SOCP and SDP examples](../Examples/ConicEmbedding.lean)
+check the normalized certificates against the cone-specific optimality
+and projection formulas.
+
+In finite dimension [homogeneous splitting](../Optimlib/Algorithm/HomogeneousSplitting.lean)
+uses $J=\Pi_C$ first, then $R=(I+Q)^{-1}$. A fixed point $w$ gives
+$u=Jw$ and $w=u-Qu$; conversely any embedding solution gives this fixed
+point. The iterates and their projections converge. For any fixed point
+$p$, $(k+1)\lVert R(2Jw_k-w_k)-Jw_k\rVert^2\le\lVert w_0-p\rVert^2$.
+For polyhedral $K$, including the LP orthant, distance to the fixed-point
+set decays geometrically. Neither this rate nor a small residual ensures
+a decodable solution or a rate after division by $\tau$.
+
+```sh
+lake --wfail build
+lake env lean -DwarningAsError=true OptimlibTest/HomogeneousEmbedding.lean
+lake env lean -DwarningAsError=true OptimlibTest/HomogeneousSplitting.lean
+lake env lean -DwarningAsError=true OptimlibTest/WeaklyInfeasible.lean
+lake env lean -DwarningAsError=true Examples/ConicEmbedding.lean
+```
 
 ## Numerical optimization
 

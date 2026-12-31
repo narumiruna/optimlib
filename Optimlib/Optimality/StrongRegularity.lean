@@ -34,6 +34,25 @@ theorem kktSystem_zero_iff : KKTSystem f g h 0 (x, μ, ν) ↔ KKT f g h x μ ν
   exact ⟨fun h => ⟨⟨h.1, h.2.1⟩, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩, fun h =>
     ⟨h.feasible.1, h.feasible.2, h.nonneg, h.complementary, h.stationarity⟩⟩
 
+def DirectionalKKT (f : E → ℝ) (g : ι → E → ℝ) (h : κ → E → ℝ) (x : E)
+    (μ : ι → ℝ) (ν : κ → ℝ) (d w : Z) : Prop :=
+  (∀ i ∈ activeSet g x, μ i = 0 → ⟪gradient (g i) x, w.1⟫ ≤ d.2.1 i ∧ 0 ≤ w.2.1 i ∧
+    w.2.1 i * (⟪gradient (g i) x, w.1⟫ - d.2.1 i) = 0) ∧
+  (∀ i, 0 < μ i → ⟪gradient (g i) x, w.1⟫ = d.2.1 i) ∧
+  (∀ i ∉ activeSet g x, w.2.1 i = 0) ∧
+  (∀ j, ⟪gradient (h j) x, w.1⟫ = d.2.2 j) ∧
+  fderiv ℝ (gradient (lagrangian f g h μ ν)) x w.1 + ∑ i, w.2.1 i • gradient (g i) x +
+    ∑ j, w.2.2 j • gradient (h j) x = d.1
+
+omit [Fintype ι] [Fintype κ] in
+theorem inner_fderiv_gradient (hf : ContDiffAt ℝ 2 f x) (u v : E) :
+    ⟪fderiv ℝ (gradient f) x u, v⟫ = fderiv ℝ (fderiv ℝ f) x u v := by
+  let R := (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearEquiv.toContinuousLinearMap
+  have hd : HasFDerivAt (gradient f) (R.comp (fderiv ℝ (fderiv ℝ f) x)) x :=
+    R.hasFDerivAt.comp x ((hf.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt
+  rw [hd.fderiv, ContinuousLinearMap.comp_apply]
+  exact InnerProductSpace.toDual_symm_apply
+
 section Rows
 
 variable (A : Set ι) [Fintype A]
@@ -117,15 +136,8 @@ private theorem compressed_hessian (hf : ContDiffAt ℝ 2 f x)
     rw [sqpLagrangian, PiLp.inner_apply, Fintype.sum_sum_type, lagrangian, add_assoc,
       ← sum_active A (fun i => μ i * g i y) (by intro i hi; simp [hz i hi])]
     simp [rows, compress, mul_comm]
-  let q := lagrangian f g h μ ν
-  let R := (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearEquiv.toContinuousLinearMap
-  have hd : HasFDerivAt (gradient q) (R.comp (fderiv ℝ (fderiv ℝ q) x)) x :=
-    R.hasFDerivAt.comp x (((contDiffAt_lagrangian hf hg hh μ ν).fderiv_right
-      (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt
   rw [sqpHessian, he]
-  change ⟪fderiv ℝ (gradient q) x d, d⟫ = _
-  rw [hd.fderiv, ContinuousLinearMap.comp_apply]
-  exact InnerProductSpace.toDual_symm_apply
+  exact inner_fderiv_gradient (contDiffAt_lagrangian hf hg hh μ ν) d d
 
 private theorem reduced_iff {r z : Z} (hg : ∀ i, DifferentiableAt ℝ (g i) z.1)
     (hh : ∀ j, DifferentiableAt ℝ (h j) z.1) (hi : ∀ i ∉ A, g i z.1 < r.2.1 i) :
@@ -154,6 +166,46 @@ private theorem reduced_iff {r z : Z} (hg : ∀ i, DifferentiableAt ℝ (g i) z.
     · exact ⟨fun h => (by simp at h), fun _ => he j⟩
 
 end Rows
+
+theorem LICQ.exists_lipschitz_directionalKKT (hq : LICQ g h x) (hk : KKT f g h x μ ν)
+    (hf : ContDiffAt ℝ 2 f x) (hg : ∀ i, ContDiffAt ℝ 2 (g i) x)
+    (hh : ∀ j, ContDiffAt ℝ 2 (h j) x) (hp : StrongSOSC f g h x μ ν) :
+    ∃ S : Z → Z, ∃ K, LipschitzWith K S ∧
+      ∀ d w, DirectionalKKT f g h x μ ν d w ↔ w = S d := by
+  classical
+  let A := activeSet g x
+  let P := compress (E := E) (κ := κ) A
+  let B := rowMap (Sum.elim (fun i : A => gradient (g i) x) (fun j => gradient (h j) x))
+  let H := fderiv ℝ (gradient (lagrangian f g h μ ν)) x
+  let W : Set (A ⊕ κ) := {k | Sum.elim (fun i : A => μ i = 0) (fun _ => False) k}
+  have ha (i : ι) (hi : 0 < μ i) : i ∈ A :=
+    by_contra fun hn => hi.ne' (hk.eq_zero_of_not_active hn)
+  have hpos (u : E) (hu : ∀ k ∉ W, B u k = 0) (hne : u ≠ 0) : 0 < ⟪H u, u⟫ := by
+    rw [show ⟪H u, u⟫ = lagrangianHessian f g h x μ ν u from
+      inner_fderiv_gradient (contDiffAt_lagrangian hf hg hh μ ν) u u]
+    exact hp u (fun i hi => hu (.inl ⟨i, ha i hi⟩) hi.ne') (fun j => hu (.inr j) id) hne
+  obtain ⟨S, K, hl, he⟩ := exists_lipschitz_perturbedKKT_block (surjective_rowMap_iff.mpr hq) hpos
+  refine ⟨expand A ∘ S ∘ P, _, (expand A).lipschitzWith.comp (hl.comp P.lipschitzWith), fun d w => ?_⟩
+  have hs (hw : ∀ i ∉ A, w.2.1 i = 0) : (kktBlock B H (P w)).1 =
+      H w.1 + ∑ i, w.2.1 i • gradient (g i) x + ∑ j, w.2.2 j • gradient (h j) x := by
+    change H w.1 + (rowMap _).adjoint (P w).2 = _
+    rw [adjoint_rowMap_apply, Fintype.sum_sum_type, add_assoc,
+      ← sum_active A (fun i => w.2.1 i • gradient (g i) x) (by intro i hi; simp [hw i hi])]
+    rfl
+  constructor
+  · rintro ⟨hw, hp, hz, hh, hg⟩
+    have hsol : P w = S (P d) := by
+      refine (he _ _).mp ⟨(hs hz).trans hg, ?_⟩
+      rintro (i | j)
+      · exact ⟨hw i i.property, fun hn => hp i (lt_of_le_of_ne (hk.nonneg i) (Ne.symm hn))⟩
+      · exact ⟨fun h => False.elim h, fun _ => hh j⟩
+    exact ((expand_compress A w).mpr hz).trans (congrArg (expand A) hsol)
+  · intro hw
+    have hsol : P w = S (P d) := by rw [hw]; exact compress_expand A _
+    have hz := (expand_compress A w).mp (hw.trans (congrArg (expand A) hsol.symm))
+    obtain ⟨hst, hc⟩ := (he _ _).mpr hsol
+    exact ⟨fun i hi => (hc (.inl ⟨i, hi⟩)).1, fun i hi => (hc (.inl ⟨i, ha i hi⟩)).2 hi.ne',
+      hz, fun j => (hc (.inr j)).2 id, (hs hz).symm.trans hst⟩
 
 theorem LICQ.strong_regularity (hq : LICQ g h x) (hk : KKT f g h x μ ν)
     (hf : ContDiffAt ℝ 2 f x) (hg : ∀ i, ContDiffAt ℝ 2 (g i) x)

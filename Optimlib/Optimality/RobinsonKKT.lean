@@ -80,6 +80,17 @@ def PerturbedKKT (I : Set ι) (G : E × EuclideanSpace ℝ ι → E × Euclidean
     (i ∈ I → (G z).2 i ≤ r.2 i ∧ 0 ≤ z.2 i ∧ z.2 i * ((G z).2 i - r.2 i) = 0) ∧
     (i ∉ I → (G z).2 i = r.2 i)
 
+theorem exists_lipschitz_perturbedKKT_block {A : E →L[ℝ] EuclideanSpace ℝ ι}
+    {H : E →L[ℝ] E} (hs : Function.Surjective A)
+    (hp : ∀ d, (∀ i ∉ I, A d i = 0) → d ≠ 0 → 0 < ⟪H d, d⟫) :
+    ∃ S : E × EuclideanSpace ℝ ι → E × EuclideanSpace ℝ ι, ∃ K, LipschitzWith K S ∧
+      ∀ r z, PerturbedKKT I (kktBlock A H) r z ↔ z = S r := by
+  obtain ⟨S, K, hl, he⟩ := exists_lipschitz_linearizedKKT hs (convex_rowCone I)
+    (closed_rowCone I) ⟨fun _ => le_rfl, fun _ _ => rfl⟩ (L := rowSpace I) (fun _ h => h.2) hp
+  refine ⟨S, K, hl, fun r z => ?_⟩
+  rw [← he, LinearizedKKT, normal_rowCone, PerturbedKKT, kktBlock_apply]
+  simp only [PiLp.sub_apply, sub_nonpos, sub_eq_zero]
+
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem eventually_perturbedKKT {G : E × EuclideanSpace ℝ ι → E × EuclideanSpace ℝ ι}
     (hn : ∀ i ∈ I, 0 ≤ p.2 i) :
