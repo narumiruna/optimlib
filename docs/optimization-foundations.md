@@ -709,6 +709,12 @@ Both assume a correct exact decision when the probes are inconclusive.
   entries (`perturb`) and $2m/W$ for one scalar times the identity per
   matrix (`perturbIdentity`). At zero tolerance, only $b\ne0$ or
   $A_0\not\succeq0$ is required for the corresponding bound.
+- In the [partial-grid counterexample](../OptimlibTest/SDPPartialGrid.lean),
+  only the diagonal of the first matrix is random. The other matrices keep
+  their full grids. For $n=2k$ and $m=k^2+1$, the dual margin is zero with
+  probability at least $W^{-2k}$, even after fixing the other draws.
+  See [Counterexample 6](sdp-diagonal-shifts.md#when-one-matrix-has-only-diagonal-noise)
+  for why the full-grid exponent cannot hold uniformly under this conditioning.
 - `adaptive_primal_tail` and `adaptive_dual_tail` give the uniform tail
   and all integer moments for either model. `UniformCost.moment_le_two`
   gives the grid width sufficient for a polynomial moment bound.
@@ -720,7 +726,10 @@ Both assume a correct exact decision when the probes are inconclusive.
 
 The argument for linear precision on rational inputs in Corollary 2 is
 a written proof. The Lean results use its explicit numerical conditions.
-The machine bit bounds and the $W^{-cm}$ estimate from Proposition 2
+A separate [written proof](sdp-subspace-margins.md) gives a full-grid
+bound at linear precision for the event that the margin is small and
+a fixed lower-dimensional subspace contains a near-optimal witness.
+The machine bit bounds and the unrestricted $W^{-cm}$ estimate from Proposition 2
 and Appendix F.2 are not formalized here. See the authors' separate
 [Lean proof of Theorem 1](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/PaperTheorem.lean#L16)
 for the full-grid result with $\ell\ge C\log_2 n$. Optimlib does not
@@ -731,6 +740,7 @@ lake --wfail build
 lake env lean -DwarningAsError=true Examples/TangLim2026.lean
 lake env lean -DwarningAsError=true OptimlibTest/AdaptiveSign.lean
 lake env lean -DwarningAsError=true OptimlibTest/SDPGrid.lean
+lake env lean -DwarningAsError=true OptimlibTest/SDPPartialGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/SDPFeasibility.lean
 lake env lean -DwarningAsError=true OptimlibTest/WeaklyInfeasible.lean
 ```

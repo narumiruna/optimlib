@@ -231,6 +231,55 @@ fixing up to $\lfloor4\gamma\ell m\rfloor$ specified bits of the original
 grid to arbitrary values. The remaining draws need not be independent
 under general conditioning.
 
+## When one matrix has only diagonal noise
+
+**Counterexample 6.** Take $k\ge1$, $n=2k$, $m=k^2+1<n(n+1)/2$ and
+$A_0=-I$. Give one constraint matrix independent uniform diagonal entries
+and zero off-diagonal entries. Keep the full grid for all other matrices,
+independently of the first. For every integer $W\ge1$ there are integer
+base matrices such that
+
+$$
+\Pr\{f_D=0\}\ge W^{-2k}.
+$$
+
+The same lower bound holds for every fixed draw of the other matrices.
+
+*Proof.* Write $A_\star=\operatorname{diag}(z)$, with $z$ uniform in
+$\{0,\ldots,W-1\}^{2k}$. For each $1\le i,j\le k$, use one matrix
+
+$$
+A_{ij}=2k^2W(E_{i,k+j}+E_{k+j,i})+U_{ij},
+$$
+
+where $E_{ab}$ is a matrix unit and $U_{ij}$ is a full symmetric grid draw.
+Fix all $U_{ij}$ and suppose $z=0$. Taking $t=0$, $x_\star=1$ and all
+$x_{ij}=0$ gives $f_D\ge0$.
+
+If $f_D>0$, there is an $x$ with $X=-I-A^*x\succ0$. Indeed, a positive
+definite pencil remains positive definite for some $t>0$; divide by $t$
+and reverse the signs of the coefficients. Choose $(i,j)$ maximizing
+$|x_{ij}|$ and put $D=k^2W|x_{ij}|$. Each entry of $\sum_{a,b}x_{ab}U_{ab}$
+has magnitude at most $D$. Thus every diagonal of $X$ is at most $D-1$,
+but $|X_{i,k+j}|\ge 2D-D=D$. Testing $X$ on $e_i\pm e_{k+j}$ gives
+
+$$
+2D\le 2|X_{i,k+j}|\le X_{ii}+X_{k+j,k+j}\le 2D-2,
+$$
+
+a contradiction. Hence $f_D=0$ whenever $z=0$. This event has probability
+$W^{-2k}$ for every fixed draw of the other matrices. Averaging over those
+draws preserves the lower bound. $\square$
+
+For any $c>0$, if $k>2/c$ and $W>1$, then $2k<c(k^2+1)$ and the lower
+bound exceeds $W^{-cm}$ even at zero tolerance. This rules out a uniform
+$W^{-cm}$ estimate conditional on every choice of the first matrix's
+off-diagonal entries. It does not contradict the full-grid bound in
+[Tang and Lim, (137)](https://arxiv.org/pdf/2612.27844#page=28):
+on that grid $A_\star=0$ has probability $W^{-n(n+1)/2}$, not $W^{-n}$.
+The [Lean counterexample](../OptimlibTest/SDPPartialGrid.lean) checks both
+the fixed-draw and averaged lower bounds, and the strict comparison.
+
 ## Prior work and scope
 
 **Diagonal counting (Theorem 1).** [Engel, Mitsis, Pelekis and Reiher, p. 2](https://arxiv.org/pdf/1812.06496#page=2)
@@ -256,6 +305,8 @@ By contrast, [Rudelson and Vershynin, Corollary 1.4](https://arxiv.org/pdf/1402.
 bounds concentration for a fixed orthogonal projection. It does not justify
 choosing the projection from the same random coordinates. Neither the
 one-diagonal count nor Theorem 5 establishes $W^{-cm}$ at linear precision.
+A [fixed-subspace argument](sdp-subspace-margins.md) gives such an
+estimate for draws with an additional restriction on the margin witness.
 
 **Adaptive tests and moments (Lemma 3 and Theorem 5).**
 [Beier and Vöcking, §4](https://cs.princeton.edu/courses/archive/spring04/cos598B/bib/BeierV.pdf#page=9)
