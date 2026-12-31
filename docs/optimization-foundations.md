@@ -667,8 +667,12 @@ Skew-adjointness gives $\langle x,s\rangle=\tau\kappa=0$.
    infeasibility. This ray proves primal unboundedness **only with a
    feasible base point**. [Both certificates](../OptimlibTest/HomogeneousEmbedding.lean)
    can hold at once.
-3. If both scalars vanish, this point gives no decision. The zero point
-   always qualifies. In the [weakly infeasible SDP](../OptimlibTest/WeaklyInfeasible.lean),
+3. If $\tau=\kappa=0$, these scalars alone give no decision. The zero
+   point always qualifies, but the vectors can still certify infeasibility.
+   For example, take $K=\mathbb R_+$, $A=0$ and $b=c=x=y=1$. Both scalars
+   vanish, yet $-y$ certifies primal infeasibility because $-A^*y=0$ and
+   $\langle b,y\rangle=1$.
+   In the [weakly infeasible SDP](../OptimlibTest/WeaklyInfeasible.lean),
    $X\succeq0$, $X_{11}=0$, $X_{12}=1$ are inconsistent, but the matrices
    $((t,1),(1,1/t))$ approach the requested entries as $t\downarrow0$.
    There is no strict separator. With zero cost, even the nonzero ray
