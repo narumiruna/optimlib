@@ -243,8 +243,9 @@ independent integer perturbations of the constraint matrices.
 
 In particular, taking $E=\mathbb R^m$ would give no saving. A union
 bound over a predetermined family of $L$ subspaces costs a factor $L$.
-The missing step for the unrestricted problem is to cover or control the
-remaining draws without spending the entire $W^{m-s}$ saving. The
+The [data-dependent bound](sdp-adaptive-subspaces.md) controls the cost
+of selecting a rational subspace of low height. Subspaces of intermediate
+height can still consume the entire $W^{m-s}$ saving. The
 full-grid bounds of [Tang and Lim, Proposition 2](https://arxiv.org/pdf/2612.27844#page=3)
 and [(137)](https://arxiv.org/pdf/2612.27844#page=28) do not require the
 restricted witness. They use $100n^{160}(N+2)^{100}$ bits as a sufficient

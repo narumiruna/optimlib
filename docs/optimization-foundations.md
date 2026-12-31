@@ -729,6 +729,9 @@ a written proof. The Lean results use its explicit numerical conditions.
 A separate [written proof](sdp-subspace-margins.md) gives a full-grid
 bound at linear precision for the event that the margin is small and
 a fixed lower-dimensional subspace contains a near-optimal witness.
+The [data-dependent extension](sdp-adaptive-subspaces.md) permits
+a rational subspace chosen after sampling, subject to a bound on
+dimension and height. It leaves an intermediate range of heights open.
 The machine bit bounds and the unrestricted $W^{-cm}$ estimate from Proposition 2
 and Appendix F.2 are not formalized here. See the authors' separate
 [Lean proof of Theorem 1](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/PaperTheorem.lean#L16)
