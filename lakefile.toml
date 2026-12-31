@@ -15,7 +15,12 @@ name = "Optimlib"
 leanOptions = {autoImplicit = false}
 
 [[lean_lib]]
+name = "OptimlibTestAxioms"
+srcDir = "scripts"
+
+[[lean_lib]]
 name = "OptimlibTest"
+plugins = ["OptimlibTestAxioms:shared"]
 globs = ["OptimlibTest.+"]
 allowNonModules = true
 

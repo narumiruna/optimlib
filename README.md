@@ -34,6 +34,18 @@ lake exe cache get Optimlib
 lake build
 ```
 
+Run `lake test` for all public API tests. [CI](.github/workflows/lean_action_ci.yml)
+sorts the files under `OptimlibTest/` by path and distributes them across four
+parallel jobs. To replay the first group, run `bash scripts/test-shard.sh 0 4`.
+The other groups use indices `1`, `2`, and `3`.
+
+Lake loads the [axiom plugin](scripts/OptimlibTestAxioms.lean) only for
+`OptimlibTest`. It reuses the results of `#print axioms` dependency searches
+within each test file. The plugin uses Lean's internal axiom collector.
+After a toolchain upgrade, compare the axiom lists from
+`lake build OptimlibTest/ADMM.lean` with those from
+`lake env lean OptimlibTest/ADMM.lean` (without the plugin).
+
 To check all examples after the build, run:
 
 ```sh
