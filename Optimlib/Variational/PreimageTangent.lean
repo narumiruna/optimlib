@@ -50,7 +50,7 @@ private theorem tendsto_parabolic_scales (x d : X) {t : ℕ → ℝ} (ht : Tends
   · filter_upwards [hpos] with i (hi : 0 < t i)
     positivity
 
-private theorem tendsto_parabolic_quotient (hF : ContDiffAt ℝ 2 F x) (d : X)
+theorem tendsto_parabolic_quotient (hF : ContDiffAt ℝ 2 F x) (d : X)
     {t : ℕ → ℝ} {v : ℕ → X} (ht : Tendsto t atTop (𝓝[>] 0))
     (hv : Tendsto v atTop (𝓝 p)) :
     Tendsto (fun i => (t i ^ 2 / 2)⁻¹ • (F (x + t i • d + (t i ^ 2 / 2) • v i) -

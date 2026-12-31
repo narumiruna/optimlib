@@ -54,6 +54,16 @@ theorem squareConstraint_no_kkt :
       add_zero] at he
     simp [gradient_eq_deriv'] at he
 
+theorem squareConstraint_abnormal_akkt :
+    AKKT id squareConstraint noEqualities 0 ∧
+      (∃ μ ν, FritzJohn id squareConstraint noEqualities 0 0 μ ν) ∧
+      ¬ GCQ squareConstraint noEqualities 0 ∧
+      ¬ ∃ μ ν, KKT id squareConstraint noEqualities 0 μ ν := by
+  obtain ⟨hx, hm, hn, hk⟩ := squareConstraint_no_kkt
+  exact ⟨akkt_of_localMin hx hm.isLocalMinOn contDiffAt_id (fun _ => contDiffAt_id.pow 2)
+    (fun j => j.elim), not_not.mp (mt (mfcq_iff_no_abnormal hx id).mpr hn),
+    fun hq => hk (hq.exists_kkt hx hm.isLocalMinOn differentiableAt_id), hk⟩
+
 private def duplicateConstraints : Bool → ℝ → ℝ := fun _ => id
 
 theorem duplicateConstraints_mfcq : MFCQ duplicateConstraints noEqualities 0 := by
@@ -87,6 +97,20 @@ theorem duplicateConstraints_nonunique :
   exact ⟨fun hq => hne (hq.kkt_unique (hk true) (hk false)).1,
     μ true, μ false, 0, hk true, hk false, hne⟩
 
+theorem duplicateConstraints_curvature :
+    let M := multiplierSet Neg.neg duplicateConstraints noEqualities 0
+    IsCompact M ∧ ∃ p ∈ M, 0 ≤ lagrangianHessian Neg.neg duplicateConstraints noEqualities 0
+      p.1 p.2 0 ∧ IsMaxOn (fun q => lagrangianHessian Neg.neg duplicateConstraints
+        noEqualities 0 q.1 q.2 0) M p := by
+  intro M
+  have hm : IsMinOn Neg.neg (feasibleSet duplicateConstraints noEqualities) 0 :=
+    fun _ hx => neg_le_neg (hx.1 true)
+  exact ⟨duplicateConstraints_mfcq.isCompact_multiplierSet _,
+    duplicateConstraints_mfcq.exists_max_lagrangianHessian_nonneg
+      ⟨fun _ => le_rfl, fun j => j.elim⟩ hm.isLocalMinOn contDiffAt_id.neg
+      (fun _ => contDiffAt_id) (fun j => j.elim)
+      ⟨⟨fun _ _ => by simp, fun j => j.elim⟩, by simp⟩⟩
+
 theorem singleEquality_unique_kkt :
     let g : Empty → ℝ → ℝ := Empty.elim
     let h : Unit → ℝ → ℝ := fun _ => id
@@ -119,6 +143,8 @@ end Optimlib.Examples
 #print axioms Optimlib.NLP.LICQ.existsUnique_kkt
 #print axioms Optimlib.Examples.squareConstraint_linearization_strict
 #print axioms Optimlib.Examples.squareConstraint_no_kkt
+#print axioms Optimlib.Examples.squareConstraint_abnormal_akkt
+#print axioms Optimlib.Examples.duplicateConstraints_curvature
 #print axioms Optimlib.Examples.duplicateConstraints_mfcq
 #print axioms Optimlib.Examples.duplicateConstraints_tangent
 #print axioms Optimlib.Examples.duplicateConstraints_exists_kkt

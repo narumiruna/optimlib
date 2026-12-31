@@ -182,10 +182,25 @@ stationarity. Equality multipliers have no sign restriction.
   qualification (MFCQ) makes the tangent and linearized cones equal and
   [guarantees KKT multipliers](Optimlib/Optimality/FirstOrder.lean).
   Linear independence of the active gradients (LICQ) also gives uniqueness.
+  The [constraint qualifications](Optimlib/Optimality/Guignard.lean) satisfy
+  LICQ ⇒ MFCQ ⇒ Abadie ⇒ Guignard. Equality of the two polar cones
+  (Guignard) already suffices for KKT necessity.
+- Without a qualification, [Fritz John](Optimlib/Optimality/FritzJohn.lean)
+  allows a zero objective multiplier. MFCQ rules out exactly these abnormal
+  multipliers. At a local minimum it is also equivalent to a nonempty bounded
+  [KKT multiplier set](Optimlib/Optimality/MultiplierSet.lean), which is closed
+  and convex. For $C^1$ data, every local minimum satisfies
+  [approximate KKT](Optimlib/Optimality/ApproximateKKT.lean), and MFCQ turns
+  approximate stationarity into exact KKT.
 - For [convex differentiable objectives and inequalities with affine equalities](Optimlib/Optimality/Convex.lean),
   a KKT certificate gives global optimality. Strict feasibility relative to the
   equalities gives the converse, even if the equality gradients are dependent.
   Stationarity alone is not a minimum test for a nonconvex objective.
+- For finite convex functions on the whole space, [subgradient KKT](Optimlib/Optimality/SubgradientKKT.lean)
+  adds a convex domain normal and affine constraint normals to the weighted
+  sum of subdifferentials. A point in the relative interior of the domain
+  must satisfy the affine constraints and strictly satisfy the nonlinear
+  inequalities for the necessity result.
 
 A [variational inequality](Optimlib/Variational/Inequality.lean) on a nonempty
 closed convex set asks for a feasible $x$ with
@@ -204,6 +219,17 @@ inequalities with zero multiplier need not hold as equalities in a critical
 direction. Conversely, at a KKT point, strict positivity on every nonzero
 critical direction implies [quadratic growth](Optimlib/Optimality/QuadraticGrowth.lean)
 and strict local optimality without another constraint qualification.
+Under MFCQ, **each critical direction** has a possibly different multiplier
+that [maximizes the Lagrangian curvature](Optimlib/Optimality/DirectionalSecondOrder.lean)
+with nonnegative maximum.
+
+For $C^2$ data, `NLP.LICQ.strong_regularity` gives a [locally unique Lipschitz
+primal-dual solution](Optimlib/Optimality/StrongRegularity.lean) as stationarity
+and constraint right-hand sides vary. Its strong second-order condition tests
+positive curvature on every nonzero direction tangent to the equalities and
+positive-multiplier inequalities. Zero-multiplier inequalities may switch
+activity. With strict complementarity, the [active-row response](Optimlib/Optimality/RobinsonKKT.lean)
+is $C^1$ with derivative given by the inverse KKT matrix.
 
 ## Linear, quadratic and conic programs
 
@@ -213,9 +239,26 @@ is $\langle s,x\rangle$. Zero gap certifies both optimizers.
 
 - In a [linear program](Optimlib/Problem/LinearProgram.lean), feasibility
   and a lower bound suffice for both optima to be attained with equal values.
+  For a surjective constraint map, [basic feasible solutions](Optimlib/Algorithm/SimplexVertex.lean)
+  are exactly the extreme points. `LPBasis.exists_optimal_basis` gives an optimal
+  vertex whenever the feasible set is nonempty and the objective is bounded below.
+  [Two-phase simplex](Optimlib/Algorithm/SimplexPhaseI.lean) adds one artificial column
+  equal to the right-hand side. A positive Phase I optimum gives a [Farkas
+  certificate](OptimlibTest/Simplex.lean) $A^*y\ge 0$, $\langle b,y\rangle<0$;
+  a zero optimum gives a feasible basis.
+  `LPBasis.two_phase_range` also handles dependent equations.
+  [Bland's rule](Optimlib/Algorithm/SimplexBland.lean) prevents cycling even if a
+  [pivot](Optimlib/Algorithm/Simplex.lean) changes the basis but not the point.
+  The proofs describe finite paths with exact real arithmetic, not an executable solver.
+  For a dual-feasible start, [dual simplex](Optimlib/Algorithm/DualSimplex.lean)
+  pivots on slacks using the projection onto the kernel of the constraint map.
+  [Revised updates and sensitivity](Optimlib/Algorithm/RevisedSimplex.lean) give
+  the new prices and reduced costs, and the exact perturbed value when the
+  same basis remains primal and dual feasible.
 - For a [convex quadratic program](Optimlib/Problem/QuadraticProgram.lean)
   with symmetric positive semidefinite Hessian and affine constraints,
-  `QPCertificate.mem_minimizers` proves global optimality, not uniqueness.
+  `mem_minimizers_iff_exists_qpCertificate` characterizes global optimality
+  without strict feasibility or independent rows. It does not imply uniqueness.
 - In finite dimensions, [conic strong duality](Optimlib/Duality/Conic.lean)
   gives attainment on the opposite side: strict primal feasibility and finite
   primal value give a dual optimizer, and vice versa.
@@ -249,7 +292,7 @@ The [absolute-value example](OptimlibTest/Subgradient.lean) starts at 2
 and compares the average with the minimizer 0.
 
 When a linear minimization oracle is available, [Frank-Wolfe methods](docs/optimization-foundations.md#frank-wolfe-methods)
-avoid projections. The [simplex example](Examples/SimplexAlgorithms.lean)
+avoid projections. The [probability simplex example](Examples/SimplexAlgorithms.lean)
 compares a standard, away and pairwise step with a projected gradient step.
 All four stay feasible. At a solution the Frank-Wolfe gap and gradient
 mapping both vanish.

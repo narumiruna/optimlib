@@ -6,13 +6,16 @@ module
 
 public import Optimlib.Analysis.QuadraticObjective
 public import Optimlib.Optimality.Convex
+public import Optimlib.Optimality.Guignard
 public import Optimlib.Problem.NearestPoint
+import Mathlib.Analysis.Calculus.TangentCone.Deriv
 
 @[expose] public section
 
 set_option autoImplicit false
 
-open Set
+open Filter Set
+open scoped Topology
 open scoped RealInnerProductSpace
 
 namespace Optimlib
@@ -84,5 +87,50 @@ theorem QPCertificate.mem_minimizers (hc : QPCertificate Q c a b d e x μ ν)
   · intro j y
     rw [(hasGradientAt_inner_sub_const (d j) (e j) x).gradient, inner_sub_right]
     ring
+
+omit [Fintype κ] in
+theorem acq_qpFeasible (hx : x ∈ qpFeasible a b d e) :
+    NLP.ACQ (fun i y => ⟪a i, y⟫ - b i) (fun j y => ⟪d j, y⟫ - e j) x := by
+  refine Subset.antisymm (NLP.posTangentConeAt_subset_linearizedCone hx
+    (fun i => (hasGradientAt_inner_sub_const (a i) (b i) x).differentiableAt)
+    (fun j => (hasGradientAt_inner_sub_const (d j) (e j) x).differentiableAt)) ?_
+  intro v hv
+  have hd : HasDerivAt (fun t : ℝ => x + t • v) v 0 := by
+    simpa using ((hasDerivAt_id' (0 : ℝ)).smul_const v).const_add x
+  apply hd.mem_posTangentConeAt (by simp)
+  have hi : ∀ᶠ t : ℝ in 𝓝[>] 0, ∀ i, ⟪a i, x + t • v⟫ - b i ≤ 0 := by
+    refine eventually_all.mpr fun i => ?_
+    rcases (hx.1 i).eq_or_lt with he | he
+    · have hvi := hv.1 i he
+      rw [(hasGradientAt_inner_sub_const _ _ _).gradient] at hvi
+      filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+      dsimp only at he
+      rw [inner_add_right, real_inner_smul_right, add_sub_right_comm, he, zero_add]
+      exact mul_nonpos_of_nonneg_of_nonpos ht.le hvi
+    · have ht : Tendsto (fun t : ℝ => x + t • v) (𝓝[>] 0) (𝓝 x) := by
+        simpa using hd.continuousAt.continuousWithinAt (s := Ioi 0) |>.tendsto
+      exact ((hasGradientAt_inner_sub_const (a i) (b i) x).continuousAt.tendsto.comp ht).eventually_le_const he
+  filter_upwards [hi] with t ht
+  refine ⟨ht, fun j => ?_⟩
+  have hvj := hv.2 j
+  rw [(hasGradientAt_inner_sub_const _ _ _).gradient] at hvj
+  dsimp only
+  rw [inner_add_right, real_inner_smul_right, hvj, mul_zero, add_zero]
+  exact hx.2 j
+
+theorem exists_qpCertificate_of_localMin (hs : ∀ u v, ⟪Q u, v⟫ = ⟪u, Q v⟫)
+    (hx : x ∈ qpFeasible a b d e) (hm : IsLocalMinOn (quadraticObjective Q c) (qpFeasible a b d e) x) :
+    ∃ μ ν, QPCertificate Q c a b d e x μ ν := by
+  have hf := hasGradientAt_quadraticObjective hs c x
+  obtain ⟨μ, ν, hk⟩ := (acq_qpFeasible hx).gcq.exists_kkt hx hm hf.differentiableAt
+  refine ⟨μ, ν, hx, hk.nonneg, hk.complementary, ?_⟩
+  simpa only [hf.gradient, (hasGradientAt_inner_sub_const _ _ _).gradient] using hk.stationarity
+
+theorem mem_minimizers_iff_exists_qpCertificate (hs : ∀ u v, ⟪Q u, v⟫ = ⟪u, Q v⟫)
+    (hpos : ∀ u, 0 ≤ ⟪Q u, u⟫) :
+    x ∈ minimizers (quadraticObjective Q c) (qpFeasible a b d e) ↔
+      ∃ μ ν, QPCertificate Q c a b d e x μ ν :=
+  ⟨fun hm => exists_qpCertificate_of_localMin hs hm.1 hm.2.isLocalMinOn,
+    fun ⟨_, _, hk⟩ => hk.mem_minimizers hs hpos⟩
 
 end Optimlib

@@ -172,6 +172,7 @@ public import Optimlib.Variational.Inequality
 public import Optimlib.Variational.NaturalResidual
 public import Optimlib.Variational.VIExistence
 public import Optimlib.Variational.StrongVI
+public import Optimlib.Variational.LipschitzLocalization
 public import Optimlib.Complementarity.Problem
 public import Optimlib.Complementarity.PMatrix
 public import Optimlib.Complementarity.Linear
@@ -182,14 +183,24 @@ public import Optimlib.Complementarity.SemismoothResidual
 
 public import Optimlib.Optimality.ConstraintQualification
 public import Optimlib.Optimality.FirstOrder
+public import Optimlib.Optimality.FritzJohn
+public import Optimlib.Optimality.Guignard
+public import Optimlib.Optimality.MultiplierSet
+public import Optimlib.Optimality.ApproximateKKT
 public import Optimlib.Optimality.Convex
 public import Optimlib.Optimality.DomainKKT
+public import Optimlib.Optimality.SubgradientKKT
 public import Optimlib.Optimality.CriticalCone
 public import Optimlib.Optimality.SecondOrder
+public import Optimlib.Optimality.DirectionalSecondOrder
 public import Optimlib.Optimality.QuadraticGrowth
 public import Optimlib.Optimality.NormalMultiplier
 public import Optimlib.Optimality.Preimage
 public import Optimlib.Optimality.SemismoothKKT
+public import Optimlib.Optimality.LinearizedKKT
+public import Optimlib.Optimality.KKTSensitivity
+public import Optimlib.Optimality.RobinsonKKT
+public import Optimlib.Optimality.StrongRegularity
 
 public import Optimlib.Algorithm.ProjectedGradient
 public import Optimlib.Algorithm.GradientDescent
@@ -257,6 +268,12 @@ public import Optimlib.Algorithm.ActiveSetQP
 public import Optimlib.Algorithm.QuadraticPenalty
 public import Optimlib.Algorithm.AugmentedLagrangian
 public import Optimlib.Algorithm.SequentialQuadratic
+public import Optimlib.Algorithm.Simplex
+public import Optimlib.Algorithm.SimplexVertex
+public import Optimlib.Algorithm.SimplexBland
+public import Optimlib.Algorithm.SimplexPhaseI
+public import Optimlib.Algorithm.DualSimplex
+public import Optimlib.Algorithm.RevisedSimplex
 public import Optimlib.Variational.Monotone
 public import Optimlib.Variational.MaximalMonotone
 public import Optimlib.Variational.CyclicMonotone
