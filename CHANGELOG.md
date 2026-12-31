@@ -1,3 +1,13 @@
+## 0.1.0
+
+### Minor Changes
+
+- Extend KKT theory with Fritz John and approximate stationarity, Abadie and Guignard qualifications, multiplier sets, affine QP certificates, directional second-order necessity under MFCQ, convex subgradient conditions and Robinson strong regularity. ([#37](https://github.com/narumiruna/optimlib/pull/37) by [@narumiruna](https://github.com/narumiruna))
+
+- Add LP bases and extreme points, two-phase simplex with Bland termination, dual simplex, revised updates and fixed-basis sensitivity bounds. ([#37](https://github.com/narumiruna/optimlib/pull/37) by [@narumiruna](https://github.com/narumiruna))
+
+- Prove finite stopping for a revised inexact second-order cone penalty method, directional KKT and bilevel sensitivity, geometric Douglas–Rachford and ADMM rates for piecewise linear-quadratic objectives, and homogeneous conic certificates with splitting guarantees. ([#39](https://github.com/narumiruna/optimlib/pull/39) by [@narumiruna](https://github.com/narumiruna))
+
 ## 0.0.1
 
 ### Patch Changes
