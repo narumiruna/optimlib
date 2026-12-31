@@ -39,9 +39,15 @@ sorts the files under `OptimlibTest/` by path and distributes them across four
 parallel jobs. To replay the first group, run `bash scripts/test-shard.sh 0 4`.
 The other groups use indices `1`, `2`, and `3`.
 
-Lake loads the [axiom plugin](scripts/OptimlibTestAxioms.lean) only for
-`OptimlibTest`. It reuses the results of `#print axioms` dependency searches
-within each test file. The plugin uses Lean's internal axiom collector.
+A new CI run cancels the previous run for the same pull request. Manual
+runs are independent. Each job fetches the Mathlib dependencies of `Optimlib`
+and runs `lake --wfail build`. Job `0` also runs `lake lint`. It saves `.lake`
+only if no cache matches the platform, toolchain and dependency manifest.
+
+Lake builds the [axiom plugin](scripts/OptimlibTestAxioms.lean) before starting
+the test files so that parallel builds do not race to link the same library.
+Only `OptimlibTest` loads the plugin. It reuses the results of `#print axioms`
+dependency searches within each file and uses Lean's internal axiom collector.
 After a toolchain upgrade, compare the axiom lists from
 `lake build OptimlibTest/ADMM.lean` with those from
 `lake env lean OptimlibTest/ADMM.lean` (without the plugin).
