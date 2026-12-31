@@ -293,6 +293,11 @@ is $\langle s,x\rangle$. Zero gap certifies both optimizers.
   For [semidefinite programs](Optimlib/Cone/PositiveSemidefinite/ConicProgram.lean)
   the gap is the trace of $XS$. With both sides feasible, it vanishes
   exactly when $XS=0$.
+  For feasibility alone, the [SDP sign tests](docs/optimization-foundations.md#sdp-feasibility-margins)
+  use opposite signs: a negative primal margin or a positive dual margin
+  certifies feasibility. A zero margin can occur with either answer.
+  [Diagonal shifts and adaptive precision](docs/sdp-diagonal-shifts.md)
+  bound the probability of a small margin and the cost of deciding feasibility.
 - The [homogeneous self-dual embedding](docs/optimization-foundations.md#homogeneous-self-dual-embedding)
   uses $s=\tau c-A^*y$ and $\kappa=\langle b,y\rangle-\langle c,x\rangle$.
   Divide by $\tau>0$ for a zero-gap pair. Positive $\kappa$ certifies primal
@@ -836,6 +841,7 @@ to dimension $m=n+1$, with `Fin n` indexing the vector coordinates.
 
 | Source | Lean result |
 | --- | --- |
+| [Tang and Lim (2026), §2 and Appendix F](https://arxiv.org/abs/2612.27844) | [Primal and dual margins](Optimlib/Cone/PositiveSemidefinite/Feasibility.lean), the [PSD coefficient test](Optimlib/Cone/PositiveSemidefinite/Charpoly.lean) and a [finite-grid example](Examples/TangLim2026.lean). See [smoothed running time](docs/optimization-foundations.md#smoothed-running-time) for the additional bounds and their assumptions. |
 | [Chen, Ye, Zhang and Zhou (2019), pp. 2987–2988, equation (2)](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=3) | [`Optimlib.ChenYeZhangZhou2019.mem_complementaritySet_iff`](Examples/ChenYeZhangZhou2019.lean) expresses membership in $\Omega$ as a projection identity. |
 | [Chen et al. (2019), Definitions 2.1–2.2](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=4) | [Distance criteria](Optimlib/Analysis/TangentSetDistance.lean) relate feasible sequences to the distance residual divided by the squared step. |
 | [Chen et al. (2019), Lemma 3.3 and Theorem 3.5](https://math.ntnu.edu.tw/~jschen/Papers/CYZZ2019-SIOPT-2019.pdf#page=7) | [Curvature of the cone and its negative](Optimlib/Cone/SecondOrder/SecondOrderTangent.lean) and [`tendsto_socProjection_second_hadamard`](Optimlib/Cone/SecondOrder/ProjectionSecondDerivative.lean). |

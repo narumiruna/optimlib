@@ -64,6 +64,10 @@ theorem rhs_mem_closure : b ∈ closure (A '' (K : Set S)) := by
   filter_upwards [self_mem_nhdsWithin] with t ht
   exact ⟨path t, path_mem ht, rfl⟩
 
+theorem primal_margin_zero : sdpPrimalMargin A b = 0 := by
+  refine le_antisymm (sdpPrimalMargin_nonpos_of_mem_closure rhs_mem_closure) ?_
+  exact le_of_not_gt fun h => (conicFeasible_nonempty_of_sdpPrimalMargin_neg h).ne_empty infeasible
+
 theorem no_strict_certificate :
     ¬ ∃ y, A.adjoint y ∈ ProperCone.innerDual (K : Set S) ∧ ⟪b, y⟫ < 0 := by
   rintro ⟨y, hy, h⟩
@@ -119,6 +123,7 @@ end Optimlib.Examples.WeaklyInfeasible
 #print axioms Optimlib.Examples.WeaklyInfeasible.path_image
 #print axioms Optimlib.Examples.WeaklyInfeasible.path_tendsto
 #print axioms Optimlib.Examples.WeaklyInfeasible.rhs_mem_closure
+#print axioms Optimlib.Examples.WeaklyInfeasible.primal_margin_zero
 #print axioms Optimlib.Examples.WeaklyInfeasible.no_strict_certificate
 #print axioms Optimlib.Examples.WeaklyInfeasible.all_undecodable
 #print axioms Optimlib.Examples.WeaklyInfeasible.nonzero_undecodable

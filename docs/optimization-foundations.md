@@ -642,6 +642,99 @@ in the compressed trace-two problem. Weight `1/16` passes the decrement test;
 weight 1 fails. The lifted iterates are primal feasible. The vanishing gap
 bound is for the **reduced** dual.
 
+## SDP feasibility margins
+
+[Tang and Lim (2026)](https://arxiv.org/abs/2612.27844) ask two separate
+questions. For real symmetric matrices $A_i$ of order $n\ge1$, let
+$A(X)_i=\operatorname{tr}(A_iX)$ and $A^*x=\sum_i x_iA_i$. The
+[paper example](../Examples/TangLim2026.lean) uses `rowMap` and
+`adjoint_rowMap_apply` for equation (3).
+
+- **Primal (P):** Is there an $X\succeq0$ with $A(X)=b$?
+- **Dual (D):** Is there an $x$ with $A_0+A^*x\succeq0$? Use $y=-x$
+  for the library's slack $A_0-A^*y$.
+
+Both answers can be yes. If $b=0$ or $A_0\succeq0$, zero solves the
+corresponding problem. Otherwise the [sign tests](../Optimlib/Cone/PositiveSemidefinite/Feasibility.lean)
+use the [smallest eigenvalue](../Optimlib/Cone/PositiveSemidefinite/MinEigenvalue.lean)
+and the **maximum coordinate norm**, not the Euclidean norm:
+
+$$
+f_P=\max_{\lVert x\rVert_\infty=1}
+  \min\{\lambda_{\min}(A^*x),-b^\top x\},\qquad
+f_D=\max_{t\ge0,\ \lVert(t,x)\rVert_\infty=1}
+  \lambda_{\min}(tA_0+A^*x).
+$$
+
+| Margin | Negative | Positive |
+| --- | --- | --- |
+| `sdpPrimalMargin`, [§2.1, (4)](https://arxiv.org/pdf/2612.27844#page=2), at least one row | Feasible: $b$ is in the interior of the image of the PSD cone. The image need not be closed. | Infeasible: some $x$ satisfies $A^*x\succ0$ and $b^\top x<0$. |
+| `sdpDualMargin`, [Appendix F.1, (135)](https://arxiv.org/pdf/2612.27844#page=27) | Infeasible. | Strictly feasible. If the maximizing scale is zero, positive definiteness persists at some $t>0$ before rescaling. |
+
+**Zero gives no decision.** Repeating the same trace constraint twice
+gives $f_P=0$ even with a positive definite solution. The
+[weakly infeasible system](../OptimlibTest/WeaklyInfeasible.lean) also has
+$f_P=0$. In the [dual tests](../OptimlibTest/SDPFeasibility.lean), the matrix
+$\left(\begin{smallmatrix}0&z\\z&x-1\end{smallmatrix}\right)$ gives $f_D=0$
+for every $z$. For $z=0$ take $x=1$. For $z=1$ the determinant is always
+$-1$.
+
+Given $|\hat f-f|\le\epsilon/2$, `sdpPrimalMargin_test` and
+`sdpDualMargin_test` certify the sign only when $|\hat f|>\epsilon/2$.
+Otherwise $|f|\le\epsilon$, including at equality. The example's
+`dual_test` then uses the [exact coefficient criterion](../Optimlib/Cone/PositiveSemidefinite/Charpoly.lean):
+$M\succeq0$ iff the coefficients of degrees $0$ through $n-1$ in
+$\det(zI+M)$ are nonnegative. This is the characteristic polynomial of
+$-M$. The test still requires **existence** of an $x$ satisfying those
+inequalities.
+
+### Smoothed running time
+
+The [diagonal-shift proof](sdp-diagonal-shifts.md) bounds the cost of
+deciding feasibility. The estimates count **slow decisions**, not wrong
+answers. In the [worked example](../Examples/TangLim2026.lean),
+`adaptive_primal` tests $-f_P$ and `adaptive_dual` tests $f_D$.
+Both assume a correct exact decision when the probes are inconclusive.
+
+- [`AdaptiveSign.run`](../Optimlib/Algorithm/AdaptiveSign.lean) doubles
+  the requested precision from one bit up to, but not including,
+  $B=(2n)^m$. The procedure does not use the noise level or the original
+  input length. `run_correct` and `run_cost_le` check the decisions and
+  the sum of the supplied costs, not the implementation of the probes.
+- [`SymmetricGrid.primal_margin_small` and `dual_margin_small`](../Optimlib/Cone/PositiveSemidefinite/Grid.lean)
+  prove small-value bounds from explicit inequalities on the data.
+  They combine [a shift of one matrix](../Optimlib/Cone/PositiveSemidefinite/MarginShift.lean)
+  with [a count of the remaining draws](../Optimlib/Analysis/DiagonalShift.lean).
+  With $W=2^\ell$ the bound is $2mn/W$ for independent upper triangular
+  entries (`perturb`) and $2m/W$ for one scalar times the identity per
+  matrix (`perturbIdentity`). At zero tolerance, only $b\ne0$ or
+  $A_0\not\succeq0$ is required for the corresponding bound.
+- `adaptive_primal_tail` and `adaptive_dual_tail` give the uniform tail
+  and all integer moments for either model. `UniformCost.moment_le_two`
+  gives the grid width sufficient for a polynomial moment bound.
+  `grid_cost` is the fixed-precision estimate behind the paper's (9).
+- `adaptive_grid` takes the paper's **stronger** small-value estimate
+  as a hypothesis. The [weighted estimate](../Optimlib/Analysis/WeightedTail.lean)
+  also covers dependent draws with a bounded second moment of their
+  density relative to the uniform grid.
+
+The argument for linear precision on rational inputs in Corollary 2 is
+a written proof. The Lean results use its explicit numerical conditions.
+The machine bit bounds and the $W^{-cm}$ estimate from Proposition 2
+and Appendix F.2 are not formalized here. See the authors' separate
+[Lean proof of Theorem 1](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/PaperTheorem.lean#L16)
+for the full-grid result with $\ell\ge C\log_2 n$. Optimlib does not
+import that project or provide an executable SDP solver.
+
+```sh
+lake --wfail build
+lake env lean -DwarningAsError=true Examples/TangLim2026.lean
+lake env lean -DwarningAsError=true OptimlibTest/AdaptiveSign.lean
+lake env lean -DwarningAsError=true OptimlibTest/SDPGrid.lean
+lake env lean -DwarningAsError=true OptimlibTest/SDPFeasibility.lean
+lake env lean -DwarningAsError=true OptimlibTest/WeaklyInfeasible.lean
+```
+
 ## Homogeneous self-dual embedding
 
 For $Ax=b$, $x\in K$, use the positive dual cone and slack $c-A^*y$.

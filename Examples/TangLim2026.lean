@@ -1,0 +1,268 @@
+import Optimlib
+
+/-! Tang and Lim (2026), *Semidefinite programming is almost always polynomial time*,
+https://arxiv.org/abs/2612.27844, Sections 1–2 and Appendix F.1. -/
+
+set_option autoImplicit false
+
+open Finset
+open scoped BigOperators RealInnerProductSpace
+
+noncomputable section
+
+namespace Optimlib.Examples.TangLim2026
+
+variable {n m ℓ : ℕ}
+
+local notation "S" => SymmetricMatrix (Fin n)
+local notation "E" => EuclideanSpace ℝ (Fin m)
+local notation "K" => positiveSemidefiniteCone (Fin n)
+
+open SymmetricGrid
+
+abbrev Grid (n m ℓ : ℕ) := SymmetricGrid n m (2 ^ ℓ)
+
+theorem primal_iff (a : Fin m → S) (b : E) :
+    (conicFeasible K (rowMap a) b).Nonempty ↔
+      ∃ X : S, X.toMatrix.PosSemidef ∧ ∀ i, ((a i).toMatrix * X.toMatrix).trace = b i := by
+  simp only [Set.nonempty_def, mem_sdpFeasible_iff, PiLp.ext_iff, rowMap_apply,
+    SymmetricMatrix.inner_eq_trace, and_comm]
+
+theorem dual_iff (a : Fin m → S) (c : S) :
+    (conicDualFeasible K (rowMap a) c).Nonempty ↔
+      ∃ x : E, (c + ∑ i, x i • a i).toMatrix.PosSemidef := by
+  rw [Set.nonempty_def]
+  apply (Equiv.neg E).exists_congr
+  intro y
+  rw [mem_sdpDualFeasible_iff, adjoint_rowMap_apply, Equiv.neg_apply]
+  simp [sub_eq_add_neg]
+
+theorem primal_sign [NeZero n] [NeZero m] (a : Fin m → S) (b : E) {estimate ε : ℝ}
+    (he : |estimate - sdpPrimalMargin (rowMap a) b| ≤ ε / 2) (hs : ε / 2 < |estimate|) :
+    (∃ X : S, X.toMatrix.PosSemidef ∧ ∀ i, ((a i).toMatrix * X.toMatrix).trace = b i) ↔
+      estimate < 0 := by
+  rw [← primal_iff]
+  obtain ⟨hp, hn, _⟩ := sdpPrimalMargin_test he
+  have hε := (abs_nonneg _).trans he
+  rcases lt_abs.mp hs with h | h
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr (hp h)) (hε.trans h.le).not_gt
+  · exact iff_of_true (hn (by linarith)) (by linarith)
+
+theorem dual_test [NeZero n] (a : Fin m → S) (c : S) {estimate ε : ℝ}
+    (he : |estimate - sdpDualMargin (rowMap a) c| ≤ ε / 2) :
+    (∃ x : E, (c + ∑ i, x i • a i).toMatrix.PosSemidef) ↔
+      if |estimate| ≤ ε / 2 then
+        ∃ x : E, ∀ k < n, 0 ≤ (-(c + ∑ i, x i • a i).toMatrix).charpoly.coeff k
+      else 0 < estimate := by
+  split
+  · simp only [SymmetricMatrix.posSemidef_iff_charpoly_neg_coeff_nonneg, Fintype.card_fin]
+  · rename_i hs
+    rw [← dual_iff]
+    obtain ⟨hp, hn, _⟩ := sdpDualMargin_test he
+    have hε := (abs_nonneg _).trans he
+    rcases lt_abs.mp (not_le.mp hs) with h | h
+    · exact iff_of_true (hp h) (hε.trans_lt h)
+    · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr (hn (by linarith))) (by linarith)
+
+/-- Tang and Lim (2026), arXiv:2612.27844, equations (5) and (9). -/
+theorem grid_cost (base : Fin m → S) (f : (Fin m → S) → ℝ) (estimate : Grid n m ℓ → ℝ)
+    (τ : Grid n m ℓ → ℕ) (s t : ℕ) {ε p : ℝ}
+    (he : ∀ u, |estimate u - f (perturb base u)| ≤ ε / 2)
+    (hfast : ∀ u, ε / 2 < |estimate u| → τ u ≤ s)
+    (htotal : ∀ u, τ u ≤ s + t)
+    (hsmall : (𝔼 u : Grid n m ℓ, if |f (perturb base u)| ≤ ε then (1 : ℝ) else 0) ≤ p) :
+    (𝔼 u, if s < τ u then (1 : ℝ) else 0) ≤ p ∧ (𝔼 u, (τ u : ℝ)) ≤ s + t * p := by
+  have htail : (𝔼 u, if s < τ u then (1 : ℝ) else 0) ≤ p := by
+    refine le_trans (expect_le_expect fun u _ => ?_) hsmall
+    by_cases hu : s < τ u
+    · have hf : |estimate u| ≤ ε / 2 := le_of_not_gt fun h => hu.not_ge (hfast u h)
+      have hd := abs_sub_abs_le_abs_sub (f (perturb base u)) (estimate u)
+      rw [abs_sub_comm] at hd
+      have hm : |f (perturb base u)| ≤ ε := by linarith [he u]
+      simp [hu, hm]
+    · rw [ite_eq_right hu]
+      split <;> norm_num
+  refine ⟨htail, ?_⟩
+  calc
+    (𝔼 u, (τ u : ℝ)) ≤ 𝔼 u, ((s : ℝ) + t * (if s < τ u then (1 : ℝ) else 0)) := by
+      apply expect_le_expect
+      intro u _
+      split
+      · rw [mul_one]
+        exact_mod_cast htotal u
+      · rename_i h
+        rw [mul_zero, add_zero]
+        exact_mod_cast le_of_not_gt h
+    _ ≤ s + t * p := by
+      rw [expect_add_distrib, Fintype.expect_const, ← mul_expect]
+      exact add_le_add_right (mul_le_mul_of_nonneg_left htail (by positivity)) _
+
+theorem adaptive_primal [NeZero n] [NeZero m] (a : Fin m → S) (b : E) (t : AdaptiveSign)
+    (ha : t.Accurate (-sdpPrimalMargin (rowMap a) b))
+    (he : (t.fallback ()).1 = true ↔
+      ∃ X : S, X.toMatrix.PosSemidef ∧ ∀ i, ((a i).toMatrix * X.toMatrix).trace = b i) :
+    (t.run ((2 * n) ^ m)).1 = true ↔ (conicFeasible K (rowMap a) b).Nonempty := by
+  rw [← primal_iff] at he
+  refine AdaptiveSign.run_correct ha ?_ ?_ he _
+  · exact fun h => conicFeasible_nonempty_of_sdpPrimalMargin_neg (neg_pos.mp h)
+  · exact fun h => Set.not_nonempty_iff_eq_empty.mpr
+      (conicFeasible_eq_empty_of_sdpPrimalMargin_pos (neg_neg_iff_pos.mp h))
+
+theorem adaptive_dual [NeZero n] (a : Fin m → S) (c : S) (t : AdaptiveSign)
+    (ha : t.Accurate (sdpDualMargin (rowMap a) c))
+    (he : (t.fallback ()).1 = true ↔
+      ∃ x : E, ∀ j < n, 0 ≤ (-(c + ∑ i, x i • a i).toMatrix).charpoly.coeff j) :
+    (t.run ((2 * n) ^ m)).1 = true ↔ (conicDualFeasible K (rowMap a) c).Nonempty := by
+  refine AdaptiveSign.run_correct ha conicDualFeasible_nonempty_of_sdpDualMargin_pos
+    (fun h => Set.not_nonempty_iff_eq_empty.mpr (conicDualFeasible_eq_empty_of_sdpDualMargin_neg h)) ?_ _
+  rw [dual_iff]
+  simpa only [SymmetricMatrix.posSemidef_iff_charpoly_neg_coeff_nonneg, Fintype.card_fin] using he
+
+private theorem adaptive_max {a : AdaptiveSign} {f : ℝ} {A B k q : ℕ}
+    (ha : a.Accurate f) (hc : a.CostBound A k B) (hk : 0 < k) (hB : 0 < B) (hq : 0 < q) :
+    (a.run B).2 ≤ AdaptiveSign.budget A k q * B ^ k := by
+  refine le_trans (AdaptiveSign.run_cost_le ha hc hk hB (.inl le_rfl)) ?_
+  unfold AdaptiveSign.budget
+  rw [mul_assoc 2 (A * _), mul_assoc A, ← mul_pow, mul_assoc]
+  gcongr
+  exact Nat.le_mul_of_pos_left B hq
+
+section Uniform
+
+variable {d : ℕ} [NeZero n]
+
+def UniformCost (τ : Grid d m ℓ → ℕ) (s D : ℕ) : Prop :=
+  let p := 2 * (m : ℝ) * d / 2 ^ ℓ
+  (𝔼 u, if s < τ u then (1 : ℝ) else 0) ≤ p ∧
+    ∀ r : ℕ, (𝔼 u, (τ u : ℝ) ^ r) ≤ (1 + p * (D : ℝ) ^ r) * (s : ℝ) ^ r
+
+private theorem adaptive_tail (sample : Grid d m ℓ → Fin m → S) (f : (Fin m → S) → ℝ)
+    (test : (Fin m → S) → AdaptiveSign) {A k q : ℕ} (hk : 0 < k) (hq : 0 < q)
+    (ha : ∀ u : Grid d m ℓ, (test (sample u)).Accurate (f (sample u)))
+    (hc : ∀ u : Grid d m ℓ, (test (sample u)).CostBound A k ((2 * n) ^ m))
+    (hsmall : (𝔼 u : Grid d m ℓ, if |f (sample u)| ≤ 1 / 2 ^ q then (1 : ℝ) else 0) ≤
+      2 * (m : ℝ) * d / 2 ^ ℓ) :
+    UniformCost (fun u => ((test (sample u)).run ((2 * n) ^ m)).2)
+      (AdaptiveSign.budget A k q) (((2 * n) ^ m) ^ k) := by
+  let τ := fun u => ((test (sample u)).run ((2 * n) ^ m)).2
+  let s := AdaptiveSign.budget A k q
+  let D := ((2 * n) ^ m) ^ k
+  have ht : (𝔼 u, if s < τ u then (1 : ℝ) else 0) ≤ 2 * (m : ℝ) * d / 2 ^ ℓ := by
+    refine le_trans (expect_le_expect fun u _ => ?_) hsmall
+    by_cases h : |f (sample u)| ≤ 1 / 2 ^ q
+    · rw [ite_eq_left h]
+      split <;> norm_num
+    · have hb := AdaptiveSign.run_cost_le (ha u) (hc u) hk hq (.inr (lt_of_not_ge h))
+      rw [ite_eq_right h, ite_eq_right hb.not_gt]
+  refine ⟨ht, fun r => ?_⟩
+  calc
+    _ ≤ 𝔼 u, (1 + (if s < τ u then (1 : ℝ) else 0) * (D : ℝ) ^ r) * (s : ℝ) ^ r := by
+      refine expect_le_expect fun u _ => ?_
+      change (τ u : ℝ) ^ r ≤ _
+      split
+      · have hn := NeZero.pos n
+        have hu : τ u ≤ s * D := adaptive_max (ha u) (hc u) hk (by positivity) hq
+        rw [one_mul]
+        refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one)
+          (pow_nonneg (Nat.cast_nonneg _) _))
+        rw [← mul_pow, mul_comm]
+        exact_mod_cast Nat.pow_le_pow_left hu r
+      · rename_i h
+        rw [zero_mul, add_zero, one_mul]
+        exact_mod_cast Nat.pow_le_pow_left (le_of_not_gt h) r
+    _ ≤ _ := by
+      rw [← expect_mul, expect_add_distrib, Fintype.expect_const, ← expect_mul]
+      gcongr
+
+theorem UniformCost.moment_le_two {τ : Grid d m ℓ → ℕ} {s D r : ℕ}
+    (h : UniformCost τ s D) (hbits : 2 * m * d * D ^ r ≤ 2 ^ ℓ) :
+    (𝔼 u, (τ u : ℝ) ^ r) ≤ 2 * (s : ℝ) ^ r := by
+  have hp : 2 * (m : ℝ) * d / 2 ^ ℓ * D ^ r ≤ 1 := by
+    rw [div_mul_eq_mul_div, div_le_one (by positivity)]
+    exact_mod_cast hbits
+  exact (h.2 r).trans (mul_le_mul_of_nonneg_right (by linarith) (by positivity))
+
+variable [NeZero d]
+
+theorem adaptive_primal_tail [NeZero m] {sample : Grid d m ℓ → Fin m → S}
+    (hs : RespectsShifts sample) (b : E)
+    (test : (Fin m → S) → AdaptiveSign) {A k q : ℕ} (hk : 0 < k) (hq : 0 < q)
+    (ha : ∀ u : Grid d m ℓ, (test (sample u)).Accurate
+      (-sdpPrimalMargin (rowMap (sample u)) b))
+    (hc : ∀ u : Grid d m ℓ, (test (sample u)).CostBound A k ((2 * n) ^ m))
+    (hε : 1 / (2 : ℝ) ^ q < 1 / 6) (hb : ∀ v : Grid d m ℓ,
+      3 * (1 / 2 ^ q) * (1 + ‖b.ofLp‖ +
+        2 * |((rowMap (sample v)).adjoint (-b)).minEigenvalue|) < ‖b‖ ^ 2) :
+    UniformCost (fun u => ((test (sample u)).run ((2 * n) ^ m)).2)
+      (AdaptiveSign.budget A k q) (((2 * n) ^ m) ^ k) := by
+  refine adaptive_tail sample (fun a => -sdpPrimalMargin (rowMap a) b) test hk hq ha hc ?_
+  simpa only [abs_neg, Nat.cast_pow, Nat.cast_ofNat] using primal_margin_small hs b hε hb
+
+theorem adaptive_dual_tail {sample : Grid d m ℓ → Fin m → S}
+    (hs : RespectsShifts sample) (c : S)
+    (test : (Fin m → S) → AdaptiveSign) {A k q : ℕ} (hk : 0 < k) (hq : 0 < q)
+    (ha : ∀ u : Grid d m ℓ, (test (sample u)).Accurate
+      (sdpDualMargin (rowMap (sample u)) c))
+    (hc : ∀ u : Grid d m ℓ, (test (sample u)).CostBound A k ((2 * n) ^ m))
+    (hε : 1 / (2 : ℝ) ^ q < 1 / 2) (hy : ∀ u : Grid d m ℓ, ∃ Y : S, Y.toMatrix.PosSemidef ∧
+      ⟪c, Y⟫ + 1 / 2 ^ q * ⟪(1 : S), Y⟫ +
+        2 * (1 / 2 ^ q) * ∑ i, |rowMap (sample u) Y i| < 0) :
+    UniformCost (fun u => ((test (sample u)).run ((2 * n) ^ m)).2)
+      (AdaptiveSign.budget A k q) (((2 * n) ^ m) ^ k) := by
+  refine adaptive_tail sample (fun a => sdpDualMargin (rowMap a) c) test hk hq ha hc ?_
+  simpa only [Nat.cast_pow, Nat.cast_ofNat] using dual_margin_small hs c hε hy
+
+end Uniform
+
+theorem adaptive_grid [NeZero n] (base : Fin m → S) (f : (Fin m → S) → ℝ)
+    (test : (Fin m → S) → AdaptiveSign) (w : Grid n m ℓ → ℝ) {A k q r : ℕ} {γ : ℝ}
+    (hk : 0 < k) (hq : 0 < q)
+    (ha : ∀ u : Grid n m ℓ, (test (perturb base u)).Accurate (f (perturb base u)))
+    (hc : ∀ u : Grid n m ℓ, (test (perturb base u)).CostBound A k ((2 * n) ^ m))
+    (hbits : (2 * (n : ℝ)) ^ (k * r) ≤ 2 ^ (γ * ℓ))
+    (hw : ∀ u, 0 ≤ w u) (hm : (𝔼 u, w u) = 1)
+    (h₂ : (𝔼 u, (w u) ^ 2) ≤ (2 : ℝ) ^ (4 * γ * ℓ * m))
+    (hsmall : (𝔼 u : Grid n m ℓ, if |f (perturb base u)| ≤ 1 / 2 ^ q then (1 : ℝ) else 0) ≤
+      (2 : ℝ) ^ (-(8 * γ * ℓ * m))) :
+    let τ := fun u : Grid n m ℓ => ((test (perturb base u)).run ((2 * n) ^ m)).2
+    let s := AdaptiveSign.budget A k q
+    (𝔼 u, if s < τ u then w u else 0) ≤ (2 : ℝ) ^ (-(2 * γ * ℓ * m)) ∧
+    (𝔼 u, w u * (τ u : ℝ) ^ r) ≤ (1 + (2 : ℝ) ^ (-(γ * ℓ * m))) * (s : ℝ) ^ r := by
+  intro τ s
+  let B := (2 * n) ^ m
+  let H := (2 : ℝ) ^ (γ * ℓ * m)
+  have hscale (j : ℕ) : (2 : ℝ) ^ ((j : ℝ) * γ * ℓ * m) = H ^ j := by
+    rw [show (j : ℝ) * γ * ℓ * m = (γ * ℓ * m) * j by ring, Real.rpow_mul_natCast (by norm_num)]
+  have hD : ((B ^ k : ℕ) : ℝ) ^ r ≤ H := by
+    unfold B H
+    push_cast
+    rw [← pow_mul, ← pow_mul, Nat.mul_comm m, pow_mul, Real.rpow_mul_natCast (by norm_num)]
+    exact pow_le_pow_left₀ (by positivity) hbits _
+  have hfast (u : Grid n m ℓ) (hu : ¬ |f (perturb base u)| ≤ 1 / 2 ^ q) : τ u ≤ s :=
+    AdaptiveSign.run_cost_le (ha u) (hc u) hk hq (.inr (lt_of_not_ge hu))
+  have hmax (u : Grid n m ℓ) : τ u ≤ s * B ^ k := by
+    have hn := NeZero.pos n
+    have hB : 0 < B := by unfold B; positivity
+    exact adaptive_max (ha u) (hc u) hk hB hq
+  rw [show (2 : ℝ) ^ (4 * γ * ℓ * m) = H ^ 4 by simpa using hscale 4] at h₂
+  rw [Real.rpow_neg (by norm_num),
+    show (2 : ℝ) ^ (8 * γ * ℓ * m) = H ^ 8 by simpa using hscale 8] at hsmall
+  have h := weighted_tail_moment_le τ w (fun u => |f (perturb base u)| ≤ 1 / 2 ^ q)
+    (by unfold H; positivity) hw hm h₂ hsmall hfast hmax hD
+  rw [← hscale 2] at h
+  simpa only [Nat.cast_ofNat, H, Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2)] using h
+
+end Optimlib.Examples.TangLim2026
+
+#print axioms Optimlib.Examples.TangLim2026.primal_iff
+#print axioms Optimlib.Examples.TangLim2026.dual_iff
+#print axioms Optimlib.Examples.TangLim2026.primal_sign
+#print axioms Optimlib.Examples.TangLim2026.dual_test
+#print axioms Optimlib.Examples.TangLim2026.grid_cost
+#print axioms Optimlib.Examples.TangLim2026.adaptive_primal
+#print axioms Optimlib.Examples.TangLim2026.adaptive_dual
+#print axioms Optimlib.Examples.TangLim2026.UniformCost
+#print axioms Optimlib.Examples.TangLim2026.UniformCost.moment_le_two
+#print axioms Optimlib.Examples.TangLim2026.adaptive_primal_tail
+#print axioms Optimlib.Examples.TangLim2026.adaptive_dual_tail
+#print axioms Optimlib.Examples.TangLim2026.adaptive_grid

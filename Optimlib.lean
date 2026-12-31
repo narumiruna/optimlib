@@ -120,6 +120,8 @@ public import Optimlib.Analysis.Smoothing
 public import Optimlib.Analysis.UniformBlock
 public import Optimlib.Analysis.PenaltyScale
 public import Optimlib.Analysis.FiniteSampling
+public import Optimlib.Analysis.WeightedTail
+public import Optimlib.Analysis.DiagonalShift
 public import Optimlib.Analysis.FiniteSumVariance
 public import Optimlib.Analysis.TotallyUnimodular
 public import Optimlib.Analysis.Descent
@@ -343,6 +345,7 @@ public import Optimlib.Algorithm.SVRGEpoch
 public import Optimlib.Algorithm.SAGATable
 public import Optimlib.Algorithm.SAGA
 public import Optimlib.Algorithm.BranchAndBound
+public import Optimlib.Algorithm.AdaptiveSign
 public import Optimlib.Algorithm.GlobalSearch
 public import Optimlib.Algorithm.QuadraticControl
 public import Optimlib.Algorithm.InteriorPoint.LinearProgram
@@ -377,6 +380,8 @@ public import Optimlib.Cone.Symmetric.JordanPSDFrame
 public import Optimlib.Cone.Symmetric.JordanPSD
 public import Optimlib.Cone.Symmetric.Models
 public import Optimlib.Cone.PositiveSemidefinite.Basic
+public import Optimlib.Cone.PositiveSemidefinite.Charpoly
+public import Optimlib.Cone.PositiveSemidefinite.MinEigenvalue
 public import Optimlib.Cone.PositiveSemidefinite.Spectral
 public import Optimlib.Cone.PositiveSemidefinite.AbsFrame
 public import Optimlib.Cone.PositiveSemidefinite.AbsDerivative
@@ -387,6 +392,9 @@ public import Optimlib.Cone.PositiveSemidefinite.Face
 public import Optimlib.Cone.PositiveSemidefinite.MatrixFractional
 public import Optimlib.Cone.PositiveSemidefinite.Jordan
 public import Optimlib.Cone.PositiveSemidefinite.ConicProgram
+public import Optimlib.Cone.PositiveSemidefinite.Feasibility
+public import Optimlib.Cone.PositiveSemidefinite.MarginShift
+public import Optimlib.Cone.PositiveSemidefinite.Grid
 public import Optimlib.Cone.SecondOrder.Basic
 public import Optimlib.Cone.SecondOrder.SelfDuality
 public import Optimlib.Cone.SecondOrder.Complementarity

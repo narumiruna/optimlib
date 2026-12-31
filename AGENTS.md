@@ -18,6 +18,21 @@
 - `Wanted/` — Open research goals stated with `def_wanted` and `proof_wanted`.
 - `docs/` — Guides to source references, theorem assumptions and replay commands.
 
+## Mathematical research
+
+Before research or delegation, search papers and formalizations across
+fields by structure and method. Repeat for each new goal or method.
+Read original proofs and report:
+
+- Covered: cite the theorem, explain the implication, and stop unless
+  explicitly asked to verify, formalize, or give another proof.
+- Partial match: cite links and theorem numbers. Compare assumptions,
+  conclusions, bounds, and methods. Identify the gap.
+- No match: report search limits, not novelty.
+
+Compare improvements under matching assumptions. Distinguish new
+results, alternative proofs, and formalizations.
+
 ## Verification
 
 - `lake --wfail build` — Build the library and fail on warnings.
