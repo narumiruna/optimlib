@@ -307,6 +307,9 @@ choosing the projection from the same random coordinates. Neither the
 one-diagonal count nor Theorem 5 establishes $W^{-cm}$ at linear precision.
 A [fixed-subspace argument](sdp-subspace-margins.md) gives such an
 estimate for draws with an additional restriction on the margin witness.
+A [different choice of precisions in Tang and Lim's proof](sdp-precision.md)
+gives $W^{-cm}$ for all witnesses at $O_\delta(Nm^{1+\delta})$ bits
+for each fixed $0<\delta\le1$.
 
 **Adaptive tests and moments (Lemma 3 and Theorem 5).**
 [Beier and Vöcking, §4](https://cs.princeton.edu/courses/archive/spring04/cos598B/bib/BeierV.pdf#page=9)

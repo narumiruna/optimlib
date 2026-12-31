@@ -731,7 +731,12 @@ bound at linear precision for the event that the margin is small and
 a fixed lower-dimensional subspace contains a near-optimal witness.
 The [data-dependent extension](sdp-adaptive-subspaces.md) permits
 a rational subspace chosen after sampling, subject to a bound on
-dimension and height. It leaves an intermediate range of heights open.
+dimension and height. The [revised precision bound](sdp-precision.md)
+uses Tang and Lim's tests to obtain $W^{-cm}$ without a witness
+restriction at $O_\delta(Nm^{1+\delta})$ bits for fixed $0<\delta\le1$.
+At linear precision the same probability bound holds for draws with
+stable approximation costs. The case of increasing costs remains open.
+These bounds are written proofs.
 The machine bit bounds and the unrestricted $W^{-cm}$ estimate from Proposition 2
 and Appendix F.2 are not formalized here. See the authors' separate
 [Lean proof of Theorem 1](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/PaperTheorem.lean#L16)

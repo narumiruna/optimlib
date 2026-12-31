@@ -193,6 +193,9 @@ The gap is the cost of selecting a subspace of intermediate height.
 For example, for $x$ the count has a factor $D^m$, but Proposition 1
 saves only $W^{m-s}$. [Tang and Lim, (44)–(45)](https://arxiv.org/pdf/2612.27844#page=9)
 pay the height cost with stronger concentration estimates at several
-precisions. Their unrestricted conclusion does not follow here at
-linear precision. These propositions are written arguments, not Lean
-formalizations.
+precisions. A [revised precision schedule](sdp-precision.md) covers all
+heights at $O_\delta(Nm^{1+\delta})$ bits for each fixed $0<\delta\le1$.
+At linear precision its [budget bound](sdp-precision.md#a-cost-budget)
+further requires any remaining witness pair to increase in approximation
+cost between every indicated pair of scales. These are written arguments,
+not Lean formalizations.
