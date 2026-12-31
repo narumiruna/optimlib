@@ -231,6 +231,14 @@ positive-multiplier inequalities. Zero-multiplier inequalities may switch
 activity. With strict complementarity, the [active-row response](Optimlib/Optimality/RobinsonKKT.lean)
 is $C^1$ with derivative given by the inverse KKT matrix.
 
+Under the same strong second-order condition and LICQ, even a switching
+row admits a [directional derivative](Optimlib/Optimality/KKTDirectional.lean)
+of the local KKT branch. A quadratic program determines the response. It
+need not be additive. The [bilevel example](Examples/BilevelSensitivity.lean)
+compares both directions at a switch and checks the
+[chain rule](docs/optimization-foundations.md#directional-kkt-sensitivity)
+on the smooth branches.
+
 ## Linear, quadratic and conic programs
 
 For $Ax=b$, $x\in K$, the dual slack is $s=c-A^*y$. If $s$ belongs to
@@ -267,6 +275,13 @@ is $\langle s,x\rangle$. Zero gap certifies both optimizers.
   For [semidefinite programs](Optimlib/Cone/PositiveSemidefinite/ConicProgram.lean)
   the gap is the trace of $XS$. With both sides feasible, it vanishes
   exactly when $XS=0$.
+- The [homogeneous self-dual embedding](docs/optimization-foundations.md#homogeneous-self-dual-embedding)
+  uses $s=\tau c-A^*y$ and $\kappa=\langle b,y\rangle-\langle c,x\rangle$.
+  Divide by $\tau>0$ for a zero-gap pair. Positive $\kappa$ certifies primal
+  or dual infeasibility; a descent ray proves primal unboundedness only with
+  a feasible point. Every LP has a decodable solution, but a
+  [weakly infeasible SDP](OptimlibTest/WeaklyInfeasible.lean) can have only
+  solutions with $\tau=\kappa=0$.
 
 ## First-order methods
 
@@ -355,6 +370,11 @@ $1/N$. With injective block maps the three components converge to a common
 saddle point. A separate geometric bound for the multiplier and dual state
 requires a smooth, strongly convex first objective with full domain and a
 positive lower bound on $\lVert A^*v\rVert$ for unit vectors $v$.
+For two [piecewise linear-quadratic objectives](docs/convex-analysis.md#piecewise-linear-quadratic-functions),
+an exact orbit and a saddle point suffice for a
+[geometric bound](docs/optimization-foundations.md#geometric-rate-for-plq-objectives)
+on the dual state, multiplier, block images, residuals and distance to the
+saddle **set**. A primal block can still oscillate.
 
 ## Newton steps and line search
 
@@ -718,6 +738,71 @@ make the penalty diverge but prevent smoothing from tending to zero.
 Thus no infinite run meets both requirements of this convergence theorem.
 This does not rule out convergence by another argument or give a guarantee
 for numerical Newton steps.
+
+### Inexact solves and finite stopping
+
+The [nonterminating run](OptimlibTest/PenaltySchedule.lean) uses one
+three-dimensional cone, $e=(1,0,0)$, $F(x)=x+e$ and $x_0=e$. Zero solves
+the original problem. With square-root smoothing, $\sigma=\alpha_k=1$,
+$\mu_k=2^{-k}/4$, $c_1=2$ and $c_2=\tau=1/2$, take
+$x_{k+1}=(-3+\sqrt{1+8\mu_k^2})e/4$. Every step solves the exact equation.
+The violation stays below $\tau$, so no reset occurs, but the projection
+residual stays above $\varepsilon=1/4$. The
+[outputs converge](Examples/InexactSOCCP.lean) to $-e/2$ instead of zero.
+This example uses
+$\tau>\varepsilon$. It does not contradict the paper's
+[Theorem 3.5](https://math.ntnu.edu.tw/~jschen/Papers/SPPA-SOCCP-JOGO-2025.pdf#page=10)
+or address experiments with $\tau=\varepsilon$.
+
+[Inexact solves](Optimlib/Algorithm/PenaltyAccuracy.lean) bound the **equation**
+residual in each block by $\eta\ge0$. Zero tolerance recovers the exact equation.
+For positive $\alpha,\mu$, a solution $p$, `UniformBlockP F ρ ξ` and $\sigma=1$,
+`IsInexactPowerPenaltySolution.sqrt_bound` gives
+
+$$
+\rho\lVert p-x\rVert^\xi \le \alpha\mu^2 +
+  \frac{\lVert F(p)\rVert^2}{4\alpha} + \eta\lVert p-x\rVert.
+$$
+
+For $\rho>0$, $\xi>1$, $\alpha_k\to\infty$, $\alpha_k\mu_k^2\to0$ and
+$\eta_k\to0$, the solves converge to $p$ without continuity. Continuity
+at $p$ and complete blocks give eventual success of the projection test.
+
+The [alternative update](Optimlib/Algorithm/PenaltySchedule.lean) leaves
+`IsPenaltyStep` unchanged. Start with positive parameters and stop if the
+projection residual is below $\varepsilon>0$. Otherwise solve at the current
+parameters, then use $r=4$ if the **current** violation exceeds $\tau$ and
+$r=2$ otherwise. Replace $(\alpha,\mu,\eta)$ by
+$(r\alpha,\mu/r,\eta/2)$. Both branches divide $\alpha\mu^2$ by $r$.
+
+For $\sigma=1$, complete blocks and a globally $m$-strongly monotone,
+$L$-Lipschitz map ($0<m\le L$), [finite stopping](Optimlib/Algorithm/PenaltyRun.lean)
+includes the inner solves. With $G=F-\alpha\Phi^-(\mu,\cdot)$, take
+[unprojected steps](Optimlib/Algorithm/PenaltyInner.lean) of size
+$m/(L+\alpha)^2$ along $-G$. `penaltyInnerCount` gives the first $n\ge0$
+with $(1-m^2/(L+\alpha)^2)^{n/2}\lVert G(z_0)\rVert\le\eta$.
+`PenaltyState.inner_work_le` sums the per-round budgets. This is not a
+global guarantee for Newton's method.
+
+For [any fixed power](Optimlib/Algorithm/PenaltyPowerLimit.lean) $\sigma>0$,
+retain the solution and block assumptions, continuity at $p$,
+$\alpha_k\to\infty$ and $\eta_k\to0$. Then $\alpha_k\mu_k^{2\sigma}\to0$
+suffices. The stronger condition $\alpha_k\mu_k^\sigma\to0$ also works:
+multiplying $\alpha$ by $r$ and dividing $\mu$ by $r^{2/\sigma}$
+divides this product by $r$. The inner solver above is specific to $\sigma=1$.
+For shared positive parameters, [`sqrtPowerPenalty_scale_iff`](Optimlib/Algorithm/PenaltySharpness.lean)
+makes the two limits on $\alpha_k$ and $\alpha_k\mu_k^{2\sigma}$ necessary
+and sufficient for convergence of **all exact solves for all** shifts
+$F(x)=x+ce$, $c\ge0$, not for each individual problem.
+
+Replay the [worked example](Examples/InexactSOCCP.lean) and boundary cases:
+
+```sh
+lake --wfail build
+for f in Examples/InexactSOCCP.lean OptimlibTest/Penalty*.lean; do
+  lake env lean -DwarningAsError=true "$f" || exit 1
+done
+```
 
 ## Textbook examples
 
