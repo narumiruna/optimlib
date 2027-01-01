@@ -135,6 +135,14 @@ public import Optimlib.Analysis.RecordSelection
 public import Optimlib.Analysis.PrecisionScore
 public import Optimlib.Analysis.PairedSavings
 public import Optimlib.Analysis.AuxiliaryRows
+public import Optimlib.Analysis.DiagonalPolynomial
+public import Optimlib.Analysis.PolynomialStationary
+public import Optimlib.Analysis.SignMaxima
+public import Optimlib.Analysis.PolynomialSigns
+public import Optimlib.Analysis.RationalPrediction
+public import Optimlib.Analysis.PivotRecords
+public import Optimlib.Analysis.PredictionCover
+public import Optimlib.Analysis.PivotPredictions
 public import Optimlib.Analysis.FiniteSumVariance
 public import Optimlib.Analysis.TotallyUnimodular
 public import Optimlib.Analysis.Descent

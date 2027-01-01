@@ -49,20 +49,25 @@ real parameters, $1\le d\le p$. The parameters may depend on all the
 integers. The functions are fixed, with numerators and denominators of
 degree at most $D\ge1$, and must be defined at the predicting parameters.
 
-For each prediction $a/b$ compare it with the $W-1$ half-integers
-$\ell+1/2$ between consecutive grid points. The strict signs of
+Use [`PolynomialCount.expect_le_of_rational_predictions`](../Optimlib/Analysis/RationalPrediction.lean)
+with one numerator and one denominator per predicted entry. Supply
+a joint fit for every draw in the event. No fit is required outside
+the event. The bound for $d$ parameters and $p$ entries is
 
 $$
-b\big(a-(\ell+1/2)b\big),\qquad 0\le\ell<W-1,
+\frac{(4Dp+3)^d}{W^{p-d}}.
 $$
 
-identify the predicted integer. By
-[Warren, Theorem 3](https://doi.org/10.1090/S0002-9947-1968-0226281-1),
-the number of strict sign patterns is at most
-$(8\mathrm e Dp(W-1)/d)^d$. Dividing by $W^p$ gives a probability at
-most $n^{O(m)}W^{-(p-d)}$ whenever $p=O(m)$ and $D=O(n)$.
-We apply this rule after fixing the other grid entries, not after
-conditioning on the parameters or on the event being estimated.
+For $n\ge2$, $m\le n^2$, $p\le Cm$ and $D\le Cn$, use
+`expect_le_of_rational_predictions_of_size` for the bound
+$n^{(4C^2+6)Cm}W^{-(p-d)}$. Apply the rule after fixing the other
+grid entries, not after conditioning on the fitted parameters.
+
+The [strict sign count](../Optimlib/Analysis/PolynomialSigns.lean)
+uses a different constant from [Warren, Theorem 3](https://doi.org/10.1090/S0002-9947-1968-0226281-1).
+For comparison, Warren's bound on the number of strict patterns for
+$p(W-1)$ threshold polynomials of degree at most $2D$ is
+$(8\mathrm e Dp(W-1)/d)^d$. This constant is not formalized here.
 
 ### Two witnesses at the same draw
 
@@ -118,8 +123,8 @@ on the affine coordinates of $x$ and, in the dual case, on $t$. Replacing
 $R$ by $Q^\top P^{-1}Q$ predicts the unrevealed integers to within $1/8$:
 subtract all known contributions, including the base matrix, and divide
 by $x_\star=\pm1$. The predictors are rational of degree $O(n)$ by
-the adjugate formula. Here $p=h_r\le 3m$ and at most $s$ parameters
-are needed, so $p-d\ge m-s$ (pad with an unused parameter if necessary).
+the adjugate formula. For these $p=h_r$ entries use $d=s$ parameters
+(pad with an unused parameter if necessary).
 
 **If $j<r$**, put $T=\begin{pmatrix}-P^{-1}Q\\I_j\end{pmatrix}$. Factor $Y=VV^\top$ and
 write $V_J$ for the rows in $J$. Completing the square in
@@ -179,19 +184,34 @@ functions of the following parameters:
 - one scalar, $t$ in the dual case or $u/y$ in the primal case.
 
 All denominators divide $(\det P)^2$ in these formulas, and the degrees
-are $O(n)$. The count is $d=s+h_j-1$, hence $p-d=m-s$ independently
-of $j$. This cancellation is why no intermediate rank is excluded.
+are $O(n)$. Use $d=s+h_j-1$ in this case.
 
-For each possible record, apply the counting rule to its specified
-entries and average over the fixed entries. The number of records is
-at most $2m(n+1)\sum_{j=0}^r\binom nj=n^{O(m)}$. The union bound permits
-the record and all witness parameters to depend on the full draw.
-This proves the proposition. $\square$
+### Applying the record bound
+
+Use [`PivotRecords.Active`](../Optimlib/Analysis/PivotPredictions.lean)
+to index the events. Provide the distinguished matrix, its sign and the
+unordered trailing set $J$. For $j=r$ use `none`; for $j<r$ provide
+`some a` with $a\in J$. Use `entries` for the predicted coordinates and
+[`counts`](../Optimlib/Analysis/PivotRecords.lean) for $p\le3m$ and
+$p-d\ge m-s$.
+
+To apply `PivotRecords.expect_le_of_predictions`, choose an integer $C\ge3$
+with degree bound $Cn$. Provide a cover of the target event and
+[`PolynomialCount.HasPredictions`](../Optimlib/Analysis/PredictionCover.lean)
+for each record. For each fixed complement, give the polynomials before
+choosing the shared parameters for each draw. Neither the record nor the
+parameters have to be selected in advance. The resulting probability
+bound is $n^{(8+(4C^2+6)C)m}W^{-(m-s)}$.
+
+Replay the [grid examples](../OptimlibTest/RationalPrediction.lean) with
+`lake env lean -DwarningAsError=true OptimlibTest/RationalPrediction.lean`.
 
 ## Scope and prior work
 
-This is a written argument, not a Lean theorem. The grid is unchanged,
-unlike the [partial-grid counterexample](sdp-diagonal-shifts.md#when-one-matrix-has-only-diagonal-noise).
+The counting rule and record bound are verified in Lean. The proposition
+is not: the pivot construction and the two fits for the SDP event still
+need Lean proofs. The grid is unchanged, unlike the
+[partial-grid counterexample](sdp-diagonal-shifts.md#when-one-matrix-has-only-diagonal-noise).
 
 [Tang and Lim, §§5.1–5.3](https://arxiv.org/pdf/2612.27844#page=9)
 and their [Lean proof of the vector case](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/Section5.md)
