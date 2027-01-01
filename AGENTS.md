@@ -33,6 +33,11 @@ Read original proofs and report:
 Compare improvements under matching assumptions. Distinguish new
 results, alternative proofs, and formalizations.
 
+Formalize new results in Lean whenever possible. Add reusable
+definitions and theorems to `Optimlib/` as they stabilize.
+Written proofs and temporary Lean checks are not substitutes
+for committed formalizations.
+
 ## Verification
 
 - `lake --wfail build` — Build the library and fail on warnings.
