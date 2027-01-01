@@ -143,6 +143,7 @@ public import Optimlib.Analysis.LatticeIndexSum
 public import Optimlib.Analysis.GraphCharts
 public import Optimlib.Analysis.GraphCount
 public import Optimlib.Analysis.HeightCount
+public import Optimlib.Analysis.AdaptiveHeight
 public import Optimlib.Analysis.PenalizedMinimizer
 public import Optimlib.Analysis.ApproximationProfile
 public import Optimlib.Analysis.HeightRange
@@ -461,6 +462,7 @@ public import Optimlib.Cone.PositiveSemidefinite.MatrixSubspace
 public import Optimlib.Cone.PositiveSemidefinite.VectorSubspace
 public import Optimlib.Cone.PositiveSemidefinite.SparseMargin
 public import Optimlib.Cone.PositiveSemidefinite.MarginTransfer
+public import Optimlib.Cone.PositiveSemidefinite.AdaptiveSubspace
 public import Optimlib.Cone.PositiveSemidefinite.RationalGap
 public import Optimlib.Cone.PositiveSemidefinite.DenseInput
 public import Optimlib.Cone.PositiveSemidefinite.DenseEncoding

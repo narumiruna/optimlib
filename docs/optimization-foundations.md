@@ -739,9 +739,11 @@ For a vector witness in a [fixed subspace](sdp-subspace-margins.md),
 use [`primal_subspace_le` or `dual_subspace_le`](../Optimlib/Cone/PositiveSemidefinite/VectorSubspace.lean).
 For a sparse witness with support chosen after sampling, use
 [`primal_sparse_le` or `dual_sparse_le`](../Optimlib/Cone/PositiveSemidefinite/SparseMargin.lean).
-Use the [height count](rational-subspace-count.md) for any real $D\ge1$.
-The [data-dependent SDP bound](sdp-adaptive-subspaces.md) for general
-heights is not yet fully formalized.
+For either witness type with a rational subspace chosen after sampling,
+use [`exists_adaptive_height_bounds`](../Optimlib/Cone/PositiveSemidefinite/AdaptiveSubspace.lean)
+for any real height limit $D\ge1$. See the [data-dependent bounds](sdp-adaptive-subspaces.md)
+for the joint rank and height budget and the [counting guide](rational-subspace-count.md)
+for the underlying count. The high-cost case is not yet fully formalized.
 
 For both margins the [record-based precision bound](sdp-record-precision.md)
 gives $W^{-cm}$ without a witness restriction at $O(N\log m)$ bits.

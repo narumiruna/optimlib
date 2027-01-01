@@ -52,14 +52,29 @@ of $E\cap\mathbb Z^p$.
 
 ## Low height: count both the witness parameters and the subspace
 
-**Proposition 1.** Fix either type of vector, $1\le s<m$ and $D\ge1$.
-The probability of $|f|\le\epsilon$ and the existence of witnesses and
-a rational $s$-dimensional $E$ with $h(E)\le D$ and
-$\operatorname{dist}(v,E)\le\tau$ is at most
+For Proposition 1, use
+[`SymmetricGrid.exists_adaptive_height_bounds`](../Optimlib/Cone/PositiveSemidefinite/AdaptiveSubspace.lean).
+Obtain the exponent $k$ once. Supply the base matrices, dimension and
+norm bounds, then choose the primal result with $b$ or the dual result
+with $A_0$. Each result gives a pair of
+[`RationalSubspace.HasHeightBound`](../Optimlib/Analysis/AdaptiveHeight.lean)
+estimates:
 
-$$
-n^{O(m)}D^p W^{-(m-s)}.
-$$
+| Witness near the selected subspace | Primal event | Dual event | Ambient dimension $p$ |
+|---|---|---|---|
+| Normalized maximizing vector | `PrimalVectorEvent` | `DualVectorEvent` | $m$ |
+| Coefficients of the trace-normalized minimizer | `PrimalMatrixEvent` | `DualMatrixEvent` | $d$ |
+
+Apply either estimate to $1\le s<m$ and any real $D\ge1$. It bounds
+the probability of $|f|\le\epsilon$ and a witness within $\tau$ of
+**some** rational subspace of rank $s$ and height at most $D$ by
+$n^{km}D^p/W^{m-s}$. No selection rule is required.
+See [`all_four_counts` and `select_after_draw`](../OptimlibTest/AdaptiveSubspace.lean)
+for the four explicit bounds and for a rule that uses the whole sample.
+For the matrix case with $1\le D<\sqrt{2}$, use the bound
+$n^{13m}/W^{m-s}$ from [`adaptive_matrix_primal` and `adaptive_matrix_dual`](../Examples/TangLim2026.lean).
+
+### Fixed subspaces
 
 For the vector case, choose a [maximizer](#the-two-witnesses).
 Apply [`sdpPrimalMarginOn_lower_of_approx` or
@@ -88,34 +103,35 @@ bounds, use `expect_le_of_near_matrix` instead.
 - Use [`SymmetricGrid.diagonal_predictions`](../Optimlib/Cone/PositiveSemidefinite/DiagonalPrediction.lean)
   to obtain the prediction rule for a fixed diagonal index.
 
-For a subspace selected after sampling, [`adaptive_matrix_primal` and
-`adaptive_matrix_dual`](../Examples/TangLim2026.lean) give
-$n^{13m}W^{-(m-s)}$ for the matrix case when $1\le D<\sqrt{2}$.
-For a general $D$, use [`RationalSubspace.expect_bounded_le_of_count`](../Optimlib/Analysis/HeightUnion.lean)
-with the fixed-subspace estimate and a count of at most
-$H\binom ps$ subspaces. Set $H=CD^p$ for the bound above.
-For any real $D\ge1$, take $C$ from
-[`RationalSubspace.exists_height_count_bound`](../Optimlib/Analysis/HeightCount.lean).
-See the [counting guide](rational-subspace-count.md) for the required rank bounds.
+Use [`RationalSubspace.exists_height_overhead`](../Optimlib/Analysis/AdaptiveHeight.lean)
+when $n\ge2$ and $m\le p\le n^2$. Supply a bound $n^{jm}/W^{m-s}$ for
+every fixed real subspace of each rank $1\le s<m$, with the same $j$.
+For a different bound on the number of candidate subspaces, use [`expect_bounded_le_of_count`](../Optimlib/Analysis/HeightUnion.lean)
+and the [counting guide](rational-subspace-count.md).
+
+### A joint rank and height budget
+
+For $0<\eta<1$, use
+[`LowHeightEvent`](../Optimlib/Analysis/AdaptiveHeight.lean)
+to allow the rank and height to vary with the draw subject to
+$1\le s<m$ and $s+p\log_W h(E)\le(1-\eta)m$.
+
+- Apply `HasHeightBound.expect_low_le` to one witness type or
+  `HasHeightBound.expect_either_le` to the pair for **one** margin.
+  The latter gives $n^{(k+2)m} W^{-\eta m}$.
+- Use [`adaptive_low_height`](../Examples/TangLim2026.lean) for
+  $W^{-\eta m/2}$ when $W\ge n^{C_\eta}$. Obtain $C_\eta$ before
+  choosing the dimensions. For an explicit width condition in terms of
+  $k$, use `HasHeightBound.expect_either_le_of_width`.
+- For $\eta=1/2$, see [`half_budget`](../OptimlibTest/AdaptiveSubspace.lean)
+  for the connection to `HeightRange.HasLowHeight`.
 
 ```sh
+lake --wfail build
+lake env lean -DwarningAsError=true OptimlibTest/AdaptiveSubspace.lean
 lake env lean -DwarningAsError=true OptimlibTest/MatrixSubspace.lean
 lake env lean -DwarningAsError=true Examples/TangLim2026.lean
 ```
-
-In particular, for any fixed $0<\eta<1$, the event that **either** vector
-admits such an approximation with
-
-$$
-s+p\log_W h(E)\le(1-\eta)m
-$$
-
-has probability at most $n^{O(m)}W^{-\eta m}$ together with $|f|\le\epsilon$.
-For each $s$ use $D=W^{((1-\eta)m-s)/p}$, skipping $D<1$. For
-$W\ge n^{C_\eta}$ the bound is at most $W^{-\eta m/2}$. The union over
-subspaces is the finite-output principle of
-[Dwork et al., Theorem 9](https://arxiv.org/pdf/1506.02629#page=8);
-it is the height count that controls its cost here.
 
 ## High cost: the precision needed by the translation argument
 

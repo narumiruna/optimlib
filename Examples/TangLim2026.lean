@@ -474,6 +474,36 @@ theorem adaptive_matrix_dual (c : S) (hs : 1 ≤ s) (hsm : s < m) (hn : 2 ≤ n)
 
 end SmallHeight
 
+open scoped Classical Matrix.Norms.L2Operator in
+open RationalSubspace in
+theorem adaptive_low_height (η : ℝ) (hη : 0 < η) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {n m W : ℕ} [NeZero n] [NeZero W] {B : ℝ}
+      (base : Fin m → SymmetricMatrix (Fin n)),
+      2 ≤ n → 2 ≤ m → m < n * (n + 1) / 2 → 2 ≤ W → (n : ℝ) ^ C ≤ W →
+      16 ≤ B → (2 : ℝ) ^ n ≤ B → (m : ℝ) ≤ B →
+      (∀ u : SymmetricGrid n m W, ∑ i, ‖(perturb base u i).toMatrix‖ ≤ B) →
+      (∀ b : EuclideanSpace ℝ (Fin m), B⁻¹ ≤ ‖b.ofLp‖ → ‖b.ofLp‖ ≤ B →
+        (𝔼 u : SymmetricGrid n m W, if
+          LowHeightEvent m W η (PrimalVectorEvent base b B) u ∨
+          LowHeightEvent m W η (PrimalMatrixEvent base b B) u then (1 : ℝ) else 0) ≤
+            (W : ℝ) ^ (-(η * m / 2))) ∧
+      (∀ c : SymmetricMatrix (Fin n), c.minEigenvalue ≤ -B⁻¹ →
+        (𝔼 u : SymmetricGrid n m W, if
+          LowHeightEvent m W η (DualVectorEvent base c B) u ∨
+          LowHeightEvent m W η (DualMatrixEvent base c B) u then (1 : ℝ) else 0) ≤
+            (W : ℝ) ^ (-(η * m / 2))) := by
+  obtain ⟨k, h⟩ := exists_adaptive_height_bounds
+  refine ⟨2 * ((k : ℝ) + 2) / η, by positivity, ?_⟩
+  intro n m W _ _ B base hn hm hmn hw hwidth hB hnB hmB ha
+  obtain ⟨hp, hd⟩ := h base hn hmn hB hnB hmB ha
+  constructor
+  · intro b hb hb'
+    obtain ⟨hx, hy⟩ := hp b hb hb'
+    exact hx.expect_either_le_of_width hy hn (by omega) hw hη hwidth
+  · intro c hc
+    obtain ⟨hx, hy⟩ := hd c hc
+    exact hx.expect_either_le_of_width hy hn (by omega) hw hη hwidth
+
 section FixedVector
 
 open scoped Classical
@@ -541,5 +571,6 @@ end Optimlib.Examples.TangLim2026
 #print axioms Optimlib.Examples.TangLim2026.remaining_range
 #print axioms Optimlib.Examples.TangLim2026.adaptive_matrix_primal
 #print axioms Optimlib.Examples.TangLim2026.adaptive_matrix_dual
+#print axioms Optimlib.Examples.TangLim2026.adaptive_low_height
 #print axioms Optimlib.Examples.TangLim2026.dense_primal_subspace
 #print axioms Optimlib.Examples.TangLim2026.dense_dual_subspace
