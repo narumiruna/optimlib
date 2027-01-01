@@ -12,13 +12,19 @@
 
 ## Repository structure
 
-- `Optimlib/` — Reusable definitions and theorems grouped by mathematical concept.
-- `OptimlibTest/` — Public API tests, counterexamples and cross-checks between results.
-- `Examples/` — Worked examples from books and papers using the public API.
-- `Wanted/` — Open research goals stated with `def_wanted` and `proof_wanted`.
-- `docs/` — Guides to source references, theorem assumptions and replay commands.
+Choose the directory by purpose, not by the strength of the result.
+
+| Directory | Files at `e7f248ed` | Purpose | Lean CI |
+|---|---:|---|:---:|
+| `Optimlib/` | 443 | Reusable definitions, lemmas and theorems grouped by mathematical concept | Yes |
+| `Examples/` | 23 | Reproductions of published results, applications and demonstrations of alternative proof methods | No |
+| `OptimlibTest/` | 307 | Public API tests, counterexamples, boundary cases and cross-checks | Yes |
+| `Wanted/` | 0 | Open research goals stated with `def_wanted` and `proof_wanted` | No |
+| `docs/` | 12 | Usage instructions only | No |
 
 ## Mathematical research
+
+Start by finding and reading relevant definitions and theorems across the repository.
 
 Before research or delegation, search papers and formalizations across
 fields by structure and method. Repeat for each new goal or method.
@@ -33,10 +39,10 @@ Read original proofs and report:
 Compare improvements under matching assumptions. Distinguish new
 results, alternative proofs, and formalizations.
 
-Formalize new results in Lean whenever possible. Add reusable
-definitions and theorems to `Optimlib/` as they stabilize.
-Written proofs and temporary Lean checks are not substitutes
-for committed formalizations.
+- Formalize new results in Lean. Do not write informal proofs or proof
+  sketches anywhere in this repository, including `docs/` and temporary files.
+- Add reusable definitions and theorems to `Optimlib/` as they stabilize.
+- Temporary Lean checks do not replace committed formalizations.
 
 ## Verification
 
