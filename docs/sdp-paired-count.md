@@ -20,6 +20,10 @@ spectrum beyond the dual hypothesis above. Since $m^2<N$, this gives
 $O_\delta(N^{1+\delta/2})$ bits. It does not give $O(N)$ uniformly:
 the constants depend on $\delta$. This is a written proof about
 margins, not an end-to-end Lean verification or a runtime bound.
+A [logarithmic refinement](sdp-log-precision.md) shares variables across
+stages and changes the auxiliary sample counts. It gives
+$O_\eta(N(\log m)^{1+\eta})$ bits for each fixed $0<\eta\le1$
+under the same hypotheses.
 
 The [coefficient budget](sdp-coefficient-budgets.md) charged a large
 matrix direction once per retained pivot column. Here we match two

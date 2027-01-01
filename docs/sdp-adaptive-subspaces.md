@@ -193,8 +193,9 @@ The gap is the cost of selecting a subspace of intermediate height.
 For example, for $x$ the count has a factor $D^m$, but Proposition 1
 saves only $W^{m-s}$. [Tang and Lim, (44)–(45)](https://arxiv.org/pdf/2612.27844#page=9)
 pay the height cost with stronger concentration estimates at several
-precisions. The [paired count](sdp-paired-count.md) covers all heights
-at $O_\delta(Nm^\delta)$ bits for each fixed $0<\delta\le1$.
+precisions. The [logarithmic refinement](sdp-log-precision.md) of
+the [paired count](sdp-paired-count.md) covers all heights at
+$O_\eta(N(\log m)^{1+\eta})$ bits for each fixed $0<\eta\le1$.
 At linear precision the [budget bound](sdp-precision.md#a-cost-budget)
 further requires any remaining witness pair to increase in approximation
 cost between every indicated pair of scales. These are written arguments,
