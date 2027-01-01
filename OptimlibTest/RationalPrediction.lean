@@ -72,6 +72,24 @@ theorem capped_entries :
   rw [card_entries]
   norm_num [columns, trailing, capped, rank_two, params, size]
 
+theorem pivot_error_budgets :
+    predictionBound capped 0 = 1 / 8 ∧ predictionBound uncapped 0 = 3 / 16 ∧
+      predictionBound uncapped 1 = 1 / 16 := by
+  norm_num [predictionBound, capped, uncapped]
+
+theorem both_predictions (base : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ)
+    (c : Matrix (Fin 2) (Fin 2) ℝ) (b : Fin 2 → ℝ) (δ : ℝ)
+    (E : Submodule ℝ (Fin 2 → ℝ)) (he : Module.finrank ℝ E = 1) :
+    HasPredictions (fun u : SymmetricGrid 2 2 W => Function.uncurry u) (entries capped) 1 8
+      (fun u => Fits capped (draw base u) c b δ E) ∧
+    HasPredictions (fun u : SymmetricGrid 2 2 W => Function.uncurry u) (entries uncapped) 1 8
+      (fun u => Fits uncapped (draw base u) c b δ E) := by
+  constructor
+  · rw [← capped_entries.2]
+    exact has_predictions (by decide) le_rfl capped base c b δ E he
+  · rw [← uncapped_entries.2]
+    exact has_predictions (by decide) le_rfl uncapped base c b δ E he
+
 theorem joint_grid [NeZero W] :
     (𝔼 u : SymmetricGrid 2 2 W, if u 0 s(1, 1) = u 1 s(1, 1) then (1 : ℝ) else 0) ≤
       2 ^ 268 / (W : ℝ) := by
@@ -139,4 +157,6 @@ end Optimlib.Examples.RationalPrediction
 #print axioms Optimlib.Examples.RationalPrediction.capped
 #print axioms Optimlib.Examples.RationalPrediction.uncapped_entries
 #print axioms Optimlib.Examples.RationalPrediction.capped_entries
+#print axioms Optimlib.Examples.RationalPrediction.pivot_error_budgets
+#print axioms Optimlib.Examples.RationalPrediction.both_predictions
 #print axioms Optimlib.Examples.RationalPrediction.joint_grid

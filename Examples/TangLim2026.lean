@@ -474,6 +474,47 @@ theorem adaptive_matrix_dual (c : S) (hs : 1 ≤ s) (hsm : s < m) (hn : 2 ≤ n)
 
 end SmallHeight
 
+section FixedVector
+
+open scoped Classical
+
+variable {s : ℕ} [NeZero n] [NeZero m]
+
+theorem dense_primal_subspace (P : DenseSDP n m) (ℓ : ℕ) (F : Submodule ℝ E)
+    (he : Module.finrank ℝ F = s) (hn : 2 ≤ n) (hs : 1 ≤ s) (hsm : s < m)
+    (hmn : m < n * (n + 1) / 2) (hb : P.b ≠ 0) :
+    let ε := ((2 : ℝ) ^ (560 * P.inputBits .full ℓ))⁻¹
+    (𝔼 u : Grid n m ℓ,
+      let A := rowMap (P.sample .full u)
+      if -ε ≤ sdpPrimalMarginOn A P.rhs F ∧ sdpPrimalMarginOn A P.rhs F ≤ sdpPrimalMargin A P.rhs ∧
+        sdpPrimalMargin A P.rhs ≤ ε then (1 : ℝ) else 0) ≤
+      (n : ℝ) ^ (288 * m) / ((2 : ℝ) ^ ℓ) ^ (m - s) := by
+  obtain ⟨hB, hnB, hmB, _, ha, _, hb₀, _⟩ := P.full_grid_data_bounds ℓ
+  have h := primal_subspace_le (W := 2 ^ ℓ) hn hs hsm hmn P.rows P.rhs F he
+    hB hnB hmB ha (hb₀ hb)
+  rw [← pow_mul, show 10 * P.inputBits .full ℓ * 56 = 560 * P.inputBits .full ℓ by ring,
+    Nat.cast_pow, Nat.cast_ofNat] at h
+  have hf : F ≠ ⊥ := Submodule.one_le_finrank_iff.mp (hs.trans_eq he.symm)
+  simpa only [sdpPrimalMarginOn_le _ _ hf, true_and, DenseSDP.sample] using h
+
+theorem dense_dual_subspace (P : DenseSDP n m) (ℓ : ℕ) (F : Submodule ℝ E)
+    (he : Module.finrank ℝ F = s) (hn : 2 ≤ n) (hs : 1 ≤ s) (hsm : s < m)
+    (hmn : m < n * (n + 1) / 2) (hc : ¬ P.cost.toMatrix.PosSemidef) :
+    let ε := ((2 : ℝ) ^ (560 * P.inputBits .full ℓ))⁻¹
+    (𝔼 u : Grid n m ℓ,
+      let A := rowMap (P.sample .full u)
+      if -ε ≤ sdpDualMarginOn A P.cost F ∧ sdpDualMarginOn A P.cost F ≤ sdpDualMargin A P.cost ∧
+        sdpDualMargin A P.cost ≤ ε then (1 : ℝ) else 0) ≤
+      (n : ℝ) ^ (288 * m) / ((2 : ℝ) ^ ℓ) ^ (m - s) := by
+  obtain ⟨hB, hnB, hmB, _, ha, _, _, hc₀⟩ := P.full_grid_data_bounds ℓ
+  have h := dual_subspace_le (W := 2 ^ ℓ) hn hs hsm hmn P.rows P.cost F he
+    hB hnB hmB ha (hc₀ hc)
+  rw [← pow_mul, show 10 * P.inputBits .full ℓ * 56 = 560 * P.inputBits .full ℓ by ring,
+    Nat.cast_pow, Nat.cast_ofNat] at h
+  simpa only [sdpDualMarginOn_le, true_and, DenseSDP.sample] using h
+
+end FixedVector
+
 end Optimlib.Examples.TangLim2026
 
 #print axioms Optimlib.Examples.TangLim2026.primal_iff
@@ -500,3 +541,5 @@ end Optimlib.Examples.TangLim2026
 #print axioms Optimlib.Examples.TangLim2026.remaining_range
 #print axioms Optimlib.Examples.TangLim2026.adaptive_matrix_primal
 #print axioms Optimlib.Examples.TangLim2026.adaptive_matrix_dual
+#print axioms Optimlib.Examples.TangLim2026.dense_primal_subspace
+#print axioms Optimlib.Examples.TangLim2026.dense_dual_subspace

@@ -735,9 +735,12 @@ For a matrix witness near a fixed real subspace, use
 For a rational subspace selected after sampling with height at most
 $D$, where $1\le D<\sqrt{2}$, see `adaptive_matrix_primal` and `adaptive_matrix_dual`
 in the [example](../Examples/TangLim2026.lean).
-The [fixed vector subspace bound](sdp-subspace-margins.md) and the
-[data-dependent extension](sdp-adaptive-subspaces.md) for general
-heights are not yet fully formalized.
+For a vector witness in a [fixed subspace](sdp-subspace-margins.md),
+use [`primal_subspace_le` or `dual_subspace_le`](../Optimlib/Cone/PositiveSemidefinite/VectorSubspace.lean).
+For a sparse witness with support chosen after sampling, use
+[`primal_sparse_le` or `dual_sparse_le`](../Optimlib/Cone/PositiveSemidefinite/SparseMargin.lean).
+The [data-dependent extension](sdp-adaptive-subspaces.md) for general
+heights is not yet fully formalized.
 
 For both margins the [record-based precision bound](sdp-record-precision.md)
 gives $W^{-cm}$ without a witness restriction at $O(N\log m)$ bits.

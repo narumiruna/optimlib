@@ -27,7 +27,7 @@ On a draw with $|f|\le\epsilon$, take any maximizer $(\bar t,\bar x)$
 of the margin and any minimizer $(\bar Y,\bar u)$ in the corresponding
 minimax identity for $f_+$. Omit unused terms, setting $\bar t=0$ in the
 primal case and $\bar u=0$ in the dual case. As in the
-[normalization argument](sdp-subspace-margins.md#two-witnesses-at-the-same-draw),
+[normalized witness API](sdp-subspace-margins.md#two-witnesses-at-the-same-draw),
 put
 
 $$
@@ -68,8 +68,9 @@ with the normalized vector's distance bound. Use the `_general` versions
 for a different tolerance. The specializations [`primal_transfer` and
 `dual_transfer`](../OptimlibTest/MatrixSubspace.lean) give
 $f_E\ge-B^{-56}$ and $f\le B^{-56}$.
-The vector case still needs the $n^{O(m)}W^{-(m-s)}$ probability bound
-from the [fixed-subspace proposition](sdp-subspace-margins.md).
+For a fixed real subspace, apply [`SymmetricGrid.primal_subspace_le` or
+`SymmetricGrid.dual_subspace_le`](../Optimlib/Cone/PositiveSemidefinite/VectorSubspace.lean)
+for the [bound](sdp-subspace-margins.md) $n^{288m}W^{-(m-s)}$.
 
 For the matrix case, fix a real $s$-dimensional subspace $E$ before
 sampling. Use [`SymmetricGrid.primal_matrix_event_le` or
