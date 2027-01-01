@@ -1,3 +1,22 @@
+## 0.2.0
+
+### Minor Changes
+
+- Bound SDP margins on dense rational grids at linear precision. Add restricted
+  margin witnesses, conditional moment estimates, rational subspace heights and
+  scale selection results. Characterize inexact proximal steps for the zero
+  function.
+
+- Bound the probability of an SDP matrix witness near a fixed subspace.
+  Add affine slice coordinates, vector margin transfer bounds, and an exact
+  count of rational subspaces of height below the square root of two.
+
+- Bound the probability of fitting integer grid entries by rational functions
+  of shared parameters. Add strict polynomial sign counts and a conditional
+  bound for both SDP pivot cases.
+
+- Add primal and dual semidefinite feasibility margins and a characteristic polynomial test for positive semidefiniteness. Bound small margins under discrete perturbations and prove tail and moment bounds for adaptive sign tests.
+
 ## 0.1.0
 
 ### Minor Changes
