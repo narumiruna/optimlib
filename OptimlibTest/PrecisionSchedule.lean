@@ -10,9 +10,9 @@ theorem two_profiles {ι κ : Type*} [Fintype ι] [Fintype κ]
     {W R K p γ C : ℝ} {T : ℕ} (x : EuclideanSpace ℝ ι) (y : EuclideanSpace ℝ κ)
     (hW : 1 < W) (hR : 1 ≤ R) (hx : R⁻¹ < ‖x‖) (hy : R⁻¹ < ‖y‖)
     (hK : 1 < K) (hp : 0 < p) (hγ : 0 ≤ γ) (hC : 0 < C)
-    (hsize : C * K ^ (p + γ) ≤ T) (hlow : min (F W R x T) (F W R y T) < K) :
+    (hsize : C * K ^ (p + γ) ≤ T) (hlow : min (F W R x T) (F W R y T) ≤ K) :
     ∃ A, PrecisionScore.IsSelected (fun s => min (F W R x s) (F W R y s)) T K p γ C A := by
-  apply PrecisionScore.exists_selected hK hp hγ hC hsize _ _ hlow.le
+  apply PrecisionScore.exists_selected hK hp hγ hC hsize _ _ hlow
   · exact ((F_monotone hW hR x).min (F_monotone hW hR y)).monotoneOn _
   · intro i hi
     have hR' := zero_lt_one.trans_le hR

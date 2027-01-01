@@ -103,7 +103,8 @@ for $h(E)=q\sqrt{\det(I+M^\top M)}$. Use
 for the $q^{p-s}$ choices of row cosets with integrality domain
 containing $L$. The count includes matrices with larger domains.
 
-Fix one coset per row. Write $a=p-s$ and
+Fix one coset per row. Let $z_j$ be the transpose of row $j$ of $M$.
+Write $a=p-s$ and
 $S_i=I+\sum_{j=1}^i z_jz_j^\top$. The [`det_add_vecMulVec` identity](../Optimlib/Analysis/RationalSubspace.lean)
 allows us to sum $(\det S_a)^{-(p-1/2)/2}$ over the rows in reverse order.
 At step $i$ the exponent of $\det S_i$ is $-(s+i-1/2)/2$.
