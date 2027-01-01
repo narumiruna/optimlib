@@ -49,8 +49,12 @@ of $x$. Do not count the dual scalar as a coordinate.
 Keep the dimension, grid, and data assumptions above. Instead of a fixed
 $E$, supply $\eta>0$, $s\le(1-\eta)m$ and $W\ge n^{578/\eta}$.
 The probability bound is $W^{-\eta m/2}$. It does not cover draws
-that require a dense witness. For another event with a bound on each
-coordinate subspace, use [`expect_le_of_sparse_cover`](../Optimlib/Analysis/SparseCover.lean).
+that require a dense witness.
+
+To reuse [`expect_le_of_sparse_cover`](../Optimlib/Analysis/SparseCover.lean),
+supply a probability bound for **every** real subspace of dimension $s$.
+For each draw in the target event, provide a sparse vector and show
+that the subspace event holds for every such subspace containing it.
 
 ## Two witnesses at the same draw
 
