@@ -298,6 +298,9 @@ is $\langle s,x\rangle$. Zero gap certifies both optimizers.
   certifies feasibility. A zero margin can occur with either answer.
   [Diagonal shifts and adaptive precision](docs/sdp-diagonal-shifts.md)
   bound the probability of a small margin and the cost of deciding feasibility.
+  For dense rational inputs, [`DenseSDP`](Optimlib/Cone/PositiveSemidefinite/DenseMargin.lean)
+  gives the one-diagonal bounds at $16N$ bits for either sampling law
+  when $b\ne0$ (primal) or $A_0\not\succeq0$ (dual).
 - The [homogeneous self-dual embedding](docs/optimization-foundations.md#homogeneous-self-dual-embedding)
   uses $s=\tau c-A^*y$ and $\kappa=\langle b,y\rangle-\langle c,x\rangle$.
   Divide by $\tau>0$ for a zero-gap pair. Positive $\kappa$ certifies primal

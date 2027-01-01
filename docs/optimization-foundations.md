@@ -690,7 +690,7 @@ inequalities.
 
 ### Smoothed running time
 
-The [diagonal-shift proof](sdp-diagonal-shifts.md) bounds the cost of
+The [diagonal-shift guide](sdp-diagonal-shifts.md) bounds the cost of
 deciding feasibility. The estimates count **slow decisions**, not wrong
 answers. In the [worked example](../Examples/TangLim2026.lean),
 `adaptive_primal` tests $-f_P$ and `adaptive_dual` tests $f_D$.
@@ -699,7 +699,7 @@ Both assume a correct exact decision when the probes are inconclusive.
 - [`AdaptiveSign.run`](../Optimlib/Algorithm/AdaptiveSign.lean) doubles
   the requested precision from one bit up to, but not including,
   $B=(2n)^m$. The procedure does not use the noise level or the original
-  input length. `run_correct` and `run_cost_le` check the decisions and
+  input length. `run_correct` and `run_cost_bounds` check the decisions and
   the sum of the supplied costs, not the implementation of the probes.
 - [`SymmetricGrid.primal_margin_small` and `dual_margin_small`](../Optimlib/Cone/PositiveSemidefinite/Grid.lean)
   prove small-value bounds from explicit inequalities on the data.
@@ -724,8 +724,11 @@ Both assume a correct exact decision when the probes are inconclusive.
   also covers dependent draws with a bounded second moment of their
   density relative to the uniform grid.
 
-The argument for linear precision on rational inputs in Corollary 2 is
-a written proof. The Lean results use its explicit numerical conditions.
+For dense rational inputs, use [`DenseSDP.primal_margin_small` and
+`DenseSDP.dual_margin_small`](../Optimlib/Cone/PositiveSemidefinite/DenseMargin.lean)
+at $16N$ bits. Use `dense_primal_cost` or `dense_dual_cost` in the
+example for the associated cost bound. These results do not supply the
+stronger probability estimate required by `dense_grid_moment`.
 A separate [written proof](sdp-subspace-margins.md) gives a full-grid
 bound at linear precision for the event that the margin is small and
 a fixed lower-dimensional subspace contains a near-optimal witness.
@@ -785,9 +788,8 @@ Skew-adjointness gives $\langle x,s\rangle=\tau\kappa=0$.
    can hold at once.
 3. If $\tau=\kappa=0$, these scalars alone give no decision. The zero
    point always qualifies, but the vectors can still certify infeasibility.
-   For example, take $K=\mathbb R_+$, $A=0$ and $b=c=x=y=1$. Both scalars
-   vanish, yet $-y$ certifies primal infeasibility because $-A^*y=0$ and
-   $\langle b,y\rangle=1$.
+   Use [`zero_scalars_primal_certificate`](../OptimlibTest/HomogeneousEmbedding.lean)
+   for an example with $K=\mathbb R_+$, $A=0$ and $b=c=x=y=1$.
    In the [weakly infeasible SDP](../OptimlibTest/WeaklyInfeasible.lean),
    $X\succeq0$, $X_{11}=0$, $X_{12}=1$ are inconsistent, but the matrices
    $((t,1),(1,1/t))$ approach the requested entries as $t\downarrow0$.

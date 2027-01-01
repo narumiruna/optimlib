@@ -77,17 +77,21 @@ G_{v,s}(E)=C(E)+\tfrac12\log_W\!\left(1+R^{2s}\operatorname{dist}(v,E)^2\right),
 \qquad G(s)=\min_{v,E}G_{v,s}(E).
 $$
 
-Minima exist: primitive integer exterior coordinates of bounded norm
-have only finitely many values and determine the subspace. All costs
-are nondecreasing in $s$. Since $\|v\|\ge1/\sqrt n$, the penalty for
+Use [`ApproximationProfile.F_attained` and `G_attained`](../Optimlib/Analysis/ApproximationProfile.lean)
+for the two minima, and `F_monotone` and `G_monotone` for monotonicity.
+[`RationalSubspace.finite_height_le`](../Optimlib/Analysis/FiniteHeight.lean)
+gives finiteness, not a dimension-uniform count.
+Since $\|v\|\ge1/\sqrt n$, the penalty for
 $E=0$ exceeds $2K$. With $\nu=\log_W\sqrt2\le10^{-5}$ we have
 
 $$
 0.03\le G(s)\le F(s)+\nu\le K+\nu\le2K. \tag{1}
 $$
 
-The upper comparison uses a minimizer for $F(s)$. Conversely a winner
-$E$ for $G(s)$ satisfies $\operatorname{dist}(v,E)\le W^{2K}R^{-s}\le R^{-(s-1)}$.
+Use `G_le_F_add` for the upper comparison and `G_bounds` with the
+zero-subspace exclusion for the lower bound and the distance estimate.
+For a winner $E$ the required tolerance is
+$\operatorname{dist}(v,E)\le W^{2K}R^{-s}\le R^{-(s-1)}$.
 We do not need the two minima to agree.
 
 ## Nested minimizers
@@ -122,25 +126,25 @@ volume gained by appending them to the common part: each successive
 orthogonal distance can only decrease. This proves the inequality.
 Since dimension is modular, $G_{v,s}$ is submodular.
 
-For $t\ge s$, the difference $G_{v,t}(E)-G_{v,s}(E)$ decreases under
-inclusion: $(1+R^{2t}u)/(1+R^{2s}u)$ increases in $u\ge0$, and squared
-distance decreases. Hence
+Use [`PenalizedMinimizer.mixed_le`](../Optimlib/Analysis/PenalizedMinimizer.lean)
+with the same-scale submodularity inequality at $s$ to obtain, for $t\ge s$,
 
 $$
 G_{v,s}(U\cap V)+G_{v,t}(U+V)\le G_{v,s}(U)+G_{v,t}(V). \tag{2}
 $$
 
-For minimizers $U,V$ at $s,t$ the reverse inequality follows from
-minimality, so $U\cap V$ minimizes at $s$. Least dimension forces
-$U\subseteq V$. This also proves uniqueness of the least-dimensional
-choice at a fixed scale. This is the [Topkis comparison](https://eml.berkeley.edu/~fechenique/lecture_notes/echenique_MCS.pdf#page=30)
-applied to the negative cost. In particular **each side uses at most
-one such subspace of a given dimension**, even if the winning side of
-$G(s)$ changes repeatedly.
+For the [Topkis comparison](https://eml.berkeley.edu/~fechenique/lecture_notes/echenique_MCS.pdf#page=30),
+use `IsChoice.le`, `IsChoice.unique` and `IsChoice.eq_of_finrank_eq`.
+These require least-dimensional minimizers and same-scale
+submodularity; the latter is not yet proved in Lean here.
 
 ## Selecting a record
 
-Use the running maximum
+Use [`RecordSelection.exists_selected`](../Optimlib/Analysis/RecordSelection.lean)
+for the numerical selection step below. Supply (1), monotonicity, the
+rank bounds and equal costs for charged times on the same side with
+the same rank. The theorem does not establish these hypotheses for the
+SDP witnesses. Its running maximum is
 
 $$
 M_0=0,\qquad M_t=\max_{1\le s\le t}s/G(s)^p.
@@ -208,11 +212,8 @@ assumes a minimizer of the constrained cost. Its short-basis estimate
 for the lattice in $E$ holds for every rational subspace. For the
 complementary basis in (91a)–(91b), the proof uses minimality only to
 rule out a rational superspace $E'\supseteq E$ with $C(E')<C(E)$.
-Our penalty cannot increase on such a superspace. Thus
-
-$$
-C(E')-C(E)\ge G_{v,A}(E')-G_{v,A}(E)\ge0.
-$$
+Use [`PenalizedMinimizer.cost_le_of_le`](../Optimlib/Analysis/PenalizedMinimizer.lean)
+for the comparison $C(E)\le C(E')$ under penalized minimality.
 
 Since $e\le2K/0.03<m<d$, the proof gives the same complementary basis
 with entries bounded by $W^{0.08}$ and smallest singular value at least

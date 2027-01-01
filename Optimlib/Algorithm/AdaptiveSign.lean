@@ -114,6 +114,17 @@ theorem run_cost_le (ha : a.Accurate f) (hc : a.CostBound A k B) (hk : 0 < k) (h
   exact le_trans (Nat.le_add_right _ _) (runFrom_cost ha hc hk hstop _ 0 (zero_add _)
     (by rw [pow_zero]; omega))
 
+theorem run_cost_bounds
+    (ha : a.Accurate f) (hc : a.CostBound A k B) (hk : 0 < k) (hB : 0 < B) (hq : 0 < q) :
+    (a.run B).2 ≤ budget A k q * B ^ k ∧
+      (budget A k q < (a.run B).2 → |f| ≤ 1 / 2 ^ q) := by
+  refine ⟨?_, fun h => le_of_not_gt fun hlt => h.not_ge (run_cost_le ha hc hk hq (.inr hlt))⟩
+  refine le_trans (run_cost_le ha hc hk hB (.inl le_rfl)) ?_
+  unfold budget
+  rw [mul_assoc 2 (A * _), mul_assoc A, ← mul_pow, mul_assoc]
+  exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
+    (Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left B hq)) k))
+
 end AdaptiveSign
 
 end Optimlib

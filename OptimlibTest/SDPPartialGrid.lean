@@ -54,6 +54,23 @@ private theorem adjoint_entry (u : U) (x : EuclideanSpace ℝ (Option P)) (a b :
 
 variable [NeZero k]
 
+theorem dimensions :
+    Fintype.card I = 2 * k ∧ Fintype.card (Option P) = k ^ 2 + 1 ∧
+      Fintype.card (Option P) < Fintype.card (Sym2 I) := by
+  simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_option, Fintype.card_prod,
+    Sym2.card, Nat.choose_two_right, Nat.add_sub_cancel, two_mul, sq, true_and]
+  have hk := NeZero.pos k
+  have : (k * k + 1) * 2 + 2 ≤ (k + k + 1) * (k + k) := by nlinarith
+  omega
+
+theorem full_zero_probability :
+    (𝔼 z : Sym2 I → Fin W, if z = 0 then (1 : ℝ) else 0) =
+      1 / (W : ℝ) ^ (2 * k * (2 * k + 1) / 2) := by
+  rw [expect_eq_sum_div_card, Fintype.sum_ite_eq', card_univ, Fintype.card_fun,
+    Sym2.card, dimensions (k := k) |>.1, Nat.choose_two_right, Nat.add_sub_cancel,
+    mul_comm (2 * k + 1)]
+  simp
+
 theorem dual_margin_zero (u : U) : sdpDualMargin (rowMap (rows 0 u)) (-1) = 0 := by
   refine le_antisymm (not_lt.mp ?_) ?_
   · rw [sdpDualMargin_pos_iff]
@@ -128,6 +145,8 @@ theorem exceeds_exponential_bound {c : ℝ} (hc : 0 < c) (hk : 2 / c < k) (hW : 
 end Optimlib.Examples.SDPPartialGrid
 
 #print axioms Optimlib.Examples.SDPPartialGrid.rows
+#print axioms Optimlib.Examples.SDPPartialGrid.dimensions
+#print axioms Optimlib.Examples.SDPPartialGrid.full_zero_probability
 #print axioms Optimlib.Examples.SDPPartialGrid.dual_margin_zero
 #print axioms Optimlib.Examples.SDPPartialGrid.conditional_zero_probability
 #print axioms Optimlib.Examples.SDPPartialGrid.zeroProbability

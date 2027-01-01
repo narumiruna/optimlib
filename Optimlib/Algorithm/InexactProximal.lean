@@ -19,6 +19,17 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 def IsInexactProxStep (g : H → EReal) (t : ℝ) (a b : H) (ε : ℝ) : Prop :=
   t⁻¹ • (a - b) ∈ epsilonSubdiff g b ε
 
+open scoped RealInnerProductSpace in
+theorem IsInexactProxStep.eq_of_zero_function
+    (h : IsInexactProxStep (fun _ => (0 : EReal)) t a b ε) (ht : 0 < t) : b = a := by
+  by_contra hne
+  let u := t⁻¹ • (a - b)
+  have hu : u ≠ 0 := smul_ne_zero (inv_ne_zero ht.ne') (sub_ne_zero.mpr (Ne.symm hne))
+  have hy := h.2.2 (((ε + 1) / ⟪u, u⟫) • u + b)
+  rw [zero_add, zero_add, EReal.coe_le_coe_iff, add_sub_cancel_right, real_inner_smul_right,
+    div_mul_cancel₀ _ (real_inner_self_pos.mpr hu).ne'] at hy
+  exact (lt_add_one ε).not_ge hy
+
 theorem IsInexactProxStep.gap_le (h : IsInexactProxStep g t a b ε)
     (hg : IsProperFunction g) (ht : 0 < t) (hp : p ∈ effectiveDomain g) :
     (g b).toReal - (g p).toReal ≤

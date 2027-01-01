@@ -1,8 +1,10 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Expect
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Sym
+public import Mathlib.Data.Sym.Card
 
 @[expose] public section
 
@@ -14,6 +16,28 @@ open scoped BigOperators
 namespace Optimlib
 
 abbrev SymmetricGrid (n m W : ℕ) := Fin m → Sym2 (Fin n) → Fin W
+
+namespace SymmetricGrid
+
+abbrev BitIndex (n m ℓ : ℕ) := Fin m × Sym2 (Fin n) × Fin ℓ
+
+def bitEquiv (n m ℓ : ℕ) : SymmetricGrid n m (2 ^ ℓ) ≃ (BitIndex n m ℓ → Bool) :=
+  let bits : Fin (2 ^ ℓ) ≃ (Fin ℓ → Bool) :=
+    finFunctionFinEquiv.symm.trans (Equiv.arrowCongr (Equiv.refl _) finTwoEquiv)
+  let row := (Equiv.arrowCongr (Equiv.refl (Sym2 (Fin n))) bits).trans (Equiv.curry _ _ _).symm
+  (Equiv.arrowCongr (Equiv.refl (Fin m)) row).trans (Equiv.curry _ _ _).symm
+
+theorem card_bitIndex (n m ℓ : ℕ) :
+    Fintype.card (BitIndex n m ℓ) = m * (n * (n + 1) / 2) * ℓ := by
+  simp only [BitIndex, Fintype.card_prod, Sym2.card, Fintype.card_fin, Nat.choose_two_right,
+    Nat.add_sub_cancel, mul_assoc, mul_comm (n + 1) n]
+
+theorem card (n m W : ℕ) :
+    Fintype.card (SymmetricGrid n m W) = W ^ (m * (n * (n + 1) / 2)) := by
+  simp only [SymmetricGrid, Fintype.card_fun, Fintype.card_fin, Sym2.card,
+    Nat.choose_two_right, Nat.add_sub_cancel, mul_comm (n + 1) n, ← pow_mul, mul_comm _ m]
+
+end SymmetricGrid
 
 def SymmetricGrid.DiagonalShift {n m W : ℕ} (u v : SymmetricGrid n m W) (i : Fin m) (t : ℤ) : Prop :=
   ∀ (j : Fin m) (a b : Fin n), ((v j s(a, b)).val : ℤ) = ((u j s(a, b)).val : ℤ) +

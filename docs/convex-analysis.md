@@ -207,7 +207,8 @@ lake env lean Examples/FenchelCertificate.lean
 An [inexact proximal step](../Optimlib/Algorithm/InexactProximal.lean)
 `IsInexactProxStep g t a b ε` means (a − b)/t ∈ ∂εg(b). Use t > 0.
 Even for g = 0, a small error in the proximal subproblem's objective
-does not imply this condition: the condition requires b = a.
+does not imply this condition. Use `IsInexactProxStep.eq_of_zero_function`
+to obtain b = a.
 
 - With proper g and finite g(p), `IsInexactProxStep.gap_le` bounds g(b) − g(p)
   by `(‖a − p‖² − ‖b − p‖² − ‖a − b‖²)/(2t) + ε`.

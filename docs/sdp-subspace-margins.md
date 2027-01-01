@@ -29,9 +29,8 @@ The constant is absolute. There is no assumption on the rank of a
 certificate, or on the coefficients of a basis of $E$. For the rational
 input of [Tang and Lim, (1)–(2)](https://arxiv.org/pdf/2612.27844#page=2),
 assume $b\ne0$ in the primal case or $A_0\not\succeq0$ in the dual case.
-Take $B=2^{C N}$ for a sufficiently large absolute $C$, by the
-[eigenvalue estimate in Corollary 2](sdp-diagonal-shifts.md#a-bound-from-one-diagonal).
-This gives a tolerance of $2^{-O(N)}$.
+Use [`DenseSDP.full_grid_data_bounds`](../Optimlib/Cone/PositiveSemidefinite/DenseMargin.lean)
+for the input bounds with $B=2^{10N}$.
 
 For example, take the union over all coordinate subspaces of dimension
 $s\le(1-\eta)m$ for fixed $0<\eta<1$. There are at most $2^m$ such
@@ -67,48 +66,21 @@ conditioning on the parameters or on the event being estimated.
 
 ### Two witnesses at the same draw
 
-Take a maximizer in $f_E$ and a minimizer from the **unrestricted**
-minimax identity for the positive part of $f$. The two witnesses need
-not optimize the same problem. Put $t=0$ in the primal case and $u=0$
-in the dual case; omit terms involving unused data. Write
+Use [`sdpPrimalMarginOn` and `sdpDualMarginOn`](../Optimlib/Cone/PositiveSemidefinite/RestrictedMargin.lean)
+for the restricted maxima. Supply the lower bound on the restricted
+margin and the upper bound on the unrestricted one separately.
+`exists_sdpPrimalMarginOn_witnesses` and `exists_sdpDualMarginOn_witnesses`
+pair a restricted maximizer with an [unrestricted minimizer](../Optimlib/Cone/PositiveSemidefinite/MarginMinimax.lean)
+as in [Tang and Lim, (83)–(84)](https://arxiv.org/pdf/2612.27844#page=16)
+and [(139)–(140)](https://arxiv.org/pdf/2612.27844#page=28).
 
-$$
-M=tA_0+A^*x,\qquad Z_0=M+\epsilon I.
-$$
-
-We have $Z_0\succeq0$. The minimax identities and product estimates are
-[Tang and Lim, (83)–(84)](https://arxiv.org/pdf/2612.27844#page=16)
-and [(139)–(140)](https://arxiv.org/pdf/2612.27844#page=28):
-
-- In the primal case, $b^\top x\le\epsilon$, $\|x\|_\infty=1$ and there
-  are $Y\succeq0$, $u\ge0$ with $\operatorname{tr}Y+u=1$ and
-  $\|A(Y)-ub\|_1\le\epsilon$.
-- In the dual case, $0\le t\le1$, $\|(t,x)\|_\infty=1$ and there is
-  $Y\succeq0$ of trace one with
-  $\langle A_0,Y\rangle_++\|A(Y)\|_1\le\epsilon$.
-
-In either case $\langle Z_0,Y\rangle\le2\epsilon$: expand the product
-using $x^\top(A(Y)-ub)$, $ub^\top x$, $t\langle A_0,Y\rangle$ and
-$\epsilon\operatorname{tr}Y$. Only the displayed inequalities are needed.
-
-Write $\mu=\|x\|_\infty$ and $\nu=\operatorname{tr}Y$. In the primal
-case, $(1-\nu)\|b\|_\infty\le B\nu+\epsilon$, so $\nu\ge1/(4B^2)$.
-In the dual case, if $\mu<1$ then $t=1$, and
-$B\mu\ge-\lambda_{\min}(A_0)-\epsilon$, so $\mu\ge1/(2B^2)$.
-The other factor is one in each case.
-
-Divide $(t,x)$ by $\mu$ and $(Y,u)$ by $\nu$, retaining their names.
-Set $\delta=B^{-48}$ and $Z=tA_0+A^*x+\delta I$. Since
-$\epsilon/\mu<\delta$, we now have
-
-$$
-\begin{gathered}
-x\in E,\quad\|x\|_\infty=\operatorname{tr}Y=1,\quad
-Z\succ0,\quad Y\succeq0,\\
-\langle Z,Y\rangle\le 2\epsilon/(\mu\nu)+\delta\le2\delta,\qquad
-\|A(Y)-ub\|_1\le4B^2\epsilon .
-\end{gathered}
-$$
+For the next step, use [`primal_witness` or `dual_witness`](../OptimlibTest/SDPWitness.lean)
+with the operator norm bound above. Write $x,Y,t,u$ for the normalized
+outputs, setting $t=0$ in the primal case and $u=0$ in the dual case.
+Use $\delta=B^{-48}$ and $Z=tA_0+A^*x+\delta I$.
+The outputs include $x\in E$, $\|x\|_\infty=\operatorname{tr}Y=1$,
+$Z\succ0$, $Y\succeq0$, $\langle Z,Y\rangle\le2\delta$ and
+$\|A(Y)-ub\|_1\le4B^2\epsilon$.
 
 Record an index $\star$ with $x_\star=\pm1$ and its sign.
 The remaining vector $x$ varies in an affine slice of $E$ of dimension

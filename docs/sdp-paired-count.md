@@ -472,18 +472,18 @@ the sum in (8) is zero.
 
 ## Pairing the two counts
 
-Think of $D_i$ as the number of places available by stage $i$. A place
-first available at $i$ costs $b-q_{i-1}^*$ in (7). The first $m$ cost
-at most $mb$. Each later one earns $\psi_i$ in (8), by telescoping in
-reverse order. Thus (6) gives
+Use [`PairedSavings.exact_netCharge_le`](../Optimlib/Analysis/PairedSavings.lean)
+with $D_L=J$, $q_0^*=\psi_{L+1}=0$, $q_L^*=b$ and the gaps in (6).
+The inputs $D_i$ and $q_i^*$ must be nondecreasing. The conclusion is
 
 $$
 \sum_i D_i\Delta q_i^* - \sum_i(D_i-m)_+\Delta\psi_i
 \le mb-0.028(J-m)_+.
 $$
 
-Subtract the $V$ saving. Since $b\le\beta-0.029e$, the exponent left
-is at most
+Use `exponent_le` with $b\le\beta-0.029e$ and the $V$ saving.
+Include the error $O(e\beta)+O_\delta(a)$ in the supplied saving.
+The resulting upper bound is
 
 $$
 -0.029em-0.04m-0.028(J-m)_++O(e\beta)+O_\delta(a).

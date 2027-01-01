@@ -121,10 +121,10 @@ $$
 N_{ih}-N_{i-1,h}-g_h\ge M/(w_t p_h). \tag{2}
 $$
 
-For $t=0$ this follows from $N_{hh}\ge4M/p_h$. Otherwise the unrounded
-increment is $4M/(t(t+1)p_h)$. Rounding loses at most one and
-$w_t p_h\le1$ by separation. The smaller increment suffices because we
-allow a factor $w_t$ for a listed row $t$ stages below the current one.
+Use [`AuxiliaryRows.increment` and `count_mul_le`](../Optimlib/Analysis/AuxiliaryRows.lean)
+for (2) and the count bound. Supply the separation and probability
+bounds as `AuxiliaryRows.Schedule`. The separation condition does not
+apply when $L=1$.
 
 In [(118)](https://arxiv.org/pdf/2612.27844#page=24) use the weight
 $\prod_{h\le i}(1-b_{ih})^{N_{ih}}$ in the supremum and call the
@@ -157,7 +157,8 @@ $$
 \le (w_t p_h)^{j_h}(1-b_{ih})^{N_{i-1,h}}.
 $$
 
-Indeed $b+p\le wp\exp(b/(wp))$ for $w\ge1$; use (2) and $j_h\le M$.
+Use `AuxiliaryRows.weighted_step` at each scale or `weighted_product`
+for their product.
 Tight lower tests pass the corresponding upper tests. Transfer all
 selected rows to stage $i-1$ with scales capped at $i-1$. The remaining
 weight is bounded by the preceding supremum. Average over the selected
@@ -177,19 +178,14 @@ p_h w_{i-1-h}/z\le p_h/(L+1)^2,&h<i.
 \end{cases}
 $$
 
-For $i=1$ the first case means $1/z=p_1$. Summing the products over
-all auxiliary subsets therefore costs at most
-
-$$
-(1+p_i)^{N_{ii}}\prod_{h<i}(1+p_h/(L+1)^2)^{N_{ih}}
-\le\exp(18M).
-$$
+Use `AuxiliaryRows.selection_sum_le` and `selectionBound_le` for
+the $\exp(18M)$ bound on the sum over auxiliary subsets.
 
 There are at most $2^M$ choices of listed rows. This proves (3).
-Initially take $M$ rows all at scale $L$, so $w_0=1$. Distinct indices
-cost at most $\exp(M)$ and a successful tuple has weight at least
-$\exp(-18ML)$ by $N_{Lh}p_h\le9M$. The powers of $p_i$ telescope as
-in (120), proving (1).
+Initially take $M$ rows all at scale $L$. Use `AuxiliaryRows.bounds`
+for the distinct-index cost, initial weight and the estimates above.
+This theorem does not supply the induction on fitted rows in (3).
+The powers of $p_i$ telescope as in (120), proving (1).
 
 ## A schedule with a logarithmic number of stages
 
@@ -231,8 +227,8 @@ $$
 F(s)\ge\beta(s/A)^\alpha\quad(1\le s\le A).
 $$
 
-The bound on $A$ follows by comparing the score to $F(T)^p/T$;
-comparing to $F(s)^p/s$ gives the lower bound on $F(s)$.
+Use [`PrecisionScore.exists_power_selected`](../Optimlib/Analysis/PrecisionScore.lean)
+with $C_2K^p\le T$ for the bounds on $A$ and $F(s)$.
 
 Use the [symmetric grid](sdp-precision.md#a-grid-that-depends-on-the-selected-cost)
 from $1/2$ by successive $p$th powers down to the first value at most
@@ -269,7 +265,9 @@ alphabet test, where $1/|\mathcal Q|\le1/3$. All finest probabilities
 are at least $W^{-m}$, so (1) applies.
 
 The rounded increments vanish at all indices removed by this rule.
-Using (2) of the coefficient proof and (6) of the paired count gives,
+Use [`PairedSavings.rounded_gaps`](../Optimlib/Analysis/PairedSavings.lean)
+with (2) of the coefficient proof and (6) of the paired count.
+For the rounded sums use `rounded_netCharge_le` and `rounded_exponent_le`,
 with $\widehat\phi_0=\widehat q_0^*=\widehat\psi_{L+1}=0$,
 
 $$

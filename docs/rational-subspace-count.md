@@ -3,8 +3,9 @@
 Let $1\le s<p$. A rational $s$-dimensional subspace $E\subset\mathbb R^p$
 has a basis of integer vectors. Its height is
 $h(E)=\sqrt{\det(Q^\top Q)}$, where the columns of $Q$ form a basis
-of $E\cap\mathbb Z^p$ over $\mathbb Z$. A change of basis has determinant
-$\pm1$, so this does not depend on $Q$.
+of $E\cap\mathbb Z^p$ over $\mathbb Z$. Use [`RationalSubspace.height_eq` and `gramDet_eq`](../Optimlib/Analysis/RationalSubspace.lean)
+to change the basis. See [`unit_height_count`](../OptimlibTest/RationalSubspace.lean)
+for the lower bound at $D=1$.
 
 **Proposition.** For all real $D\ge1$,
 
@@ -96,26 +97,14 @@ $$
 L=\{v\in\mathbb Z^s:Mv\in\mathbb Z^{p-s}\},\qquad q=[\mathbb Z^s:L].
 $$
 
-If $R$ is a basis matrix for $L$, the columns of
-$\begin{pmatrix}R\\MR\end{pmatrix}$ form an integer basis of
-$E\cap\mathbb Z^p$. Hence
-
-$$
-h(E)=q\sqrt{\det(I+M^\top M)}.
-$$
-
-Fix $L$. Each row of $M$, regarded as a column $z$, lies in
-$L^*=\{z:z^\top L\subseteq\mathbb Z\}=R^{-\top}\mathbb Z^s$.
-There are $q$ cosets of $\mathbb Z^s$ in $L^*$. We may count all
-such rows, even if their joint integrality domain is larger than $L$.
+Use [`RationalSubspace.height_graph`](../Optimlib/Analysis/RationalSubspace.lean)
+for $h(E)=q\sqrt{\det(I+M^\top M)}$. Use
+[`exists_graphDomain_row_cosets`](../Optimlib/Analysis/GraphCosets.lean)
+for the $q^{p-s}$ choices of row cosets with integrality domain
+containing $L$. The count includes matrices with larger domains.
 
 Fix one coset per row. Write $a=p-s$ and
-$S_i=I+\sum_{j=1}^i z_jz_j^\top$. The determinant identity
-
-$$
-\det S_i=\det S_{i-1}(1+z_i^\top S_{i-1}^{-1}z_i)
-$$
-
+$S_i=I+\sum_{j=1}^i z_jz_j^\top$. The [`det_add_vecMulVec` identity](../Optimlib/Analysis/RationalSubspace.lean)
 allows us to sum $(\det S_a)^{-(p-1/2)/2}$ over the rows in reverse order.
 At step $i$ the exponent of $\det S_i$ is $-(s+i-1/2)/2$.
 The lemma with $\ell=s+i-1$ contributes $\sqrt{\det S_{i-1}}$,

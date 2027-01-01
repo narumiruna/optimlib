@@ -6,6 +6,7 @@ module
 
 public import Optimlib.Algorithm.InteriorPoint.ConicBarrier
 public import Optimlib.Algorithm.InteriorPoint.LogDetDerivative
+public import Optimlib.Cone.PositiveSemidefinite.TraceMin
 
 @[expose] public section
 
@@ -18,17 +19,6 @@ namespace Optimlib
 namespace SymmetricMatrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {x : SymmetricMatrix ι}
-
-theorem norm_le_trace_of_posSemidef (hx : x.toMatrix.PosSemidef) :
-    ‖x‖ ≤ x.toMatrix.trace := by
-  apply le_of_sq_le_sq _ hx.trace_nonneg
-  rw [← real_inner_self_eq_norm_sq, inner_eq_trace, x.isHermitian.trace_eq_sum_eigenvalues]
-  conv_lhs => rw [x.isHermitian.spectral_theorem]
-  rw [← map_mul, Matrix.diagonal_mul_diagonal,
-    Unitary.conjStarAlgAut_apply, Matrix.trace_mul_cycle, Unitary.coe_star_mul_self,
-    Matrix.one_mul, Matrix.trace_diagonal]
-  simpa only [Function.comp_apply, RCLike.ofReal_real_eq_id, id_eq, sq] using
-    Finset.sum_sq_le_sq_sum_of_nonneg (s := Finset.univ) (fun i _ => hx.eigenvalues_nonneg i)
 
 theorem localNorm_logDetHessian (hx : x.toMatrix.PosDef) (d : SymmetricMatrix ι) :
     localNorm x.logDetHessian d = ‖x.normalize d‖ := by

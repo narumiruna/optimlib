@@ -442,7 +442,9 @@ $0.029$ per position beyond $m$ in the $P$ test. The label argument
 uses only $H$, $F_Y$ and the original $s_i$, not an upper bound on
 $S_{\rm obs}$.
 
-By (3) the $k(\cdot)$ terms lose $O_\delta(a)$ in total. The matrix
+Use [`PairedSavings.coefficient_charge_le`](../Optimlib/Analysis/PairedSavings.lean)
+with (3) for the $O_\delta(a)$ total loss from the $k(\cdot)$ terms.
+The matrix
 column test loses at most
 
 $$

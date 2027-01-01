@@ -78,6 +78,16 @@ theorem scalar_probability (W : ℕ) [NeZero W] :
   rw [expect_eq_sum_div_card, Fintype.sum_ite_eq', card_univ]
   simp [SymmetricGrid]
 
+theorem full_zero_bound {n m : ℕ} [NeZero W] [NeZero n] [NeZero m]
+    (base : Fin m → SymmetricMatrix (Fin n)) {b : EuclideanSpace ℝ (Fin m)}
+    {c : SymmetricMatrix (Fin n)} (hb : b ≠ 0) (hc : ¬ c.toMatrix.PosSemidef) :
+    (𝔼 u : SymmetricGrid n m W,
+      if sdpPrimalMargin (rowMap (perturb base u)) b = 0 then (1 : ℝ) else 0) ≤ 2 * m * n / W ∧
+    (𝔼 u : SymmetricGrid n m W,
+      if sdpDualMargin (rowMap (perturb base u)) c = 0 then (1 : ℝ) else 0) ≤ 2 * m * n / W := by
+  have ha := respectsShifts_perturb (W := W) base
+  exact ⟨primal_margin_zero ha hb, dual_margin_zero ha hc⟩
+
 theorem identity_zero_bound {n m : ℕ} [NeZero W] [NeZero n] [NeZero m]
     (base : Fin m → SymmetricMatrix (Fin n)) {b : EuclideanSpace ℝ (Fin m)}
     {c : SymmetricMatrix (Fin n)} (hb : b ≠ 0) (hc : ¬ c.toMatrix.PosSemidef) :
@@ -93,6 +103,10 @@ end Optimlib.Examples.SDPGrid
 #print axioms Optimlib.SymmetricMatrix.minEigenvalue_add_smul_one
 #print axioms Optimlib.SymmetricMatrix.add_le_minEigenvalue_add
 #print axioms Optimlib.SymmetricMatrix.mul_le_minEigenvalue_smul
+#print axioms Optimlib.SymmetricGrid.BitIndex
+#print axioms Optimlib.SymmetricGrid.bitEquiv
+#print axioms Optimlib.SymmetricGrid.card_bitIndex
+#print axioms Optimlib.SymmetricGrid.card
 #print axioms Optimlib.SymmetricGrid.DiagonalShift
 #print axioms Optimlib.SymmetricGrid.expect_le_of_diagonalShift
 #print axioms Optimlib.exists_shift_of_abs_sdpPrimalMargin_le
@@ -110,4 +124,5 @@ end Optimlib.Examples.SDPGrid
 #print axioms Optimlib.Examples.SDPGrid.scalar
 #print axioms Optimlib.Examples.SDPGrid.scalar_zero_iff
 #print axioms Optimlib.Examples.SDPGrid.scalar_probability
+#print axioms Optimlib.Examples.SDPGrid.full_zero_bound
 #print axioms Optimlib.Examples.SDPGrid.identity_zero_bound

@@ -150,6 +150,10 @@ theorem threshold_tie (z : ℝ) : |sdpDualMargin lastRow (pencilBase z)| ≤ 1 :
 end Optimlib.Examples.SDPFeasibility
 
 #print axioms Optimlib.SymmetricMatrix.minEigenvalue
+#print axioms Optimlib.SymmetricMatrix.norm_le_inner_one_of_posSemidef
+#print axioms Optimlib.SymmetricMatrix.exists_trace_minimizer
+#print axioms Optimlib.SymmetricMatrix.abs_minEigenvalue_le_norm
+#print axioms Optimlib.SymmetricMatrix.minEigenvalue_mul_trace_le_inner
 #print axioms Optimlib.SymmetricMatrix.minEigenvalue_nonneg_iff
 #print axioms Optimlib.SymmetricMatrix.minEigenvalue_pos_iff
 #print axioms Optimlib.SymmetricMatrix.le_minEigenvalue_iff

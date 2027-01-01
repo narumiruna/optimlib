@@ -174,14 +174,12 @@ $$
 
 Take a minimizing subspace $E$ at $A$ on the cheaper side, and put
 $e=\dim E$, $D=h(E)$. Thus $\log_W D=\beta-0.03e$ and
-$0.03e\le\beta\le K\le\xi m$. Comparing with $T$ gives
-
-$$
-A\ge T(\beta/K)^p K^{-\gamma}\ge C_2\beta^p.
-$$
-
-For $s\le A$, both factors in
-$(\beta/F(s))^p K^{\gamma(\beta-F(s))/K}\le A/s$ are at least one. Hence
+$0.03e\le\beta\le K\le\xi m$. Use
+[`PrecisionScore.exists_selected`](../Optimlib/Analysis/PrecisionScore.lean)
+with $C_2K^{p+\gamma}\le T$. For the minimum of two costs see
+[`two_profiles`](../OptimlibTest/PrecisionSchedule.lean).
+`time_lower`, `profile` and `log_profile` give
+$A\ge C_2\beta^p$ and, for $1\le s\le A$,
 
 $$
 F(s)\ge\beta(s/A)^\alpha,\qquad

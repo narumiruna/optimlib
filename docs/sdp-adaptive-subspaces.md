@@ -18,10 +18,8 @@ $$
 
 For the dense rational encoding of
 [Tang and Lim, (1)–(2)](https://arxiv.org/pdf/2612.27844#page=2)
-with $b\ne0$ or $A_0\not\succeq0$, respectively, one can take $B=2^{CN}$
-for a sufficiently large absolute $C$. Indeed $m\log_2 W\le N$ and
-[Corollary 2](sdp-diagonal-shifts.md#a-bound-from-one-diagonal) controls
-the negative eigenvalue. Both precisions are linear in $N$.
+with $b\ne0$ or $A_0\not\succeq0$, respectively, use [`DenseSDP.full_grid_data_bounds`](../Optimlib/Cone/PositiveSemidefinite/DenseMargin.lean)
+with $B=2^{10N}$.
 
 ## The two witnesses
 
@@ -43,8 +41,9 @@ Use either of the following vectors $v$ in its indicated dimension $p$:
 
 - $v=x$, $p=m$;
 - $v=\operatorname{coef}(Y)$, $p=d$, listing the diagonal and twice the
-  strictly upper triangular entries. The dot product with the ordinary
-  upper triangle of $A_i$ then equals $\langle A_i,Y\rangle$.
+  strictly upper triangular entries. Use [`SymmetricMatrix.coef` and
+  `inner_upper_coef_eq_trace`](../Optimlib/Cone/PositiveSemidefinite/Coefficients.lean)
+  for these coordinates and the pairing with the undoubled upper triangle.
 
 All distances below are Euclidean in these coordinates. For a rational
 subspace $E\subset\mathbb R^p$ write $s=\dim E$ and let $h(E)$ be the
@@ -182,10 +181,11 @@ $$
 \frac{m/2-s}{p}<\log_W h(E)<10^{-3}m-0.03s.
 $$
 
-Indeed, failure of the high-cost condition gives the upper inequality
-and $s<m/30$. The zero subspace cannot approximate either vector since $\|x\|_2\ge1$
-and $\|\operatorname{coef}(Y)\|_2\ge\|Y\|_F\ge1/\sqrt n>\tau$.
-Failure of the low-height condition gives the lower inequality.
+Use [`remaining_range`](../Examples/TangLim2026.lean) with the set of
+all normalized witness pairs at the draw. Supply the exclusions of the
+two events separately. The conclusion applies to **every** pair in
+the set. For other pairs of Euclidean vectors with norms above $\tau$,
+use [`HeightRange.remaining_range_of_pairs`](../Optimlib/Analysis/HeightRange.lean).
 This is a necessary condition on the remaining draws, not a bound on
 their probability.
 

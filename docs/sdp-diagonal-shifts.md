@@ -43,57 +43,11 @@ for every $\epsilon\ge0$ satisfying the corresponding condition below at every d
 In particular the bound at $\epsilon=0$ requires only $b\ne0$ or
 $A_0\not\succeq0$, respectively. There is no lower bound on $m$ other than $m\ge1$.
 
-*Proof.* Call a draw bad if $|f|\le\epsilon$. At each bad draw we will
-choose an index $i$ and a sign $\sigma\in\{-1,1\}$ such that replacing
-$A_i$ by $A_i+sI$ for any integer $s$ with $\sigma s\ge1$ gives a draw
-that is not bad, whenever the new draw lies in the grid. Write $A'$ for
-the new map. Then $(A')^*x=A^*x+s x_i I$.
-
-In the primal case take a maximizer $x$ and choose $x_i=\sigma$ with
-$|x_i|=1$. We have $\lambda_{\min}(A^*x)\ge-\epsilon$ and $b^\top x\le\epsilon$.
-The shift improves the eigenvalue but need not improve $-b^\top x$.
-Correct the latter with $z=-b/L(A')$. By the definition of $L$,
-
-$$
-\|z\|_\infty\le1,\qquad b^\top z<-3\epsilon,\qquad
-\lambda_{\min}((A')^*z)\ge-1/2.
-$$
-
-Thus $-b^\top(x+z)>2\epsilon$, and superadditivity of the smallest
-eigenvalue gives
-
-$$
-\lambda_{\min}((A')^*(x+z))\ge-\epsilon+1-1/2>2\epsilon.
-$$
-
-The vector $x+z$ is nonzero and has maximum norm at most two.
-Normalizing it yields $f_P(A')>\epsilon$.
-
-In the dual case take a maximizer $(t,x)$. If $\|x\|_\infty\le2\epsilon<1$,
-then $t=1$. Since $A_0+A^*x+\epsilon I\succeq0$, pairing with the given $Y$ yields
-
-$$
-0\le\langle A_0,Y\rangle+\epsilon\operatorname{tr}Y+x^\top A(Y)
-\le\langle A_0,Y\rangle+\epsilon\operatorname{tr}Y+2\epsilon\|A(Y)\|_1<0.
-$$
-
-Hence some $|x_i|>2\epsilon$. Take $\sigma=\operatorname{sign}(x_i)$.
-The same $(t,x)$ gives $f_D(A')\ge-\epsilon+s x_i>\epsilon$.
-At $\epsilon=0$ a negative direction of $A_0$ supplies a rank-one $Y$.
-
-For identity shifts, fix $i,\sigma$ and the other $m-1$ scalars. At most
-one bad draw with this label remains: between two distinct values of $u_i$,
-one of the two directed shifts satisfies $\sigma s\ge1$. There are at most
-$2m W^{m-1}$ bad draws.
-
-For the full grid, also record an index $j$ where the diagonal of $U_i$
-is smallest. Subtract this minimum from that diagonal, leaving all other
-entries unchanged. The resulting diagonal lies in the grid and its $j$th
-entry is zero. Two bad draws with the same label $(i,\sigma,j)$ and the
-same normalized grid would differ only by $sI$ in matrix $i$. The directed
-shift property forces $s=0$. With $M$ total draws there are at most $M/W$
-normalized grids for each of the $2mn$ labels. Dividing by $M$ proves the bound.
-$\square$
+Use [`SymmetricGrid.primal_margin_small` or `dual_margin_small`](../Optimlib/Cone/PositiveSemidefinite/Grid.lean)
+with `respectsShifts_perturb` for the full grid or
+`respectsShifts_perturbIdentity` for identity shifts. For zero tolerance,
+use `primal_margin_zero` or `dual_margin_zero`. See the
+[examples for both laws](../OptimlibTest/SDPGrid.lean).
 
 **Corollary 2 (linear precision).** Assume $b\ne0$ for the primal problem
 or $A_0\not\succeq0$ for the dual problem, respectively. Let the fixed data
@@ -102,22 +56,16 @@ Write $N=F+R$, where $R=mn(n+1)\ell/2$ on the full grid and $R=m\ell$
 for identity shifts. In either model there is an absolute $C_1$ such that
 Theorem 1 applies to $\epsilon=2^{-q}$ for $q=\lceil C_1 N\rceil$.
 
-*Proof.* Every realized entry has magnitude at most $2^{O(N)}$, as do
-$L(A)$ and $\sum_i\|A_i\|_{\rm op}$. A nonzero $b$ has a coordinate of
-magnitude at least $2^{-F}$. This suffices in the primal case.
+Use [`DenseSDP`](../Optimlib/Cone/PositiveSemidefinite/DenseInput.lean) with
+the rational entries of $A_0,b,\bar A$ and symmetry proofs for the matrices.
+Choose `GridNoise.full` or `GridNoise.identity`. Set $F$ to `P.denseBits`
+and $N$ to `P.inputBits g ℓ`. [`encode_length` and `encode_prefix_heq`](../Optimlib/Cone/PositiveSemidefinite/DenseEncoding.lean)
+check the size and unique decoding, including both dimensions.
 
-In the dual case choose a unit eigenvector $v$ of $A_0$ with negative
-eigenvalue $\lambda$ and take $Y=vv^\top$. Then $\operatorname{tr}Y=1$
-and $\|A(Y)\|_1\le\sum_i\|A_i\|_{\rm op}$. To see that
-$|\lambda|\ge2^{-O(F)}$, expand $\det(zI-A_0)$ and clear denominators
-with the product of the denominators of all matrix entries, counting
-both triangles. Each product uses any given matrix position at most
-once. Each resulting integer term has magnitude at most $2^{O(F)}$;
-there are at most $2^n n!$ terms and $n\log n=O(F)$. Remove all factors
-of $z$. The remaining constant coefficient has magnitude at least one.
-If $|\lambda|<1$, the sum of the absolute values of the nonconstant
-terms at $\lambda$ is at most $n2^{O(F)}|\lambda|$, proving the claim.
-A sufficiently large $C_1$ now gives the strict dual inequality. $\square$
+[`DenseSDP.primal_margin_small` and `DenseSDP.dual_margin_small`](../Optimlib/Cone/PositiveSemidefinite/DenseMargin.lean)
+use $q=16N$. Supply `P.b ≠ 0` or `¬ P.cost.toMatrix.PosSemidef`,
+respectively. The [negative eigenvalue bound](../Optimlib/Cone/PositiveSemidefinite/RationalGap.lean)
+also applies to singular matrices. See [the public API tests](../OptimlibTest/DenseSDP.lean).
 
 ## A decision procedure that does not know the noise level
 
@@ -140,22 +88,19 @@ $$
 \tau\le S(q)D,\qquad \tau>S(q)\ \Longrightarrow\ |f|\le2^{-q}.
 $$
 
-*Proof.* A certified sign is correct by the error bound. A failed probe
-implies $|f|\le 2^{-p}$. If $|f|>2^{-q}$, no probe at $p\ge q$ can fail.
-Thus every failed probe has $p<q$, which also holds if $B\le q$.
-Charge an exact call to the first power of two at least $B$ instead of
-to $B$ itself. The last charged precision $P$ is either one or twice
-the preceding failed precision, so $P\le2q$. Summing the geometric series
-of costs gives at most $2aP^k\le S(q)$. This proves the second assertion.
-Taking $q=B$ gives the first since
-$S(B)\le S(q)D$ for every $q\ge1$. $\square$
+Use [`AdaptiveSign.run_correct` and `run_cost_bounds`](../Optimlib/Algorithm/AdaptiveSign.lean).
+Supply the accuracy and cost bounds for the probes and a correct fallback.
+[`adaptive_primal` and `adaptive_dual`](../Examples/TangLim2026.lean) specify the
+fallback for each problem. A zero margin does not determine feasibility.
 
 The bit bounds used here come from [Tang and Lim, Lemma 3 and Appendices A.1 and F.1](https://arxiv.org/pdf/2612.27844).
 Their bounded face optimization takes time polynomial in the realized
 length and $p$ for accuracy $2^{-p}/2$. Exact decision costs
-$(2n)^{O(m)}$ times a polynomial in the realized length. The latter length
-is $O(N)$ on the full grid and $O(F+mn\ell)$ for identity shifts, hence
-polynomial in $N$ in both cases. We may therefore take $a$ polynomial in
+$(2n)^{O(m)}$ times a polynomial in the realized length. Use [`realized_denseBits_full_le` and `realized_denseBits_identity_le`](../Optimlib/Cone/PositiveSemidefinite/DenseEncoding.lean)
+for the realized length. The bounds are $4N$ and $3F+2mn\ell$,
+respectively. `realized_denseBits_le_sq` gives $5N^2$ for either law.
+The Lean cost model takes probe and fallback costs as inputs.
+We may therefore take $a$ polynomial in
 $N$ and $k$ absolute. The procedure does not use $a,k,N,\ell$ or $q$.
 In particular, a short realized encoding does not require a separate
 probability estimate.
@@ -170,16 +115,17 @@ $$
 
 In particular $W\ge2mh(2n)^{kmr}$ implies $\mathbb E[\tau^r]\le2S^r$.
 
-*Proof.* Apply Theorem 1 to the implication in Lemma 3. Bound $\tau^r$
-by $S^r$ off the slow event and by $S^rD^r$ on it. $\square$
+Use [`adaptive_primal_tail` and `adaptive_dual_tail`](../Examples/TangLim2026.lean)
+with the numerical conditions in Theorem 1. Use `UniformCost.moment_le_two`
+for the last bound.
 
-For $n\ge2$, $1\le m<n(n+1)/2$ and $r=1$, identity shifts with
-$\ell=\lceil C m\log_2 n\rceil$ thus give polynomial expected cost and
-a tail of at most $n^{-\Omega(m)}$ for sufficiently large absolute $C$.
-They use $O(m^2\log n)$ random bits. The full grid in the paper uses
-$O(mn^2\log n)$ at $\ell=\lceil C'\log_2 n\rceil$. The identity model
-uses fewer draws but more bits per draw. It is a different law, not a
-proof of the paper's full-grid exponent from Theorem 1 above.
+For rational inputs use `dense_primal_cost` or `dense_dual_cost` at $q=16N$.
+With identity shifts, $n\ge2$, $1\le m<n(n+1)/2$ and $r=1$, use
+[`GridWidth.identityBits`](../Optimlib/Analysis/GridWidth.lean) for
+$\ell=\lceil(2k+4)m\log_2 n\rceil$. `UniformCost.identity` gives
+a tail of at most $n^{-m}$ and an expected cost of at most $2S(q)$.
+Use `identity_bits_le` and `full_bits_le` to compare random bit counts
+under the two different sampling laws.
 
 ## Higher moments on the original grid
 
@@ -210,26 +156,28 @@ not the one-diagonal estimate. For absolute $m_0,C_0,\gamma>0$, if
 $m\ge m_0$ and $\ell\ge C_0\log_2 n$, their small-value bound at
 $q=100n^{160}(N+2)^{100}$ gives
 $\Pr_0(E)\le H^{-8}$ for $E=\{|f|\le2^{-q}\}$, after decreasing $\gamma$
-if necessary. Take $C\ge\max\{C_0,2k/\gamma\}$. Since $2n\le n^2$,
-$D^r=(2n)^{kmr}\le H$. Cauchy–Schwarz gives
+if necessary. Take $C\ge\max\{C_0,2k/\gamma\}$.
 
-$$
-\Pr_w(E)=\mathbb E_0[w\mathbf1_E]
-\le (\mathbb E_0 w^2\Pr_0(E))^{1/2}\le H^{-2}.
-$$
-
-Lemma 3 gives the tail bound at $S(q)$ and
-$\mathbb E_w[\tau^r]\le S(q)^r(1+H^{-2}D^r)\le S(q)^r(1+H^{-1})$.
-For $m<m_0$, the worst-case factor $D\le(2N)^{km_0}$ is polynomial.
-Enlarge $P(N)$ to cover this case, $S(q)$ and the preliminary checks.
+Enlarge $P(N)$ to cover $m<m_0$, $S(q)$ and the preliminary checks.
 It need not depend on $r$ or $w$. $\square$
 
-Uniform sampling is $w=1$. Another example is uniform sampling conditioned
-on any event of probability $p\ge H^{-4}$: the density is $1/p$ on the
-event and zero elsewhere, so its second moment is $1/p$. This includes
-fixing up to $\lfloor4\gamma\ell m\rfloor$ specified bits of the original
-grid to arbitrary values. The remaining draws need not be independent
-under general conditioning.
+The full-grid small-value estimate and the cost of the preliminary
+decisions are not proved in Lean here.
+
+For a supplied small-value estimate, use
+[`dense_grid_moment`](../Examples/TangLim2026.lean). It handles $m<m_0$
+without the estimate. `polynomialBudget_eq` gives a single polynomial
+for fixed cost exponents and $m_0$, independent of $r$ and $w$.
+`GridWidth.pow_le_of_logb_le` supplies the width inequality for
+$\ell\ge (2k/\gamma)r\log_2 n$.
+
+Use `adaptive_grid_conditioned` for an event of probability at least
+$H^{-4}$ or `adaptive_grid_fixed_bits` for at most
+$\lfloor4\gamma\ell m\rfloor$ prescribed bits. Both take the uniform
+small-value estimate as an input. Index bits by matrix, unordered entry
+and bit position with [`SymmetricGrid.bitEquiv`](../Optimlib/Analysis/DiagonalShift.lean).
+For other finite sample spaces use [`conditional_tail_moment_le` and
+`fixedBits_tail_moment_le`](../Optimlib/Analysis/ConditionalTail.lean).
 
 ## When one matrix has only diagonal noise
 
@@ -245,54 +193,26 @@ $$
 
 The same lower bound holds for every fixed draw of the other matrices.
 
-*Proof.* Write $A_\star=\operatorname{diag}(z)$, with $z$ uniform in
-$\{0,\ldots,W-1\}^{2k}$. For each $1\le i,j\le k$, use one matrix
+Run [the partial-grid test](../OptimlibTest/SDPPartialGrid.lean).
+`rows` defines the matrices. Use `conditional_zero_probability` for fixed
+draws, `zero_probability` for the average and `exceeds_exponential_bound`
+for the strict comparison with $W^{-cm}$ when $k>2/c$ and $W>1$.
+For the original full grid in [Tang and Lim, (137)](https://arxiv.org/pdf/2612.27844#page=28),
+use `full_zero_probability` for the probability of the all-zero first matrix.
 
-$$
-A_{ij}=2k^2W(E_{i,k+j}+E_{k+j,i})+U_{ij},
-$$
-
-where $E_{ab}$ is a matrix unit and $U_{ij}$ is a full symmetric grid draw.
-Fix all $U_{ij}$ and suppose $z=0$. Taking $t=0$, $x_\star=1$ and all
-$x_{ij}=0$ gives $f_D\ge0$.
-
-If $f_D>0$, there is an $x$ with $X=-I-A^*x\succ0$. Indeed, a positive
-definite pencil remains positive definite for some $t>0$; divide by $t$
-and reverse the signs of the coefficients. Choose $(i,j)$ maximizing
-$|x_{ij}|$ and put $D=k^2W|x_{ij}|$. Each entry of $\sum_{a,b}x_{ab}U_{ab}$
-has magnitude at most $D$. Thus every diagonal of $X$ is at most $D-1$,
-but $|X_{i,k+j}|\ge 2D-D=D$. Testing $X$ on $e_i\pm e_{k+j}$ gives
-
-$$
-2D\le 2|X_{i,k+j}|\le X_{ii}+X_{k+j,k+j}\le 2D-2,
-$$
-
-a contradiction. Hence $f_D=0$ whenever $z=0$. This event has probability
-$W^{-2k}$ for every fixed draw of the other matrices. Averaging over those
-draws preserves the lower bound. $\square$
-
-For any $c>0$, if $k>2/c$ and $W>1$, then $2k<c(k^2+1)$ and the lower
-bound exceeds $W^{-cm}$ even at zero tolerance. This rules out a uniform
-$W^{-cm}$ estimate conditional on every choice of the first matrix's
-off-diagonal entries. It does not contradict the full-grid bound in
-[Tang and Lim, (137)](https://arxiv.org/pdf/2612.27844#page=28):
-on that grid $A_\star=0$ has probability $W^{-n(n+1)/2}$, not $W^{-n}$.
-The [Lean counterexample](../OptimlibTest/SDPPartialGrid.lean) checks both
-the fixed-draw and averaged lower bounds, and the strict comparison.
+```sh
+lake env lean -DwarningAsError=true OptimlibTest/SDPPartialGrid.lean
+lake env lean -DwarningAsError=true Examples/TangLim2026.lean
+```
 
 ## Prior work and scope
 
-**Diagonal counting (Theorem 1).** [Engel, Mitsis, Pelekis and Reiher, p. 2](https://arxiv.org/pdf/1812.06496#page=2)
-partition a finite grid into chains parallel to $(1,\ldots,1)$. Each chain
-starts at a point with a zero coordinate. This is the counting step above:
-subtracting the minimum finds that starting point. For a fixed label
-$(i,\sigma)$, the SDP argument must show that each chain contains at most
-one bad draw with that label. It does not require the bad draws to form a
-weak antichain. [Stollmann's lemma](https://doi.org/10.1007/s000130050508),
-as stated in [Chulaevsky, Theorem 2](https://arxiv.org/pdf/0705.2873#page=5),
-uses a related shift but assumes a coordinatewise monotone function with
-a uniform increase under diagonal translation. We do not assume this for
-either optimized margin.
+**Diagonal counting (Theorem 1).** Use
+[`expect_le_of_diagonalShift`](../Optimlib/Analysis/DiagonalShift.lean)
+for the discrete shift test. For related assumptions see
+[Engel, Mitsis, Pelekis and Reiher, p. 2](https://arxiv.org/pdf/1812.06496#page=2)
+and [Stollmann's lemma](https://doi.org/10.1007/s000130050508)
+as stated in [Chulaevsky, Theorem 2](https://arxiv.org/pdf/0705.2873#page=5).
 
 **Precision and probability (Corollary 2).** On the full grid, the bound
 here is $2mn/W$ at $q=O(N)$ bits. [Tang and Lim, Proposition 2](https://arxiv.org/pdf/2612.27844#page=3)

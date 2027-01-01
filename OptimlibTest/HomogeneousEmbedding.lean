@@ -48,6 +48,13 @@ theorem zero_inconclusive :
     (conicFeasible K A 3).Nonempty ∧ (conicDualFeasible K A (-2)).Nonempty :=
   ⟨isHomogeneousSolution_zero _ _ _ _, ⟨_, normalized_optimal.1.1⟩, ⟨_, normalized_optimal.2.1⟩⟩
 
+theorem zero_scalars_primal_certificate :
+    IsHomogeneousSolution K Z 1 1 1 1 0 ∧
+      ⟪(1 : ℝ), (1 : ℝ)⟫ - ⟪(1 : ℝ), (1 : ℝ)⟫ = 0 ∧
+      -(Z).adjoint 1 = 0 ∧ ⟪(1 : ℝ), (1 : ℝ)⟫ = 1 ∧
+      (Z).adjoint (-1) ∈ D ∧ ⟪(1 : ℝ), (-1 : ℝ)⟫ < 0 ∧ conicFeasible K Z 1 = ∅ := by
+  norm_num [IsHomogeneousSolution, Real.inner_apply, ProperCone.mem_nonneg, conicFeasible]
+
 theorem infeasible :
     IsHomogeneousSolution K A (-1) 1 0 (-1) 0 ∧ (A).adjoint (-1) ∉ D ∧
       conicFeasible K A (-1) = ∅ := by
@@ -144,6 +151,7 @@ end Optimlib.Examples.HomogeneousEmbedding
 #print axioms Optimlib.Examples.HomogeneousEmbedding.normalized_optimal
 #print axioms Optimlib.Examples.HomogeneousEmbedding.wrong_sign_or_scale
 #print axioms Optimlib.Examples.HomogeneousEmbedding.zero_inconclusive
+#print axioms Optimlib.Examples.HomogeneousEmbedding.zero_scalars_primal_certificate
 #print axioms Optimlib.Examples.HomogeneousEmbedding.infeasible
 #print axioms Optimlib.Examples.HomogeneousEmbedding.unbounded
 #print axioms Optimlib.Examples.HomogeneousEmbedding.both_certificates

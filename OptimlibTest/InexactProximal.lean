@@ -13,13 +13,9 @@ theorem objective_gap_insufficient :
       ∀ ε, ¬ IsInexactProxStep g 1 0 1 ε := by
   intro g
   have hp : prox g 1 0 = 0 := prox_zero zero_lt_one _
-  refine ⟨hp, one_ne_zero, ?_, fun ε h => ?_⟩
-  · rw [hp]
-    norm_num [proxObjective, g, halfSquaredDist]
-  · have hy := h.2.2 (-ε)
-    simp only [g, zero_add, EReal.coe_le_coe_iff, inv_one, one_smul, zero_sub,
-      Real.inner_apply] at hy
-    linarith
+  refine ⟨hp, one_ne_zero, ?_, fun _ h => one_ne_zero (h.eq_of_zero_function zero_lt_one)⟩
+  rw [hp]
+  norm_num [proxObjective, g, halfSquaredDist]
 
 theorem single_step_sharp :
     let g := fun x : ℝ => (↑|x| : EReal)
@@ -97,6 +93,7 @@ theorem last_iterate_fails :
   · norm_num [B, g, sum_range_succ, x, e]
 
 #print axioms Optimlib.IsInexactProxStep
+#print axioms Optimlib.IsInexactProxStep.eq_of_zero_function
 #print axioms Optimlib.IsInexactProxStep.gap_le
 #print axioms Optimlib.inexactProximal_average_le
 #print axioms Optimlib.isInexactProxStep_zero_iff
