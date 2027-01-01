@@ -80,7 +80,8 @@ $$
 Use [`ApproximationProfile.F_attained` and `G_attained`](../Optimlib/Analysis/ApproximationProfile.lean)
 for the two minima, and `F_monotone` and `G_monotone` for monotonicity.
 [`RationalSubspace.finite_height_le`](../Optimlib/Analysis/FiniteHeight.lean)
-gives finiteness, not a dimension-uniform count.
+gives finiteness. For a count at fixed positive rank, use
+[`RationalSubspace.exists_height_count_bound`](../Optimlib/Analysis/HeightCount.lean).
 Since $\|v\|\ge1/\sqrt n$, the penalty for
 $E=0$ exceeds $2K$. With $\nu=\log_W\sqrt2\le10^{-5}$ we have
 

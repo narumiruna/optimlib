@@ -94,8 +94,9 @@ $n^{13m}W^{-(m-s)}$ for the matrix case when $1\le D<\sqrt{2}$.
 For a general $D$, use [`RationalSubspace.expect_bounded_le_of_count`](../Optimlib/Analysis/HeightUnion.lean)
 with the fixed-subspace estimate and a count of at most
 $H\binom ps$ subspaces. Set $H=CD^p$ for the bound above.
-The [dimension-uniform count](rational-subspace-count.md) required for
-Proposition 1 at general heights is not yet proved in Lean.
+For any real $D\ge1$, take $C$ from
+[`RationalSubspace.exists_height_count_bound`](../Optimlib/Analysis/HeightCount.lean).
+See the [counting guide](rational-subspace-count.md) for the required rank bounds.
 
 ```sh
 lake env lean -DwarningAsError=true OptimlibTest/MatrixSubspace.lean

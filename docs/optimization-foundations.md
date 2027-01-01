@@ -739,7 +739,8 @@ For a vector witness in a [fixed subspace](sdp-subspace-margins.md),
 use [`primal_subspace_le` or `dual_subspace_le`](../Optimlib/Cone/PositiveSemidefinite/VectorSubspace.lean).
 For a sparse witness with support chosen after sampling, use
 [`primal_sparse_le` or `dual_sparse_le`](../Optimlib/Cone/PositiveSemidefinite/SparseMargin.lean).
-The [data-dependent extension](sdp-adaptive-subspaces.md) for general
+Use the [height count](rational-subspace-count.md) for any real $D\ge1$.
+The [data-dependent SDP bound](sdp-adaptive-subspaces.md) for general
 heights is not yet fully formalized.
 
 For both margins the [record-based precision bound](sdp-record-precision.md)

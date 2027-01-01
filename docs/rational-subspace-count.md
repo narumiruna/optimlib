@@ -1,144 +1,62 @@
-# Counting rational subspaces with a dimension-independent constant
+# Count rational subspaces of bounded height
 
-Let $1\le s<p$. A rational $s$-dimensional subspace $E\subset\mathbb R^p$
-has a basis of integer vectors. Its height is
-$h(E)=\sqrt{\det(Q^\top Q)}$, where the columns of $Q$ form a basis
-of $E\cap\mathbb Z^p$ over $\mathbb Z$. Use [`RationalSubspace.height_eq` and `gramDet_eq`](../Optimlib/Analysis/RationalSubspace.lean)
-to change the basis. Use [`RationalSubspace.encard_height_eq_choose`](../Optimlib/Analysis/FiniteHeight.lean)
-for the exact count $\binom ps$ when $1\le D<\sqrt{2}$.
-See the [exact $D=1$ test](../OptimlibTest/MatrixSubspace.lean)
-and the [lower bound test](../OptimlibTest/RationalSubspace.lean).
+Use [`Optimlib.RationalSubspace.exists_height_count_bound`](../Optimlib/Analysis/HeightCount.lean)
+after `import Optimlib`. Open `Optimlib.RationalSubspace` for the short names below.
+Let $p$ be `Fintype.card ι`.
 
-**Proposition.** For all real $D\ge1$,
+## Choose the count
 
-$$
-\#\{E:\dim E=s,\ E\text{ rational},\ h(E)\le D\}
-\le C\binom ps D^p
-$$
+- Use [`bounded ι s D`](../Optimlib/Analysis/HeightUnion.lean) for the set
+  of rational subspaces of `ι → ℝ` of dimension $s$ and height at most $D$.
+  For a rational subspace $E$, the [height](../Optimlib/Analysis/RationalSubspace.lean)
+  is the covolume of $E\cap\mathbb Z^p$ in $E$.
+  Use `finite_bounded` when you need a proof that the set is finite.
+- For $1\le s\le p$ and real $D\ge1$,
+  `exists_height_count_bound` gives
+  $\#\operatorname{bounded}(ι,s,D)\le C\binom ps D^p$.
+  Obtain $C>0$ once and reuse it for all dimensions and height limits.
+  The theorem does not require a bound on a chosen basis.
+- For $1\le D<\sqrt{2}$, use [`encard_height_eq_choose`](../Optimlib/Analysis/FiniteHeight.lean)
+  for the exact count $\binom ps$. At $D=\sqrt{2}$ use the general bound.
+  See [`unit_height_count`](../OptimlibTest/MatrixSubspace.lean) for conversion
+  from `Set.encard` to `Set.ncard`. For the lower bound alone, apply
+  [`choose_le_encard`](../Optimlib/Analysis/RationalSubspace.lean) for $D\ge1$.
+  The [lower bound test](../OptimlibTest/RationalSubspace.lean) uses $D=1$.
 
-with an absolute constant $C$.
+Use [`uniform_height_count` and `lines_and_hyperplanes`](../OptimlibTest/HeightCount.lean)
+for examples with `ι = Fin p`. To combine the count with a probability
+estimate for each fixed subspace, use
+[`expect_bounded_le_of_count`](../Optimlib/Analysis/HeightUnion.lean) with
+$H=CD^p$. It requires $2\le n$, $p\le n^2$, $s\le m$ and a bound of the
+form $n^{km}/W^{m-s}$ on each event.
+See the [SDP application](sdp-adaptive-subspaces.md#low-height-count-both-the-witness-parameters-and-the-subspace)
+for the additional event and grid assumptions.
 
-The exponent $p$ is classical. For fixed dimension, see Schmidt's
-asymptotic as stated in [Kim, Theorem 1.1](https://arxiv.org/pdf/1908.01245v6#page=1).
-[Kim, Theorem 1.3](https://arxiv.org/pdf/1908.01245v6#page=2) and
-[its proof in §6](https://arxiv.org/pdf/1908.01245v6#page=21)
-give asymptotics for more general heights with dimension-dependent error
-constants. We need only an upper bound, but need to control those constants
-as $s$ and $p$ grow. For comparison,
-[Tang and Lim, (45)](https://arxiv.org/pdf/2612.27844#page=9) count
-bases with an $n^{O(sm)}$ factor for $p=m$. In the
-[SDP application](sdp-adaptive-subspaces.md) even $p$ may be much
-larger than $m$. The general upper bound is not yet formalized.
+## Related APIs
 
-## A summable error for one row
+| Task | Lean entry point |
+|---|---|
+| Compute height from a basis of the integer lattice | [`height_eq`, `gramDet_eq`](../Optimlib/Analysis/RationalSubspace.lean) |
+| Select coordinates for a graph without changing height | [`exists_graph_charts`](../Optimlib/Analysis/GraphCharts.lean) |
+| Compute a graph's height or update a determinant | [`height_graph`, `det_add_vecMulVec`](../Optimlib/Analysis/RationalSubspace.lean) |
+| Enumerate row cosets for graphs whose integrality domain contains a specified subgroup of finite index | [`exists_graphDomain_row_cosets`](../Optimlib/Analysis/GraphCosets.lean) |
+| Count rational graphs of bounded height in a finite set of matrices | [`exists_graph_count_bound`](../Optimlib/Analysis/GraphCount.lean) |
+| Count subgroups of $\mathbb Z^s$ of index $q>0$ | [`finite_index_eq`, `ncard_index_eq`](../Optimlib/Analysis/LatticeCount.lean). The diagonal factors are indexed from zero. |
+| Bound a weighted sum over distinct subgroups of positive index at most $D$ | [`index_sum_le_product`, `exists_index_sum_bound`](../Optimlib/Analysis/LatticeIndexSum.lean) |
+| Bound determinant weights for matrices with a fixed shift per row | [`exists_gram_bound`, `exists_gram_tsum_bound`](../Optimlib/Analysis/GramSum.lean) |
 
-**Lemma.** Suppose $S$ is a real symmetric $s\times s$ matrix with
-$S\succeq I$, $v\in\mathbb R^s$ and $\ell\ge s$ is an integer. For
-absolute constants $C_1,c>0$,
+For a shifted row, supply a real matrix $S$ with `(S - 1).PosSemidef`,
+a real shift vector $v$, and a natural number $\ell$ at least the number of
+coordinates. Use [`exists_shifted_row_bound`](../Optimlib/Analysis/ShiftedRow.lean)
+for a finite sum. Use `exists_shifted_row_tsum_bound` for summability
+and the bound on the full sum over integer vectors.
+[`shifted_identity`](../OptimlibTest/HeightCount.lean) covers $S=I$ and $\ell=s$.
 
-$$
-\sum_{z\in\mathbb Z^s+v}
-(1+z^\top S^{-1}z)^{-\ell/2-1/4}
-\le \sqrt{\det S}\,(1+C_1e^{-c\ell}).
-$$
+## Replay
 
-*Proof.* For $t>0$ define
-$b(t)=1+2\sum_{j\ge1}\exp(-t(j-1/2)^2)$.
-Moving the nearest integer to zero shows that
-$\sum_{k\in\mathbb Z}\exp(-t(k+w)^2)\le b(t)$ for every real $w$.
-Since $(j-1/2)^2\ge j^2/4\ge j/4$, comparison first with a Gaussian
-integral and then with a geometric series gives
-
-$$
-b(t)\le 1+C_2/\sqrt t \quad(t>0),\qquad
-b(t)\le 1+C_2 e^{-t/4}\quad(t\ge1).
-$$
-
-Let $g$ be a centered Gaussian vector with covariance $(S-I)/(2t)$,
-possibly singular. Diagonalizing $S$ and completing each scalar square
-gives
-
-$$
-\mathbb E\exp(-t\|z-g\|^2)=(\det S)^{-1/2}\exp(-t z^\top S^{-1}z).
-$$
-
-For fixed $g$ the sum on the left factors over coordinates. Thus the
-sum of $\exp(-t z^\top S^{-1}z)$ over the shifted grid is at most
-$\sqrt{\det S}\,b(t)^s$.
-
-Set $\alpha=\ell/2+1/4$. Integrate this bound against
-$t^{\alpha-1}e^{-t}/\Gamma(\alpha)$ on $(0,\infty)$. Nonnegativity
-permits the exchange of sum and integral. The gamma integral gives the
-left side of the lemma. After dividing by $\sqrt{\det S}$ it remains
-to bound the mean of $b(t)^s$.
-
-For $\ell\ge64$ and $t\ge\ell/64$,
-$b(t)^s\le\exp(C_2\ell e^{-\ell/256})=1+O(e^{-c\ell})$ for some $c>0$.
-On $0<t<\ell/64$ use $b(t)^s\le b(t)^\ell$. The contribution is at most
-
-$$
-\frac{(\sqrt{\ell/64}+C_2)^\ell}{\Gamma(\alpha)}
-\int_0^{\ell/64}t^{-3/4}\,dt
-=\frac{4(\ell/64)^{1/4}(\sqrt{\ell/64}+C_2)^\ell}
-        {\Gamma(\ell/2+1/4)} .
-$$
-
-By Stirling's formula its $\ell$th root tends to
-$\sqrt{2\mathrm e/64}<1$. The same integrability at zero and boundedness
-away from zero allow an absolute adjustment for the finitely many
-smaller $\ell$. This proves the lemma. $\square$
-
-## Proof of the proposition
-
-Choose $s$ coordinates onto which the projection of $E$ is invertible.
-After placing these coordinates first, write $E$ as the graph of a
-$(p-s)\times s$ rational matrix $M$. Put
-
-$$
-L=\{v\in\mathbb Z^s:Mv\in\mathbb Z^{p-s}\},\qquad q=[\mathbb Z^s:L].
-$$
-
-Use [`RationalSubspace.height_graph`](../Optimlib/Analysis/RationalSubspace.lean)
-for $h(E)=q\sqrt{\det(I+M^\top M)}$. Use
-[`exists_graphDomain_row_cosets`](../Optimlib/Analysis/GraphCosets.lean)
-for the $q^{p-s}$ choices of row cosets with integrality domain
-containing $L$. The count includes matrices with larger domains.
-
-Fix one coset per row. Let $z_j$ be the transpose of row $j$ of $M$.
-Write $a=p-s$ and
-$S_i=I+\sum_{j=1}^i z_jz_j^\top$. The [`det_add_vecMulVec` identity](../Optimlib/Analysis/RationalSubspace.lean)
-allows us to sum $(\det S_a)^{-(p-1/2)/2}$ over the rows in reverse order.
-At step $i$ the exponent of $\det S_i$ is $-(s+i-1/2)/2$.
-The lemma with $\ell=s+i-1$ contributes $\sqrt{\det S_{i-1}}$,
-so the positive exponent in the denominator drops by $1/2$ for the
-next step. Since $S_0=I$ the entire sum is bounded by
-
-$$
-\prod_{\ell=s}^{p-1}(1+C_1e^{-c\ell})\le C_3
-$$
-
-for an absolute $C_3$. This is why a constant factor per row would
-not suffice. Each matrix with integrality domain exactly $L$ and
-$h(E)\le D$ contributes at least $(q/D)^{p-1/2}$ in its cosets.
-Including the choices of cosets, the count for this $L$ is at most
-$C_3 q^{p-s}(D/q)^{p-1/2}$.
-
-Let $a_s(q)$ count the subgroups of index $q$ in $\mathbb Z^s$.
-In [Hermite normal form, Chinta, Kaplan and Koplewitz, Proposition 1.3](https://arxiv.org/pdf/1708.08547v2#page=3),
-column $j$ with diagonal entry $b_j$ has $b_j^{j-1}$ choices above
-the diagonal. Reversing the diagonal indices gives
-$a_s(q)=\sum_{q_1\cdots q_s=q}\prod_{i=1}^s q_i^{s-i}$.
-Thus
-
-$$
-\begin{aligned}
-\sum_{q\le D}a_s(q)q^{-s+1/2}
-&=\sum_{q_1\cdots q_s\le D}\prod_{i=1}^s q_i^{-i+1/2}\\
-&\le 2\sqrt D\prod_{i=2}^s\zeta(i)\le C_4\sqrt D .
-\end{aligned}
-$$
-
-Here the sum over $q_1$ is at most
-$2\sqrt{D/(q_2\cdots q_s)}$, and $\sum_{i\ge2}(\zeta(i)-1)<\infty$.
-Multiplying by $C_3D^{p-1/2}$ and allowing all $\binom ps$ choices of
-coordinates proves the proposition. $\square$
+```sh
+lake --wfail build
+lake env lean -DwarningAsError=true OptimlibTest/HeightCount.lean
+lake env lean -DwarningAsError=true OptimlibTest/MatrixSubspace.lean
+lake env lean -DwarningAsError=true OptimlibTest/RationalSubspace.lean
+```
