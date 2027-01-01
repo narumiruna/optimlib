@@ -18,7 +18,9 @@ $$
 Unsubscripted logarithms are natural. For example, $O(N\log^2 m)$
 bits suffice with absolute constants. This is a written proof, not a
 Lean formalization or a bound on the time to solve the SDP. It does
-not establish $O(N)$ bits or even $O(N\log m)$ with uniform constants.
+not establish $O(N)$ bits. A [different choice of subspace](sdp-record-precision.md)
+reduces the sufficient precision to $O(N\log m)$ with absolute constants
+under the same hypotheses.
 
 The [previous theorem](sdp-paired-count.md) allows any fixed positive
 power of $m$. Substituting a vanishing exponent there is not valid:

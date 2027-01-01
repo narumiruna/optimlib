@@ -733,12 +733,12 @@ The [data-dependent extension](sdp-adaptive-subspaces.md) permits
 a rational subspace chosen after sampling, subject to a bound on
 dimension and height.
 
-For both margins the [logarithmic precision bound](sdp-log-precision.md)
-gives $W^{-cm}$ without a witness restriction at
-$O_\eta(N(\log m)^{1+\eta})$ bits for each fixed $0<\eta\le1$.
-It shares parameters across the stages of the [paired count](sdp-paired-count.md),
-which uses a [precision schedule](sdp-precision.md) and a
-[per-scale coefficient budget](sdp-coefficient-budgets.md).
+For both margins the [record-based precision bound](sdp-record-precision.md)
+gives $W^{-cm}$ without a witness restriction at $O(N\log m)$ bits.
+It selects nested subspaces and uses the [shared parameters](sdp-log-precision.md)
+of the [paired count](sdp-paired-count.md), which builds on a
+[precision schedule](sdp-precision.md) and a [per-scale coefficient
+budget](sdp-coefficient-budgets.md).
 At linear precision the probability bound holds for draws with stable
 approximation costs. The unrestricted linear bound remains open.
 These are written proofs.

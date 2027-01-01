@@ -308,9 +308,9 @@ one-diagonal count nor Theorem 5 establishes $W^{-cm}$ at linear precision.
 A [fixed-subspace argument](sdp-subspace-margins.md) gives such an
 estimate for draws with an additional restriction on the margin witness.
 A [paired count of labels and equations](sdp-paired-count.md) with
-[shared parameters across scales](sdp-log-precision.md) gives $W^{-cm}$
-for all witnesses at $O_\eta(N(\log m)^{1+\eta})$ bits for each
-fixed $0<\eta\le1$.
+[shared parameters](sdp-log-precision.md) and a [record-based choice
+of scale](sdp-record-precision.md) gives $W^{-cm}$ for all witnesses
+at $O(N\log m)$ bits.
 
 **Adaptive tests and moments (Lemma 3 and Theorem 5).**
 [Beier and Vöcking, §4](https://cs.princeton.edu/courses/archive/spring04/cos598B/bib/BeierV.pdf#page=9)
