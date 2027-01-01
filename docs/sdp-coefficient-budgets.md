@@ -41,7 +41,9 @@ $$
 In particular $D_0=O(N)$ suffices for the primal precision order. This
 includes bounded rank of $A_0$ by the [eigenvalue bound](sdp-diagonal-shifts.md#a-bound-from-one-diagonal).
 The extra term need not be small: $A_0=\operatorname{diag}(-2^{-h},1,\ldots,1)$
-has $D_0\ge(n-1)h$. One can always use the previous bound instead.
+has $D_0\ge(n-1)h$. The [paired count](sdp-paired-count.md) removes
+both the spectral term and the $\max(1,m/n)$ factor, giving
+$O_\delta(Nm^\delta)$ for both margins.
 Put $D_0=0$ in the primal case and omit terms involving $tA_0$ there;
 omit $ub$ in the dual case.
 

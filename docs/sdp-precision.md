@@ -29,7 +29,9 @@ $O_\delta(N^{(3+\delta)/2})$ since $m^2<md\ell\le N$.
 Neither estimate gives $O(N)$ uniformly in $m$. A [coefficient-by-coefficient
 analysis](sdp-coefficient-budgets.md) improves the primal bound to
 $O_\delta(Nm^\delta\max(1,m/n))$ and gives a dual variant with a
-term depending on the spectrum of $A_0$.
+term depending on the spectrum of $A_0$. The [paired count](sdp-paired-count.md)
+gives $O_\delta(Nm^\delta)$ for both margins without the size restriction
+on $H$.
 
 This is a refinement of the **sufficient precision** in
 [Tang and Lim, Proposition 2, (6)–(7)](https://arxiv.org/pdf/2612.27844#page=3)
