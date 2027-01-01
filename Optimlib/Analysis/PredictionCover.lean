@@ -1,5 +1,6 @@
 module
 
+public import Optimlib.Analysis.FiniteCover
 public import Optimlib.Analysis.RationalPrediction
 import Mathlib.Tactic.Positivity
 
@@ -70,20 +71,9 @@ theorem expect_le_of_prediction_cover [Fintype R] (grid : Ω ≃ (I → Fin W))
     (𝔼 u, if bad u then (1 : ℝ) else 0) ≤
       (n : ℝ) ^ ((K + (4 * C ^ 2 + 6) * C) * m) / (W : ℝ) ^ gap := by
   classical
-  let E (u : Ω) (r : R) := if event r u then (1 : ℝ) else 0
-  have hE (u : Ω) (r : R) : 0 ≤ E u r := by unfold E; split <;> norm_num
-  have hu (u : Ω) : (if bad u then (1 : ℝ) else 0) ≤ ∑ r, E u r := by
-    split
-    · rename_i h
-      obtain ⟨r, hr⟩ := hcover u h
-      simpa only [E, ite_eq_left hr] using
-        (single_le_sum (f := E u) (fun i _ => hE u i) (mem_univ r))
-    · exact sum_nonneg fun r _ => hE u r
-  refine (expect_le_expect fun u _ => hu u).trans ?_
-  rw [expect_sum_comm]
-  refine (sum_le_card_nsmul _ _ _ fun r _ =>
+  refine (expect_le_of_finite_cover bad event hcover fun r =>
     (hfit r).expect_le grid (event r) hn hm (hp r) (hd r) hD).trans ?_
-  rw [card_univ, nsmul_eq_mul, add_mul K, pow_add, mul_div_assoc]
+  rw [add_mul K, pow_add, mul_div_assoc]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hR) (by positivity)
 
 end Optimlib.PolynomialCount

@@ -4,8 +4,10 @@ Let $1\le s<p$. A rational $s$-dimensional subspace $E\subset\mathbb R^p$
 has a basis of integer vectors. Its height is
 $h(E)=\sqrt{\det(Q^\top Q)}$, where the columns of $Q$ form a basis
 of $E\cap\mathbb Z^p$ over $\mathbb Z$. Use [`RationalSubspace.height_eq` and `gramDet_eq`](../Optimlib/Analysis/RationalSubspace.lean)
-to change the basis. See [`unit_height_count`](../OptimlibTest/RationalSubspace.lean)
-for the lower bound at $D=1$.
+to change the basis. Use [`RationalSubspace.encard_height_eq_choose`](../Optimlib/Analysis/FiniteHeight.lean)
+for the exact count $\binom ps$ when $1\le D<\sqrt{2}$.
+See the [exact $D=1$ test](../OptimlibTest/MatrixSubspace.lean)
+and the [lower bound test](../OptimlibTest/RationalSubspace.lean).
 
 **Proposition.** For all real $D\ge1$,
 
@@ -14,8 +16,7 @@ $$
 \le C\binom ps D^p
 $$
 
-with an absolute constant $C$. At $D=1$ the coordinate subspaces
-alone account for $\binom ps$ choices.
+with an absolute constant $C$.
 
 The exponent $p$ is classical. For fixed dimension, see Schmidt's
 asymptotic as stated in [Kim, Theorem 1.1](https://arxiv.org/pdf/1908.01245v6#page=1).
@@ -27,7 +28,7 @@ as $s$ and $p$ grow. For comparison,
 [Tang and Lim, (45)](https://arxiv.org/pdf/2612.27844#page=9) count
 bases with an $n^{O(sm)}$ factor for $p=m$. In the
 [SDP application](sdp-adaptive-subspaces.md) even $p$ may be much
-larger than $m$. This is a written proof.
+larger than $m$. The general upper bound is not yet formalized.
 
 ## A summable error for one row
 

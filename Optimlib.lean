@@ -128,6 +128,7 @@ public import Optimlib.Analysis.RationalBits
 public import Optimlib.Analysis.RationalSubspace
 public import Optimlib.Analysis.GraphCosets
 public import Optimlib.Analysis.FiniteHeight
+public import Optimlib.Analysis.HeightUnion
 public import Optimlib.Analysis.PenalizedMinimizer
 public import Optimlib.Analysis.ApproximationProfile
 public import Optimlib.Analysis.HeightRange
@@ -140,6 +141,8 @@ public import Optimlib.Analysis.PolynomialStationary
 public import Optimlib.Analysis.SignMaxima
 public import Optimlib.Analysis.PolynomialSigns
 public import Optimlib.Analysis.RationalPrediction
+public import Optimlib.Analysis.SliceCoordinates
+public import Optimlib.Analysis.FiniteCover
 public import Optimlib.Analysis.PivotRecords
 public import Optimlib.Analysis.PredictionCover
 public import Optimlib.Analysis.PivotPredictions
@@ -421,6 +424,10 @@ public import Optimlib.Cone.PositiveSemidefinite.MarginProduct
 public import Optimlib.Cone.PositiveSemidefinite.RestrictedMargin
 public import Optimlib.Cone.PositiveSemidefinite.MarginShift
 public import Optimlib.Cone.PositiveSemidefinite.Grid
+public import Optimlib.Cone.PositiveSemidefinite.DiagonalPrediction
+public import Optimlib.Cone.PositiveSemidefinite.DiagonalFit
+public import Optimlib.Cone.PositiveSemidefinite.MatrixSubspace
+public import Optimlib.Cone.PositiveSemidefinite.MarginTransfer
 public import Optimlib.Cone.PositiveSemidefinite.RationalGap
 public import Optimlib.Cone.PositiveSemidefinite.DenseInput
 public import Optimlib.Cone.PositiveSemidefinite.DenseEncoding

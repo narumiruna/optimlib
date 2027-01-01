@@ -61,48 +61,45 @@ $$
 n^{O(m)}D^p W^{-(m-s)}.
 $$
 
-*Proof.* First fix $E$. In the vector case let $w$ be the projection
-of $x$ onto $E$. Replace $\bar x$ in the margin by $\mu w$, keeping
-$\bar t$. The norm of the change in $\bar x$ is at most $\tau$.
-The minimum eigenvalue decreases by at most $B\tau$ and the primal
-linear term by at most $mB\tau$. Divide the new tuple by its infinity
-norm, which is at least $1-\tau$. This gives
+For the vector case, choose a [maximizer](#the-two-witnesses).
+Apply [`sdpPrimalMarginOn_lower_of_approx` or
+`sdpDualMarginOn_lower_of_approx`](../Optimlib/Cone/PositiveSemidefinite/MarginTransfer.lean)
+with the normalized vector's distance bound. Use the `_general` versions
+for a different tolerance. The specializations [`primal_transfer` and
+`dual_transfer`](../OptimlibTest/MatrixSubspace.lean) give
+$f_E\ge-B^{-56}$ and $f\le B^{-56}$.
+The vector case still needs the $n^{O(m)}W^{-(m-s)}$ probability bound
+from the [fixed-subspace proposition](sdp-subspace-margins.md).
 
-$$
-f_E\ge-\frac{\epsilon+mB\tau}{1-\tau}\ge-B^{-56},\qquad f\le B^{-56}.
-$$
+For the matrix case, fix a real $s$-dimensional subspace $E$ before
+sampling. Use [`SymmetricGrid.primal_matrix_event_le` or
+`SymmetricGrid.dual_matrix_event_le`](../Optimlib/Cone/PositiveSemidefinite/MatrixSubspace.lean)
+for the bound $n^{11m} W^{-(m-s)}$. Supply the operator norm bound
+for all draws and, in the primal case, $B^{-1}\le\|b\|_\infty$.
+The event requires $|f|\le\epsilon$ and a minimizer for $f_+$ whose
+trace-normalized coefficient vector is within $\tau$ of $E$. If you
+already have a trace-one matrix satisfying the residual and distance
+bounds, use `expect_le_of_near_matrix` instead.
 
-The [fixed-subspace proposition](sdp-subspace-margins.md) bounds the
-probability for this $E$ by $n^{O(m)}W^{-(m-s)}$.
+- Convert a distance bound with [`HeightRange.approximates_iff_distance_le`](../Optimlib/Analysis/HeightRange.lean).
+- Use [`SymmetricMatrix.exists_diagonal_fit_le`](../Optimlib/Cone/PositiveSemidefinite/DiagonalFit.lean)
+  for the error estimate, or `exists_diagonal_fit` for the strict $1/2$ threshold.
+- Use [`SymmetricGrid.diagonal_predictions`](../Optimlib/Cone/PositiveSemidefinite/DiagonalPrediction.lean)
+  to obtain the prediction rule for a fixed diagonal index.
 
-In the matrix case project $\operatorname{coef}(Y)$ onto $E$ and let
-$M$ be the symmetric matrix with these projected coefficients. Then
-$\|M-Y\|_F\le\tau$. Record an index $a$ with $Y_{aa}\ge1/n$.
-Thus $M_{aa}\ge1/(2n)$. Put $G=M/M_{aa}$ and $w=u/M_{aa}$.
-Since $\|A_i\|_F\le\sqrt n\|A_i\|_{\rm op}\le\sqrt n B$,
-Cauchy–Schwarz gives
+For a subspace selected after sampling, [`adaptive_matrix_primal` and
+`adaptive_matrix_dual`](../Examples/TangLim2026.lean) give
+$n^{13m}W^{-(m-s)}$ for the matrix case when $1\le D<\sqrt{2}$.
+For a general $D$, use [`RationalSubspace.expect_bounded_le_of_count`](../Optimlib/Analysis/HeightUnion.lean)
+with the fixed-subspace estimate and a count of at most
+$H\binom ps$ subspaces. Set $H=CD^p$ for the bound above.
+The [dimension-uniform count](rational-subspace-count.md) required for
+Proposition 1 at general heights is not yet proved in Lean.
 
-$$
-\begin{aligned}
-|\langle A_i,G\rangle-wb_i|
-&\le 2n\big(4B^2\epsilon+\|A_i\|_F\|M-Y\|_F\big)\\
-&\le 2n(4B^2\epsilon+\sqrt n B\tau)<1/2 .
-\end{aligned}
-$$
-
-For each fixed index $a$, reveal all grid entries except $(U_i)_{aa}$
-for $1\le i\le m$. With $C_i=A_i-(U_i)_{aa}E_{aa}$ known, the predictions
-$wb_i-\langle C_i,G\rangle$ recover all $m$ missing integers by rounding.
-They use $s-1$ affine coordinates for $\operatorname{coef}(G)\in E$
-with $G_{aa}=1$, and at most one more for $w$. An empty slice contributes
-nothing. The [integer counting rule](sdp-subspace-margins.md#a-counting-rule-for-integer-entries)
-gives the same probability bound as for $x$, including the $n$ choices
-of $a$. We never condition on the witnesses or on the selected index.
-
-The [dimension-uniform count](rational-subspace-count.md) bounds the
-number of choices of $E$ by $C\binom ps D^p$. Since $p\le n^2$ and
-$s<m$, the binomial coefficient is at most $n^{2m}$. Sum the fixed
-bounds over these choices. $\square$
+```sh
+lake env lean -DwarningAsError=true OptimlibTest/MatrixSubspace.lean
+lake env lean -DwarningAsError=true Examples/TangLim2026.lean
+```
 
 In particular, for any fixed $0<\eta<1$, the event that **either** vector
 admits such an approximation with

@@ -729,12 +729,15 @@ For dense rational inputs, use [`DenseSDP.primal_margin_small` and
 at $16N$ bits. Use `dense_primal_cost` or `dense_dual_cost` in the
 example for the associated cost bound. These results do not supply the
 stronger probability estimate required by `dense_grid_moment`.
-A separate [written proof](sdp-subspace-margins.md) gives a full-grid
-bound at linear precision for the event that the margin is small and
-a fixed lower-dimensional subspace contains a near-optimal witness.
-The [data-dependent extension](sdp-adaptive-subspaces.md) permits
-a rational subspace chosen after sampling, subject to a bound on
-dimension and height.
+
+For a matrix witness near a fixed real subspace, use
+[`primal_matrix_event_le` or `dual_matrix_event_le`](../Optimlib/Cone/PositiveSemidefinite/MatrixSubspace.lean).
+For a rational subspace selected after sampling with height at most
+$D$, where $1\le D<\sqrt{2}$, see `adaptive_matrix_primal` and `adaptive_matrix_dual`
+in the [example](../Examples/TangLim2026.lean).
+The [fixed vector subspace bound](sdp-subspace-margins.md) and the
+[data-dependent extension](sdp-adaptive-subspaces.md) for general
+heights are not yet fully formalized.
 
 For both margins the [record-based precision bound](sdp-record-precision.md)
 gives $W^{-cm}$ without a witness restriction at $O(N\log m)$ bits.

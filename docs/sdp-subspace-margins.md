@@ -88,8 +88,10 @@ $Z\succ0$, $Y\succeq0$, $\langle Z,Y\rangle\le2\delta$ and
 $\|A(Y)-ub\|_1\le4B^2\epsilon$.
 
 Record an index $\star$ with $x_\star=\pm1$ and its sign.
-The remaining vector $x$ varies in an affine slice of $E$ of dimension
-$s-1$. Use affine coordinates on this slice.
+Use [`PolynomialCount.exists_slice_coordinates_of_nonempty`](../Optimlib/Analysis/SliceCoordinates.lean)
+with the recorded coordinate and sign to parameterize the slice by
+$s-1$ real variables. Use `exists_slice_coordinates` if only the
+forward implication is needed, including for an empty slice.
 
 ### One pivot threshold
 

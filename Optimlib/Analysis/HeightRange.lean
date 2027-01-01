@@ -16,6 +16,22 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 def Approximates (τ : ℝ) (v : EuclideanSpace ℝ ι) (E : Submodule ℝ (ι → ℝ)) : Prop :=
   ∃ z ∈ E, ‖v - WithLp.toLp 2 z‖ ≤ τ
 
+theorem approximates_iff_distance_le {τ : ℝ} {v : EuclideanSpace ℝ ι}
+    {E : Submodule ℝ (ι → ℝ)} :
+    Approximates τ v E ↔ PenalizedMinimizer.distance v E ≤ τ := by
+  unfold PenalizedMinimizer.distance
+  constructor
+  · rintro ⟨z, hz, h⟩
+    refine (Metric.infDist_le_dist_of_mem (Set.mem_image_of_mem _ hz)).trans ?_
+    rwa [dist_eq_norm]
+  · intro h
+    have hclosed : IsClosed (WithLp.toLp 2 '' (E : Set (ι → ℝ))) :=
+      (EuclideanSpace.equiv ι ℝ).symm.toHomeomorph.isClosed_image.mpr
+        E.isClosed_of_finiteDimensional
+    obtain ⟨_, ⟨z, hz, rfl⟩, he⟩ := hclosed.exists_infDist_eq_dist
+      (Set.Nonempty.image _ ⟨0, E.zero_mem⟩) v
+    exact ⟨z, hz, by rwa [he, dist_eq_norm] at h⟩
+
 def HasLowHeight (W τ : ℝ) (m : ℕ) (v : EuclideanSpace ℝ ι) : Prop :=
   ∃ E, IsRational E ∧ Approximates τ v E ∧ 1 ≤ finrank ℝ E ∧ finrank ℝ E < m ∧
     (finrank ℝ E : ℝ) + Fintype.card ι * Real.logb W (height E) ≤ (m : ℝ) / 2

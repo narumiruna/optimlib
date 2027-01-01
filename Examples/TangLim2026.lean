@@ -429,6 +429,51 @@ theorem remaining_range [NeZero n] {W B : ℝ} (hW : 1 < W) (hB : 2 ^ n ≤ B)
     (HeightRange.remaining_range hW hy' fun h => hlow ⟨q, hq, .inr h⟩)
   exact not_and_or.mp fun h => hhigh ⟨q, hq, h⟩
 
+section SmallHeight
+
+open scoped Classical Matrix.Norms.L2Operator
+open RationalSubspace
+
+variable {B : ℝ}
+
+private theorem matrix_dimensions (hn : 2 ≤ n) (hmn : m < n * (n + 1) / 2)
+    (hnB : (2 : ℝ) ^ n ≤ B) :
+    m ≤ n ^ 2 ∧ Fintype.card (Sym2 (Fin n)) ≤ n ^ 2 ∧ (n : ℝ) ≤ B := by
+  have hd : n * (n + 1) ≤ 2 * n ^ 2 := by
+    calc
+      _ ≤ n * (2 * n) := Nat.mul_le_mul_left _ (by omega)
+      _ = _ := by ring
+  rw [Sym2.card, Fintype.card_fin, Nat.choose_two_right, Nat.add_sub_cancel,
+    mul_comm (n + 1)]
+  exact ⟨by omega, by omega, le_trans (by exact_mod_cast Nat.lt_two_pow_self.le) hnB⟩
+
+variable {s W : ℕ} {D : ℝ} [NeZero n] [NeZero W]
+  {base : Fin m → SymmetricMatrix (Fin n)}
+
+theorem adaptive_matrix_primal (b : E) (hs : 1 ≤ s) (hsm : s < m) (hn : 2 ≤ n)
+    (hmn : m < n * (n + 1) / 2) (hB : 16 ≤ B) (hnB : (2 : ℝ) ^ n ≤ B)
+    (ha : ∀ u : SymmetricGrid n m W, ∑ i, ‖(perturb base u i).toMatrix‖ ≤ B)
+    (hb : B⁻¹ ≤ ‖b.ofLp‖) (hD : 1 ≤ D) (hD' : D < Real.sqrt 2) :
+    (𝔼 u : SymmetricGrid n m W, if ∃ F ∈ bounded (Sym2 (Fin n)) s D,
+        PrimalMatrixEvent base b B F u then (1 : ℝ) else 0) ≤
+      (n : ℝ) ^ (13 * m) / (W : ℝ) ^ (m - s) := by
+  obtain ⟨hm, hp, hnb⟩ := matrix_dimensions hn hmn hnB
+  exact expect_small_height_le (k := 11) (PrimalMatrixEvent base b B) hn hp hsm.le hD hD'
+    fun _ h => primal_matrix_event_le b h.1 hn hs hsm hm hB hnb ha hb
+
+theorem adaptive_matrix_dual (c : S) (hs : 1 ≤ s) (hsm : s < m) (hn : 2 ≤ n)
+    (hmn : m < n * (n + 1) / 2) (hB : 16 ≤ B) (hnB : (2 : ℝ) ^ n ≤ B)
+    (ha : ∀ u : SymmetricGrid n m W, ∑ i, ‖(perturb base u i).toMatrix‖ ≤ B)
+    (hD : 1 ≤ D) (hD' : D < Real.sqrt 2) :
+    (𝔼 u : SymmetricGrid n m W, if ∃ F ∈ bounded (Sym2 (Fin n)) s D,
+        DualMatrixEvent base c B F u then (1 : ℝ) else 0) ≤
+      (n : ℝ) ^ (13 * m) / (W : ℝ) ^ (m - s) := by
+  obtain ⟨hm, hp, hnb⟩ := matrix_dimensions hn hmn hnB
+  exact expect_small_height_le (k := 11) (DualMatrixEvent base c B) hn hp hsm.le hD hD'
+    fun _ h => dual_matrix_event_le c h.1 hn hs hsm hm hB hnb ha
+
+end SmallHeight
+
 end Optimlib.Examples.TangLim2026
 
 #print axioms Optimlib.Examples.TangLim2026.primal_iff
@@ -453,3 +498,5 @@ end Optimlib.Examples.TangLim2026
 #print axioms Optimlib.Examples.TangLim2026.polynomialBudget_eq
 #print axioms Optimlib.Examples.TangLim2026.dense_grid_moment
 #print axioms Optimlib.Examples.TangLim2026.remaining_range
+#print axioms Optimlib.Examples.TangLim2026.adaptive_matrix_primal
+#print axioms Optimlib.Examples.TangLim2026.adaptive_matrix_dual
