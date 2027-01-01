@@ -1,14 +1,6 @@
 # optimlib guidelines
 
-## Import rules
-
-- Export public modules with `public import` in `Optimlib.lean`.
-- Keep `Wanted/`, `OptimlibTest/` and `Examples/` out of the library's import graph.
-- Use only `import Optimlib` in public API tests and examples to catch missing exports.
-
-## Comments
-
-- Do not add comments or docstrings to Lean code except for literature citations.
+Start by finding and reading relevant definitions and theorems across the repository.
 
 ## Repository structure
 
@@ -22,9 +14,7 @@ Choose the directory by purpose, not by the strength of the result.
 | `Wanted/` | 0 | Open research goals stated with `def_wanted` and `proof_wanted` | No |
 | `docs/` | 12 | Usage instructions only | No |
 
-## Mathematical research
-
-Start by finding and reading relevant definitions and theorems across the repository.
+## Literature review
 
 Before research or delegation, search papers and formalizations across
 fields by structure and method. Repeat for each new goal or method.
@@ -39,10 +29,22 @@ Read original proofs and report:
 Compare improvements under matching assumptions. Distinguish new
 results, alternative proofs, and formalizations.
 
+## Formalization
+
 - Formalize new results in Lean. Do not write informal proofs or proof
   sketches anywhere in this repository, including `docs/` and temporary files.
 - Add reusable definitions and theorems to `Optimlib/` as they stabilize.
 - Temporary Lean checks do not replace committed formalizations.
+
+## Import rules
+
+- Export public modules with `public import` in `Optimlib.lean`.
+- Keep `Wanted/`, `OptimlibTest/` and `Examples/` out of the library's import graph.
+- Use only `import Optimlib` in public API tests and examples to catch missing exports.
+
+## Comments
+
+- Do not add comments or docstrings to Lean code except for literature citations.
 
 ## Verification
 
