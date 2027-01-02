@@ -114,24 +114,26 @@ for the fixed powers in the proof.
 
 ## Two factorizations and a common count
 
-Use largest-diagonal elimination on $H=Y_0+2R^{-A}I$. Stop after the
-$r$ pivots of size at least $R^{-s_L}$. Record only their ordered
-indices, putting the other coordinates in a fixed order. As in
-[Tang and Lim, (97)–(98)](https://arxiv.org/pdf/2612.27844#page=19),
+For $H=Y_0+2R^{-A}I$, use [`PairedPivot.regularization`](../Optimlib/Analysis/WitnessRegularization.lean)
+with error $R^{-A}$ to obtain positive definiteness and trace at least one.
+Use [`exists_factors`](../Optimlib/Analysis/PivotFactors.lean) with $n\ge2$
+and $R\ge n^{40n^2}$ for the largest-diagonal elimination of
+[Tang and Lim, (97)–(98)](https://arxiv.org/pdf/2612.27844#page=19).
+The Lean version gives a full factorization in the original row
+coordinates, with the pivot order $\sigma$ stored separately:
 
 $$
-H=L_H\operatorname{diag}(\delta_1,\ldots,\delta_r,H_{22}')L_H^\top,
-\qquad \|L_H\|,\|L_H^{-1}\|\le R.
+H=L_H\operatorname{diag}(\delta)L_H^\top,\qquad
+\|L_H\|,\|L_H^{-1}\|\le R.
 $$
 
-Here $L_H$ is unit lower triangular with identity trailing block,
-$H_{22}'$ is the remaining Schur complement and
-$\delta_1\ge\cdots\ge\delta_r$. Write $v_l=L_H[:,l]$. In particular
-$HL_H^{-\top}e_l=\delta_l v_l$ for $l\le r$. At stage $i$ let $r_i$
-count pivots $\delta_l\ge R^{-s_i}$. Truncating the sum of
-$\delta_l v_lv_l^\top$ after $r_i$ terms leaves a positive semidefinite
-remainder of norm at most $nR^{-s_i}$ by the pivot rule. The first
-pivot is at least $1/n$, so $r_i\ge1$.
+Write $v_l=L_H[:,l]$. Use `Factors.antitone` for the pivot order,
+`Factors.first` for $\delta_1\ge1/n$ and `Factors.tail` for the positive
+semidefinite remainder of Frobenius norm at most $nR^{-s_i}$.
+At stage $i$, `kept` includes every pivot at least $R^{-s_i}$, including
+equality. Write $r_i$ for its cardinality and $r=r_L$. Only the first
+$r$ pivot indices enter the count. Do not count all completions of
+the permutation.
 
 For the other factorization put
 
@@ -152,11 +154,15 @@ b_{il}=\#\{j:\lambda_j(B)>\delta_l R^{s_i+g_i+20}\},\qquad
 D_i=\sum_{l=1}^{r_i}(n-l+1-b_{il}),\qquad J=D_L. \tag{2}
 $$
 
-Here $J$ counts **retained equations after projection**, not all
-positions in the first $r$ columns. The $b_{il}$ are nondecreasing
-in $l$ and nonincreasing in $i$ wherever defined. We show below that
-$b_{il}\le n-l$; hence $D_i$ is nondecreasing and
-$J\ge r(r+1)/2$ since $b_{Ll}\le b_{Lr}\le n-r$.
+Use [`PairedPivot.positions`](../Optimlib/Analysis/PivotPositions.lean)
+for $D_i$ with $F=R^{g_i}$ and $z=R^{-s_i}$. The test in `large` is
+strict. Indices in Lean start at zero. Use `large_initial` for the
+eigenvalue prefix and `large_subset` for nesting in the pivot index.
+Use [`Schedule.positions_monoOn`](../Optimlib/Analysis/PivotSchedule.lean)
+for monotonicity across stages. `Stage.position_bounds` gives
+$b_{il}\le n-l$ in one-based notation and
+$r_i(r_i+1)/2\le D_i\le n^2$. Thus $J$ counts retained equations
+after projection, not all positions in the first $r$ columns.
 
 ### A rational factorization with no permutation cost
 
@@ -202,46 +208,35 @@ denominator, uses at most $1+k(g_i)$ variables. See
 
 ### Why each direction removes a parameter
 
-In pivot coordinates let $U_{il}=M_i[:,1:b_{il}]$. For $j\le b_{il}$,
-(2), the norm bound on $B_i-B$ and (3) give
-$\pi_{ij}\ge\delta_l R^{s_i+g_i+18}$. For $k\le l$ use
+For $U_{il}=M_i[:,1:b_{il}]$ use
+[`PairedPivot.Stage`](../Optimlib/Analysis/PairedPivot.lean) with
+$F=R^{g_i}$, $z=R^{-s_i}$ and $q=R^{-A}$. Supply $qR^{100}\le z$,
+$\|SY\|\le 2q$, $\|H-Y\|\le Rq$ and the two stage errors above.
+For each retained $l$, `Stage.pivot` gives
+$\pi_{ij}\ge\delta_l R^{s_i+g_i+18}$ for $j\le b_{il}$. Use
+`Stage.overlap` for $k\le l$:
 
 $$
-B_iH=(B_i-S)Y+SY+B_i(H-Y).
+|(M_i^\top v_k)_j|\le R^{-s_i-8}/\delta_l. \tag{4}
 $$
 
-Multiply by $M_i^{-1}$ on the left and $L_H^{-\top}e_k$ on the right.
-The $j$th component on the left is $\pi_{ij}\delta_k(M_i^\top v_k)_j$.
-Since $\|H-Y\|_F\le R^{-A+1}$, we have
-$\|YL_H^{-\top}e_k\|\le R^2\delta_k$. In the last term use
-$M_i^{-1}B_i=\operatorname{diag}(\pi_{ij})M_i^\top$. Consequently
-
-$$
-|(M_i^\top v_k)_j|
-\le \frac{R^{g_i+9}}{\pi_{ij}}+
-\frac{R^{-T+3}}{\pi_{ij}\delta_k}+\frac{R^{-A+3}}{\delta_k}
-\le R^{-s_i-8}/\delta_l\le R^{-8}. \tag{4}
-$$
-
-The rows of $U_{il}^\top L_H$ have smallest row singular value at
-least $R^{-2}$ by (3). Their first $l$ columns have norm at most
-$nR^{-8}$ by (4). Removing them leaves smallest row singular value
-at least $R^{-2}/2$. As the remaining columns of $L_H$ vanish in the
-first $l$ coordinates, the restriction of $U_{il}^\top$ to the last
-$n-l$ coordinates has a right inverse of norm at most $R^4$. This
-proves $b_{il}\le n-l$. Empty systems impose no restriction.
-
-We can therefore correct $v_l$ in its last $n-l$ coordinates to a
-vector $\tilde v_l$ with $U_{il}^\top\tilde v_l=0$ and
-$\|\tilde v_l-v_l\|\le R^{-s_i-3}/\delta_l$. The first $l$ entries
-are still those of $e_l$. The correction is small even for the last
-retained pivot. Summing the errors of the outer products, including
-the truncation after $r_i$, gives
+Use `Stage.right_inverse` for a right inverse on the selected rows
+of norm at most $R^4$, with zero entries on the first $l$ pivot
+coordinates. The result also covers an empty row set.
+`Stage.column` returns $\tilde v_l$ with
+$U_{il}^\top\tilde v_l=0$, unchanged first $l$ pivot entries and
+$\|\tilde v_l-v_l\|\le R^{-s_i-3}/\delta_l$.
+Use `Stage.fitted` for all retained columns together:
 
 $$
 \widehat H_i=\sum_{l\le r_i}\delta_l\tilde v_l\tilde v_l^\top,
 \qquad \|\widehat H_i-H\|_F\le R^{-s_i+4}. \tag{5}
 $$
+
+For both record schedules, see
+[`all_stages`](../OptimlibTest/PairedPivot.lean). These results give
+the corrected columns, not a rational parametrization with exactly
+$D_i$ free coordinates. The latter step remains unverified.
 
 For the fit, let each pivot be one free scalar. The last $n-l$ entries
 of $\tilde v_l$ have $n-l-b_{il}$ free coordinates. More explicitly,
@@ -344,7 +339,7 @@ $|T|\le n^{(26+a)M}Q^{3e}|\{y|_s:y\in T\}|$.
 The [two-table example](../OptimlibTest/RowCompression.lean) includes
 equality at the separation threshold. For an existing compact polynomial
 domain use [`Chart.table_count`](../Optimlib/Analysis/TableCompression.lean).
-These results require the fitted predictions; they do not prove (5).
+These results require the rational predictions, not only the error bound (5).
 
 ### Counting a fixed subset
 
@@ -404,8 +399,8 @@ $$
 F_l=(L_H^\top M_B)[l:n,1:b_{Ll}].
 $$
 
-This matrix has full column rank by (4) and the row singular value
-argument following it. Choose a maximum absolute determinant set of
+The full column rank condition concerns the trailing rows in the
+pivot order. See [the right inverse for the retained directions](#why-each-direction-removes-a-parameter). Choose a maximum absolute determinant set of
 $b_{Ll}$ rows. Subtract their linear prediction from every other row,
 retaining just the differences. Denote this operation by $P_l$.
 Its prediction coefficients have magnitude at most one by Cramer's

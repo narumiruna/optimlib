@@ -306,6 +306,18 @@ public import Optimlib.Analysis.FactorPolynomial
 public import Optimlib.Analysis.InverseBound
 public import Optimlib.Analysis.PivotRatio
 public import Optimlib.Analysis.SharedFactorization
+public import Optimlib.Analysis.OrderedPivot
+public import Optimlib.Analysis.PivotFactors
+public import Optimlib.Analysis.PivotTolerance
+public import Optimlib.Analysis.PivotOverlap
+public import Optimlib.Analysis.SpectralVariation
+public import Optimlib.Analysis.TrailingCorrection
+public import Optimlib.Analysis.CorrectColumn
+public import Optimlib.Analysis.CorrectedSum
+public import Optimlib.Analysis.PairedPivot
+public import Optimlib.Analysis.PivotPositions
+public import Optimlib.Analysis.PivotSchedule
+public import Optimlib.Analysis.WitnessRegularization
 public import Optimlib.Analysis.FiniteSumVariance
 public import Optimlib.Analysis.FreshProfile
 public import Optimlib.Analysis.TotallyUnimodular
@@ -617,6 +629,7 @@ public import Optimlib.Cone.PositiveSemidefinite.RecordCoefficientCharge
 public import Optimlib.Cone.PositiveSemidefinite.RecordFactorization
 public import Optimlib.Cone.PositiveSemidefinite.StageMatrix
 public import Optimlib.Cone.PositiveSemidefinite.StagePolynomial
+public import Optimlib.Cone.PositiveSemidefinite.RecordPivots
 public import Optimlib.Cone.PositiveSemidefinite.RecordSlack
 public import Optimlib.Cone.PositiveSemidefinite.StageFactorization
 public import Optimlib.Cone.PositiveSemidefinite.RecordFresh

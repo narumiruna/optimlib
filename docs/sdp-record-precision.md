@@ -301,11 +301,15 @@ $$
 
 The fields `forward_cost` and `reverse_cost` give losses below $0.001$.
 Use `Bounds.last_cost` at the final forward index.
-The last threshold need not equal $P-100$: [pivot truncation and the two
-column estimates](sdp-paired-count.md#two-factorizations-and-a-common-count)
-use $s_L\le P-100$, and label uniqueness was just checked separately.
-The initial pivot still exceeds $R_*^{-s_1}$. Both tolerances decrease
-in their test orders, and $s_i+g_i$ and $s_i+2g_i$ increase.
+For [pivot truncation and column correction](sdp-paired-count.md#why-each-direction-removes-a-parameter),
+use [`PairedPivot.small_schedule`](../Optimlib/Analysis/PivotSchedule.lean).
+The last threshold need only satisfy $s_L\le P-100$. Use
+`power_schedule` for the large-dimension case. Pass either schedule
+to [`DenseSDP.exists_record_pivots`](../Optimlib/Cone/PositiveSemidefinite/RecordPivots.lean)
+with the original slack bounds and an approximation to $Y$.
+The result uses one pivot order for all stages, with at least one
+pivot at every stage. See [`schedule_for_record` and `all_stages`](../OptimlibTest/PairedPivot.lean)
+for the approximation and the bounds on $D_i$.
 
 For clarity, the scale change applies only to the low-cost counts, not
 to translation or witness normalization. We have $P\lambda\le A-1\le T$;

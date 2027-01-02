@@ -791,6 +791,12 @@ For the full grid use [`exists_stage_factorization`](../Optimlib/Cone/PositiveSe
 It derives positive definiteness from the slack estimates for the
 chosen pair. See [`StageMatrix`](../OptimlibTest/StageMatrix.lean)
 for both margins and the variable count.
+Use [`exists_record_pivots`](../Optimlib/Cone/PositiveSemidefinite/RecordPivots.lean)
+with a matrix approximation and either record schedule. Use
+[`Stage.fitted`](../Optimlib/Analysis/PairedPivot.lean) to correct the
+retained columns and [`Stage.position_bounds`](../Optimlib/Analysis/PivotPositions.lean)
+to bound the number of remaining positions. See
+[`PairedPivot`](../OptimlibTest/PairedPivot.lean) for both schedules.
 
 For the full-grid probability bound,
 [`sufficientPrecision_of_estimates`](../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
@@ -824,6 +830,7 @@ lake env lean -DwarningAsError=true OptimlibTest/MinorCatalogue.lean
 lake env lean -DwarningAsError=true OptimlibTest/PowerCharges.lean
 lake env lean -DwarningAsError=true OptimlibTest/SharedMeasurements.lean
 lake env lean -DwarningAsError=true OptimlibTest/StageMatrix.lean
+lake env lean -DwarningAsError=true OptimlibTest/PairedPivot.lean
 lake env lean -DwarningAsError=true OptimlibTest/ShortInterval.lean
 lake env lean -DwarningAsError=true OptimlibTest/AuxiliaryGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/RecordProbability.lean
