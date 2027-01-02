@@ -399,6 +399,219 @@ theorem dense_grid_moment [NeZero n] (P : DenseSDP n m) (f : (Fin m → S) → �
     _ = (s : ℝ) ^ r := by rw [← expect_mul, hm, one_mul]
     _ ≤ _ := le_mul_of_one_le_left (by positivity) (le_add_of_nonneg_right (by positivity))
 
+namespace HigherMoments
+
+open scoped Classical
+
+def early (P : DenseSDP n m) : Bool → Prop
+  | true => P.cost.toMatrix.PosSemidef
+  | false => P.b = 0
+
+def feasible (P : DenseSDP n m) (dual : Bool) (a : Fin m → S) : Prop :=
+  if dual then (conicDualFeasible K (rowMap a) P.cost).Nonempty
+  else (conicFeasible K (rowMap a) P.rhs).Nonempty
+
+def score [NeZero n] (P : DenseSDP n m) (dual : Bool) (a : Fin m → S) : ℝ :=
+  if early P dual then 1 else if dual then sdpDualMargin (rowMap a) P.cost
+    else -sdpPrimalMargin (rowMap a) P.rhs
+
+def checked (P : DenseSDP n m) (dual : Bool) (fee : ℕ) (t : AdaptiveSign) : AdaptiveSign :=
+  if early P dual then ⟨fun _ => (1, fee), fun _ => (true, fee)⟩
+  else ⟨fun q => ((t.probe q).1, (t.probe q).2 + if q = 1 then fee else 0), t.fallback⟩
+
+structure Costs [NeZero n] (P : DenseSDP n m) (dual : Bool) (a : Fin m → S)
+    (t : AdaptiveSign) (fee d k size : ℕ) : Prop where
+  check : fee ≤ (size + 2) ^ d
+  accurate : ¬ early P dual → t.Accurate (score P dual a)
+  cost : ¬ early P dual → t.CostBound ((size + 2) ^ d) k ((2 * n) ^ m)
+  fallback : ¬ early P dual → ((t.fallback ()).1 = true ↔ feasible P dual a)
+
+variable [NeZero n] {P : DenseSDP n m} {dual : Bool} {a : Fin m → SymmetricMatrix (Fin n)} {t : AdaptiveSign}
+  {fee d k size : ℕ}
+
+omit [NeZero n] in
+theorem run_checked {B : ℕ} (hB : 1 < B) :
+    (checked P dual fee t).run B =
+      if early P dual then (true, fee) else ((t.run B).1, (t.run B).2 + fee) := by
+  obtain ⟨fuel, hf⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.clog_pos one_lt_two hB).ne'
+  by_cases he : early P dual
+  · norm_num [checked, he, AdaptiveSign.run, hf, AdaptiveSign.runFrom, AdaptiveSign.radius]
+  have hrest (k i : ℕ) (hi : i ≠ 0) :
+      (checked P dual fee t).runFrom k i = t.runFrom k i := by
+    induction k generalizing i with
+    | zero => simp [checked, he, AdaptiveSign.runFrom]
+    | succ k ih =>
+      rw [AdaptiveSign.runFrom, AdaptiveSign.runFrom]
+      simp only [ih (i + 1) (Nat.succ_ne_zero _)]
+      simp [checked, he, hi]
+  rw [ite_eq_right he, AdaptiveSign.run, AdaptiveSign.run, hf, AdaptiveSign.runFrom,
+    AdaptiveSign.runFrom]
+  simp only [hrest fuel 1 one_ne_zero]
+  simp only [checked, ite_eq_right he, pow_zero, ite_true]
+  split <;> simp [Nat.add_right_comm]
+
+theorem Costs.accurate_checked (h : Costs P dual a t fee d k size) :
+    (checked P dual fee t).Accurate (score P dual a) := by
+  by_cases he : early P dual
+  · intro q _
+    simp only [checked, score, ite_eq_left he, Rat.cast_one, sub_self, abs_zero]
+    positivity
+  · simpa only [checked, ite_eq_right he, AdaptiveSign.Accurate] using h.accurate he
+
+theorem Costs.cost_checked (h : Costs P dual a t fee d k size) :
+    (checked P dual fee t).CostBound ((size + 2) ^ (d + 1)) k ((2 * n) ^ m) := by
+  have hle {q : ℕ} (hq : 0 < q) :
+      (size + 2) ^ d * q ^ k + fee ≤ (size + 2) ^ (d + 1) * q ^ k := by
+    rw [pow_succ, mul_right_comm]
+    have hh := h.check.trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos (n := k) hq))
+    exact (Nat.add_le_add_left hh _).trans (by rw [← Nat.mul_two]; gcongr; omega)
+  have hn := NeZero.pos n
+  have hb := hle (q := (2 * n) ^ m) (by positivity)
+  rw [checked]
+  split
+  · exact ⟨fun q hq => (Nat.le_add_left _ _).trans (hle hq), (Nat.le_add_left _ _).trans hb⟩
+  · rename_i he
+    obtain ⟨hp, hf⟩ := h.cost he
+    refine ⟨fun q hq => (Nat.add_le_add (hp q hq) ?_).trans (hle hq),
+      hf.trans ((Nat.le_add_right _ _).trans hb)⟩
+    split <;> simp
+
+omit [NeZero n] in
+private theorem early_feasible (he : early P dual) : feasible P dual a := by
+  cases dual
+  · change P.b = 0 at he
+    have hz : P.rhs = 0 := by ext; simp [DenseSDP.rhs_apply, he]
+    exact ⟨0, mem_sdpFeasible_iff.mpr ⟨by rw [map_zero, hz], Matrix.PosSemidef.zero⟩⟩
+  · exact ⟨0, mem_sdpDualFeasible_iff.mpr (by rw [map_zero, sub_zero]; exact he)⟩
+
+theorem Costs.correct [NeZero m] (h : Costs P dual a t fee d k size) :
+    ((checked P dual fee t).run ((2 * n) ^ m)).1 = true ↔ feasible P dual a := by
+  apply AdaptiveSign.run_correct h.accurate_checked
+  · intro hf
+    by_cases he : early P dual
+    · exact early_feasible he
+    · rw [score, ite_eq_right he] at hf
+      cases dual
+      · exact conicFeasible_nonempty_of_sdpPrimalMargin_neg (neg_pos.mp hf)
+      · exact conicDualFeasible_nonempty_of_sdpDualMargin_pos hf
+  · intro hf
+    rw [score] at hf
+    split at hf
+    · exact (not_lt.mpr zero_le_one hf).elim
+    cases dual
+    · exact Set.not_nonempty_iff_eq_empty.mpr
+        (conicFeasible_eq_empty_of_sdpPrimalMargin_pos (neg_neg_iff_pos.mp hf))
+    · exact Set.not_nonempty_iff_eq_empty.mpr (conicDualFeasible_eq_empty_of_sdpDualMargin_neg hf)
+  · by_cases he : early P dual
+    · exact iff_of_true (by simp [checked, he]) (early_feasible he)
+    · simpa only [checked, ite_eq_right he] using h.fallback he
+
+private theorem small_value {c : ℝ} {q : ℕ} (hq : 0 < q) (hp : P.MarginBound ℓ q c)
+    (dual : Bool) :
+    (𝔼 u : Grid n m ℓ, if |score P dual (perturb P.rows u)| ≤ 1 / 2 ^ q then (1 : ℝ) else 0)
+      ≤ (2 : ℝ) ^ (-(8 * (c / 8) * ℓ * m)) := by
+  have heq : (2 : ℝ) ^ (-(8 * (c / 8) * ℓ * m)) = ((2 : ℝ) ^ ℓ) ^ (-c * m) := by
+    rw [← Real.rpow_natCast_mul (by norm_num), show -(8 * (c / 8) * ℓ * m) =
+      (ℓ : ℝ) * (-c * m) by ring]
+  rw [heq]
+  by_cases he : early P dual
+  · have hlt : 1 / (2 : ℝ) ^ q < 1 := by
+      rw [one_div]; exact inv_lt_one_of_one_lt₀ (one_lt_pow₀ one_lt_two hq.ne')
+    simp only [score, ite_eq_left he, abs_one, ite_eq_right hlt.not_ge, Fintype.expect_const]
+    positivity
+  · cases dual
+    · simpa only [score, ite_eq_right he, Bool.false_eq_true, ite_false, abs_neg, one_div,
+        DenseSDP.sample] using! hp.1 he
+    · simpa only [score, ite_eq_right he, ite_true, one_div, DenseSDP.sample] using! hp.2 he
+
+/-- Tang and Lim, arXiv:2612.27844, Proposition 2 and Appendix F.2, (6), (7), (137). -/
+def PaperEstimate : Prop :=
+  ∃ (c C₀ : ℝ) (m₀ : ℕ), 0 < c ∧ 0 < C₀ ∧
+    ∀ {n m ℓ : ℕ} [NeZero n] [NeZero m] (P : DenseSDP n m), 2 ≤ n → m₀ ≤ m →
+      m < n * (n + 1) / 2 → (n : ℝ) ^ C₀ ≤ (2 : ℝ) ^ ℓ →
+      P.MarginBound ℓ (paperPrecision n (P.inputBits .full ℓ)) c
+theorem paperEstimate_of_log (h : DenseSDP.SufficientPrecision Real.log) : PaperEstimate := by
+  obtain ⟨c, C₀, C₁, m₀, hc, hC₀, hC₁, _, hb⟩ := h
+  refine ⟨c, C₀, max m₀ ⌈C₁⌉₊, hc, hC₀, ?_⟩
+  intro n m ℓ _ _ P hn hm hd hw
+  apply (hb P (max_le_iff.mp hm).1 hd hw).mono
+  rw [Nat.ceil_le]
+  let N := P.inputBits .full ℓ
+  have hmN : (m : ℝ) ≤ N :=
+    Nat.cast_le.mpr (P.dimensions_le.2.trans (P.denseBits_le .full ℓ))
+  have hC : C₁ ≤ N := (Nat.ceil_le.mp (max_le_iff.mp hm).2).trans hmN
+  have hl := (Real.log_le_self (Nat.cast_nonneg m)).trans hmN
+  have hn' := NeZero.pos n
+  have hN : 1 ≤ (N : ℝ) := by exact_mod_cast P.inputBits_pos .full ℓ
+  calc
+    _ ≤ (N : ℝ) * (N * N) :=
+      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg _)) hC₁.le).trans
+        (mul_le_mul_of_nonneg_right hC (by positivity))
+    _ = (N : ℝ) ^ 3 := by ring
+    _ ≤ ((N : ℝ) + 2) ^ 100 :=
+      (pow_le_pow_right₀ hN (by decide : 3 ≤ 100)).trans (by gcongr; linarith)
+    _ ≤ _ := by
+      change _ ≤ (paperPrecision n N : ℝ)
+      unfold paperPrecision
+      push_cast
+      apply le_mul_of_one_le_left (by positivity)
+      exact one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ (by exact_mod_cast hn'))
+
+theorem uniform (hs : PaperEstimate) (d k : ℕ) (hk : 0 < k) :
+    ∃ (C γ : ℝ) (p : Polynomial ℕ), 0 < C ∧ 0 < γ ∧
+    ∀ {n m ℓ r : ℕ} [NeZero n] [NeZero m] (P : DenseSDP n m) (dual : Bool)
+      (t : (Fin m → SymmetricMatrix (Fin n)) → AdaptiveSign)
+      (fee : (Fin m → SymmetricMatrix (Fin n)) → ℕ)
+      (w : Grid n m ℓ → ℝ), 2 ≤ n → m < n * (n + 1) / 2 → 1 ≤ r →
+      C * r * Real.logb 2 n ≤ ℓ →
+      (∀ u : Grid n m ℓ, let a := perturb P.rows u
+        Costs P dual a (t a) (fee a) d k (P.realized .full u).denseBits) →
+      let H := (2 : ℝ) ^ (γ * ℓ * m)
+      (∀ u, 0 ≤ w u) → (𝔼 u, w u) = 1 → (𝔼 u, (w u) ^ 2) ≤ H ^ 4 →
+      let run := fun u : Grid n m ℓ =>
+        let a := perturb P.rows u
+        (checked P dual (fee a) (t a)).run ((2 * n) ^ m)
+      let s := p.eval (P.inputBits .full ℓ)
+      (∀ u, (run u).1 = true ↔ feasible P dual (perturb P.rows u)) ∧
+      (𝔼 u, if s < (run u).2 then w u else 0) ≤ (H ^ 2)⁻¹ ∧
+      (𝔼 u, w u * ((run u).2 : ℝ) ^ r) ≤ (1 + H⁻¹) * (s : ℝ) ^ r := by
+  obtain ⟨c, C₀, m₀, hc, hC₀, hprob⟩ := hs
+  let γ := c / 8
+  let C := max C₀ (2 * (k : ℝ) / γ)
+  have hγ : 0 < γ := by unfold γ; positivity
+  obtain ⟨p, hp⟩ := polynomialBudget_eq (d + 1) k m₀
+  refine ⟨C, γ, p, hC₀.trans_le (le_max_left _ _), hγ, ?_⟩
+  intro n m ℓ r _ _ P dual t fee w hn hd hr hℓ hcost H hw hm h₂ run s
+  refine ⟨fun u => (hcost u).correct, ?_⟩
+  have hn' : 1 ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
+  have hlog := Real.logb_nonneg one_lt_two hn'
+  have hbits : 2 * (k : ℝ) / γ * r * Real.logb 2 n ≤ ℓ :=
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _)
+      (Nat.cast_nonneg _)) hlog).trans hℓ
+  have hgrid : (n : ℝ) ^ C₀ ≤ (2 : ℝ) ^ ℓ := by
+    have hr' : 1 ≤ (r : ℝ) := by exact_mod_cast hr
+    rw [← Real.rpow_natCast, ← Real.logb_le_iff_le_rpow one_lt_two (by positivity),
+      Real.logb_rpow_eq_mul_logb_of_pos (by positivity)]
+    have hc' : C₀ ≤ C * r :=
+      (le_mul_of_one_le_right hC₀.le hr').trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+        (Nat.cast_nonneg r))
+    exact (mul_le_mul_of_nonneg_right hc' hlog).trans hℓ
+  have hq : 0 < paperPrecision n (P.inputBits .full ℓ) := by unfold paperPrecision; positivity
+  have h₄ : H ^ 4 = (2 : ℝ) ^ (4 * γ * ℓ * m) := by
+    rw [show 4 * γ * ℓ * m = (γ * ℓ * m) * ((4 : ℕ) : ℝ) by push_cast; ring,
+      Real.rpow_mul_natCast (by norm_num)]
+  rw [h₄] at h₂
+  have hb := dense_grid_moment P (score P dual) (fun a => checked P dual (fee a) (t a))
+    w hn hk hγ hbits (fun u => (hcost u).accurate_checked) (fun u => (hcost u).cost_checked)
+    hw hm h₂ (fun h => small_value hq (hprob P hn h hd hgrid) dual)
+  have h₂' : H ^ 2 = (2 : ℝ) ^ (2 * γ * ℓ * m) := by
+    rw [show 2 * γ * ℓ * m = (γ * ℓ * m) * ((2 : ℕ) : ℝ) by push_cast; ring,
+      Real.rpow_mul_natCast (by norm_num)]
+  rw [h₂']
+  simpa only [hp, Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2)] using hb
+
+end HigherMoments
+
 open HeightRange SymmetricMatrix in
 theorem remaining_range [NeZero n] {W B : ℝ} (hW : 1 < W) (hB : 2 ^ n ≤ B)
     (pairs : Set (E × S))
@@ -568,6 +781,18 @@ end Optimlib.Examples.TangLim2026
 #print axioms Optimlib.Examples.TangLim2026.polynomialBudget
 #print axioms Optimlib.Examples.TangLim2026.polynomialBudget_eq
 #print axioms Optimlib.Examples.TangLim2026.dense_grid_moment
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.early
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.feasible
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.score
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.checked
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.Costs
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.run_checked
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.Costs.accurate_checked
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.Costs.cost_checked
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.Costs.correct
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.PaperEstimate
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.paperEstimate_of_log
+#print axioms Optimlib.Examples.TangLim2026.HigherMoments.uniform
 #print axioms Optimlib.Examples.TangLim2026.remaining_range
 #print axioms Optimlib.Examples.TangLim2026.adaptive_matrix_primal
 #print axioms Optimlib.Examples.TangLim2026.adaptive_matrix_dual

@@ -16,9 +16,11 @@ q=\left\lceil C_1N(\log m)^{1+\eta}\right\rceil .
 $$
 
 Unsubscripted logarithms are natural. For example, $O(N\log^2 m)$
-bits suffice with absolute constants. This is a written proof, not a
-Lean formalization or a bound on the time to solve the SDP. It does
-not establish $O(N)$ bits. A [different choice of subspace](sdp-record-precision.md)
+bits suffice with absolute constants. Use
+[`SufficientPrecision.log_power`](../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean)
+if the $O(N\log m)$ margin bound is available. That input remains
+unverified. This result does not establish $O(N)$ bits or bound the
+time to solve the SDP. A [different choice of subspace](sdp-record-precision.md)
 reduces the sufficient precision to $O(N\log m)$ with absolute constants
 under the same hypotheses.
 
@@ -31,133 +33,40 @@ between them. Both changes are needed to keep $C_0$ independent of $m$.
 
 ## A row bound with linear dependence on the number of stages
 
-Use the [fitted-row hypotheses](sdp-coefficient-budgets.md#counting-only-the-parameters-of-a-row-test)
-with $1\le M\le n^2$ rows, $W\ge2$, sufficiently large $m<d$ and the
-following changes:
-
-1. Use $L=O_\eta(\log m)$ stages. The positive tolerances $\rho_i$ need
-   only be nonincreasing. Keep $p_0=1$, $1/2\ge p_1\ge\cdots\ge p_L\ge W^{-m}$.
-   If $L>1$, assume $p_{i-1}/p_i\ge (L+1)^4$ for every $i$.
-2. The fits for each successful sample use **one** tuple of $O(M)$
-   variables, with at most $k$ distinguished variables. At stage $i$
-   all its row functions together use a fixed subset of at most $d_i$
-   variables. These subsets need not be nested. Retain the polynomial
-   degree bounds and the denominators in distinguished variables only.
-
-As before, target residuals have magnitude at most $\rho_L/4$ on the
-sample; with the targets frozen, a fresh row passes at $5\rho_i$ with
-probability at most $p_i$. The affine coefficients of the stage-$i$ fits,
-including the constants, differ from the targets by at most $R^{-10}\rho_i$.
-The augmented rows have norm at most $R$, where $R\ge W^m$.
-The probability of such a fit is at most
+Use [the fitted-row bound](sdp-coefficient-budgets.md#counting-only-the-parameters-of-a-row-test)
+for the target residual, coefficient error and fresh-row hypotheses.
+For $M\ge1$ independent rows with arbitrary finite laws use
+[`RationalFamily.weighted_target_le_of_size`](../Optimlib/Analysis/RowLaw.lean).
+It gives
 
 $$
-n^{O(kL)}\exp(O(ML))\prod_{i=1}^L(p_i/p_{i-1})^{(M-d_i)_+}. \tag{1}
+n^{AkL}\exp((42+(8c+16)b_0)ML)
+\prod_{i=1}^L(p_i/p_{i-1})^{(M-d_i)_+}. \tag{1}
 $$
 
-Constants in the two prefactors are uniform for the stated size and
-degree bounds. The argument also works conditionally on independent
-data. We give the changes to [Tang and Lim, Lemma 14](https://arxiv.org/pdf/2612.27844#page=23).
+- Use one tuple of at most $b_0 M$ variables and at most $k$ distinguished
+  variables. Supply one fixed set of at most $d_i$ variables for all row
+  functions at stage $i$. These sets need not be nested.
+- Use $D,c\ge1$ in [`RationalFamily`](../Optimlib/Analysis/RowFamily.lean)
+  with $(L+1)D\le n^A$. Use `bidegree_le` for numerators of degree at most
+  $D$ in the distinguished variables and $c-1$ in the others.
+  Use `denominator_degree_le` for denominators of degree at most $D$
+  in the distinguished variables alone.
+- Use $W\ge2$, $m\ge1$, $1\le L\le W^m$, $R\ge W^m$, and positive
+  nonincreasing tolerances. Supply
+  [`Schedule`](../Optimlib/Analysis/AuxiliaryRows.lean) with $p_0=1$,
+  $W^{-m}\le p_L\le\cdots\le p_1\le1/2$. When $L>1$, require
+  $p_{i-1}/p_i\ge(L+1)^4$ at every stage.
 
-### One domain and one list of candidates per selection
+For uniform draws use [`target_le` and `candidateCount_le`](../Optimlib/Analysis/RowProbability.lean).
+For rational tests on a supplied compact polynomial domain, use
+[`covers_of_ratios` and `fit_le_of_ratios`](../Optimlib/Analysis/RowCompression.lean).
+Neither interface requires a candidate list as input. For general tests
+with an explicit cover, use [`fit_le_of_cover`](../Optimlib/Analysis/RowFit.lean).
 
-Let $a_{ij}$ be the affine coefficient vector for row $j$ at stage $i$.
-Use a box, a positive lower bound on the squared product of all
-denominators, and **one inequality per row**:
-
-$$
-\sum_{i<L}\frac{\|a_{i+1,j}-a_{ij}\|_2^2}{\rho_i^2}\le R^{-12}
-\qquad (1\le j\le M).
-$$
-
-Use [`AuxiliaryRows.Close.domain`](../Optimlib/Analysis/RowDomain.lean)
-for this condition with $L\le R$ and $R\ge2$. The support
-is finite, so choose the box and denominator bound to preserve one tuple
-per successful outcome. After clearing denominators this domain has
-$O(M)$ inequalities with
-degrees $n^{O(1)}$ in the distinguished variables and $O(1)$ in the
-others. Use `residual_step` for the transfer error on every augmented row
-and `Target.fits` for the sampled and fresh tests in (113). The
-residual is the inner product with the augmented row, so include
-the constant term in the coefficient vector.
-
-In [the multiplier count (122)](https://arxiv.org/pdf/2612.27844#page=25),
-clear each sampled or auxiliary test using **its own** denominator.
-At induction step $i$ even the coarser tests use stage $i$ functions.
-The active row gradients therefore span at most $d_i$ dimensions. The
-independent-gradient argument selects at most $d_i$ row occurrences.
-There are $2^{O(M)}$ choices of active domain constraints. The multiplier
-system has $O(M)$ variables, of which at most $k$ are distinguished.
-The same two-degree Bézout estimate gives $n^{O(k)}\exp(O(M))$
-candidates per choice of the selected rows, including domain choices.
-Use simultaneous shifts and a common limiting subsequence as in the
-fitted-row proof. In particular no factor for the size of the support
-of unselected rows occurs.
-
-### Fewer auxiliary rows at coarser tolerances
-
-For finite uniform samples, use [`AuxiliaryRows.resolution_bounds`](../Optimlib/Analysis/RowResolution.lean)
-with $L\le W^m$, mesh error $W^{-4m}$ and denominator
-$M_{\rm mesh}=\lceil1/p_L\rceil$. Use
-[`mesh_valid`](../Optimlib/Analysis/RowMesh.lean) for the overlap and
-transfer conditions in [(115)–(117)](https://arxiv.org/pdf/2612.27844#page=23).
-Supply the residual difference bound on every possible row, not only
-on the observed sample. Use `RowTest.failure` for $b_{ih}$, the
-probability of failing the lower test at scale $h$ during stage $i$.
-
-Instead of $i\lceil2M/p_h\rceil$ auxiliary rows at each $h\le i$,
-use, for $t=i-h$,
-
-$$
-w_t=(t+1)^2,\qquad
-N_{ih}=\left\lceil\frac{4M}{p_h}\left(2-\frac{1}{t+1}\right)\right\rceil,
-\qquad N_{h-1,h}=0.
-$$
-
-Then $N_{ih}p_h\le9M$. If $0\le g_h\le M$ rows have been selected
-from this group, then
-
-$$
-N_{ih}-N_{i-1,h}-g_h\ge M/(w_t p_h). \tag{2}
-$$
-
-Use [`AuxiliaryRows.increment` and `count_mul_le`](../Optimlib/Analysis/AuxiliaryRows.lean)
-for (2) and the count bound. Supply the separation and probability
-bounds as `AuxiliaryRows.Schedule`. The separation condition does not
-apply when $L=1$.
-
-In [(118)](https://arxiv.org/pdf/2612.27844#page=24) use the weight
-$\prod_{h\le i}(1-b_{ih})^{N_{ih}}$ in the supremum and call the
-result $P_i(I)$. Here each listed row draws its index uniformly from
-$1,\ldots,M$, then draws from that law and uses the independent mesh
-threshold. A list $I$ has at most $M$ such rows with assigned scales
-$1\le h_r\le i$. For a candidate limit $K_{\rm list}\ge1$, use
-[`RowTest.expect_value_le`](../Optimlib/Analysis/RowInduction.lean)
-with $B=2^M\exp(18M)K_{\rm list}$ for
-
-$$
-P_i(I)\le B^i\prod_{r\in I}(p_{h_r}w_{i-h_r})
-\prod_{a=1}^i(p_{a-1}/p_a)^{\min(M,d_a)}. \tag{3}
-$$
-
-Use [`AuxiliaryRows.fit_le_of_cover`](../Optimlib/Analysis/RowFit.lean)
-for the probability bound with prefactor
-$K_{\rm list}^L\exp(38ML)$. The sample space is a product of $M$
-independent uniform draws. Row functions may depend on the row index.
-Use `Fits` for the sampled residuals and `Fresh` for the independent
-tests at fixed parameters in (113). For the original target tolerances
-$\rho_L/4$ and $5\rho_h$, use
-[`target_le_of_cover`](../Optimlib/Analysis/RowDomain.lean).
-
-This theorem requires `RowTest.Covers`. For each stage with $d_i<M$,
-provide a [`RowTest.Cover`](../Optimlib/Analysis/RowCover.lean) for each
-list of at most $M$ row occurrences. A candidate list can use only the
-selected observations. Its members must pass the transferred tests.
-Every joint success must have a candidate that passes the unselected
-tests after selecting at most $d_i$ occurrences. See
-[`one_candidate`](../OptimlibTest/RowFit.lean) for an example with no
-selected rows. The candidate construction and its size bound for the
-SDP models above are not formalized.
+The [public tests](../OptimlibTest/RowCompression.lean) include a zero
+denominator, unequal sampling weights and repeated probabilities.
+These estimates do not construct the SDP-specific fits below.
 
 ## A schedule with a logarithmic number of stages
 
@@ -447,8 +356,8 @@ the high-cost translation bound proves the theorem. $\square$
 - [Tang and Lim, (118)–(121)](https://arxiv.org/pdf/2612.27844#page=24)
   use an auxiliary budget proportional to the stage index. Their
   [Lean estimates for one scale and for selections](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/Multi.lean#L95)
-  implement the corresponding scalar bounds. Here the probability
-  ratios in (3) pay for auxiliary selections from earlier scales.
+  implement the corresponding scalar bounds. Use [`RowTest.expect_value_le`](../Optimlib/Analysis/RowInduction.lean)
+  for the separated schedule in (1).
 - [Shmerkin, Lemma 4.6](https://arxiv.org/pdf/2003.01636#page=19)
   decomposes a Lipschitz function into almost superlinear intervals with
   ordered slopes outside a small exceptional set. Our costs can jump;

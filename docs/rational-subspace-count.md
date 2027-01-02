@@ -29,7 +29,7 @@ estimate for each fixed subspace, use
 [`expect_bounded_le_of_count`](../Optimlib/Analysis/HeightUnion.lean) with
 $H=CD^p$. It requires $2\le n$, $p\le n^2$, $s\le m$ and a bound of the
 form $n^{km}/W^{m-s}$ on each event.
-See the [SDP application](sdp-adaptive-subspaces.md#low-height-count-both-the-witness-parameters-and-the-subspace)
+See the [SDP application](../OptimlibTest/AdaptiveSubspace.lean)
 for the additional event and grid assumptions.
 
 ## Related APIs
@@ -42,6 +42,8 @@ for the additional event and grid assumptions.
 | Enumerate row cosets for graphs whose integrality domain contains a specified subgroup of finite index | [`exists_graphDomain_row_cosets`](../Optimlib/Analysis/GraphCosets.lean) |
 | Count rational graphs of bounded height in a finite set of matrices | [`exists_graph_count_bound`](../Optimlib/Analysis/GraphCount.lean) |
 | Count subgroups of $\mathbb Z^s$ of index $q>0$ | [`finite_index_eq`, `ncard_index_eq`](../Optimlib/Analysis/LatticeCount.lean). The diagonal factors are indexed from zero. |
+| Choose a basis with every entry bounded by the positive index | [`exists_index_basis`](../Optimlib/Analysis/IndexBasis.lean) |
+| Bound the number of projected minor keys at rank $e$ and height at most $D$ | [`exists_minor_catalogue`](../Optimlib/Analysis/MinorCatalogue.lean) |
 | Bound a weighted sum over distinct subgroups of positive index at most $D$ | [`index_sum_le_product`, `exists_index_sum_bound`](../Optimlib/Analysis/LatticeIndexSum.lean) |
 | Bound determinant weights for matrices with a fixed shift per row | [`exists_gram_bound`, `exists_gram_tsum_bound`](../Optimlib/Analysis/GramSum.lean) |
 

@@ -149,20 +149,25 @@ $$
 \mathbb E_w[\tau^r]\le(1+H^{-1})P(N)^r.
 $$
 
-*Proof.* The preliminary checks handle $b=0$ in the primal problem and
-$A_0\succeq0$ in the dual problem in polynomial time. In the remaining
-cases use [Tang and Lim, Proposition 2 and Appendix F.2](https://arxiv.org/pdf/2612.27844),
-not the one-diagonal estimate. For absolute $m_0,C_0,\gamma>0$, if
-$m\ge m_0$ and $\ell\ge C_0\log_2 n$, their small-value bound at
-$q=100n^{160}(N+2)^{100}$ gives
-$\Pr_0(E)\le H^{-8}$ for $E=\{|f|\le2^{-q}\}$, after decreasing $\gamma$
-if necessary. Take $C\ge\max\{C_0,2k/\gamma\}$.
+Use [`HigherMoments.uniform`](../Examples/TangLim2026.lean) for the
+implication from the following two inputs. The theorem chooses $C,\gamma$
+and one polynomial before the dimensions, moment order, margin and law.
 
-Enlarge $P(N)$ to cover $m<m_0$, $S(q)$ and the preliminary checks.
-It need not depend on $r$ or $w$. $\square$
+1. `PaperEstimate` states the full-grid bounds of
+   [Tang and Lim, Proposition 2](https://arxiv.org/pdf/2612.27844#page=3)
+   and [Appendix F.2, (137)](https://arxiv.org/pdf/2612.27844#page=28)
+   at $q=100n^{160}(N+2)^{100}$. Supply this bound for both margins.
+   `paperEstimate_of_log` accepts the stronger `SufficientPrecision Real.log`
+   instead, if available.
+2. `Costs` takes the accuracy, correctness of the fallback and bit-cost
+   bounds in terms of the **realized** input. Include the cost of checking
+   $b=0$ or $A_0\succeq0$. Use `run_checked` to account for this cost once
+   and `Costs.correct` for correctness on each draw. Set `dual` to `false`
+   for primal feasibility and `true` for dual feasibility.
 
-The full-grid small-value estimate and the cost of the preliminary
-decisions are not proved in Lean here.
+The unrestricted small-value estimate and the machine implementations
+with those bit costs are **not** verified in Optimlib. The Lean result
+is conditional on these inputs.
 
 For a supplied small-value estimate, use
 [`dense_grid_moment`](../Examples/TangLim2026.lean). It handles $m<m_0$

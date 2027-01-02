@@ -126,6 +126,33 @@ private theorem range_extension {a : ℕ} (ha : 0 < a) (J : Submodule ℤ (Fin s
       obtain ⟨m, hm⟩ := AddSubgroup.mem_zmultiples_iff.mp hx₀
       exact ⟨m, hm, (hmem m hm).mpr hx⟩
 
+theorem exists_index_split (L : Submodule ℤ (Fin (s + 1) → ℤ)) (hL : 0 < latticeIndex L) :
+    ∃ (a : ℕ) (J : Submodule ℤ (Fin s → ℤ)) (v : Fin s → ℤ),
+      latticeIndex L = a * latticeIndex J ∧ (∀ i, |v i| ≤ (latticeIndex J : ℤ)) ∧
+      ∀ x, x ∈ L ↔ ∃ m : ℤ, m * a = x 0 ∧ Fin.tail x - m • v ∈ J := by
+  rw [latticeIndex_step] at hL
+  have ha := Nat.pos_of_mul_pos_right hL
+  let J := tailLattice L
+  obtain ⟨c, hc⟩ := Set.mem_range.mp (show L ∈ Set.range (extension (headImage L).index J) by
+    rw [range_extension ha]; exact ⟨rfl, rfl⟩)
+  let q := (latticeIndex J : ℤ)
+  have hq : 0 < q := Int.natCast_pos.mpr (Nat.pos_of_mul_pos_left hL)
+  let v := fun i => c.out i % q
+  have hv : J.mkQ v = c := by
+    rw [← Submodule.Quotient.mk_out c, Submodule.mkQ_apply, eq_comm, Submodule.Quotient.eq]
+    have he : c.out - v = latticeIndex J • (fun i => c.out i / q) := by
+      ext i
+      simp only [Pi.sub_apply, Pi.smul_apply, nsmul_eq_mul, v]
+      exact sub_eq_of_eq_add' (Int.emod_add_mul_ediv _ q).symm
+    rw [he]
+    exact J.toAddSubgroup.nsmul_index_mem _
+  refine ⟨_, J, v, latticeIndex_step L, fun i => ?_, fun x => ?_⟩
+  · rw [abs_of_nonneg (Int.emod_nonneg _ hq.ne')]
+    exact (Int.emod_lt_of_pos _ hq).le
+  conv => lhs; rw [← hc, mem_extension, ← hv]
+  refine exists_congr fun m => and_congr_right fun _ => ?_
+  rw [← map_smul, Submodule.mkQ_apply, Submodule.mkQ_apply, eq_comm, Submodule.Quotient.eq]
+
 theorem exists_index_step_ncard (s : ℕ) :
     ∃ (d : Submodule ℤ (Fin (s + 1) → ℤ) → ℕ)
       (K : Submodule ℤ (Fin (s + 1) → ℤ) → Submodule ℤ (Fin s → ℤ)),

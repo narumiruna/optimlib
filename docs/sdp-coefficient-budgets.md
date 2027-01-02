@@ -38,8 +38,11 @@ $$
 q=\left\lceil C_1 m^\delta\left(N\max(1,m/n)+mD_0/n\right)\right\rceil .
 $$
 
-In particular $D_0=O(N)$ suffices for the primal precision order. This
-includes bounded rank of $A_0$ by the [eigenvalue bound](sdp-diagonal-shifts.md#a-bound-from-one-diagonal).
+In particular $D_0=O(N)$ suffices for the primal precision order. For
+$A_0\not\succeq0$, use [`DenseSDP.dualSpectralBudget_le_rank_mul`](../Optimlib/Cone/PositiveSemidefinite/CoefficientPrecision.lean)
+for $D_0\le17\,\operatorname{rank}(A_0)N$. Use
+`SufficientPrecision.coefficient_budgets` for the two precision
+formulas **given** the stronger paired probability bound.
 The extra term need not be small: $A_0=\operatorname{diag}(-2^{-h},1,\ldots,1)$
 has $D_0\ge(n-1)h$. The [paired count](sdp-paired-count.md) removes
 both the spectral term and the $\max(1,m/n)$ factor, giving
@@ -85,47 +88,23 @@ n^{O(kL^2)}\exp(O(ML^2))
 \prod_{i=1}^L(p_i/p_{i-1})^{(M-d_i)_+}. \tag{1}
 $$
 
-*Proof.* Form a common compact domain in the product of all stage
-blocks. Bound the squared differences of consecutive coefficient
-vectors by $4R^{-20}\rho_i^2$ between stages $i$ and $i+1$. Use a box
-and positive lower bounds on the squared denominators, large and small
-enough respectively to preserve one fit tuple for every successful
-outcome. This is possible by finite support. Clear the squared
-denominators. These $O(ML)$ domain inequalities have the stated degree
-bounds in the two groups of variables. The target functions are not
-variables in this domain.
+Use [`RationalFamily.block_target_le`](../Optimlib/Analysis/RowBlock.lean)
+for (1). Encode the finite row laws by nonnegative weights summing
+to one for each row. `WeightedTarget` includes the three fit conditions.
+Use $W\ge2$, $m\ge1$, $1\le L\le W^m$ and $1\le M$. Positive
+nonincreasing tolerances suffice. The theorem allows equal probabilities
+and nonmonotone $d_i$.
 
-Keeping the whole tuple fixed transfers a residual to the preceding
-stage with error at most $2R^{-9}\rho_i\le W^{-4m}\rho_i$. The finest
-fit satisfies (113) by the sampled and independent-copy hypotheses.
-Use the [mesh estimate](sdp-precision.md#size-and-transfer-estimates)
-with $\eta=W^{-4m}$.
-
-In the [candidate count on page 25](https://arxiv.org/pdf/2612.27844#page=25),
-relax all inequalities separately and minimize a generic linear
-functional as there. At a regular perturbed solution the active
-gradients are independent. Even a test at coarser tolerance $\rho_h$
-in step $i$ uses the residual of block $i$, as in (115). Thus **all
-active sampled and auxiliary row gradients at step $i$ are supported
-in its block**, even after clearing the row denominators. Hence at
-most $d_i$ rows are selected, regardless of the dimension of the
-common domain. Domain constraints are deterministic.
-The multiplier system (122) has $O(ML)$ variables, of which at most
-$kL$ are distinguished. Its two degree bounds are unchanged, so the
-same multihomogeneous Bézout bound gives $n^{O(kL)}\exp(O(ML))$
-candidates per selection, including the $2^{O(ML)}$ choices of active
-domain constraints. Choose the shifts and a common convergent subsequence
-simultaneously for all possible row values and selected sets before
-sampling. As in the original proof the resulting candidate lists for
-the unrelaxed tests depend only on the selected observations.
-
-In [(118)–(121)](https://arxiv.org/pdf/2612.27844#page=24) only the
-number of selected rows determines the loss at a step: at most
-$\min(M,d_i)$ factors change from $p_i$ to $p_{i-1}$. If $d_i\ge M$
-transfer all rows directly. Neither step compares $d_i$ with $d_{i-1}$.
-Multiplying the candidate costs over the stages proves (1), including
-for nonmonotone $d_i$. We use the product in (1), not a telescoping
-maximum for these nonmonotone counts. $\square$
+Use one parameter type for all blocks together. Supply at most $b_0 LM$
+variables, of which at most $kL$ are distinguished. At stage $i$, give
+the fixed subset of at most $d_i$ variables used across its rows.
+Set $D,c\ge1$ as in [`RationalFamily`](../Optimlib/Analysis/RowFamily.lean)
+with $(L+1)^2D\le n^A$. Use `bidegree_le` for degrees $D,c-1$ and
+`denominator_degree_le` for denominators in distinguished variables
+only. The prefactor in Lean is
+$n^{AkL^2}\exp((46+(8c+16)b_0)ML^2)$.
+No compactness or candidate-count assumption is needed. For a shared
+tuple and separated probabilities use the [linear stage bound](sdp-log-precision.md#a-row-bound-with-linear-dependence-on-the-number-of-stages).
 
 ## Precision and coefficient sizes
 
@@ -218,6 +197,7 @@ in each order decrease by a factor of at least four: the slopes of
 $u+\kappa\min(u,1-u)$ are at least $1-\kappa$. Also
 $A-s_i-2g_i\ge100$. At radii $5\rho_i^V,5\rho_i^P$,
 [Tang and Lim, Lemma 12](https://arxiv.org/pdf/2612.27844#page=18)
+(see [`short_interval`](../Optimlib/Analysis/ShortInterval.lean))
 gives fresh-row probabilities at most $W^{-\phi_i},W^{-\psi_i}$ for
 either normalized witness. Indeed use the integer part of $s_i-41$
 or $A-s_i-2g_i-41$ in that lemma. Its cost index is one less; it is
@@ -268,6 +248,7 @@ $\beta/A^\alpha\le C_2^{-\alpha}$ and $w^\alpha\le w$.
 
 Fix the subspace and pivot record and use the independent grids $V,P$
 of [Tang and Lim, Lemma 11](https://arxiv.org/pdf/2612.27844#page=18).
+See [the grid comparison](sdp-record-precision.md#what-the-two-counts-require).
 Only original-grid outcomes of the split draw $\widehat U$ need to be
 fitted. As in (48), test $V$ first and $P$ with $V$ fixed. Each model
 below is used in (1). At a successful draw we specify the target and a
@@ -349,8 +330,11 @@ $$
 
 Use the targets of [(65)](https://arxiv.org/pdf/2612.27844#page=12)
 with the true $Y$: $\langle P_l,Y\rangle-[B_{\rm split}^\dagger(ub-A_V(Y))]_l$,
-where $B_{\rm split}$ is the integer matrix of (47). The residuals are
-at most $R^{-T}$ since the left inverse has norm at most one. Substitute
+where $B_{\rm split}$ is the integer matrix of (47). Use
+[`IsComplement.vector_test`](../Optimlib/Cone/PositiveSemidefinite/VectorMeasurements.lean)
+for a left inverse of norm at most one and the residual bound $R^{-T}$.
+For the resampled matrix use [`Fresh.second_test`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryTests.lean).
+Substitute
 $Y_i$ throughout, except that for every $w_h>g_i$ use one free scalar
 for $\langle\bar A_h,Y\rangle$, fitted at its true value. The remaining
 fixed entries are bounded by $R^{g_i+1}$. Thus the coefficient error is

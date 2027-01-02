@@ -18,8 +18,10 @@ $$
 There is no restriction on the witnesses, the ratio $m/n$, or the
 spectrum beyond the dual hypothesis above. Since $m^2<N$, this gives
 $O_\delta(N^{1+\delta/2})$ bits. It does not give $O(N)$ uniformly:
-the constants depend on $\delta$. This is a written proof about
-margins, not an end-to-end Lean verification or a runtime bound.
+the constants depend on $\delta$. Use
+[`SufficientPrecision.power`](../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean)
+if the $O(N\log m)$ margin bound is available. That input remains
+unverified. This is not a runtime bound.
 A [logarithmic refinement](sdp-log-precision.md) shares variables across
 stages and changes the auxiliary sample counts. It gives
 $O_\eta(N(\log m)^{1+\eta})$ bits for each fixed $0<\eta\le1$
@@ -256,34 +258,47 @@ threshold tests.
 
 ## Counting the labels as independent observations
 
-Use [Tang and Lim, (123)–(129)](https://arxiv.org/pdf/2612.27844#page=25).
-Let $V_E$ have as columns the short basis of the saturated lattice
-$\operatorname{coef}(E)\cap\mathbb Z^d$ from [Lemma 10](https://arxiv.org/pdf/2612.27844#page=17).
-Write $\operatorname{coef}(Y_0)=V_E\theta$. Choose an $e\times e$
-submatrix $K_0$ of $V_E^\top$ with largest absolute determinant. By
-Cramer's rule each column $q_p$ of $V_E^\top$ belongs to the alphabet
-$\mathcal Q=K_0[-1,1]^e\cap\mathbb Z^e$. In particular
-$q_p^\top\theta=\operatorname{coef}(Y_0)_p$. The full table determines
-$E$. Put $Q=|\mathcal Q|$ and $b=\log_W Q$. Then
+For [Tang and Lim, (123)–(129)](https://arxiv.org/pdf/2612.27844#page=25),
+use [`exists_minor_catalogue`](../Optimlib/Analysis/MinorCatalogue.lean)
+with rank $e\ge1$ and height bound $D\ge1$. It gives one set of at most
+$C D^{e+1}$ possible keys $K_0$ for all such rational subspaces.
+This counts a choice of basis for each projected integer lattice,
+not all bases of bounded length. No short-basis hypothesis is required.
+
+Let $V_E$ have the chosen basis vectors of the saturated lattice
+$\operatorname{coef}(E)\cap\mathbb Z^d$ as columns. Write
+$\operatorname{coef}(Y_0)=V_E\theta$. For the alphabet
+$\mathcal Q=K_0[-1,1]^e\cap\mathbb Z^e$ use `minorLabels`.
+`LabelMinor.alphabet` gives membership of each column $q_p$ of $V_E^\top$
+and the size bound below. Use [`IsLabel.apply_sum`](../Optimlib/Analysis/LabelForm.lean)
+to evaluate $q_p^\top\theta$. Use [`eq_of_label_table`](../Optimlib/Analysis/LabelChange.lean)
+to recover the subspace from the full table.
+
+For $Q=|\mathcal Q|$, $b=\log_W Q$ and $W^{0.001}\ge3$, use
+[`logb_labels_le`](../Optimlib/Analysis/LabelProbability.lean) for
+the second bound:
 
 $$
-3\le Q\le 3^eD,\qquad b\le\beta-0.029e
+3\le Q\le 3^eD,\qquad b\le\beta-0.029e.
 $$
 
-for large $C_0$. All labels have norm at most $n^{O(e)}D\le R/2$
-by the short basis bound. The number of choices of $K_0$ is
-$n^{O(e^2)}D^{O(e)}$. Fix $K_0$ and all the integer counts in (2),
-the $r_i$ and the ordered $r$ pivot indices, in addition to $A,e,D$.
+`minorLabels_norm` bounds every label norm by $e^2D$.
+For $1\le e<m$, $4m\le W^{0.001}$, $W^m\le R$ and cost at most
+$2K$ with $0\le K\le0.001m$, [`exists_minor_cover`](../Optimlib/Analysis/MinorCover.lean)
+gives the norm bound $R/2$ and at most $CW^{4eK}$ keys.
+Fix $K_0$ and all the integer counts in (2), the $r_i$ and the
+ordered $r$ pivot indices, in addition to $A,e,D$.
 
 Write $\rho_i=R^{-s_i+40}$. At any true fit, each interval of length
 $10\rho_i$ contains at most
 $W^{\beta(1-u_i^\alpha)+0.001}$ values $q^\top\theta$, counting labels
-with multiplicity. At $i=L$ it contains at most one. Indeed apply
-[(125)–(129)](https://arxiv.org/pdf/2612.27844#page=26) at $s_i-41$;
-the cost index is $s_i-42$, at worst $142$ below $Au_i$. Use
-$F_Y(s)\ge\beta(s/A)^\alpha$ and $\beta(150/A)^\alpha\le0.001$.
-The $0.025$ gap in (129) gives uniqueness. This holds for **all**
-labels in $\mathcal Q$, not just the recorded ones.
+with multiplicity. At $i=L$ it contains at most one.
+Use [`labelBound_of_cost`](../Optimlib/Analysis/LabelInterval.lean)
+with the distance and scale inequalities for the relevant cost index
+and $u=u_i^\alpha$. It counts distinct labels, including those with equal
+values. For the probability under an independent uniform draw from the
+alphabet, use [`LabelBound.expect_le`](../Optimlib/Analysis/LabelProbability.lean).
+This is not a distributional assumption on the SDP witnesses.
 
 Use [`PairedSavings.alphabet`](../Optimlib/Analysis/AlphabetSavings.lean)
 with $f_i=u_i^\alpha$. For $1\le i<L$ it keeps
@@ -304,34 +319,25 @@ $W^{-m}$ and $1/2$, including $1/Q$ at the final stage.
 
 ### Reducing the number of positions tested
 
-We cannot afford a prefactor exponential in $d$ when $J$ is small.
-Set $M=\min(d,J+e+1+k(0))$. We first show that a full table can be
-specified by its labels on some $M$ positions and an additional factor
-$n^{O(M)}Q^{O(e)}$ in the count, including the choice of positions.
-
-Use just the final model (5). Test the $d$ observed labels by
+Set $M=\min(d,J+e+1+k(0))$. Use
+[`PolynomialCount.table_count_of_polynomials`](../Optimlib/Analysis/PolynomialTable.lean)
+for a finite set $T$ of tables. Supply the label polynomials
+$v_q=q^\top\theta$ in $e$ coordinates and the rational predictions
+$g_p$ for $\operatorname{coef}(\widehat H_L-2R^{-A}I)_p$. Each table
+$y$ must admit parameters with nonzero denominators and
 
 $$
-|q_p^\top\theta-\operatorname{coef}(\widehat H_L-2R^{-A}I)_p|
-\le \rho_L.
+|v_{y_p}-g_p|\le\rho_L,\qquad |v_q-v_{q'}|\ge4\rho_L\quad(q\ne q').
 $$
 
-Also require $|(q-q')^\top\theta|\ge 4\rho_L$ for every pair of
-distinct alphabet elements. All true tables pass by (5) and uniqueness.
-Use a box and squared-denominator lower bounds as in the fitted-row
-proof. For $M=d$ there is nothing to compress. Otherwise the number of
-variables is at most $M$. Apply the [active-constraint candidate count](https://arxiv.org/pdf/2612.27844#page=25)
-to these tests, squaring and clearing denominators separately.
-At most $M$ observed positions and at most $e$ separation tests can be
-active after generic relaxation, since the latter use only $\theta$.
-There are at most $n^{O(M)}Q^{O(e)}$ choices of active sets and solution
-slots: there are $O(d)$ ordinary constraints, at most $Q^2$ separation
-constraints and polynomial degrees in $n$. Choose shifts and limiting
-subsequences simultaneously for all possible labels as in (122).
-Every feasible table has a feasible limiting candidate determined only
-by its selected labels and the slot. The separation inequalities force
-at most one label per remaining position at that candidate. Pad the
-selected set to size $M$ if necessary. This proves the claim.
+For $M<d$, use at most $M$ variables in total. With polynomial degrees
+at most $n^a$, $d\le n^2$, $n,Q\ge2$ and $M\ge1$, the theorem gives a
+set $s$ of exactly $M$ positions with
+$|T|\le n^{(26+a)M}Q^{3e}|\{y|_s:y\in T\}|$.
+The [two-table example](../OptimlibTest/RowCompression.lean) includes
+equality at the separation threshold. For an existing compact polynomial
+domain use [`Chart.table_count`](../Optimlib/Analysis/TableCompression.lean).
+These results require the fitted predictions; they do not prove (5).
 
 ### Counting a fixed subset
 
@@ -347,7 +353,10 @@ stage has at most $D_i+e+1+k(g_i)$ parameters. The indices of the
 subset need not be independent of a table: we already paid for all
 choices and apply the probability estimate to each fixed subset.
 
-Use the fitted-row bound and multiply by $Q^M$. Write
+Use [`restriction_card_le_of_savings`](../Optimlib/Analysis/TableProbability.lean)
+with the fitted-row probability and an enumeration of the chosen positions.
+For a separated schedule and uniform label sampling, use
+`RationalFamily.label_count`. Write
 $d_i=D_i+e+1+k(g_i)$. Since $\sum_i\Delta q_i^*=b$, the exponent
 of $W$ apart from prefactors is bounded by
 
@@ -495,12 +504,13 @@ $$
 $$
 
 For clarity, the label count bounds the number of possible subspaces
-before splitting the grid. For each such record use the factor two of
-[Tang and Lim, Lemma 11](https://arxiv.org/pdf/2612.27844#page=18)
-on the corresponding original-grid subset. Every split outcome mapping
-into it has a $V$ fit and a $P$ fit at the fixed $V$. Multiply the
-$V$ bound by the uniform conditional $P$ bound. No distributional
-assumption about labels of actual witnesses is needed.
+before splitting the grid. Use [`IsComplement.compare_matrix`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryProbability.lean)
+for the factor two of [Tang and Lim, Lemma 11](https://arxiv.org/pdf/2612.27844#page=18).
+Use [`two_tests`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryTests.lean)
+with a $V$ fit and a $P$ fit for each split outcome mapping into the
+original-grid subset. The second probability bound must hold for every
+fixed $V$ that passes the first test. No independence of the test
+outcomes or distributional assumption on the labels is required.
 
 There are $n^{O(rL)}$ choices of pivot indices, counts $r_i,b_{il}$
 and $r$, absorbed by $n^{O_\delta(m+J)}$ because $r^2\le2J$ and

@@ -14,8 +14,10 @@ $$
 q=\lceil C_1 N\log m\rceil .
 $$
 
-Here $\log$ without a subscript is natural. The unrestricted probability
-bound is not yet verified in Lean. For the verified **low-height** event,
+Here $\log$ is natural. The Lean statement is
+[`DenseSDP.SufficientPrecision Real.log`](../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean).
+The [counting assumptions](#summing-the-probabilities) needed for this
+unrestricted probability bound are not yet verified. For the verified **low-height** event,
 use [`DenseSDP.exists_record_low_le`](../Optimlib/Cone/PositiveSemidefinite/RecordLowHeight.lean).
 For either margin it gives $W^{-m/4}$ under the joint rank and height
 budget with $\eta=1/2$. Do not apply this estimate to all small margins.
@@ -59,7 +61,12 @@ They return normalized witnesses, the residual bound, and
 `DenseSDP.RecordCases`. Use `primal_record_cross` or `dual_record_cross`
 for two draws and the projected cross error. The
 [public API tests](../OptimlibTest/DenseRecord.lean) check both orders.
-These results do not count the translates in the high-cost case.
+For the translation count, use
+[`DenseSDP.record_high_le`](../Optimlib/Cone/PositiveSemidefinite/RecordHighCost.lean)
+with the same dimension and width bounds. The [geometric construction](../Optimlib/Cone/PositiveSemidefinite/TranslationConstruction.lean)
+requires no additional assumptions.
+The tests [`high_primal` and `high_dual`](../OptimlibTest/TranslationCount.lean)
+use the witness and residual conditions in `DenseSDP.RecordEstimates`.
 
 For $v=x$ or $v=\operatorname{coef}(Y)$, use the [original cost](sdp-precision.md#a-cost-budget)
 
@@ -144,20 +151,22 @@ $K_0$, which determines the alphabet.
 
 ## What the two counts require
 
-First check the complementary basis needed to split the grid.
-[Tang and Lim, Lemma 10](https://arxiv.org/pdf/2612.27844#page=17)
-assumes a minimizer of the constrained cost. Its short-basis estimate
-for the lattice in $E$ holds for every rational subspace. For the
-complementary basis in (91a)–(91b), the proof uses minimality only to
-rule out a rational superspace $E'\supseteq E$ with $C(E')<C(E)$.
-Use [`PenalizedMinimizer.cost_le_of_le`](../Optimlib/Analysis/PenalizedMinimizer.lean)
-for the comparison $C(E)\le C(E')$ under penalized minimality.
+Use [`Scheduled.exists_complement`](../Optimlib/Cone/PositiveSemidefinite/ComplementDirections.lean)
+for [Tang and Lim, Lemma 10, (91a)–(91b)](https://arxiv.org/pdf/2612.27844#page=17).
+It needs only the superspace cost comparison in `Scheduled.extension`,
+not equality $F_v(A)=\beta$. For a fixed $E$, choose the same basis
+before both tests with `AuxiliaryGrid.exists_complement`. The integer
+columns span the orthogonal complement. Each has norm at most
+$W^{0.08}$ and their linear map does not decrease lengths.
+For matrices use [`matrix_span` and `matrix_lower`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryShift.lean)
+with the undoubled upper triangle of each direction.
 
-Since $e\le2K/0.03<m<d$, the proof gives the same complementary basis
-with entries bounded by $W^{0.08}$ and smallest singular value at least
-one. Choose it using only $E$, before the independent grid tests. This
-justifies [Lemma 11](https://arxiv.org/pdf/2612.27844#page=18) and the
-inverse bounds in both tests without assuming $F_v(A)=\beta$.
+For [Lemma 11](https://arxiv.org/pdf/2612.27844#page=18), use
+[`IsComplement.compare_vector` or `compare_matrix`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryProbability.lean)
+with any event on the realized matrices. They give the factor two
+for the independent grids $V,P$. Use `adjoint_eq` or `apply_eq` for
+the identity on $E$. See the [examples](../OptimlibTest/AuxiliaryGrid.lean),
+including the case of zero complementary directions.
 
 Use the [shared fitted models and row bound (1)](sdp-log-precision.md)
 and the [paired count](sdp-paired-count.md). We specify all changes to
@@ -176,16 +185,32 @@ cost estimate, $u_0'=0$, $u_L'=1$. The tests need
 
 For both claims the relevant integer cost indices are
 $\lfloor s_i-41\rfloor-1$ and $\lfloor P-s_i-2g_i-41\rfloor-1$ in base
-$R_*$. Use [Tang and Lim, Lemma 12](https://arxiv.org/pdf/2612.27844#page=18)
-with its $0.06$ extra exponent and [(125)–(129)](https://arxiv.org/pdf/2612.27844#page=26)
-with the $0.025$ gap for a nontrivial label interval. The latter proof
-uses only the height and the approximation to $E$, not its optimality
-for a constrained minimum: in (129) the upper exponent is
-$\beta-F_Y(\text{cost index})-0.025j$ for difference rank $j\ge1$.
-The larger allowance $D\le W^{2K}$ still fits the distance estimate
-(128), since $d\ge m$ and $\log_2 R\ge3Cd\ell$. When $R_*=R^\lambda$,
-cost index $t$ means the original $F(\lambda t)$. In the matrix case
-$E$ is admissible at every such index, so $F_Y(\lambda t)\le\beta$.
+$R_*$. For [Tang and Lim, Lemma 12](https://arxiv.org/pdf/2612.27844#page=18)
+use [`short_interval_of_scale`](../Optimlib/Analysis/ShortInterval.lean).
+For the actual record precision, pass the normalized vector and trace
+to [`DenseSDP.record_fresh`](../Optimlib/Cone/PositiveSemidefinite/RecordFresh.lean).
+The resulting profiles apply to either witness, regardless of which
+one selected the subspace.
+
+Use [`FreshProfile.power` or `FreshProfile.small`](../Optimlib/Analysis/FreshProfile.lean)
+at a positive stage for both probabilities above. They allow arbitrary
+coordinate offsets, a common interval size between $W^{1/4}$ and $2W$,
+and radius ten times the tolerance. Use `Fresh.transfer` for a test at
+five times the tolerance with at most that much additional pointwise
+error. See the [paired example](../OptimlibTest/ShortInterval.lean).
+
+For the label count, use
+[`DenseSDP.exists_record_minor_cover`](../Optimlib/Cone/PositiveSemidefinite/RecordLabels.lean)
+to choose a common list of at most $cW^{4e\xi m}$ minor keys for
+rank $1\le e<m$. Apply `MinorCover.covers` to the selected subspace,
+then `record_labelSchedule` to the resulting integer basis. Use
+`min_le_right` for the matrix side of the joint profile.
+`Scheduled.exists_coordinates` supplies coordinates at distance at most
+$R^{-(A-1)}$. The result covers **all** labels of the selected alphabet,
+each of norm at most $R/2$. See [`record_table`](../OptimlibTest/MinorCatalogue.lean).
+Use [`LabelSchedule.small` and `LabelSchedule.power`](../Optimlib/Analysis/LabelSchedule.lean)
+for the stage bounds. See [`final_small` and `final_power`](../OptimlibTest/RecordLabels.lean)
+for uniqueness at the two final indices.
 
 For alphabet size $Q$ use $b_*=\log_W Q\le\beta-0.029e$.
 Use [`PairedSavings.alphabet` and `HasPayments`](../Optimlib/Analysis/AlphabetSavings.lean)
@@ -194,8 +219,10 @@ For each schedule, `Bounds.payments` supplies the paired inequalities
 and `HasPayments.rounded_gaps` gives (4) of the
 [logarithmic proof](sdp-log-precision.md#a-schedule-with-a-logarithmic-number-of-stages).
 See [`rounded_small` and `rounded_large`](../OptimlibTest/ProfileRecord.lean)
-for the bound on the net charge. The tests do not establish the
-fresh-row or label counts.
+for the bound on the net charge. For rational row models use
+[`RationalFamily.target_le`](../Optimlib/Analysis/RowProbability.lean)
+without a candidate-cover assumption. The subspace count still
+requires the SDP-specific models.
 
 ## Large dimension: retain the power schedule
 
@@ -317,22 +344,25 @@ $m(\beta-0.03e)$ against at least $m(\beta+0.028)$ before losses.
 In the matrix case the first $m$ positions cost at most $mb_*$ against
 $m(\beta+0.039)$, and each further position saves at least $0.026$.
 The other exponent losses are $O(e\beta)$ and the fixed-coefficient
-costs just estimated. Count $A\le T=O(m^2)$, $e$ and the side, and
-at most $W^{4K}$ values of $D^2$. In particular we do not count flags,
-penalty values, or histories of the running maximum. As before take
-unconditional unions over the records and use the uniform conditional
-bound on the second grid after fixing the first. Apart from the
-$n^{O(em+J)}$ factor the resulting exponent of $W$ is bounded by
+costs just estimated. The estimates for these counts remain unverified.
 
-$$
--0.026em-0.026(J-m)_++O(e\xi m)+O(em/(CB))+o(em).
-$$
+Use [`DenseSDP.RecordEstimates`](../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
+to state the remaining probability estimates on the original grid.
+Supply the following two bounds for each applicable margin:
 
-Choose $\xi$ small, then $B,C$ large, followed by $C_0,m_0$ large.
-All constants above are absolute. Since $J\le m+(J-m)_+$, the grid
-hypothesis absorbs the prefactor, including the comparison and Gaussian
-averaging constants. Adding the high-cost event gives $W^{-cm}$ for
-some $c>0$. Finally $-\log_2\epsilon=O(N\log m)$, as required. $\square$
+- `first`: for each vector record, use [`RecordPrecision.term`](../Optimlib/Analysis/RecordLoss.lean)
+  at $J=0$.
+- `second`: for each matrix record, use the sum of the terms for $0\le J\le n^2$.
+
+Each record is indexed by $(A,e,D^2)$. [`Scheduled.key_mem` and `keys_card`](../Optimlib/Analysis/RecordKeys.lean)
+require no enumeration of previous scales. The term uses an explicit
+constant $a$ and an allowance of $0.004em$ for the remainder in the
+exponent. Apply [`Estimates.expect_le`](../Optimlib/Analysis/RecordUnion.lean)
+with the high-cost bound for the finite union. For both margins, use
+`DenseSDP.marginBound_of_estimates`, which applies `record_high_le` internally. See [`from_uniform_counts`](../OptimlibTest/RecordProbability.lean)
+for the order of the constants and `weaker_rates` for the implications
+at larger precisions. These results require the stated estimates;
+they do not prove them.
 
 ## Related results
 

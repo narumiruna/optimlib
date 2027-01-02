@@ -741,18 +741,54 @@ For a sparse witness with support chosen after sampling, use
 [`primal_sparse_le` or `dual_sparse_le`](../Optimlib/Cone/PositiveSemidefinite/SparseMargin.lean).
 For either witness type with a rational subspace chosen after sampling,
 use [`exists_adaptive_height_bounds`](../Optimlib/Cone/PositiveSemidefinite/AdaptiveSubspace.lean)
-for any real height limit $D\ge1$. See the [data-dependent bounds](sdp-adaptive-subspaces.md)
-for the joint rank and height budget and the [counting guide](rational-subspace-count.md)
-for the underlying count. The high-cost case is not yet fully formalized.
+for any real height limit $D\ge1$. The [public API tests](../OptimlibTest/AdaptiveSubspace.lean)
+cover the four choices of witness and margin. For a joint rank and
+height budget, use `adaptive_low_height` in the [example](../Examples/TangLim2026.lean).
+See the [counting guide](rational-subspace-count.md) for the height count.
+
+For the high-cost case, use
+[`TranslationCount.high_cost`](../Optimlib/Cone/PositiveSemidefinite/TranslationProbability.lean).
+At $W\ge n^{100000}$ it bounds the probability for each margin by
+$W^{-0.001m/2}$. Both witnesses must be farther than $B^{-60}$ from
+every rational subspace of cost below $0.001m$. See
+[`both_margins`](../OptimlibTest/TranslationGeometry.lean) for the full assumptions.
+For other tolerances, use `high_cost_expect_le` with a witness predicate,
+a cross bound for each ordered pair of witnesses and `TranslationCount.Precision`.
+To check the range left after excluding both events, see `remaining_range`
+in the example. It does not bound the probability of this range.
 
 For the [record-based precision schedule](sdp-record-precision.md), use
 [`DenseSDP.primal_record` or `dual_record`](../Optimlib/Cone/PositiveSemidefinite/DenseRecord.lean)
 at $O(N\log m)$ bits. These theorems give the normalized witnesses and
 the alternative between high cost and a selected subspace, not a
 probability bound. Use [`exists_record_low_le`](../Optimlib/Cone/PositiveSemidefinite/RecordLowHeight.lean)
-for the low-height event. For [shared parameters](sdp-log-precision.md)
-use [`fit_le_of_cover`](../Optimlib/Analysis/RowFit.lean) with an explicit
-candidate cover. The [paired count](sdp-paired-count.md), the
+for the low-height event. Use [`record_high_le`](../Optimlib/Cone/PositiveSemidefinite/RecordHighCost.lean)
+for the high-cost event at the record precision.
+
+Use [`record_labels`](../Optimlib/Cone/PositiveSemidefinite/RecordLabels.lean)
+for the finite alphabet and the number of labels in a short interval.
+For a common list of keys at fixed rank, use `exists_record_minor_cover`
+as in [`record_table`](../OptimlibTest/MinorCatalogue.lean).
+[`RecordLabels`](../OptimlibTest/RecordLabels.lean) checks uniqueness at
+the last stage of both schedules. Use
+[`record_fresh`](../Optimlib/Cone/PositiveSemidefinite/RecordFresh.lean)
+for short intervals under a fresh uniform draw, and
+[`Scheduled.exists_complement`](../Optimlib/Cone/PositiveSemidefinite/ComplementDirections.lean)
+to select integer directions before the two auxiliary draws.
+See the [short interval](../OptimlibTest/ShortInterval.lean) and
+[grid comparison](../OptimlibTest/AuxiliaryGrid.lean) examples.
+For the full-grid probability bound,
+[`sufficientPrecision_of_estimates`](../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
+requires the vector and matrix record probability estimates.
+See [`RecordProbability`](../OptimlibTest/RecordProbability.lean) for
+these assumptions and the precision comparisons. For [shared parameters](sdp-log-precision.md)
+use [`RationalFamily.weighted_target_le_of_size`](../Optimlib/Analysis/RowLaw.lean).
+For separate parameter blocks use [`block_target_le`](../Optimlib/Analysis/RowBlock.lean).
+Both accept independent finite row laws and construct candidate lists.
+Use [`table_count_of_polynomials`](../Optimlib/Analysis/PolynomialTable.lean)
+to count label tables from restrictions to a fixed number of positions.
+See the [public examples](../OptimlibTest/RowCompression.lean).
+The [paired count](sdp-paired-count.md), the
 [stable-cost bound](sdp-precision.md), and the
 [coefficient budget](sdp-coefficient-budgets.md) still have unverified
 steps. The unrestricted linear-precision bound remains open.
@@ -768,6 +804,11 @@ lake env lean -DwarningAsError=true Examples/TangLim2026.lean
 lake env lean -DwarningAsError=true OptimlibTest/AdaptiveSign.lean
 lake env lean -DwarningAsError=true OptimlibTest/SDPGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/SDPPartialGrid.lean
+lake env lean -DwarningAsError=true OptimlibTest/RecordLabels.lean
+lake env lean -DwarningAsError=true OptimlibTest/MinorCatalogue.lean
+lake env lean -DwarningAsError=true OptimlibTest/ShortInterval.lean
+lake env lean -DwarningAsError=true OptimlibTest/AuxiliaryGrid.lean
+lake env lean -DwarningAsError=true OptimlibTest/RecordProbability.lean
 lake env lean -DwarningAsError=true OptimlibTest/SDPFeasibility.lean
 lake env lean -DwarningAsError=true OptimlibTest/WeaklyInfeasible.lean
 ```

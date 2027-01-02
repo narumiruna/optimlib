@@ -92,7 +92,7 @@ is unrestricted.
   [Warren, Theorem 3](https://doi.org/10.1090/S0002-9947-1968-0226281-1).
 
 For a rational subspace selected after sampling, see the
-[data-dependent bounds](sdp-adaptive-subspaces.md). Do not use the
+[data-dependent bounds](../Optimlib/Cone/PositiveSemidefinite/AdaptiveSubspace.lean). Do not use the
 fixed-subspace estimate for the unrestricted event in
 [Tang and Lim, Proposition 2](https://arxiv.org/pdf/2612.27844#page=3).
 

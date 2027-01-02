@@ -54,7 +54,7 @@ $$
 $$
 
 At a draw with $|f|\le\epsilon$ take any pair of
-[normalized witnesses](sdp-adaptive-subspaces.md#the-two-witnesses),
+[normalized witnesses](../Optimlib/Cone/PositiveSemidefinite/MarginPair.lean),
 with $\|x\|_\infty=1$ and $\operatorname{tr}Y=1$. For $v=x$ or
 $v=\operatorname{coef}(Y)$ define, for $1\le s\le T$,
 
@@ -88,7 +88,7 @@ conclusion at **linear precision**: outside an event of probability at
 most $W^{-\xi m/4}$, every pair at a small margin must have
 $K<F(T)<\xi m$ and must increase in cost by more than $0.01$ on every
 indicated pair of scales. In particular a large but stable cost does
-not leave a gap. The parameters match the [earlier height bounds](sdp-adaptive-subspaces.md)
+not leave a gap. The parameters match the [earlier height bounds](../Optimlib/Cone/PositiveSemidefinite/AdaptiveSubspace.lean)
 with $B=R^{T/60}$.
 
 ## Proof of the budget bound
@@ -127,7 +127,7 @@ bounds on $Y$; the first pivot of $Y_0+2R^{-A}I$ is at least $1/n$
 for the projected matrix $Y_0$ in (66).
 
 Condition 1 now follows with bound $W^{-\xi m/2}$ from the
-[translation estimate](sdp-adaptive-subspaces.md#high-cost-the-precision-needed-by-the-translation-argument).
+[translation estimate](../Optimlib/Cone/PositiveSemidefinite/TranslationProbability.lean).
 There the proof works for every fixed $0<\xi\le10^{-3}$, as in
 [Tang and Lim, Lemma 5, Case 1](https://arxiv.org/pdf/2612.27844#page=5).
 Select one qualifying pair for each such draw. The product bounds
@@ -139,11 +139,13 @@ in (25) is at most $R^{2-2T/3}$ since $W^{0.52m}\le R$.
 
 For the other conditions, these are the remaining uses of the size of $R$:
 
-1. In [Lemma 12, (95)](https://arxiv.org/pdf/2612.27844#page=18),
-   Cramer's rule loses at most $(nW)^{O(n^2)}\le R$ in distance. The
-   lower norm bound there is used only to exclude the zero subspace,
-   so $1/\sqrt n$ suffices. The fresh-row exponent at radius $R^{-s}$
-   is still $F_v(s-1)+0.06$. The analogous loss in [Appendix E, (128)](https://arxiv.org/pdf/2612.27844#page=26)
+1. For [Lemma 12, (95)](https://arxiv.org/pdf/2612.27844#page=18)
+   use [`short_interval_of_scale`](../Optimlib/Analysis/ShortInterval.lean)
+   with $j=s-1\ge1$. For $p$ coordinates the hypotheses are $W\ge16$,
+   $2p\le W^{0.01}$, $W^{3p}\le R$, $R^{-1}<\|v\|$ and a common
+   interval size between $W^{1/4}$ and $2W$. This gives the fresh-row
+   exponent $F_v(s-1)+0.06$ at radius $R^{-s}$.
+   The analogous loss in [Appendix E, (128)](https://arxiv.org/pdf/2612.27844#page=26)
    is at most $4\sqrt d\,W^{\xi m}(2d)^d\le R^{1/2}$.
 2. The inverse and graph factors in [Appendix B.4, (97)–(98)](https://arxiv.org/pdf/2612.27844#page=19)
    are bounded by $n^{O(1)}4^n$ after factoring out the inverse pivot.
@@ -333,7 +335,10 @@ and $J\le m+(J-m)_+$, so the remaining prefactors leave at least $0.005m$
 in the exponent. Adding the translation bound and increasing $m_0$
 gives $W^{-\xi m/4}$. $\square$
 
-This is a written proof. The authors' Lean files
+For the $Nm^{1+\delta}$ bound only, [`weaker_rates`](../OptimlibTest/RecordProbability.lean)
+takes `DenseSDP.SufficientPrecision Real.log` as a hypothesis. This does
+not verify that hypothesis, the bound in terms of $H$, or the cost-budget
+argument. The authors' Lean files
 [Choice](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/Choice.lean#L17),
 [Scales](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/Scales.lean#L24)
 and [RefinementCost](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/RefinementCost.lean#L61)
