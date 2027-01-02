@@ -1,3 +1,33 @@
+## 0.3.0
+
+### Minor Changes
+
+- Bound small primal and dual SDP margins when a vector or matrix witness is near a rational subspace selected after sampling. Support arbitrary real height limits of at least one and a joint dimension and height budget.
+
+- Bound the number of rational subspaces of bounded height with a constant independent of both dimensions. Add uniform shifted Gaussian and determinant estimates, and count integer subgroups of a given finite index.
+
+- Bound the exponent loss from fixed SDP coefficients on both record schedules. Use the input weights with exact or rounded exponents and keep the last label exponent exact.
+
+- Bound the probability of a fresh row landing in a short interval for both SDP witness schedules. Construct integer directions for the two auxiliary grids, compare the original and split probabilities, and bound the residual of the vector measurement test.
+
+- Bound the number of integer labels in short intervals and prove uniqueness at the final stage of both SDP witness schedules. Add record probability summation under explicit counting assumptions and comparisons between sufficient precision bounds.
+
+- Count minor keys for rational subspaces by their projected integer lattices. Supply a common finite set of keys and a uniform bound on every label for the two SDP record schedules.
+
+- Construct a single pivot order for all stages of an SDP record. Bound the number of retained positions and the error after correcting the pivot columns on both schedules.
+
+- Add submodularity for penalized rational subspace costs, record schedules for dense SDP witnesses, low-height event bounds, and a finite sampling bound for row tests with candidate covers.
+
+- Bound the probability of fitting rational row models to independent finite samples without an assumed candidate cover. Include shared and separate parameter blocks, nonuniform row laws, and counts for label tables restricted to a fixed number of positions.
+
+- Add shared affine measurements and simultaneous rational LDL factorizations for finite samples. Bound the projected minors, pivot ratios, operator norms and polynomial degrees used by the SDP record schedules.
+
+- Derive normalized slack and matrix product bounds for both SDP margins. Construct positive definite stage matrices on the full grid and bound the variables used by each rational factor column.
+
+- Bound the probability of small primal and dual SDP margins on the full grid when a witness belongs to a fixed subspace or has sparse support. Add pivoted Schur complement estimates and joint rational predictors for grid entries.
+
+- Prove the primal and dual high-cost probability bounds on the symmetric grid, including the short directions, integer rounding and disjoint-translate count. Use these bounds directly in the record precision estimates.
+
 ## 0.2.0
 
 ### Minor Changes
