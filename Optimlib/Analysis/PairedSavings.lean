@@ -80,7 +80,16 @@ noncomputable def roundDown (x : ℝ) : ℝ := (⌊1000 * x⌋ : ℝ) / 1000
 noncomputable def roundedAlphabet (L : ℕ) (q : ℕ → ℝ) (i : ℕ) : ℝ :=
   if i = L then q i else roundDown (q i)
 
-private theorem roundDown_lower (x : ℝ) : x - 0.001 ≤ roundDown x := by
+theorem roundDown_mono : Monotone roundDown := by
+  intro a b hab
+  exact div_le_div_of_nonneg_right (Int.cast_le.mpr (Int.floor_mono
+    (mul_le_mul_of_nonneg_left hab (by norm_num)))) (by norm_num)
+
+theorem roundDown_le (x : ℝ) : roundDown x ≤ x := by
+  unfold roundDown
+  linarith only [Int.floor_le (1000 * x)]
+
+theorem roundDown_lower (x : ℝ) : x - 0.001 ≤ roundDown x := by
   unfold roundDown
   linarith only [Int.lt_floor_add_one (1000 * x)]
 

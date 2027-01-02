@@ -232,17 +232,14 @@ $$
 \sum_{i:w>g_i}\Delta\psi_i=O_\delta(w). \tag{3}
 $$
 
-To see this, if $w\ge\kappa A/4$ use the total $2(\beta+0.04)$ and
-$\beta\le(A/C_2)^\alpha$. Otherwise the first sum is a suffix. If it
-starts at an interior index $j$, then $1-u_j<w/A$ and by reflection
-$1-u_{j-1}=(1-u_j)^\alpha$. Its sum is at most $\beta(w/A)^\alpha$.
-If it starts at $L$, the loss is at most $\beta u_1$. An empty suffix
-costs zero.
-For the second sum set $v=2w/(\kappa A)<1/2$. On the left the selected
-indices form a prefix ending, if nonempty, at $j$ with $u_j<v$.
-The sum there is at most $(1+\kappa)\beta u_{j+1}\le(1+\kappa)\beta v^\alpha$.
-On the right the suffix costs at most $\beta v^\alpha+0.04$. Now use
-$\beta/A^\alpha\le C_2^{-\alpha}$ and $w^\alpha\le w$.
+For the explicit bound $14w/\kappa$, use
+[`PowerGrid.IsGrid.charges`](../Optimlib/Analysis/PowerCharges.lean)
+with $b=0$, then [`Charges.pair_le`](../Optimlib/Analysis/PowerChargeBound.lean).
+The [floor example](../OptimlibTest/PowerCharges.lean) uses the
+threshold $A-s_i$ with $s_L=A-100$ and requires only $\beta^p\le A$
+for the precision. For matrix weights in base $2^{3\lceil CN/a\rceil}$,
+use [`DenseSDP.coefficient_loss`](../Optimlib/Cone/PositiveSemidefinite/CoefficientLoss.lean)
+for the combined bound $14a/(3C\kappa)$, including label increments.
 
 ## Four row models
 

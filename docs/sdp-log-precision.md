@@ -160,32 +160,27 @@ $$
 
 ### Charging large fixed entries uniformly
 
-The constants for individual entries in the old proofs are not uniform
-in $\sigma$. Use [`PowerGrid.reserve_lower`](../Optimlib/Analysis/PowerReserve.lean)
-for $\kappa\ge\sigma/4$ when $1<p\le2$. For each positive weight $w>1$,
+Use [`PowerGrid.IsGrid.rounded_charges`](../Optimlib/Analysis/PowerCharges.lean)
+for $1<p$, $\beta\ge0.03$ and $0\le b\le\beta$. Keep the last label
+exponent exact. For $\beta^p\le A$ and each $w=0$ or $w\ge1$, use
+[`Charges.entry_le`](../Optimlib/Analysis/PowerChargeBound.lean):
 
 $$
 \sum_{i:w>A-s_i}\Delta\widehat\phi_i+
 \sum_{i:w>g_i}(\Delta\widehat\psi_i+\Delta\widehat q_i^*)
-=O(w/\kappa), \tag{5}
+\le 14w/\kappa. \tag{5}
 $$
 
-where the $\psi$ increments run in reverse. Indeed for
-$w\ge\kappa A/4$ use the totals $O(\beta+1)$ and $\beta\le(A/C_2)^\alpha$.
-Otherwise put $v=2w/(\kappa A)<1/2$. The selected indices lie in a
-prefix and a suffix with $\min(u_i,1-u_i)<v$. The forward $\phi$ sum
-uses only a suffix. Each tail costs $O(1+\beta v^\alpha)$: on the
-left use $u_{j+1}=u_j^\alpha$ at the last selected index and on the
-right use $1-u_{j-1}=(1-u_j)^\alpha$ at the first, or $\beta u_1\le0.001$
-for the final singleton. These are the telescoping estimates used for
-(3) of the coefficient proof and just before (7) of the paired count.
-Rounding changes only the endpoints of each contiguous tail. Since
-$\beta v^\alpha\le(2w/(C_2\kappa))^\alpha$ and $w/\kappa>1$, this gives
-(5). Summing over the fixed matrices gives a total exponent loss of
-
-$$
-O(a/\kappa)=O_\eta(m/\log\log m)=o(m).
-$$
+Use the reverse increments $\Delta\widehat\psi_i=\widehat\psi_i-\widehat\psi_{i+1}$.
+Supply `gap_le_sub` with $s_i\le Au_i$ for the first threshold.
+Use `Charges.total_le` for the sum over fixed matrices, bounded by
+$14(\sum_h w_h)/\kappa$. For $1<p\le2$,
+[`reserve_lower`](../Optimlib/Analysis/PowerReserve.lean) gives
+$\kappa\ge\sigma/4$. For the input weights above, use
+[`DenseSDP.logarithmic_loss`](../Optimlib/Cone/PositiveSemidefinite/CoefficientLoss.lean)
+with $p=1+\eta\log\log m/\log m\le2$. It gives the explicit bound
+$56m/(3C\eta\log\log m)$. See the [examples](../OptimlibTest/PowerCharges.lean)
+for a zero weight and the record schedule.
 
 ## Sharing the fitted variables
 

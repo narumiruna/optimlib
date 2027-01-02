@@ -365,14 +365,11 @@ Mb-\sum_i\Delta q_i^*(M-d_i)_+
 =\sum_i\Delta q_i^*\min(M,d_i)\le\sum_i\Delta q_i^*d_i.
 $$
 
-The $k(g_i)$ terms cost $O_\delta(a)$. In fact for $w>1$,
-$\sum_{i:g_i<w}\Delta q_i^*=O_\delta(w)$. For $w\ge\kappa A/4$ use
-$b\le\beta\le(A/C_2)^\alpha$. Otherwise put $v=2w/(\kappa A)<1/2$.
-The left prefix costs at most $\beta v^\alpha$. The right suffix
-starting at $j<L$ costs at most $\beta(1-u_{j-1}^\alpha)+0.002$
-by (6), at most $\beta v^\alpha+0.002$ by reflection. If it starts
-at $L$, use $\beta u_1\le0.001$ instead. Sum over weights using
-$\beta/A^\alpha\le C_2^{-\alpha}$.
+For $\sum_{i:g_i<w}\Delta q_i^*\le14w/\kappa$, use
+[`PowerGrid.IsGrid.charges`](../Optimlib/Analysis/PowerCharges.lean)
+with $0\le b\le\beta$, then
+[`Charges.alphabet_le`](../Optimlib/Analysis/PowerChargeBound.lean) with $\beta^p\le A$.
+Use `Charges.total_le` for the combined label and row losses.
 
 Including the compression factor, the number of full tables for these
 fixed records is at most

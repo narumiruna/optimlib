@@ -176,6 +176,7 @@ public import Optimlib.Analysis.PowerGrid
 public import Optimlib.Analysis.PowerReserve
 public import Optimlib.Analysis.PowerCost
 public import Optimlib.Analysis.PowerSchedule
+public import Optimlib.Analysis.PowerTail
 public import Optimlib.Analysis.RecordLength
 public import Optimlib.Analysis.RecordSchedule
 public import Optimlib.Analysis.RecordKeys
@@ -246,6 +247,8 @@ public import Optimlib.Analysis.PolynomialRestriction
 public import Optimlib.Analysis.PolynomialTable
 public import Optimlib.Analysis.PolynomialTests
 public import Optimlib.Analysis.PolynomialWeight
+public import Optimlib.Analysis.PowerChargeBound
+public import Optimlib.Analysis.PowerCharges
 public import Optimlib.Analysis.RationalThreshold
 public import Optimlib.Analysis.RowBlock
 public import Optimlib.Analysis.RowCatalogue
@@ -260,6 +263,7 @@ public import Optimlib.Analysis.RowThinning
 public import Optimlib.Analysis.TableCompression
 public import Optimlib.Analysis.TableProbability
 public import Optimlib.Analysis.TableRestriction
+public import Optimlib.Analysis.TailCharge
 public import Optimlib.Analysis.DiagonalPolynomial
 public import Optimlib.Analysis.PolynomialStationary
 public import Optimlib.Analysis.SignMaxima
@@ -589,8 +593,10 @@ public import Optimlib.Cone.PositiveSemidefinite.DenseMargin
 public import Optimlib.Cone.PositiveSemidefinite.DensePrecision
 public import Optimlib.Cone.PositiveSemidefinite.CoefficientPrecision
 public import Optimlib.Cone.PositiveSemidefinite.CoefficientBudget
+public import Optimlib.Cone.PositiveSemidefinite.CoefficientLoss
 public import Optimlib.Cone.PositiveSemidefinite.DenseRecord
 public import Optimlib.Cone.PositiveSemidefinite.RecordCharge
+public import Optimlib.Cone.PositiveSemidefinite.RecordCoefficientCharge
 public import Optimlib.Cone.PositiveSemidefinite.RecordFresh
 public import Optimlib.Cone.PositiveSemidefinite.RecordLowHeight
 public import Optimlib.Cone.PositiveSemidefinite.TranslationMap

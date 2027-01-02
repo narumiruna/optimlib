@@ -249,10 +249,11 @@ Let $k_1$ count fixed matrices with weight above one. Use
 [`DenseSDP.record_large_charge`](../Optimlib/Cone/PositiveSemidefinite/RecordCharge.lean)
 for $(e+1+k_1)L\le300em$ and $\sum_j w_j/\kappa\le8em/(3CH)$.
 The fitted models require $k=O(e+1+k_1)$ distinguished variables.
-The conversion of the weight sum into an exponent cost requires
-[(5) of the logarithmic proof](sdp-log-precision.md#charging-large-fixed-entries-uniformly).
-Unlike that proof we only need this cost to be small compared to $em$,
-not to $m$.
+For the loss in [(5)](sdp-log-precision.md#charging-large-fixed-entries-uniformly)
+use [`DenseSDP.record_large_loss`](../Optimlib/Cone/PositiveSemidefinite/RecordCoefficientCharge.lean).
+It gives a bound of $112em/(3CH)$ on the same grid as the length
+and parameter bounds. See [`rounded_record`](../OptimlibTest/PowerCharges.lean)
+for the statement with all three exponents and the actual input weights.
 
 ## Small dimension: use the interval before the record
 
@@ -320,12 +321,11 @@ Use `RecordGrid.Bounds.step_cost` for $\beta/\lambda\le2000000eH/B$.
 The [vector and matrix row models](sdp-coefficient-budgets.md#four-row-models)
 and the [shared label and column fits](sdp-log-precision.md#sharing-the-fitted-variables)
 require $k=O(e+1+k_{\rm exc})$ distinguished variables.
-With $g_i=0$ retain all exceptional
-matrices in the reverse and label fits. The forward fits retain only
-those with $w_j^*>P-s_i$. The loss is at most a constant times
-$k_{\rm exc}(\beta+1)$, by summing the increments in each test. Since
-$\beta\ge0.03$, this is $O(em/(CB))$, with an absolute implied constant.
-No factor of $L$ occurs in this exponent.
+Use [`DenseSDP.record_small_loss`](../Optimlib/Cone/PositiveSemidefinite/RecordCoefficientCharge.lean)
+with $g_i=0$ and the threshold $w_j^*>P-s_i$ for the forward terms.
+It bounds the total loss by $90000000em/(CB)$ without a factor of $L$.
+Pass the identity for exact exponents or use
+[`rounded_small`](../OptimlibTest/PowerCharges.lean) for the rounded ones.
 
 ## Summing the probabilities
 

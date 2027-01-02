@@ -777,6 +777,9 @@ for short intervals under a fresh uniform draw, and
 to select integer directions before the two auxiliary draws.
 See the [short interval](../OptimlibTest/ShortInterval.lean) and
 [grid comparison](../OptimlibTest/AuxiliaryGrid.lean) examples.
+For the exponent loss from large fixed coefficients, see
+[`rounded_record` and `rounded_small`](../OptimlibTest/PowerCharges.lean)
+on the two schedules.
 For the full-grid probability bound,
 [`sufficientPrecision_of_estimates`](../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
 requires the vector and matrix record probability estimates.
@@ -806,6 +809,7 @@ lake env lean -DwarningAsError=true OptimlibTest/SDPGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/SDPPartialGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/RecordLabels.lean
 lake env lean -DwarningAsError=true OptimlibTest/MinorCatalogue.lean
+lake env lean -DwarningAsError=true OptimlibTest/PowerCharges.lean
 lake env lean -DwarningAsError=true OptimlibTest/ShortInterval.lean
 lake env lean -DwarningAsError=true OptimlibTest/AuxiliaryGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/RecordProbability.lean
