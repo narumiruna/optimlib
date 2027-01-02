@@ -745,15 +745,17 @@ for any real height limit $D\ge1$. See the [data-dependent bounds](sdp-adaptive-
 for the joint rank and height budget and the [counting guide](rational-subspace-count.md)
 for the underlying count. The high-cost case is not yet fully formalized.
 
-For both margins the [record-based precision bound](sdp-record-precision.md)
-gives $W^{-cm}$ without a witness restriction at $O(N\log m)$ bits.
-It selects nested subspaces and uses the [shared parameters](sdp-log-precision.md)
-of the [paired count](sdp-paired-count.md), which builds on a
-[precision schedule](sdp-precision.md) and a [per-scale coefficient
-budget](sdp-coefficient-budgets.md).
-At linear precision the probability bound holds for draws with stable
-approximation costs. The unrestricted linear bound remains open.
-These are written proofs.
+For the [record-based precision schedule](sdp-record-precision.md), use
+[`DenseSDP.primal_record` or `dual_record`](../Optimlib/Cone/PositiveSemidefinite/DenseRecord.lean)
+at $O(N\log m)$ bits. These theorems give the normalized witnesses and
+the alternative between high cost and a selected subspace, not a
+probability bound. Use [`exists_record_low_le`](../Optimlib/Cone/PositiveSemidefinite/RecordLowHeight.lean)
+for the low-height event. For [shared parameters](sdp-log-precision.md)
+use [`fit_le_of_cover`](../Optimlib/Analysis/RowFit.lean) with an explicit
+candidate cover. The [paired count](sdp-paired-count.md), the
+[stable-cost bound](sdp-precision.md), and the
+[coefficient budget](sdp-coefficient-budgets.md) still have unverified
+steps. The unrestricted linear-precision bound remains open.
 The machine bit bounds and the unrestricted $W^{-cm}$ estimate from Proposition 2
 and Appendix F.2 are not formalized here. See the authors' separate
 [Lean proof of Theorem 1](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/PaperTheorem.lean#L16)

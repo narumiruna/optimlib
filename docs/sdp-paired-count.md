@@ -285,15 +285,20 @@ $F_Y(s)\ge\beta(s/A)^\alpha$ and $\beta(150/A)^\alpha\le0.001$.
 The $0.025$ gap in (129) gives uniqueness. This holds for **all**
 labels in $\mathcal Q$, not just the recorded ones.
 
-For $1\le i<L$ take $q_i^*=b-\beta(1-u_i^\alpha)-0.001$ if that
-expression is at least $0.001$, and zero otherwise. Set $q_0^*=0$,
-$q_L^*=b$, $\Delta q_i^*=q_i^*-q_{i-1}^*$. Then
+Use [`PairedSavings.alphabet`](../Optimlib/Analysis/AlphabetSavings.lean)
+with $f_i=u_i^\alpha$. For $1\le i<L$ it keeps
+$q_i^*=b-\beta(1-u_i^\alpha)-0.001$ if that expression is at least
+$0.001$, and sets it to zero otherwise. It uses $q_0^*=0$ and
+$q_L^*=b$. Write $\Delta q_i^*=q_i^*-q_{i-1}^*$. Use
+`hasPayments` with the reverse exponent bound from (2) of the
+[coefficient schedule](sdp-coefficient-budgets.md#reserving-room-for-large-coefficients).
+Its `gap_bounds` field gives
 
 $$
 b-q_{i-1}^*\le\beta(1-u_{i-1}^\alpha)+0.002\le\psi_i-0.028. \tag{6}
 $$
 
-The exponents are nondecreasing. Discard their initial zeros in the
+Use `HasPayments.mono` for monotonicity. Discard initial zeros in the
 row bound; the remaining probabilities $W^{-q_i^*}$ lie between
 $W^{-m}$ and $1/2$, including $1/Q$ at the final stage.
 

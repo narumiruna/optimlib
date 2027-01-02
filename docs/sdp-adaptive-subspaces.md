@@ -23,20 +23,16 @@ with $B=2^{10N}$.
 
 ## The two witnesses
 
-On a draw with $|f|\le\epsilon$, take any maximizer $(\bar t,\bar x)$
-of the margin and any minimizer $(\bar Y,\bar u)$ in the corresponding
-minimax identity for $f_+$. Omit unused terms, setting $\bar t=0$ in the
-primal case and $\bar u=0$ in the dual case. As in the
-[normalized witness API](sdp-subspace-margins.md#two-witnesses-at-the-same-draw),
-put
-
-$$
-\mu=\|\bar x\|_\infty,\quad \nu=\operatorname{tr}\bar Y,\quad
-x=\bar x/\mu,\quad Y=\bar Y/\nu,\quad u=\bar u/\nu .
-$$
-
-Then $\mu\ge1/(2B^2)$, $\nu\ge1/(4B^2)$, $\|x\|_\infty=1$,
-$Y\succeq0$, $\operatorname{tr}Y=1$ and $\|A(Y)-ub\|_1\le4B^2\epsilon$.
+For a draw with $|f|\le\epsilon$, use
+[`exists_primalMarginPair` or `exists_dualMarginPair`](../Optimlib/Cone/PositiveSemidefinite/MarginPair.lean).
+These theorems return normalized maximizer and minimizer witnesses
+from the [minimax identities](sdp-subspace-margins.md#two-witnesses-at-the-same-draw).
+The predicates `PrimalMarginPair` and `DualMarginPair` retain the
+original witnesses and the normalization equations.
+Use `norm_eq_one`, `posSemidef` and `trace_eq_one` for
+$\|x\|_\infty=1$, $Y\succeq0$, $\operatorname{tr}Y=1$.
+Use `residual_le` for $\|A(Y)-ub\|_1\le4B^2\epsilon$, with the
+$ub$ term omitted in the dual problem.
 Use either of the following vectors $v$ in its indicated dimension $p$:
 
 - $v=x$, $p=m$;
@@ -151,37 +147,27 @@ is at most $W^{-\xi m/2}$. Include the zero subspace with height one.
 [Tang and Lim, Lemma 5, Case 1, §§4.1–4.3](https://arxiv.org/pdf/2612.27844#page=5).
 We check the precision substitutions, not the other cases of that lemma.
 
-Choose one qualifying pair at every draw in the event. For any two
-such draws $U,U'$, primes denoting the second draw, the unnormalized
-product estimates [(84)](https://arxiv.org/pdf/2612.27844#page=16)
-and [(140)](https://arxiv.org/pdf/2612.27844#page=28) give
-
-$$
-(x')^\top(A_U-A_{U'})(Y)
-\le \frac{2\epsilon}{\mu'\nu}\le16 B^4\epsilon .
-$$
-
-Indeed the omitted term on the left before division is the trace
-product of two positive semidefinite matrices. This inequality holds
-in both orders, as required for their (19).
+For two draws $U,U'$, use [`PrimalMarginPair.cross_le` or
+`DualMarginPair.cross_le`](../Optimlib/Cone/PositiveSemidefinite/MarginPair.lean).
+Call the theorem in each order for the two cross inequalities.
+The upper bound in either order is $16B^4\epsilon$.
 
 In their (20), use $\tau$ in place of $R^{-T}$. For every subspace
 used before the stopping cost $\xi m$, the two projection lengths
 exceed $\tau$. The normalizing factors in (23)–(24) dominate those
-lengths. Thus the error $R^{-8T}$ in (37) can be replaced by
-
-$$
-16B^4\epsilon/\tau^2=16B^{-36}\le B^{-35}.
-$$
+lengths. Supply these two strict bounds to
+[`TranslationError.div_le`](../Optimlib/Analysis/TranslationError.lean)
+for a normalized cross error of at most $B^{-35}$ in (37).
 
 The group construction and rounding in (25)–(34) and
 [Appendix C](https://arxiv.org/pdf/2612.27844#page=21) use the normalized
 projections and the grid width, not $R$ or $T$. With their $H=W^{1/100}$
-the integer in (25) satisfies $q\le H^{26m}$, whence
-$q^2\le W^{0.52m}\le B$. Thus the error is at most $B^{-34}/q^2$,
-negligible compared with both $H^{61}/q^2$ and $H^{72}/q^2$.
-These are the separation and spacing comparisons in
-[Lemma 8, (39) and the next display](https://arxiv.org/pdf/2612.27844#page=8).
+the integer in (25) satisfies $q\le H^{26m}$. Use
+`TranslationError.sq_le`, `mul_sq_le` and `negligible` for the error
+comparisons. For the two index equalities, use `recover_indices` with
+the scalar inequalities of [Lemma 8, (39) and the next display](https://arxiv.org/pdf/2612.27844#page=8).
+Lean does not yet derive those inequalities from the geometric
+construction or prove the disjoint-translate count.
 The other error terms are unchanged. The same disjoint translates
 and the count (40)–(43) now give the stated bound. $\square$
 

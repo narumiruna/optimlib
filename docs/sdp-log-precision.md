@@ -70,15 +70,16 @@ $$
 \qquad (1\le j\le M).
 $$
 
-The left side at a fit is at most $4LR^{-20}\le R^{-12}$ since
-$L=O_\eta(\log m)$ and $R\ge 2^m$, independently of $M$. The support
+Use [`AuxiliaryRows.Close.domain`](../Optimlib/Analysis/RowDomain.lean)
+for this condition with $L\le R$ and $R\ge2$. The support
 is finite, so choose the box and denominator bound to preserve one tuple
 per successful outcome. After clearing denominators this domain has
 $O(M)$ inequalities with
 degrees $n^{O(1)}$ in the distinguished variables and $O(1)$ in the
-others. The transfer error at an augmented row is at most
-$R^{-5}\rho_i\le W^{-4m}\rho_i$. The finest fit passes (113), since its
-error on any possible row is at most $R^{-9}\rho_L$.
+others. Use `residual_step` for the transfer error on every augmented row
+and `Target.fits` for the sampled and fresh tests in (113). The
+residual is the inner product with the augmented row, so include
+the constant term in the coefficient vector.
 
 In [the multiplier count (122)](https://arxiv.org/pdf/2612.27844#page=25),
 clear each sampled or auxiliary test using **its own** denominator.
@@ -95,15 +96,14 @@ of unselected rows occurs.
 
 ### Fewer auxiliary rows at coarser tolerances
 
-Use [(115)–(117)](https://arxiv.org/pdf/2612.27844#page=23) with mesh
-error $W^{-4m}$ and mesh denominator $M_{\rm mesh}=\lceil1/p_L\rceil$.
-Since $M_{\rm mesh}\le 2W^m$, we still have $2LW^{-4m}<1/M_{\rm mesh}$
-and $LW^{-4m}<1$. Transferring an upper test from scale $i$ to $i-1$
-needs only $\rho_i\le\rho_{i-1}$:
-the slack increases by one mesh error. The probability $b_{ih}$ of
-failing a lower test at scale $h\le i$ bounds the upper pass probability
-by $b_{ih}+p_h$, and $b_{i-1,h}\le b_{ih}$ for $h<i$ at the transferred
-point.
+For finite uniform samples, use [`AuxiliaryRows.resolution_bounds`](../Optimlib/Analysis/RowResolution.lean)
+with $L\le W^m$, mesh error $W^{-4m}$ and denominator
+$M_{\rm mesh}=\lceil1/p_L\rceil$. Use
+[`mesh_valid`](../Optimlib/Analysis/RowMesh.lean) for the overlap and
+transfer conditions in [(115)–(117)](https://arxiv.org/pdf/2612.27844#page=23).
+Supply the residual difference bound on every possible row, not only
+on the observed sample. Use `RowTest.failure` for $b_{ih}$, the
+probability of failing the lower test at scale $h$ during stage $i$.
 
 Instead of $i\lceil2M/p_h\rceil$ auxiliary rows at each $h\le i$,
 use, for $t=i-h$,
@@ -131,61 +131,33 @@ $\prod_{h\le i}(1-b_{ih})^{N_{ih}}$ in the supremum and call the
 result $P_i(I)$. Here each listed row draws its index uniformly from
 $1,\ldots,M$, then draws from that law and uses the independent mesh
 threshold. A list $I$ has at most $M$ such rows with assigned scales
-$1\le h_r\le i$. For $B=n^{O(k)}\exp(O(M))$ the new induction is
+$1\le h_r\le i$. For a candidate limit $K_{\rm list}\ge1$, use
+[`RowTest.expect_value_le`](../Optimlib/Analysis/RowInduction.lean)
+with $B=2^M\exp(18M)K_{\rm list}$ for
 
 $$
 P_i(I)\le B^i\prod_{r\in I}(p_{h_r}w_{i-h_r})
 \prod_{a=1}^i(p_{a-1}/p_a)^{\min(M,d_a)}. \tag{3}
 $$
 
-At stage zero use $P_0=1$, with all list factors one. For $d_i\ge M$
-transfer the list directly, decreasing scale $i$ to $i-1$. The weight
-can only increase on transfer and the old list factors increase by at
-most $(p_{i-1}/p_i)^M$ in total. For $i=1$ use $P_0=1$ directly.
+Use [`AuxiliaryRows.fit_le_of_cover`](../Optimlib/Analysis/RowFit.lean)
+for the probability bound with prefactor
+$K_{\rm list}^L\exp(38ML)$. The sample space is a product of $M$
+independent uniform draws. Row functions may depend on the row index.
+Use `Fits` for the sampled residuals and `Fresh` for the independent
+tests at fixed parameters in (113). For the original target tolerances
+$\rho_L/4$ and $5\rho_h$, use
+[`target_le_of_cover`](../Optimlib/Analysis/RowDomain.lean).
 
-Otherwise introduce the $N_{ih}$ independent lower tests. As in the
-original induction, the expected supremum is at most the probability
-that all listed and auxiliary tests can be met. The candidate argument
-needs at most $d_i$ tight rows. Fix a selection of row occurrences
-before exposing their observations and sum over the selections below.
-Do not condition on which tests were tight. For each candidate, if
-$j_h$ listed rows at scale $h$ are unselected, the
-remaining pass probability at this scale is at most
-
-$$
-(b_{ih}+p_h)^{j_h}(1-b_{ih})^{N_{ih}-g_h}
-\le (w_t p_h)^{j_h}(1-b_{ih})^{N_{i-1,h}}.
-$$
-
-Use `AuxiliaryRows.weighted_step` at each scale or `weighted_product`
-for their product.
-Tight lower tests pass the corresponding upper tests. Transfer all
-selected rows to stage $i-1$ with scales capped at $i-1$. The remaining
-weight is bounded by the preceding supremum. Average over the selected
-observations and apply (3) at $i-1$.
-
-To see why summing the selections now costs only $\exp(O(M))$, put
-$z=p_{i-1}/p_i$. Reserve one factor $z$ from (3) for **each** selected
-row, at most $d_i$ of them. A selected listed row costs at most its
-current list factor times $z$: at $h=i$ this is equality and at $h<i$
-its weight decreases. For a selected auxiliary row the factor left
-after division by $z$ is
-
-$$
-\begin{cases}
-p_i,&h=i,\\
-p_h w_{i-1-h}/z\le p_h/(L+1)^2,&h<i.
-\end{cases}
-$$
-
-Use `AuxiliaryRows.selection_sum_le` and `selectionBound_le` for
-the $\exp(18M)$ bound on the sum over auxiliary subsets.
-
-There are at most $2^M$ choices of listed rows. This proves (3).
-Initially take $M$ rows all at scale $L$. Use `AuxiliaryRows.bounds`
-for the distinct-index cost, initial weight and the estimates above.
-This theorem does not supply the induction on fitted rows in (3).
-The powers of $p_i$ telescope as in (120), proving (1).
+This theorem requires `RowTest.Covers`. For each stage with $d_i<M$,
+provide a [`RowTest.Cover`](../Optimlib/Analysis/RowCover.lean) for each
+list of at most $M$ row occurrences. A candidate list can use only the
+selected observations. Its members must pass the transferred tests.
+Every joint success must have a candidate that passes the unselected
+tests after selecting at most $d_i$ occurrences. See
+[`one_candidate`](../OptimlibTest/RowFit.lean) for an example with no
+selected rows. The candidate construction and its size bound for the
+SDP models above are not formalized.
 
 ## A schedule with a logarithmic number of stages
 
@@ -280,9 +252,8 @@ $$
 ### Charging large fixed entries uniformly
 
 The constants for individual entries in the old proofs are not uniform
-in $\sigma$. Here $\kappa\ge c_*\sigma$ for an absolute $c_*>0$, by
-concavity of $1-2^{-\sigma}$ on $[0,1]$ and
-$2^{1-\alpha}-1\ge (\log 2)\sigma/2$. For each positive weight $w>1$,
+in $\sigma$. Use [`PowerGrid.reserve_lower`](../Optimlib/Analysis/PowerReserve.lean)
+for $\kappa\ge\sigma/4$ when $1<p\le2$. For each positive weight $w>1$,
 
 $$
 \sum_{i:w>A-s_i}\Delta\widehat\phi_i+

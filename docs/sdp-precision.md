@@ -192,13 +192,17 @@ leave a possible factor of $L$ in the exponent of that count.
 
 ### A grid that depends on the selected cost
 
-Start at $1/2$ and repeatedly take the $p$th power until the first value
-at most $r=0.001/(1+\beta)$. Reverse this list, reflect it about $1/2$
-without duplicating the midpoint, and adjoin the endpoints. Call the
-result $0=u_0<u_1<\cdots<u_L=1$. Then
+Use [`PowerGrid.exists_grid`](../Optimlib/Analysis/PowerGrid.lean)
+with $p>1$, $\beta\ge0.03$ to obtain $0=u_0<\cdots<u_L=1$.
+The left half uses successive $p$th powers starting at $1/2$ in
+reverse order. The right half is its reflection. For $r=0.001/(1+\beta)$,
+`IsGrid.first_lower` and `first_upper` give $r^p<u_1\le r$.
+Use `mono`, `reflect` and `adjacent` for the ordering, reflection
+and power relation. The field `stages` gives an explicit upper bound
+on $L$. The following argument also needs the sum estimate
 
 $$
-r^p<u_1\le r,\qquad L=O_\delta(1+\log\log K),\qquad
+L=O_\delta(1+\log\log K),\qquad
 \sum_{i=1}^{L-1}\log_K(2/u_i)=O_\delta(1).
 $$
 

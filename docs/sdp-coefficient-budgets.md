@@ -182,10 +182,13 @@ $$
 \sum_{\rm modes}w\le D_0/\log_2R=O(a_0).
 $$
 
-The first estimate uses the **sum** of the numerator bit lengths, not
-$m$ times their maximum. Each nonzero weight exceeds one. At cutoff
-$g\ge0$, omitted entries of weight at most $g$ have magnitude at most
-$R^{g+1}$. All polynomial dimension factors used below, as well as
+For the matrix entries use [`DenseSDP.sum_matrixWeight_le_sum_upper`,
+`sum_upper_entryWeight_le` and `sum_matrixWeight_le_of_ceil`](../Optimlib/Cone/PositiveSemidefinite/CoefficientBudget.lean).
+Use `largeMatrixCount_le` for a positive cutoff $g$, or
+`largeMatrixCount_zero_le` at zero. Use `abs_le_of_matrixWeight_le`
+for the magnitude bound $R^{g+1}$ on omitted entries. These estimates
+do not include the dual eigenmode sum.
+All polynomial dimension factors used below, as well as
 $n^2 4^n$, fit in $R$ for large $C$.
 
 ## Reserving room for large coefficients
@@ -234,11 +237,12 @@ $$
 \qquad \phi_L\ge\beta+0.03. \tag{2}
 $$
 
-On the left interior put $v=u_i=u_{i-1}^\alpha$. Convexity on
-$[0,1/2]$ gives $(1-v)^p\le1-(1+\kappa)v$ by the chord bound. On the
-right put $z=1-u_{i-1}=(1-u_i)^\alpha\le1/2$. Concavity gives
-$(1-z)^\alpha\ge1-(1-\kappa)z$, and $(1-\kappa)^\alpha\ge1-\kappa$.
-The endpoint deficits are at most $(1+\kappa)\beta u_1<0.01$.
+Use [`PowerGrid.chord_left`, `chord_right` and `pair`](../Optimlib/Analysis/PowerReserve.lean)
+for the interior and endpoint comparisons. For a grid from
+[`PowerGrid.exists_grid`](../Optimlib/Analysis/PowerGrid.lean), use
+[`IsGrid.payments`](../Optimlib/Analysis/PowerSchedule.lean) for the
+paired exponents. This step does not need the lower bound on gaps
+between rounded scales.
 
 Write $\Delta\phi_i=\phi_i-\phi_{i-1}$ and
 $\Delta\psi_i=\psi_i-\psi_{i+1}$. For every weight $w>1$,

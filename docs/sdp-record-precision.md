@@ -14,9 +14,11 @@ $$
 q=\lceil C_1 N\log m\rceil .
 $$
 
-Here $\log$ without a subscript is natural. This is a written bound
-on sufficient precision. It is not an end-to-end Lean proof, an
-improvement to a solver's proven running time, or a bound of $O(N)$.
+Here $\log$ without a subscript is natural. The unrestricted probability
+bound is not yet verified in Lean. For the verified **low-height** event,
+use [`DenseSDP.exists_record_low_le`](../Optimlib/Cone/PositiveSemidefinite/RecordLowHeight.lean).
+For either margin it gives $W^{-m/4}$ under the joint rank and height
+budget with $\eta=1/2$. Do not apply this estimate to all small margins.
 
 The [previous proof](sdp-log-precision.md) gives a factor
 $(\log m)^{1+\eta}$ for fixed $\eta>0$. Setting $\eta=0$ in that proof
@@ -40,20 +42,24 @@ $$
 T=\lceil 2B(2K)^p\rceil,\qquad \epsilon=R^{-8T/3}.
 $$
 
-We take $0<\xi\le 10^{-3}$ sufficiently small and $B,C$ sufficiently
-large, all absolute. In particular $H\ge2$, $K\ge2$, $0<\sigma\le1$,
-$\sigma\ge H/(2z)$ and $m^\sigma=z/H$. Thus
+Use [`RecordPrecision.exists_parameters`](../Optimlib/Analysis/RecordBudget.lean)
+with $B\ge10^{15}$, $C\ge1$ and $0<\xi\le10^{-3}$. It supplies a
+threshold for $m$. For larger $m$, [`DenseSDP.record_bounds`](../Optimlib/Cone/PositiveSemidefinite/DenseRecord.lean)
+gives the bounds on $\sigma,p$ and $T\log_2 R$.
+Use [`RecordPrecision.scale_bounds`](../Optimlib/Analysis/RecordScale.lean)
+for $\log_2 R\ge3Cd\ell$ (via `scale_bits_le`), $W^{2K}\le R$,
+and the zero-subspace exclusion.
 
-$$
-\log_2 R\ge 3Cd\ell,\qquad T\log_2 R=\Theta(Nz).
-$$
-
-It suffices to bound the event $|f|\le\epsilon$. The [normalization
-and translation bounds](sdp-paired-count.md#what-changes-in-the-precision-proof)
-apply: the first inequality controls the grid and dimension factors,
-and $T\log_2 R/N\to\infty$ absorbs the $2^{O(N)}$ normalization loss
-for both margins. For each draw in this event fix a normalized witness
-pair, with $\|x\|_\infty=1$ and $Y\succeq0$, $\operatorname{tr}Y=1$.
+Use `DenseSDP.primal_record` or `DenseSDP.dual_record` at
+$q=\lceil128BC\xi N\log m\rceil$. Supply $n\ge2$, $m<d$, $W\ge n^{100000}$,
+the parameters above and the relevant input condition on $b$ or
+$A_0$. The Lean theorems use $|f|\le2^{-q}$, not the entire event
+$|f|\le\epsilon$.
+They return normalized witnesses, the residual bound, and
+`DenseSDP.RecordCases`. Use `primal_record_cross` or `dual_record_cross`
+for two draws and the projected cross error. The
+[public API tests](../OptimlibTest/DenseRecord.lean) check both orders.
+These results do not count the translates in the high-cost case.
 
 For $v=x$ or $v=\operatorname{coef}(Y)$, use the [original cost](sdp-precision.md#a-cost-budget)
 
@@ -82,126 +88,57 @@ for the two minima, and `F_monotone` and `G_monotone` for monotonicity.
 [`RationalSubspace.finite_height_le`](../Optimlib/Analysis/FiniteHeight.lean)
 gives finiteness. For a count at fixed positive rank, use
 [`RationalSubspace.exists_height_count_bound`](../Optimlib/Analysis/HeightCount.lean).
-Since $\|v\|\ge1/\sqrt n$, the penalty for
-$E=0$ exceeds $2K$. With $\nu=\log_W\sqrt2\le10^{-5}$ we have
+Use [`ProfileRecord.bounds`](../Optimlib/Analysis/ProfileRecord.lean)
+with $F(T)<K$ and $\nu=\log_W\sqrt2$ for
 
 $$
 0.03\le G(s)\le F(s)+\nu\le K+\nu\le2K. \tag{1}
 $$
 
-Use `G_le_F_add` for the upper comparison and `G_bounds` with the
-zero-subspace exclusion for the lower bound and the distance estimate.
-For a winner $E$ the required tolerance is
-$\operatorname{dist}(v,E)\le W^{2K}R^{-s}\le R^{-(s-1)}$.
-We do not need the two minima to agree.
+Use `IsRecord.approx` for the selected winner's distance bound
+$\operatorname{dist}(v,E)\le R^{-(A-1)}$. The two minima need not agree.
 
 ## Nested minimizers
 
-Fix one $v$. At each $s$ choose a minimizer of $G_{v,s}$ of least
-dimension. These subspaces increase by inclusion with $s$.
-
-To see this, use the inner product with matrix
-
-$$
-P_s=I-\frac{R^{2s}vv^\top}{1+R^{2s}\|v\|^2}.
-$$
-
-It is positive definite. In an orthonormal basis of $E$ the determinant
-of its restriction is
-
-$$
-\frac{1+R^{2s}\operatorname{dist}(v,E)^2}{1+R^{2s}\|v\|^2}
-$$
-
-by the rank-one determinant formula. Thus $G_{v,s}$ is the logarithm
-of the covolume for this inner product, plus the dimension term and a
-constant independent of $E$.
-
-In any fixed inner product the covolumes obey
-$h_P(U\cap V)h_P(U+V)\le h_P(U)h_P(V)$. Extend a lattice basis of the
-intersection to bases on both sides, which is possible by saturation.
-The combined basis, with the common part taken once, generates a
-finite-index sublattice of the lattice in $U+V$. The volume gained by
-appending the extra vectors of $V$ to the basis of $U$ is at most the
-volume gained by appending them to the common part: each successive
-orthogonal distance can only decrease. This proves the inequality.
-Since dimension is modular, $G_{v,s}$ is submodular.
-
-Use [`PenalizedMinimizer.mixed_le`](../Optimlib/Analysis/PenalizedMinimizer.lean)
-with the same-scale submodularity inequality at $s$ to obtain, for $t\ge s$,
+Apply [`PenalizedMinimizer.isSubmodular`](../Optimlib/Analysis/PenalizedGram.lean)
+at the earlier scale with $1<W$. For $1\le R$ and $s\le t$, supply the
+result to [`mixed_le`](../Optimlib/Analysis/PenalizedMinimizer.lean) for
 
 $$
 G_{v,s}(U\cap V)+G_{v,t}(U+V)\le G_{v,s}(U)+G_{v,t}(V). \tag{2}
 $$
 
-For the [Topkis comparison](https://eml.berkeley.edu/~fechenique/lecture_notes/echenique_MCS.pdf#page=30),
-use `IsChoice.le`, `IsChoice.unique` and `IsChoice.eq_of_finrank_eq`.
-These require least-dimensional minimizers and same-scale
-submodularity; the latter is not yet proved in Lean here.
+Use `IsChoice.le` and `IsChoice.unique` for the least-dimensional
+minimizers. See [`chain`](../OptimlibTest/ProfileRecord.lean) for
+existence, uniqueness and inclusion at all scales. This applies the
+[Topkis comparison](https://eml.berkeley.edu/~fechenique/lecture_notes/echenique_MCS.pdf#page=30)
+to a changing penalty.
 
 ## Selecting a record
 
-Use [`RecordSelection.exists_selected`](../Optimlib/Analysis/RecordSelection.lean)
-for the numerical selection step below. Supply (1), monotonicity, the
-rank bounds and equal costs for charged times on the same side with
-the same rank. The theorem does not establish these hypotheses for the
-SDP witnesses. Its running maximum is
-
-$$
-M_0=0,\qquad M_t=\max_{1\le s\le t}s/G(s)^p.
-$$
-
-By (1), $M_T\ge2B$. Put $\chi(r)=\min(2B,\max(B,r))$. Charge time $t$
-the amount $\chi(M_t)-\chi(M_{t-1})$. The charges sum to $B$. Every positively charged
-time $A$ is a strict record with
-
-$$
-B\le M_A=A/G(A)^p\le 3B.
-$$
-
-Indeed $M_{A-1}<2B$ and the increase is at most $1/G(A)^p\le0.03^{-2}$
-by monotonicity. Assign each such time to a winning side, breaking ties
-in a fixed order and using the least-dimensional minimizer on that side.
-Write $e=\dim E$, $D=h(E)$ and $\beta=C(E)$. In particular
+Use [`ProfileRecord.exists_record`](../Optimlib/Analysis/ProfileRecord.lean)
+with $F(T)<K$. It selects a strict record $A$ on the vector or matrix
+side and a winning rational subspace $E$. The fields `lower`, `upper`
+and `record` give $B\le M_A=A/G(A)^p\le3B$ for the running maximum
+$M_t=\max_{1\le s\le t}s/G(s)^p$.
+Write $e=\dim E$, $D=h(E)$ and $\beta=C(E)$. Read `cost_lower`,
+`cost_upper`, `time_lower` and `profile` for
 
 $$
 0.03e\le\beta=\log_W D+0.03e\le2K,\qquad A\ge B\beta^p,\qquad
 F(s)\ge\beta(s/A)^\alpha-\nu\quad(1\le s\le A). \tag{3}
 $$
 
-The last inequality uses $s/G(s)^p\le M_A$, not an assumption on the
-shape of either original cost. The approximation at this record has
-error at most $R^{-(A-1)}$ by (1).
-
-If some charged time has $e\ge z/H$, take it. Otherwise group the
-charges by side and dimension. At least one group has total charge at
-least $B/(10eH)$: otherwise the sum is bounded by
-
-$$
-\frac{2B}{10H}\sum_{1\le j<z/H}1/j\le\frac{2B}{10H}(1+\log z)<B.
-$$
-
-Take the **last** charged time $A$ of this group. At its first charged
-time the same $E$ wins by (2), so $G$ is already at least $\beta$.
-Consequently if $s\le A$ and $G(s)<\beta$, all this group's charges
-occur after $s$. They sum to at most $\chi(M_A)-\chi(M_s)\le M_A-M_s$,
-even if other groups also receive charges between $s$ and $A$. Thus
-
-$$
-s/G(s)^p\le M_s\le M_A-B/(10eH)\le(1-\delta_0)M_A,
-\qquad \delta_0=1/(30eH).
-$$
-
-Combining the cases $G(s)<\beta$ and $G(s)\ge\beta$ and using
-$u^\alpha\ge u$ on $[0,1]$ gives the extra estimate for small dimension:
+For $e<z/H$, use `IsRecord.clipped` with $\delta_0=1/(30eH)$ for
 
 $$
 F(s)\ge\beta\min\{1,s/((1-\delta_0)A)\}-\nu. \tag{4}
 $$
 
-In particular a whole interval before $A$ is available at essentially
-full cost. The record values and charges need not be encoded. The two
-scale grids below depend only on $A,e,D$, the side and the input sizes.
+Use [`ProfileRecord.alternatives`](../Optimlib/Analysis/RecordSchedule.lean)
+for the case split. In the high-cost case use `highCost_iff`. Otherwise
+use `Scheduled.small` or `Scheduled.large` for the appropriate grid. The two grids
+depend only on $A,e,D$, the side and the input sizes.
 The alphabet exponents also use the [already counted minor](sdp-paired-count.md#counting-the-labels-as-independent-observations)
 $K_0$, which determines the alphabet.
 
@@ -250,14 +187,15 @@ The larger allowance $D\le W^{2K}$ still fits the distance estimate
 cost index $t$ means the original $F(\lambda t)$. In the matrix case
 $E$ is admissible at every such index, so $F_Y(\lambda t)\le\beta$.
 
-For alphabet size $Q$ use $b_*=\log_W Q\le\beta-0.029e$. At intermediate
-stages take $q_i^*=b_*-\beta(1-u_i')-0.001$ if this is at least $0.001$,
-and zero otherwise. Put $q_0^*=0$, $q_L^*=b_*$. Use the [rounding and
-removal of duplicate exponents](sdp-log-precision.md#a-schedule-with-a-logarithmic-number-of-stages),
-keeping $q_L^*$ exact. As there, $L=O(\log m)$ suffices for separation.
-The preceding inequalities give (4) of that proof after rounding, with
-$0.028$ for paired vector tests, $0.039$ at the last forward test and
-$0.026$ per extra matrix position.
+For alphabet size $Q$ use $b_*=\log_W Q\le\beta-0.029e$.
+Use [`PairedSavings.alphabet` and `HasPayments`](../Optimlib/Analysis/AlphabetSavings.lean)
+for the intermediate cutoff $0.001$ and the exact final exponent.
+For each schedule, `Bounds.payments` supplies the paired inequalities
+and `HasPayments.rounded_gaps` gives (4) of the
+[logarithmic proof](sdp-log-precision.md#a-schedule-with-a-logarithmic-number-of-stages).
+See [`rounded_small` and `rounded_large`](../OptimlibTest/ProfileRecord.lean)
+for the bound on the net charge. The tests do not establish the
+fresh-row or label counts.
 
 ## Large dimension: retain the power schedule
 
@@ -274,24 +212,18 @@ $$
 \psi_i=\beta(1-u_i-2g_i/P)^\alpha+0.04.
 $$
 
-Here $L=O((1+\log\log(2+\beta))/\sigma)=O(z)$ and $\kappa\gg H/z$.
-Since $P\ge B\beta^p/2$, the first interior scale exceeds $500$ for
-large absolute $B$. For (3) the forward and reverse cost indices differ
-from $Au_i$ and $A(1-u_i-2g_i/P)$ by at most $151$, including the
-endpoints. The loss is at most
-$\beta(151/A)^\alpha+\nu\le(151/B)^\alpha+\nu<0.001$. The [chord
-inequalities](sdp-coefficient-budgets.md#reserving-room-for-large-coefficients)
-give the required pairing unchanged.
+Use [`PowerGrid.IsGrid.bounds`](../Optimlib/Analysis/PowerSchedule.lean)
+for the first and last scales, the three ordering conditions and the
+two cost bounds with loss below $0.001$. Use
+[`RecordPrecision.length_bounds`](../Optimlib/Analysis/RecordLength.lean)
+for $L\le100z$ and $\kappa\ge H/(8z)$.
 
-The distinguished variable count is $k=O(e+1+a)$, since fixed matrices
-of weight above one have total weight $O(a)$. In this case
-
-$$
-kL=O(em),\qquad O(a/\kappa)=O(mz/H^2)=o(em).
-$$
-
-The latter is the entire exponent cost of the large fixed coefficients
-by [(5) of the logarithmic proof](sdp-log-precision.md#charging-large-fixed-entries-uniformly).
+Let $k_1$ count fixed matrices with weight above one. Use
+[`DenseSDP.record_large_charge`](../Optimlib/Cone/PositiveSemidefinite/RecordCharge.lean)
+for $(e+1+k_1)L\le300em$ and $\sum_j w_j/\kappa\le8em/(3CH)$.
+The fitted models require $k=O(e+1+k_1)$ distinguished variables.
+The conversion of the weight sum into an exponent cost requires
+[(5) of the logarithmic proof](sdp-log-precision.md#charging-large-fixed-entries-uniformly).
 Unlike that proof we only need this cost to be small compared to $em$,
 not to $m$.
 
@@ -305,12 +237,9 @@ $$
 P=\lfloor(A-1)/\lambda\rfloor.
 $$
 
-We have $0<\delta<1/10$, $L=O(eH)=O(z)$, and
-$\delta A\ge10^{-4}B\beta^{p-1}\ge 3\cdot10^{-6}B$ by (3).
-Thus $\delta A/2000\le\lambda\le\delta A/1000$ for large $B$.
-Replacing $\delta_0$ by $\delta$ on the right in (4) costs at most
-$\beta(\delta-\delta_0)/(1-\delta_0)<0.0002$: the difference between
-the two clipped lines is largest at $s=(1-\delta)A$.
+Use [`RecordGrid.of_selected`](../Optimlib/Analysis/RecordGrid.lean)
+or `Scheduled.small` for the bounds on $\delta,\lambda$ and $L$,
+including $L\le150eH$. Use `Bounds.clipped` for the widened interval.
 
 Use a uniform grid in the new base, without a coefficient reserve:
 
@@ -320,8 +249,9 @@ s_i=\left\lfloor\frac{(1-\delta)A\,i/L+\delta A/4}{\lambda}\right\rfloor,
 \psi_i=\beta(1-(i-1)/L)+0.04\qquad(1\le i\le L).
 $$
 
-The grid is increasing since $L\le5/\delta$. In particular $s_1\ge249$
-and $P-s_L\ge 748$. For every $i$ the two cost indices satisfy
+Use `Bounds.strictMono`, `first` and `last` for the ordering,
+$s_1\ge249$ and $P-s_L\ge748$. For each $1\le i\le L$, use
+`Bounds.stage` for both cost indices:
 
 $$
 \begin{aligned}
@@ -332,10 +262,9 @@ $$
 \end{aligned} \tag{5}
 $$
 
-The last comparison uses $1/L\le\delta/4$. Thus (4) gives both cost
-bounds with loss less than $0.001$. In particular $F_Y$ at the last
-forward cost index is at least $\beta-0.001$ in the matrix case. The
-last threshold need not equal $P-100$: [pivot truncation and the two
+The fields `forward_cost` and `reverse_cost` give losses below $0.001$.
+Use `Bounds.last_cost` at the final forward index.
+The last threshold need not equal $P-100$: [pivot truncation and the two
 column estimates](sdp-paired-count.md#two-factorizations-and-a-common-count)
 use $s_L\le P-100$, and label uniqueness was just checked separately.
 The initial pivot still exceeds $R_*^{-s_1}$. Both tolerances decrease
@@ -343,28 +272,28 @@ in their test orders, and $s_i+g_i$ and $s_i+2g_i$ increase.
 
 For clarity, the scale change applies only to the low-cost counts, not
 to translation or witness normalization. We have $P\lambda\le A-1\le T$;
-use the normalized error bound $R_*^{-P}$ and the regularizations with
+use `RecordGrid.Bounds.error_le` for $R_*^{-P}$ and the regularizations with
 $P$ in place of the selected precision. Every occurrence of $T$ in the
 [column error estimate (4)](sdp-paired-count.md#why-each-direction-removes-a-parameter)
 can also use $P$, since $P-s_i\ge100$. All dimension, random grid and
 label bounds remain valid with the larger base. The residual transfer
 in the row bound still uses mesh error $W^{-4m}$. Keep $tA_0$ exact.
 
-Recompute the weights in base $R_*$. If $z_j$ is the largest absolute
-fixed entry of matrix $j$, let $w_j^*=\log_{R_*}z_j$ for $z_j>R_*$ and
-zero otherwise. Let $k_{\rm exc}$ count the positive weights. The sum
-of the numerator bit lengths gives
+Use [`DenseSDP.record_small_charge`](../Optimlib/Cone/PositiveSemidefinite/RecordCharge.lean)
+with the winning subspace. For $k_{\rm exc}$, the number of matrices
+with positive weight in base $R_*$, this supplies
 
 $$
-k_{\rm exc}\le \frac{N}{\log_2 R_*}\le \frac{m}{3CH\lambda},\qquad
-\frac{\beta}{\lambda}\le\frac{2000\beta}{\delta A}=O(eH/B).
+k_{\rm exc}\le\frac{m}{3CH\lambda},\quad
+k_{\rm exc}(\beta+1)\le\frac{30000000em}{CB},\quad
+(e+1+k_{\rm exc})L\le400em.
 $$
 
-For the second estimate use $\beta^{1-p}\le 1/0.03$. The [vector and
-matrix row models](sdp-coefficient-budgets.md#four-row-models) and the
-[shared label and column fits](sdp-log-precision.md#sharing-the-fitted-variables)
-therefore use $k=O(e+1+k_{\rm exc})$ distinguished variables and
-$kL=O(em)$. Here $eH<z\ll m$. With $g_i=0$ retain all exceptional
+Use `RecordGrid.Bounds.step_cost` for $\beta/\lambda\le2000000eH/B$.
+The [vector and matrix row models](sdp-coefficient-budgets.md#four-row-models)
+and the [shared label and column fits](sdp-log-precision.md#sharing-the-fitted-variables)
+require $k=O(e+1+k_{\rm exc})$ distinguished variables.
+With $g_i=0$ retain all exceptional
 matrices in the reverse and label fits. The forward fits retain only
 those with $w_j^*>P-s_i$. The loss is at most a constant times
 $k_{\rm exc}(\beta+1)$, by summing the increments in each test. Since
