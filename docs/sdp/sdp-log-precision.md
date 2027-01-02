@@ -17,7 +17,7 @@ $$
 
 Unsubscripted logarithms are natural. For example, $O(N\log^2 m)$
 bits suffice with absolute constants. Use
-[`SufficientPrecision.log_power`](../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean)
+[`SufficientPrecision.log_power`](../../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean)
 if the $O(N\log m)$ margin bound is available. That input remains
 unverified. This result does not establish $O(N)$ bits or bound the
 time to solve the SDP. A [different choice of subspace](sdp-record-precision.md)
@@ -36,7 +36,7 @@ between them. Both changes are needed to keep $C_0$ independent of $m$.
 Use [the fitted-row bound](sdp-coefficient-budgets.md#counting-only-the-parameters-of-a-row-test)
 for the target residual, coefficient error and fresh-row hypotheses.
 For $M\ge1$ independent rows with arbitrary finite laws use
-[`RationalFamily.weighted_target_le_of_size`](../Optimlib/Analysis/RowLaw.lean).
+[`RationalFamily.weighted_target_le_of_size`](../../Optimlib/Analysis/RowLaw.lean).
 It gives
 
 $$
@@ -47,24 +47,24 @@ $$
 - Use one tuple of at most $b_0 M$ variables and at most $k$ distinguished
   variables. Supply one fixed set of at most $d_i$ variables for all row
   functions at stage $i$. These sets need not be nested.
-- Use $D,c\ge1$ in [`RationalFamily`](../Optimlib/Analysis/RowFamily.lean)
+- Use $D,c\ge1$ in [`RationalFamily`](../../Optimlib/Analysis/RowFamily.lean)
   with $(L+1)D\le n^A$. Use `bidegree_le` for numerators of degree at most
   $D$ in the distinguished variables and $c-1$ in the others.
   Use `denominator_degree_le` for denominators of degree at most $D$
   in the distinguished variables alone.
 - Use $W\ge2$, $m\ge1$, $1\le L\le W^m$, $R\ge W^m$, and positive
   nonincreasing tolerances. Supply
-  [`Schedule`](../Optimlib/Analysis/AuxiliaryRows.lean) with $p_0=1$,
+  [`Schedule`](../../Optimlib/Analysis/AuxiliaryRows.lean) with $p_0=1$,
   $W^{-m}\le p_L\le\cdots\le p_1\le1/2$. When $L>1$, require
   $p_{i-1}/p_i\ge(L+1)^4$ at every stage.
 
-For uniform draws use [`target_le` and `candidateCount_le`](../Optimlib/Analysis/RowProbability.lean).
+For uniform draws use [`target_le` and `candidateCount_le`](../../Optimlib/Analysis/RowProbability.lean).
 For rational tests on a supplied compact polynomial domain, use
-[`covers_of_ratios` and `fit_le_of_ratios`](../Optimlib/Analysis/RowCompression.lean).
+[`covers_of_ratios` and `fit_le_of_ratios`](../../Optimlib/Analysis/RowCompression.lean).
 Neither interface requires a candidate list as input. For general tests
-with an explicit cover, use [`fit_le_of_cover`](../Optimlib/Analysis/RowFit.lean).
+with an explicit cover, use [`fit_le_of_cover`](../../Optimlib/Analysis/RowFit.lean).
 
-The [public tests](../OptimlibTest/RowCompression.lean) include a zero
+The [public tests](../../OptimlibTest/RowCompression.lean) include a zero
 denominator, unequal sampling weights and repeated probabilities.
 These estimates do not construct the SDP-specific fits below.
 
@@ -108,7 +108,7 @@ $$
 F(s)\ge\beta(s/A)^\alpha\quad(1\le s\le A).
 $$
 
-Use [`PrecisionScore.exists_power_selected`](../Optimlib/Analysis/PrecisionScore.lean)
+Use [`PrecisionScore.exists_power_selected`](../../Optimlib/Analysis/PrecisionScore.lean)
 with $C_2K^p\le T$ for the bounds on $A$ and $F(s)$.
 
 Use the [symmetric grid](sdp-precision.md#a-grid-that-depends-on-the-selected-cost)
@@ -146,7 +146,7 @@ alphabet test, where $1/|\mathcal Q|\le1/3$. All finest probabilities
 are at least $W^{-m}$, so (1) applies.
 
 The rounded increments vanish at all indices removed by this rule.
-Use [`PairedSavings.rounded_gaps`](../Optimlib/Analysis/PairedSavings.lean)
+Use [`PairedSavings.rounded_gaps`](../../Optimlib/Analysis/PairedSavings.lean)
 with (2) of the coefficient proof and (6) of the paired count.
 For the rounded sums use `rounded_netCharge_le` and `rounded_exponent_le`,
 with $\widehat\phi_0=\widehat q_0^*=\widehat\psi_{L+1}=0$,
@@ -160,10 +160,10 @@ $$
 
 ### Charging large fixed entries uniformly
 
-Use [`PowerGrid.IsGrid.rounded_charges`](../Optimlib/Analysis/PowerCharges.lean)
+Use [`PowerGrid.IsGrid.rounded_charges`](../../Optimlib/Analysis/PowerCharges.lean)
 for $1<p$, $\beta\ge0.03$ and $0\le b\le\beta$. Keep the last label
 exponent exact. For $\beta^p\le A$ and each $w=0$ or $w\ge1$, use
-[`Charges.entry_le`](../Optimlib/Analysis/PowerChargeBound.lean):
+[`Charges.entry_le`](../../Optimlib/Analysis/PowerChargeBound.lean):
 
 $$
 \sum_{i:w>A-s_i}\Delta\widehat\phi_i+
@@ -175,11 +175,11 @@ Use the reverse increments $\Delta\widehat\psi_i=\widehat\psi_i-\widehat\psi_{i+
 Supply `gap_le_sub` with $s_i\le Au_i$ for the first threshold.
 Use `Charges.total_le` for the sum over fixed matrices, bounded by
 $14(\sum_h w_h)/\kappa$. For $1<p\le2$,
-[`reserve_lower`](../Optimlib/Analysis/PowerReserve.lean) gives
+[`reserve_lower`](../../Optimlib/Analysis/PowerReserve.lean) gives
 $\kappa\ge\sigma/4$. For the input weights above, use
-[`DenseSDP.logarithmic_loss`](../Optimlib/Cone/PositiveSemidefinite/CoefficientLoss.lean)
+[`DenseSDP.logarithmic_loss`](../../Optimlib/Cone/PositiveSemidefinite/CoefficientLoss.lean)
 with $p=1+\eta\log\log m/\log m\le2$. It gives the explicit bound
-$56m/(3C\eta\log\log m)$. See the [examples](../OptimlibTest/PowerCharges.lean)
+$56m/(3C\eta\log\log m)$. See the [examples](../../OptimlibTest/PowerCharges.lean)
 for a zero weight and the record schedule.
 
 ## Sharing the fitted variables
@@ -224,14 +224,14 @@ $$
 \operatorname{dist}(z,z_0+U). \tag{6}
 $$
 
-Use [`SharedMeasurements.affine_error`](../Optimlib/Analysis/AffineMeasurements.lean)
+Use [`SharedMeasurements.affine_error`](../../Optimlib/Analysis/AffineMeasurements.lean)
 for (6). Supply the measurement map and a continuous linear equivalence
 on $U$ that agrees with it. For a basis map $C$, see
-[`affine_coordinates`](../OptimlibTest/SharedMeasurements.lean).
+[`affine_coordinates`](../../OptimlibTest/SharedMeasurements.lean).
 The model variables are the measurements of $z$, not $z$ itself.
 
 After the [first choice of coordinates](sdp-paired-count.md#a-rational-factorization-with-no-permutation-cost),
-use [`exists_recovery`](../Optimlib/Analysis/MeasurementFlags.lean) on
+use [`exists_recovery`](../../Optimlib/Analysis/MeasurementFlags.lean) on
 the remaining draws. Specify at most $n^3$ subspaces of $\mathbb R^n$
 per draw, with $n\ge2$. Use zero padding for shorter vectors.
 One integer matrix with entries in $\{0,\ldots,n^5-1\}$ works on at
@@ -343,7 +343,7 @@ the high-cost translation bound proves the theorem. $\square$
 - [Tang and Lim, (118)–(121)](https://arxiv.org/pdf/2612.27844#page=24)
   use an auxiliary budget proportional to the stage index. Their
   [Lean estimates for one scale and for selections](https://github.com/TTYmath/SDPFeasibility_Lean/blob/0c41fec78ee01ededc0bfe4387f330e11d06c3a5/SmoothedSDP/Multi.lean#L95)
-  implement the corresponding scalar bounds. Use [`RowTest.expect_value_le`](../Optimlib/Analysis/RowInduction.lean)
+  implement the corresponding scalar bounds. Use [`RowTest.expect_value_le`](../../Optimlib/Analysis/RowInduction.lean)
   for the separated schedule in (1).
 - [Shmerkin, Lemma 4.6](https://arxiv.org/pdf/2003.01636#page=19)
   decomposes a Lipschitz function into almost superlinear intervals with

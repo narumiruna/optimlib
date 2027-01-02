@@ -39,7 +39,7 @@ q=\left\lceil C_1 m^\delta\left(N\max(1,m/n)+mD_0/n\right)\right\rceil .
 $$
 
 In particular $D_0=O(N)$ suffices for the primal precision order. For
-$A_0\not\succeq0$, use [`DenseSDP.dualSpectralBudget_le_rank_mul`](../Optimlib/Cone/PositiveSemidefinite/CoefficientPrecision.lean)
+$A_0\not\succeq0$, use [`DenseSDP.dualSpectralBudget_le_rank_mul`](../../Optimlib/Cone/PositiveSemidefinite/CoefficientPrecision.lean)
 for $D_0\le17\,\operatorname{rank}(A_0)N$. Use
 `SufficientPrecision.coefficient_budgets` for the two precision
 formulas **given** the stronger paired probability bound.
@@ -88,7 +88,7 @@ n^{O(kL^2)}\exp(O(ML^2))
 \prod_{i=1}^L(p_i/p_{i-1})^{(M-d_i)_+}. \tag{1}
 $$
 
-Use [`RationalFamily.block_target_le`](../Optimlib/Analysis/RowBlock.lean)
+Use [`RationalFamily.block_target_le`](../../Optimlib/Analysis/RowBlock.lean)
 for (1). Encode the finite row laws by nonnegative weights summing
 to one for each row. `WeightedTarget` includes the three fit conditions.
 Use $W\ge2$, $m\ge1$, $1\le L\le W^m$ and $1\le M$. Positive
@@ -98,7 +98,7 @@ and nonmonotone $d_i$.
 Use one parameter type for all blocks together. Supply at most $b_0 LM$
 variables, of which at most $kL$ are distinguished. At stage $i$, give
 the fixed subset of at most $d_i$ variables used across its rows.
-Set $D,c\ge1$ as in [`RationalFamily`](../Optimlib/Analysis/RowFamily.lean)
+Set $D,c\ge1$ as in [`RationalFamily`](../../Optimlib/Analysis/RowFamily.lean)
 with $(L+1)^2D\le n^A$. Use `bidegree_le` for degrees $D,c-1$ and
 `denominator_degree_le` for denominators in distinguished variables
 only. The prefactor in Lean is
@@ -162,7 +162,7 @@ $$
 $$
 
 For the matrix entries use [`DenseSDP.sum_matrixWeight_le_sum_upper`,
-`sum_upper_entryWeight_le` and `sum_matrixWeight_le_of_ceil`](../Optimlib/Cone/PositiveSemidefinite/CoefficientBudget.lean).
+`sum_upper_entryWeight_le` and `sum_matrixWeight_le_of_ceil`](../../Optimlib/Cone/PositiveSemidefinite/CoefficientBudget.lean).
 Use `largeMatrixCount_le` for a positive cutoff $g$, or
 `largeMatrixCount_zero_le` at zero. Use `abs_le_of_matrixWeight_le`
 for the magnitude bound $R^{g+1}$ on omitted entries. These estimates
@@ -197,7 +197,7 @@ in each order decrease by a factor of at least four: the slopes of
 $u+\kappa\min(u,1-u)$ are at least $1-\kappa$. Also
 $A-s_i-2g_i\ge100$. At radii $5\rho_i^V,5\rho_i^P$,
 [Tang and Lim, Lemma 12](https://arxiv.org/pdf/2612.27844#page=18)
-(see [`short_interval`](../Optimlib/Analysis/ShortInterval.lean))
+(see [`short_interval`](../../Optimlib/Analysis/ShortInterval.lean))
 gives fresh-row probabilities at most $W^{-\phi_i},W^{-\psi_i}$ for
 either normalized witness. Indeed use the integer part of $s_i-41$
 or $A-s_i-2g_i-41$ in that lemma. Its cost index is one less; it is
@@ -217,10 +217,10 @@ $$
 \qquad \phi_L\ge\beta+0.03. \tag{2}
 $$
 
-Use [`PowerGrid.chord_left`, `chord_right` and `pair`](../Optimlib/Analysis/PowerReserve.lean)
+Use [`PowerGrid.chord_left`, `chord_right` and `pair`](../../Optimlib/Analysis/PowerReserve.lean)
 for the interior and endpoint comparisons. For a grid from
-[`PowerGrid.exists_grid`](../Optimlib/Analysis/PowerGrid.lean), use
-[`IsGrid.payments`](../Optimlib/Analysis/PowerSchedule.lean) for the
+[`PowerGrid.exists_grid`](../../Optimlib/Analysis/PowerGrid.lean), use
+[`IsGrid.payments`](../../Optimlib/Analysis/PowerSchedule.lean) for the
 paired exponents. This step does not need the lower bound on gaps
 between rounded scales.
 
@@ -233,12 +233,12 @@ $$
 $$
 
 For the explicit bound $14w/\kappa$, use
-[`PowerGrid.IsGrid.charges`](../Optimlib/Analysis/PowerCharges.lean)
-with $b=0$, then [`Charges.pair_le`](../Optimlib/Analysis/PowerChargeBound.lean).
-The [floor example](../OptimlibTest/PowerCharges.lean) uses the
+[`PowerGrid.IsGrid.charges`](../../Optimlib/Analysis/PowerCharges.lean)
+with $b=0$, then [`Charges.pair_le`](../../Optimlib/Analysis/PowerChargeBound.lean).
+The [floor example](../../OptimlibTest/PowerCharges.lean) uses the
 threshold $A-s_i$ with $s_L=A-100$ and requires only $\beta^p\le A$
 for the precision. For matrix weights in base $2^{3\lceil CN/a\rceil}$,
-use [`DenseSDP.coefficient_loss`](../Optimlib/Cone/PositiveSemidefinite/CoefficientLoss.lean)
+use [`DenseSDP.coefficient_loss`](../../Optimlib/Cone/PositiveSemidefinite/CoefficientLoss.lean)
 for the combined bound $14a/(3C\kappa)$, including label increments.
 
 ## Four row models
@@ -328,9 +328,9 @@ $$
 Use the targets of [(65)](https://arxiv.org/pdf/2612.27844#page=12)
 with the true $Y$: $\langle P_l,Y\rangle-[B_{\rm split}^\dagger(ub-A_V(Y))]_l$,
 where $B_{\rm split}$ is the integer matrix of (47). Use
-[`IsComplement.vector_test`](../Optimlib/Cone/PositiveSemidefinite/VectorMeasurements.lean)
+[`IsComplement.vector_test`](../../Optimlib/Cone/PositiveSemidefinite/VectorMeasurements.lean)
 for a left inverse of norm at most one and the residual bound $R^{-T}$.
-For the resampled matrix use [`Fresh.second_test`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryTests.lean).
+For the resampled matrix use [`Fresh.second_test`](../../Optimlib/Cone/PositiveSemidefinite/AuxiliaryTests.lean).
 Substitute
 $Y_i$ throughout, except that for every $w_h>g_i$ use one free scalar
 for $\langle\bar A_h,Y\rangle$, fitted at its true value. The remaining
@@ -427,7 +427,7 @@ $0.029$ per position beyond $m$ in the $P$ test. The label argument
 uses only $H$, $F_Y$ and the original $s_i$, not an upper bound on
 $S_{\rm obs}$.
 
-Use [`PairedSavings.coefficient_charge_le`](../Optimlib/Analysis/PairedSavings.lean)
+Use [`PairedSavings.coefficient_charge_le`](../../Optimlib/Analysis/PairedSavings.lean)
 with (3) for the $O_\delta(a)$ total loss from the $k(\cdot)$ terms.
 The matrix
 column test loses at most

@@ -296,7 +296,7 @@ is $\langle s,x\rangle$. Zero gap certifies both optimizers.
   For feasibility alone, the [SDP sign tests](docs/optimization-foundations.md#sdp-feasibility-margins)
   use opposite signs: a negative primal margin or a positive dual margin
   certifies feasibility. A zero margin can occur with either answer.
-  [Diagonal shifts and adaptive precision](docs/sdp-diagonal-shifts.md)
+  [Diagonal shifts and adaptive precision](docs/sdp/sdp-diagonal-shifts.md)
   bound the probability of a small margin and the cost of deciding feasibility.
   For dense rational inputs, [`DenseSDP`](Optimlib/Cone/PositiveSemidefinite/DenseMargin.lean)
   gives the one-diagonal bounds at $16N$ bits for either sampling law

@@ -690,7 +690,7 @@ inequalities.
 
 ### Smoothed running time
 
-The [diagonal-shift guide](sdp-diagonal-shifts.md) bounds the cost of
+The [diagonal-shift guide](sdp/sdp-diagonal-shifts.md) bounds the cost of
 deciding feasibility. The estimates count **slow decisions**, not wrong
 answers. In the [worked example](../Examples/TangLim2026.lean),
 `adaptive_primal` tests $-f_P$ and `adaptive_dual` tests $f_D$.
@@ -713,7 +713,7 @@ Both assume a correct exact decision when the probes are inconclusive.
   only the diagonal of the first matrix is random. The other matrices keep
   their full grids. For $n=2k$ and $m=k^2+1$, the dual margin is zero with
   probability at least $W^{-2k}$, even after fixing the other draws.
-  See [Counterexample 6](sdp-diagonal-shifts.md#when-one-matrix-has-only-diagonal-noise)
+  See [Counterexample 6](sdp/sdp-diagonal-shifts.md#when-one-matrix-has-only-diagonal-noise)
   for why the full-grid exponent cannot hold uniformly under this conditioning.
 - `adaptive_primal_tail` and `adaptive_dual_tail` give the uniform tail
   and all integer moments for either model. `UniformCost.moment_le_two`
@@ -735,7 +735,7 @@ For a matrix witness near a fixed real subspace, use
 For a rational subspace selected after sampling with height at most
 $D$, where $1\le D<\sqrt{2}$, see `adaptive_matrix_primal` and `adaptive_matrix_dual`
 in the [example](../Examples/TangLim2026.lean).
-For a vector witness in a [fixed subspace](sdp-subspace-margins.md),
+For a vector witness in a [fixed subspace](sdp/sdp-subspace-margins.md),
 use [`primal_subspace_le` or `dual_subspace_le`](../Optimlib/Cone/PositiveSemidefinite/VectorSubspace.lean).
 For a sparse witness with support chosen after sampling, use
 [`primal_sparse_le` or `dual_sparse_le`](../Optimlib/Cone/PositiveSemidefinite/SparseMargin.lean).
@@ -757,7 +757,7 @@ a cross bound for each ordered pair of witnesses and `TranslationCount.Precision
 To check the range left after excluding both events, see `remaining_range`
 in the example. It does not bound the probability of this range.
 
-For the [record-based precision schedule](sdp-record-precision.md), use
+For the [record-based precision schedule](sdp/sdp-record-precision.md), use
 [`DenseSDP.primal_record` or `dual_record`](../Optimlib/Cone/PositiveSemidefinite/DenseRecord.lean)
 at $O(N\log m)$ bits. These theorems give the normalized witnesses and
 the alternative between high cost and a selected subspace, not a
@@ -802,16 +802,16 @@ For the full-grid probability bound,
 [`sufficientPrecision_of_estimates`](../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
 requires the vector and matrix record probability estimates.
 See [`RecordProbability`](../OptimlibTest/RecordProbability.lean) for
-these assumptions and the precision comparisons. For [shared parameters](sdp-log-precision.md)
+these assumptions and the precision comparisons. For [shared parameters](sdp/sdp-log-precision.md)
 use [`RationalFamily.weighted_target_le_of_size`](../Optimlib/Analysis/RowLaw.lean).
 For separate parameter blocks use [`block_target_le`](../Optimlib/Analysis/RowBlock.lean).
 Both accept independent finite row laws and construct candidate lists.
 Use [`table_count_of_polynomials`](../Optimlib/Analysis/PolynomialTable.lean)
 to count label tables from restrictions to a fixed number of positions.
 See the [public examples](../OptimlibTest/RowCompression.lean).
-The [paired count](sdp-paired-count.md), the
-[stable-cost bound](sdp-precision.md), and the
-[coefficient budget](sdp-coefficient-budgets.md) still have unverified
+The [paired count](sdp/sdp-paired-count.md), the
+[stable-cost bound](sdp/sdp-precision.md), and the
+[coefficient budget](sdp/sdp-coefficient-budgets.md) still have unverified
 steps. The unrestricted linear-precision bound remains open.
 The machine bit bounds and the unrestricted $W^{-cm}$ estimate from Proposition 2
 and Appendix F.2 are not formalized here. See the authors' separate

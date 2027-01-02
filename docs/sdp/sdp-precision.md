@@ -54,7 +54,7 @@ $$
 $$
 
 At a draw with $|f|\le\epsilon$ take any pair of
-[normalized witnesses](../Optimlib/Cone/PositiveSemidefinite/MarginPair.lean),
+[normalized witnesses](../../Optimlib/Cone/PositiveSemidefinite/MarginPair.lean),
 with $\|x\|_\infty=1$ and $\operatorname{tr}Y=1$. For $v=x$ or
 $v=\operatorname{coef}(Y)$ define, for $1\le s\le T$,
 
@@ -64,7 +64,7 @@ F_v(s)=\min_{\operatorname{dist}(v,E)\le R^{-s}}
 $$
 
 Here $E$ ranges over rational subspaces in the corresponding coordinates
-and $h$ is the [Euclidean height](rational-subspace-count.md). Write
+and $h$ is the [Euclidean height](../rational-subspace-count.md). Write
 $F_Y=F_{\operatorname{coef}(Y)}$. These are the costs in
 [Tang and Lim, (14)](https://arxiv.org/pdf/2612.27844#page=4)
 with trace normalization. They are nondecreasing. Since $\|x\|_2\ge1$
@@ -88,7 +88,7 @@ conclusion at **linear precision**: outside an event of probability at
 most $W^{-\xi m/4}$, every pair at a small margin must have
 $K<F(T)<\xi m$ and must increase in cost by more than $0.01$ on every
 indicated pair of scales. In particular a large but stable cost does
-not leave a gap. The parameters match the [earlier height bounds](../Optimlib/Cone/PositiveSemidefinite/AdaptiveSubspace.lean)
+not leave a gap. The parameters match the [earlier height bounds](../../Optimlib/Cone/PositiveSemidefinite/AdaptiveSubspace.lean)
 with $B=R^{T/60}$.
 
 ## Proof of the budget bound
@@ -127,7 +127,7 @@ bounds on $Y$; the first pivot of $Y_0+2R^{-A}I$ is at least $1/n$
 for the projected matrix $Y_0$ in (66).
 
 Condition 1 now follows with bound $W^{-\xi m/2}$ from the
-[translation estimate](../Optimlib/Cone/PositiveSemidefinite/TranslationProbability.lean).
+[translation estimate](../../Optimlib/Cone/PositiveSemidefinite/TranslationProbability.lean).
 There the proof works for every fixed $0<\xi\le10^{-3}$, as in
 [Tang and Lim, Lemma 5, Case 1](https://arxiv.org/pdf/2612.27844#page=5).
 Select one qualifying pair for each such draw. The product bounds
@@ -140,7 +140,7 @@ in (25) is at most $R^{2-2T/3}$ since $W^{0.52m}\le R$.
 For the other conditions, these are the remaining uses of the size of $R$:
 
 1. For [Lemma 12, (95)](https://arxiv.org/pdf/2612.27844#page=18)
-   use [`short_interval_of_scale`](../Optimlib/Analysis/ShortInterval.lean)
+   use [`short_interval_of_scale`](../../Optimlib/Analysis/ShortInterval.lean)
    with $j=s-1\ge1$. For $p$ coordinates the hypotheses are $W\ge16$,
    $2p\le W^{0.01}$, $W^{3p}\le R$, $R^{-1}<\|v\|$ and a common
    interval size between $W^{1/4}$ and $2W$. This gives the fresh-row
@@ -177,9 +177,9 @@ $$
 Take a minimizing subspace $E$ at $A$ on the cheaper side, and put
 $e=\dim E$, $D=h(E)$. Thus $\log_W D=\beta-0.03e$ and
 $0.03e\le\beta\le K\le\xi m$. Use
-[`PrecisionScore.exists_selected`](../Optimlib/Analysis/PrecisionScore.lean)
+[`PrecisionScore.exists_selected`](../../Optimlib/Analysis/PrecisionScore.lean)
 with $C_2K^{p+\gamma}\le T$. For the minimum of two costs see
-[`two_profiles`](../OptimlibTest/PrecisionSchedule.lean).
+[`two_profiles`](../../OptimlibTest/PrecisionSchedule.lean).
 `time_lower`, `profile` and `log_profile` give
 $A\ge C_2\beta^p$ and, for $1\le s\le A$,
 
@@ -194,7 +194,7 @@ leave a possible factor of $L$ in the exponent of that count.
 
 ### A grid that depends on the selected cost
 
-Use [`PowerGrid.exists_grid`](../Optimlib/Analysis/PowerGrid.lean)
+Use [`PowerGrid.exists_grid`](../../Optimlib/Analysis/PowerGrid.lean)
 with $p>1$, $\beta\ge0.03$ to obtain $0=u_0<\cdots<u_L=1$.
 The left half uses successive $p$th powers starting at $1/2$ in
 reverse order. The right half is its reflection. For $r=0.001/(1+\beta)$,
@@ -335,7 +335,7 @@ and $J\le m+(J-m)_+$, so the remaining prefactors leave at least $0.005m$
 in the exponent. Adding the translation bound and increasing $m_0$
 gives $W^{-\xi m/4}$. $\square$
 
-For the $Nm^{1+\delta}$ bound only, [`weaker_rates`](../OptimlibTest/RecordProbability.lean)
+For the $Nm^{1+\delta}$ bound only, [`weaker_rates`](../../OptimlibTest/RecordProbability.lean)
 takes `DenseSDP.SufficientPrecision Real.log` as a hypothesis. This does
 not verify that hypothesis, the bound in terms of $H$, or the cost-budget
 argument. The authors' Lean files

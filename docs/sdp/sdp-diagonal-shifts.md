@@ -43,11 +43,11 @@ for every $\epsilon\ge0$ satisfying the corresponding condition below at every d
 In particular the bound at $\epsilon=0$ requires only $b\ne0$ or
 $A_0\not\succeq0$, respectively. There is no lower bound on $m$ other than $m\ge1$.
 
-Use [`SymmetricGrid.primal_margin_small` or `dual_margin_small`](../Optimlib/Cone/PositiveSemidefinite/Grid.lean)
+Use [`SymmetricGrid.primal_margin_small` or `dual_margin_small`](../../Optimlib/Cone/PositiveSemidefinite/Grid.lean)
 with `respectsShifts_perturb` for the full grid or
 `respectsShifts_perturbIdentity` for identity shifts. For zero tolerance,
 use `primal_margin_zero` or `dual_margin_zero`. See the
-[examples for both laws](../OptimlibTest/SDPGrid.lean).
+[examples for both laws](../../OptimlibTest/SDPGrid.lean).
 
 **Corollary 2 (linear precision).** Assume $b\ne0$ for the primal problem
 or $A_0\not\succeq0$ for the dual problem, respectively. Let the fixed data
@@ -56,16 +56,16 @@ Write $N=F+R$, where $R=mn(n+1)\ell/2$ on the full grid and $R=m\ell$
 for identity shifts. In either model there is an absolute $C_1$ such that
 Theorem 1 applies to $\epsilon=2^{-q}$ for $q=\lceil C_1 N\rceil$.
 
-Use [`DenseSDP`](../Optimlib/Cone/PositiveSemidefinite/DenseInput.lean) with
+Use [`DenseSDP`](../../Optimlib/Cone/PositiveSemidefinite/DenseInput.lean) with
 the rational entries of $A_0,b,\bar A$ and symmetry proofs for the matrices.
 Choose `GridNoise.full` or `GridNoise.identity`. Set $F$ to `P.denseBits`
-and $N$ to `P.inputBits g ℓ`. [`encode_length` and `encode_prefix_heq`](../Optimlib/Cone/PositiveSemidefinite/DenseEncoding.lean)
+and $N$ to `P.inputBits g ℓ`. [`encode_length` and `encode_prefix_heq`](../../Optimlib/Cone/PositiveSemidefinite/DenseEncoding.lean)
 check the size and unique decoding, including both dimensions.
 
-[`DenseSDP.primal_margin_small` and `DenseSDP.dual_margin_small`](../Optimlib/Cone/PositiveSemidefinite/DenseMargin.lean)
+[`DenseSDP.primal_margin_small` and `DenseSDP.dual_margin_small`](../../Optimlib/Cone/PositiveSemidefinite/DenseMargin.lean)
 use $q=16N$. Supply `P.b ≠ 0` or `¬ P.cost.toMatrix.PosSemidef`,
-respectively. The [negative eigenvalue bound](../Optimlib/Cone/PositiveSemidefinite/RationalGap.lean)
-also applies to singular matrices. See [the public API tests](../OptimlibTest/DenseSDP.lean).
+respectively. The [negative eigenvalue bound](../../Optimlib/Cone/PositiveSemidefinite/RationalGap.lean)
+also applies to singular matrices. See [the public API tests](../../OptimlibTest/DenseSDP.lean).
 
 ## A decision procedure that does not know the noise level
 
@@ -88,15 +88,15 @@ $$
 \tau\le S(q)D,\qquad \tau>S(q)\ \Longrightarrow\ |f|\le2^{-q}.
 $$
 
-Use [`AdaptiveSign.run_correct` and `run_cost_bounds`](../Optimlib/Algorithm/AdaptiveSign.lean).
+Use [`AdaptiveSign.run_correct` and `run_cost_bounds`](../../Optimlib/Algorithm/AdaptiveSign.lean).
 Supply the accuracy and cost bounds for the probes and a correct fallback.
-[`adaptive_primal` and `adaptive_dual`](../Examples/TangLim2026.lean) specify the
+[`adaptive_primal` and `adaptive_dual`](../../Examples/TangLim2026.lean) specify the
 fallback for each problem. A zero margin does not determine feasibility.
 
 The bit bounds used here come from [Tang and Lim, Lemma 3 and Appendices A.1 and F.1](https://arxiv.org/pdf/2612.27844).
 Their bounded face optimization takes time polynomial in the realized
 length and $p$ for accuracy $2^{-p}/2$. Exact decision costs
-$(2n)^{O(m)}$ times a polynomial in the realized length. Use [`realized_denseBits_full_le` and `realized_denseBits_identity_le`](../Optimlib/Cone/PositiveSemidefinite/DenseEncoding.lean)
+$(2n)^{O(m)}$ times a polynomial in the realized length. Use [`realized_denseBits_full_le` and `realized_denseBits_identity_le`](../../Optimlib/Cone/PositiveSemidefinite/DenseEncoding.lean)
 for the realized length. The bounds are $4N$ and $3F+2mn\ell$,
 respectively. `realized_denseBits_le_sq` gives $5N^2$ for either law.
 The Lean cost model takes probe and fallback costs as inputs.
@@ -115,13 +115,13 @@ $$
 
 In particular $W\ge2mh(2n)^{kmr}$ implies $\mathbb E[\tau^r]\le2S^r$.
 
-Use [`adaptive_primal_tail` and `adaptive_dual_tail`](../Examples/TangLim2026.lean)
+Use [`adaptive_primal_tail` and `adaptive_dual_tail`](../../Examples/TangLim2026.lean)
 with the numerical conditions in Theorem 1. Use `UniformCost.moment_le_two`
 for the last bound.
 
 For rational inputs use `dense_primal_cost` or `dense_dual_cost` at $q=16N$.
 With identity shifts, $n\ge2$, $1\le m<n(n+1)/2$ and $r=1$, use
-[`GridWidth.identityBits`](../Optimlib/Analysis/GridWidth.lean) for
+[`GridWidth.identityBits`](../../Optimlib/Analysis/GridWidth.lean) for
 $\ell=\lceil(2k+4)m\log_2 n\rceil$. `UniformCost.identity` gives
 a tail of at most $n^{-m}$ and an expected cost of at most $2S(q)$.
 Use `identity_bits_le` and `full_bits_le` to compare random bit counts
@@ -149,7 +149,7 @@ $$
 \mathbb E_w[\tau^r]\le(1+H^{-1})P(N)^r.
 $$
 
-Use [`HigherMoments.uniform`](../Examples/TangLim2026.lean) for the
+Use [`HigherMoments.uniform`](../../Examples/TangLim2026.lean) for the
 implication from the following two inputs. The theorem chooses $C,\gamma$
 and one polynomial before the dimensions, moment order, margin and law.
 
@@ -170,7 +170,7 @@ with those bit costs are **not** verified in Optimlib. The Lean result
 is conditional on these inputs.
 
 For a supplied small-value estimate, use
-[`dense_grid_moment`](../Examples/TangLim2026.lean). It handles $m<m_0$
+[`dense_grid_moment`](../../Examples/TangLim2026.lean). It handles $m<m_0$
 without the estimate. `polynomialBudget_eq` gives a single polynomial
 for fixed cost exponents and $m_0$, independent of $r$ and $w$.
 `GridWidth.pow_le_of_logb_le` supplies the width inequality for
@@ -180,9 +180,9 @@ Use `adaptive_grid_conditioned` for an event of probability at least
 $H^{-4}$ or `adaptive_grid_fixed_bits` for at most
 $\lfloor4\gamma\ell m\rfloor$ prescribed bits. Both take the uniform
 small-value estimate as an input. Index bits by matrix, unordered entry
-and bit position with [`SymmetricGrid.bitEquiv`](../Optimlib/Analysis/DiagonalShift.lean).
+and bit position with [`SymmetricGrid.bitEquiv`](../../Optimlib/Analysis/DiagonalShift.lean).
 For other finite sample spaces use [`conditional_tail_moment_le` and
-`fixedBits_tail_moment_le`](../Optimlib/Analysis/ConditionalTail.lean).
+`fixedBits_tail_moment_le`](../../Optimlib/Analysis/ConditionalTail.lean).
 
 ## When one matrix has only diagonal noise
 
@@ -198,7 +198,7 @@ $$
 
 The same lower bound holds for every fixed draw of the other matrices.
 
-Run [the partial-grid test](../OptimlibTest/SDPPartialGrid.lean).
+Run [the partial-grid test](../../OptimlibTest/SDPPartialGrid.lean).
 `rows` defines the matrices. Use `conditional_zero_probability` for fixed
 draws, `zero_probability` for the average and `exceeds_exponential_bound`
 for the strict comparison with $W^{-cm}$ when $k>2/c$ and $W>1$.
@@ -213,7 +213,7 @@ lake env lean -DwarningAsError=true Examples/TangLim2026.lean
 ## Prior work and scope
 
 **Diagonal counting (Theorem 1).** Use
-[`expect_le_of_diagonalShift`](../Optimlib/Analysis/DiagonalShift.lean)
+[`expect_le_of_diagonalShift`](../../Optimlib/Analysis/DiagonalShift.lean)
 for the discrete shift test. For related assumptions see
 [Engel, Mitsis, Pelekis and Reiher, p. 2](https://arxiv.org/pdf/1812.06496#page=2)
 and [Stollmann's lemma](https://doi.org/10.1007/s000130050508)

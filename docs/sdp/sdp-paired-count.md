@@ -19,7 +19,7 @@ There is no restriction on the witnesses, the ratio $m/n$, or the
 spectrum beyond the dual hypothesis above. Since $m^2<N$, this gives
 $O_\delta(N^{1+\delta/2})$ bits. It does not give $O(N)$ uniformly:
 the constants depend on $\delta$. Use
-[`SufficientPrecision.power`](../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean)
+[`SufficientPrecision.power`](../../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean)
 if the $O(N\log m)$ margin bound is available. That input remains
 unverified. This is not a runtime bound.
 A [logarithmic refinement](sdp-log-precision.md) shares variables across
@@ -68,9 +68,9 @@ S=tA_0+A^*x,\quad S\succeq-R^{-T}I,\quad
 \|SY\|_F\le2R^{-T},\quad \|A(Y)-ub\|_2\le R^{-T}.
 $$
 
-Use [`DenseSDP.primal_slack` or `dual_slack`](../Optimlib/Cone/PositiveSemidefinite/RecordSlack.lean)
+Use [`DenseSDP.primal_slack` or `dual_slack`](../../Optimlib/Cone/PositiveSemidefinite/RecordSlack.lean)
 with a normalized pair, $R=2^r$ and an integer precision $q$.
-[`RecordPrecision.Budget`](../Optimlib/Analysis/RecordBudget.lean)
+[`RecordPrecision.Budget`](../../Optimlib/Analysis/RecordBudget.lean)
 requires $600N\le rT$ and $8rT\le3q$. For $|f|\le2^{-q}$,
 `SlackBounds.lower` and `.product` give the two bounds on $S$ above.
 Use $t=0$ for primal feasibility. For dual feasibility use the single
@@ -114,9 +114,9 @@ for the fixed powers in the proof.
 
 ## Two factorizations and a common count
 
-For $H=Y_0+2R^{-A}I$, use [`PairedPivot.regularization`](../Optimlib/Analysis/WitnessRegularization.lean)
+For $H=Y_0+2R^{-A}I$, use [`PairedPivot.regularization`](../../Optimlib/Analysis/WitnessRegularization.lean)
 with error $R^{-A}$ to obtain positive definiteness and trace at least one.
-Use [`exists_factors`](../Optimlib/Analysis/PivotFactors.lean) with $n\ge2$
+Use [`exists_factors`](../../Optimlib/Analysis/PivotFactors.lean) with $n\ge2$
 and $R\ge n^{40n^2}$ for the largest-diagonal elimination of
 [Tang and Lim, (97)–(98)](https://arxiv.org/pdf/2612.27844#page=19).
 The Lean version gives a full factorization in the original row
@@ -141,7 +141,7 @@ $$
 B_i=tA_0+\sum_{w_h>g_i}x_h\bar A_h+R^{g_i+5}I,\qquad B=B_L.
 $$
 
-Use [`DenseSDP.stage_bounds`](../Optimlib/Cone/PositiveSemidefinite/StageMatrix.lean)
+Use [`DenseSDP.stage_bounds`](../../Optimlib/Cone/PositiveSemidefinite/StageMatrix.lean)
 with $r>0$, $R=2^r\ge\max(W,2mn,2n)$, $g_i\ge0$,
 $\|x\|_\infty\le1$ and $\lambda_{\min}(S)\ge-1$.
 It gives $B_i\succ0$, $\|B_i-S\|_F\le R^{g_i+6}$ and
@@ -154,11 +154,11 @@ b_{il}=\#\{j:\lambda_j(B)>\delta_l R^{s_i+g_i+20}\},\qquad
 D_i=\sum_{l=1}^{r_i}(n-l+1-b_{il}),\qquad J=D_L. \tag{2}
 $$
 
-Use [`PairedPivot.positions`](../Optimlib/Analysis/PivotPositions.lean)
+Use [`PairedPivot.positions`](../../Optimlib/Analysis/PivotPositions.lean)
 for $D_i$ with $F=R^{g_i}$ and $z=R^{-s_i}$. The test in `large` is
 strict. Indices in Lean start at zero. Use `large_initial` for the
 eigenvalue prefix and `large_subset` for nesting in the pivot index.
-Use [`Schedule.positions_monoOn`](../Optimlib/Analysis/PivotSchedule.lean)
+Use [`Schedule.positions_monoOn`](../../Optimlib/Analysis/PivotSchedule.lean)
 for monotonicity across stages. `Stage.position_bounds` gives
 $b_{il}\le n-l$ in one-based notation and
 $r_i(r_i+1)/2\le D_i\le n^2$. Thus $J$ counts retained equations
@@ -176,7 +176,7 @@ B_i=M_i\operatorname{diag}(\pi_{ij})M_i^\top,\quad
 R^{-1}\lambda_j(B_i)\le\pi_{ij}\le R\lambda_j(B_i). \tag{3}
 $$
 
-Use [`SharedMeasurements.exists_factorization`](../Optimlib/Analysis/SharedFactorization.lean)
+Use [`SharedMeasurements.exists_factorization`](../../Optimlib/Analysis/SharedFactorization.lean)
 for (3). Supply a finite sample, one positive definite matrix per stage
 and draw, $n\ge2$, $L(n+1)+1\le n^3$ and $R\ge n^{40n^2}$.
 The result gives one invertible $G$ and a subset of at least half the
@@ -185,7 +185,7 @@ sample. On this subset, use `IsFactorization.eq`, `.norm`, `.inv` and
 the pivots need not be ordered. Count the subset without conditioning
 the random tests on membership.
 
-Use [`exists_minor_bounds`](../Optimlib/Analysis/SpectralMinor.lean)
+Use [`exists_minor_bounds`](../../Optimlib/Analysis/SpectralMinor.lean)
 for positive semidefinite inputs, including singular matrices. The
 lower bound on each leading minor of order $j$ is
 $n^{-16j}\prod_{h\le j}\lambda_h(B_i)$. The upper bound on the
@@ -194,22 +194,22 @@ $n^{6j}\prod_{h\le j}\lambda_h(B_i)$. This version uses a finite
 integer grid for the choice of coordinates, not Gaussian sampling.
 
 For polynomial inputs of degree at most one, use
-[`LeadingFactor.column_polynomials`](../Optimlib/Analysis/FactorPolynomial.lean).
+[`LeadingFactor.column_polynomials`](../../Optimlib/Analysis/FactorPolynomial.lean).
 Each column of $M_i$ has a common denominator, positive when $G$ is
 invertible and $B_i$ is positive definite. The numerator and denominator
 degrees are at most $n$. They use only variables allowed in $B_i$.
-See [`shared_record` and `rational_column`](../OptimlibTest/SharedMeasurements.lean).
-For the record schedules, [`exists_stage_factorization`](../Optimlib/Cone/PositiveSemidefinite/StageFactorization.lean)
+See [`shared_record` and `rational_column`](../../OptimlibTest/SharedMeasurements.lean).
+For the record schedules, [`exists_stage_factorization`](../../Optimlib/Cone/PositiveSemidefinite/StageFactorization.lean)
 uses the normalized slack bounds instead of requiring positive
-definiteness separately. Use [`stage_column`](../Optimlib/Cone/PositiveSemidefinite/StagePolynomial.lean)
+definiteness separately. Use [`stage_column`](../../Optimlib/Cone/PositiveSemidefinite/StagePolynomial.lean)
 for the specific $B_i$ above. The entire column, including its
 denominator, uses at most $1+k(g_i)$ variables. See
-[`primal_family`, `dual_stage` and `column_support`](../OptimlibTest/StageMatrix.lean).
+[`primal_family`, `dual_stage` and `column_support`](../../OptimlibTest/StageMatrix.lean).
 
 ### Why each direction removes a parameter
 
 For $U_{il}=M_i[:,1:b_{il}]$ use
-[`PairedPivot.Stage`](../Optimlib/Analysis/PairedPivot.lean) with
+[`PairedPivot.Stage`](../../Optimlib/Analysis/PairedPivot.lean) with
 $F=R^{g_i}$, $z=R^{-s_i}$ and $q=R^{-A}$. Supply $qR^{100}\le z$,
 $\|SY\|\le 2q$, $\|H-Y\|\le Rq$ and the two stage errors above.
 For each retained $l$, `Stage.pivot` gives
@@ -234,7 +234,7 @@ $$
 $$
 
 For both record schedules, see
-[`all_stages`](../OptimlibTest/PairedPivot.lean). These results give
+[`all_stages`](../../OptimlibTest/PairedPivot.lean). These results give
 the corrected columns, not a rational parametrization with exactly
 $D_i$ free coordinates. The latter step remains unverified.
 
@@ -261,7 +261,7 @@ threshold tests.
 ## Counting the labels as independent observations
 
 For [Tang and Lim, (123)–(129)](https://arxiv.org/pdf/2612.27844#page=25),
-use [`exists_minor_catalogue`](../Optimlib/Analysis/MinorCatalogue.lean)
+use [`exists_minor_catalogue`](../../Optimlib/Analysis/MinorCatalogue.lean)
 with rank $e\ge1$ and height bound $D\ge1$. It gives one set of at most
 $C D^{e+1}$ possible keys $K_0$ for all such rational subspaces.
 This counts a choice of basis for each projected integer lattice,
@@ -272,12 +272,12 @@ $\operatorname{coef}(E)\cap\mathbb Z^d$ as columns. Write
 $\operatorname{coef}(Y_0)=V_E\theta$. For the alphabet
 $\mathcal Q=K_0[-1,1]^e\cap\mathbb Z^e$ use `minorLabels`.
 `LabelMinor.alphabet` gives membership of each column $q_p$ of $V_E^\top$
-and the size bound below. Use [`IsLabel.apply_sum`](../Optimlib/Analysis/LabelForm.lean)
-to evaluate $q_p^\top\theta$. Use [`eq_of_label_table`](../Optimlib/Analysis/LabelChange.lean)
+and the size bound below. Use [`IsLabel.apply_sum`](../../Optimlib/Analysis/LabelForm.lean)
+to evaluate $q_p^\top\theta$. Use [`eq_of_label_table`](../../Optimlib/Analysis/LabelChange.lean)
 to recover the subspace from the full table.
 
 For $Q=|\mathcal Q|$, $b=\log_W Q$ and $W^{0.001}\ge3$, use
-[`logb_labels_le`](../Optimlib/Analysis/LabelProbability.lean) for
+[`logb_labels_le`](../../Optimlib/Analysis/LabelProbability.lean) for
 the second bound:
 
 $$
@@ -286,7 +286,7 @@ $$
 
 `minorLabels_norm` bounds every label norm by $e^2D$.
 For $1\le e<m$, $4m\le W^{0.001}$, $W^m\le R$ and cost at most
-$2K$ with $0\le K\le0.001m$, [`exists_minor_cover`](../Optimlib/Analysis/MinorCover.lean)
+$2K$ with $0\le K\le0.001m$, [`exists_minor_cover`](../../Optimlib/Analysis/MinorCover.lean)
 gives the norm bound $R/2$ and at most $CW^{4eK}$ keys.
 Fix $K_0$ and all the integer counts in (2), the $r_i$ and the
 ordered $r$ pivot indices, in addition to $A,e,D$.
@@ -295,14 +295,14 @@ Write $\rho_i=R^{-s_i+40}$. At any true fit, each interval of length
 $10\rho_i$ contains at most
 $W^{\beta(1-u_i^\alpha)+0.001}$ values $q^\top\theta$, counting labels
 with multiplicity. At $i=L$ it contains at most one.
-Use [`labelBound_of_cost`](../Optimlib/Analysis/LabelInterval.lean)
+Use [`labelBound_of_cost`](../../Optimlib/Analysis/LabelInterval.lean)
 with the distance and scale inequalities for the relevant cost index
 and $u=u_i^\alpha$. It counts distinct labels, including those with equal
 values. For the probability under an independent uniform draw from the
-alphabet, use [`LabelBound.expect_le`](../Optimlib/Analysis/LabelProbability.lean).
+alphabet, use [`LabelBound.expect_le`](../../Optimlib/Analysis/LabelProbability.lean).
 This is not a distributional assumption on the SDP witnesses.
 
-Use [`PairedSavings.alphabet`](../Optimlib/Analysis/AlphabetSavings.lean)
+Use [`PairedSavings.alphabet`](../../Optimlib/Analysis/AlphabetSavings.lean)
 with $f_i=u_i^\alpha$. For $1\le i<L$ it keeps
 $q_i^*=b-\beta(1-u_i^\alpha)-0.001$ if that expression is at least
 $0.001$, and sets it to zero otherwise. It uses $q_0^*=0$ and
@@ -322,7 +322,7 @@ $W^{-m}$ and $1/2$, including $1/Q$ at the final stage.
 ### Reducing the number of positions tested
 
 Set $M=\min(d,J+e+1+k(0))$. Use
-[`PolynomialCount.table_count_of_polynomials`](../Optimlib/Analysis/PolynomialTable.lean)
+[`PolynomialCount.table_count_of_polynomials`](../../Optimlib/Analysis/PolynomialTable.lean)
 for a finite set $T$ of tables. Supply the label polynomials
 $v_q=q^\top\theta$ in $e$ coordinates and the rational predictions
 $g_p$ for $\operatorname{coef}(\widehat H_L-2R^{-A}I)_p$. Each table
@@ -336,9 +336,9 @@ For $M<d$, use at most $M$ variables in total. With polynomial degrees
 at most $n^a$, $d\le n^2$, $n,Q\ge2$ and $M\ge1$, the theorem gives a
 set $s$ of exactly $M$ positions with
 $|T|\le n^{(26+a)M}Q^{3e}|\{y|_s:y\in T\}|$.
-The [two-table example](../OptimlibTest/RowCompression.lean) includes
+The [two-table example](../../OptimlibTest/RowCompression.lean) includes
 equality at the separation threshold. For an existing compact polynomial
-domain use [`Chart.table_count`](../Optimlib/Analysis/TableCompression.lean).
+domain use [`Chart.table_count`](../../Optimlib/Analysis/TableCompression.lean).
 These results require the rational predictions, not only the error bound (5).
 
 ### Counting a fixed subset
@@ -355,7 +355,7 @@ stage has at most $D_i+e+1+k(g_i)$ parameters. The indices of the
 subset need not be independent of a table: we already paid for all
 choices and apply the probability estimate to each fixed subset.
 
-Use [`restriction_card_le_of_savings`](../Optimlib/Analysis/TableProbability.lean)
+Use [`restriction_card_le_of_savings`](../../Optimlib/Analysis/TableProbability.lean)
 with the fitted-row probability and an enumeration of the chosen positions.
 For a separated schedule and uniform label sampling, use
 `RationalFamily.label_count`. Write
@@ -368,9 +368,9 @@ Mb-\sum_i\Delta q_i^*(M-d_i)_+
 $$
 
 For $\sum_{i:g_i<w}\Delta q_i^*\le14w/\kappa$, use
-[`PowerGrid.IsGrid.charges`](../Optimlib/Analysis/PowerCharges.lean)
+[`PowerGrid.IsGrid.charges`](../../Optimlib/Analysis/PowerCharges.lean)
 with $0\le b\le\beta$, then
-[`Charges.alphabet_le`](../Optimlib/Analysis/PowerChargeBound.lean) with $\beta^p\le A$.
+[`Charges.alphabet_le`](../../Optimlib/Analysis/PowerChargeBound.lean) with $\beta^p\le A$.
 Use `Charges.total_le` for the combined label and row losses.
 
 Including the compression factor, the number of full tables for these
@@ -485,7 +485,7 @@ the sum in (8) is zero.
 
 ## Pairing the two counts
 
-Use [`PairedSavings.exact_netCharge_le`](../Optimlib/Analysis/PairedSavings.lean)
+Use [`PairedSavings.exact_netCharge_le`](../../Optimlib/Analysis/PairedSavings.lean)
 with $D_L=J$, $q_0^*=\psi_{L+1}=0$, $q_L^*=b$ and the gaps in (6).
 The inputs $D_i$ and $q_i^*$ must be nondecreasing. The conclusion is
 
@@ -503,9 +503,9 @@ $$
 $$
 
 For clarity, the label count bounds the number of possible subspaces
-before splitting the grid. Use [`IsComplement.compare_matrix`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryProbability.lean)
+before splitting the grid. Use [`IsComplement.compare_matrix`](../../Optimlib/Cone/PositiveSemidefinite/AuxiliaryProbability.lean)
 for the factor two of [Tang and Lim, Lemma 11](https://arxiv.org/pdf/2612.27844#page=18).
-Use [`two_tests`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryTests.lean)
+Use [`two_tests`](../../Optimlib/Cone/PositiveSemidefinite/AuxiliaryTests.lean)
 with a $V$ fit and a $P$ fit for each split outcome mapping into the
 original-grid subset. The second probability bound must hold for every
 fixed $V$ that passes the first test. No independence of the test

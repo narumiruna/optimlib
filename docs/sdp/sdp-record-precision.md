@@ -15,10 +15,10 @@ q=\lceil C_1 N\log m\rceil .
 $$
 
 Here $\log$ is natural. The Lean statement is
-[`DenseSDP.SufficientPrecision Real.log`](../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean).
+[`DenseSDP.SufficientPrecision Real.log`](../../Optimlib/Cone/PositiveSemidefinite/DensePrecision.lean).
 The [counting assumptions](#summing-the-probabilities) needed for this
 unrestricted probability bound are not yet verified. For the verified **low-height** event,
-use [`DenseSDP.exists_record_low_le`](../Optimlib/Cone/PositiveSemidefinite/RecordLowHeight.lean).
+use [`DenseSDP.exists_record_low_le`](../../Optimlib/Cone/PositiveSemidefinite/RecordLowHeight.lean).
 For either margin it gives $W^{-m/4}$ under the joint rank and height
 budget with $\eta=1/2$. Do not apply this estimate to all small margins.
 
@@ -44,11 +44,11 @@ $$
 T=\lceil 2B(2K)^p\rceil,\qquad \epsilon=R^{-8T/3}.
 $$
 
-Use [`RecordPrecision.exists_parameters`](../Optimlib/Analysis/RecordBudget.lean)
+Use [`RecordPrecision.exists_parameters`](../../Optimlib/Analysis/RecordBudget.lean)
 with $B\ge10^{15}$, $C\ge1$ and $0<\xi\le10^{-3}$. It supplies a
-threshold for $m$. For larger $m$, [`DenseSDP.record_bounds`](../Optimlib/Cone/PositiveSemidefinite/DenseRecord.lean)
+threshold for $m$. For larger $m$, [`DenseSDP.record_bounds`](../../Optimlib/Cone/PositiveSemidefinite/DenseRecord.lean)
 gives the bounds on $\sigma,p$ and $T\log_2 R$.
-Use [`RecordPrecision.scale_bounds`](../Optimlib/Analysis/RecordScale.lean)
+Use [`RecordPrecision.scale_bounds`](../../Optimlib/Analysis/RecordScale.lean)
 for $\log_2 R\ge3Cd\ell$ (via `scale_bits_le`), $W^{2K}\le R$,
 and the zero-subspace exclusion.
 
@@ -60,21 +60,21 @@ $|f|\le\epsilon$.
 They return normalized witnesses, the residual bound, and
 `DenseSDP.RecordCases`. Use `primal_record_cross` or `dual_record_cross`
 for two draws and the projected cross error. The
-[public API tests](../OptimlibTest/DenseRecord.lean) check both orders.
+[public API tests](../../OptimlibTest/DenseRecord.lean) check both orders.
 Pass the same witnesses and the budget from `(P.record_bounds ℓ hp).budget hp`
-to [`primal_slack` or `dual_slack`](../Optimlib/Cone/PositiveSemidefinite/RecordSlack.lean).
+to [`primal_slack` or `dual_slack`](../../Optimlib/Cone/PositiveSemidefinite/RecordSlack.lean).
 They bound $\|SY\|_F$ by $2R^{-T}$ and give $S\succeq-R^{-T}I$
 without a separate product assumption. Use
-[`record_stage_bounds` and `exists_stage_factorization`](../Optimlib/Cone/PositiveSemidefinite/StageFactorization.lean)
+[`record_stage_bounds` and `exists_stage_factorization`](../../Optimlib/Cone/PositiveSemidefinite/StageFactorization.lean)
 with multiplier $1$ or $\lambda$ for the two schedules. The latter
 requires $n\ge400$ and $L\le150\log m$. See the
-[full-grid applications](../OptimlibTest/StageMatrix.lean).
+[full-grid applications](../../OptimlibTest/StageMatrix.lean).
 
 For the translation count, use
-[`DenseSDP.record_high_le`](../Optimlib/Cone/PositiveSemidefinite/RecordHighCost.lean)
-with the same dimension and width bounds. The [geometric construction](../Optimlib/Cone/PositiveSemidefinite/TranslationConstruction.lean)
+[`DenseSDP.record_high_le`](../../Optimlib/Cone/PositiveSemidefinite/RecordHighCost.lean)
+with the same dimension and width bounds. The [geometric construction](../../Optimlib/Cone/PositiveSemidefinite/TranslationConstruction.lean)
 requires no additional assumptions.
-The tests [`high_primal` and `high_dual`](../OptimlibTest/TranslationCount.lean)
+The tests [`high_primal` and `high_dual`](../../OptimlibTest/TranslationCount.lean)
 use the witness and residual conditions in `DenseSDP.RecordEstimates`.
 
 For $v=x$ or $v=\operatorname{coef}(Y)$, use the [original cost](sdp-precision.md#a-cost-budget)
@@ -99,12 +99,12 @@ G_{v,s}(E)=C(E)+\tfrac12\log_W\!\left(1+R^{2s}\operatorname{dist}(v,E)^2\right),
 \qquad G(s)=\min_{v,E}G_{v,s}(E).
 $$
 
-Use [`ApproximationProfile.F_attained` and `G_attained`](../Optimlib/Analysis/ApproximationProfile.lean)
+Use [`ApproximationProfile.F_attained` and `G_attained`](../../Optimlib/Analysis/ApproximationProfile.lean)
 for the two minima, and `F_monotone` and `G_monotone` for monotonicity.
-[`RationalSubspace.finite_height_le`](../Optimlib/Analysis/FiniteHeight.lean)
+[`RationalSubspace.finite_height_le`](../../Optimlib/Analysis/FiniteHeight.lean)
 gives finiteness. For a count at fixed positive rank, use
-[`RationalSubspace.exists_height_count_bound`](../Optimlib/Analysis/HeightCount.lean).
-Use [`ProfileRecord.bounds`](../Optimlib/Analysis/ProfileRecord.lean)
+[`RationalSubspace.exists_height_count_bound`](../../Optimlib/Analysis/HeightCount.lean).
+Use [`ProfileRecord.bounds`](../../Optimlib/Analysis/ProfileRecord.lean)
 with $F(T)<K$ and $\nu=\log_W\sqrt2$ for
 
 $$
@@ -116,23 +116,23 @@ $\operatorname{dist}(v,E)\le R^{-(A-1)}$. The two minima need not agree.
 
 ## Nested minimizers
 
-Apply [`PenalizedMinimizer.isSubmodular`](../Optimlib/Analysis/PenalizedGram.lean)
+Apply [`PenalizedMinimizer.isSubmodular`](../../Optimlib/Analysis/PenalizedGram.lean)
 at the earlier scale with $1<W$. For $1\le R$ and $s\le t$, supply the
-result to [`mixed_le`](../Optimlib/Analysis/PenalizedMinimizer.lean) for
+result to [`mixed_le`](../../Optimlib/Analysis/PenalizedMinimizer.lean) for
 
 $$
 G_{v,s}(U\cap V)+G_{v,t}(U+V)\le G_{v,s}(U)+G_{v,t}(V). \tag{2}
 $$
 
 Use `IsChoice.le` and `IsChoice.unique` for the least-dimensional
-minimizers. See [`chain`](../OptimlibTest/ProfileRecord.lean) for
+minimizers. See [`chain`](../../OptimlibTest/ProfileRecord.lean) for
 existence, uniqueness and inclusion at all scales. This applies the
 [Topkis comparison](https://eml.berkeley.edu/~fechenique/lecture_notes/echenique_MCS.pdf#page=30)
 to a changing penalty.
 
 ## Selecting a record
 
-Use [`ProfileRecord.exists_record`](../Optimlib/Analysis/ProfileRecord.lean)
+Use [`ProfileRecord.exists_record`](../../Optimlib/Analysis/ProfileRecord.lean)
 with $F(T)<K$. It selects a strict record $A$ on the vector or matrix
 side and a winning rational subspace $E$. The fields `lower`, `upper`
 and `record` give $B\le M_A=A/G(A)^p\le3B$ for the running maximum
@@ -151,7 +151,7 @@ $$
 F(s)\ge\beta\min\{1,s/((1-\delta_0)A)\}-\nu. \tag{4}
 $$
 
-Use [`ProfileRecord.alternatives`](../Optimlib/Analysis/RecordSchedule.lean)
+Use [`ProfileRecord.alternatives`](../../Optimlib/Analysis/RecordSchedule.lean)
 for the case split. In the high-cost case use `highCost_iff`. Otherwise
 use `Scheduled.small` or `Scheduled.large` for the appropriate grid. The two grids
 depend only on $A,e,D$, the side and the input sizes.
@@ -160,21 +160,21 @@ $K_0$, which determines the alphabet.
 
 ## What the two counts require
 
-Use [`Scheduled.exists_complement`](../Optimlib/Cone/PositiveSemidefinite/ComplementDirections.lean)
+Use [`Scheduled.exists_complement`](../../Optimlib/Cone/PositiveSemidefinite/ComplementDirections.lean)
 for [Tang and Lim, Lemma 10, (91a)–(91b)](https://arxiv.org/pdf/2612.27844#page=17).
 It needs only the superspace cost comparison in `Scheduled.extension`,
 not equality $F_v(A)=\beta$. For a fixed $E$, choose the same basis
 before both tests with `AuxiliaryGrid.exists_complement`. The integer
 columns span the orthogonal complement. Each has norm at most
 $W^{0.08}$ and their linear map does not decrease lengths.
-For matrices use [`matrix_span` and `matrix_lower`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryShift.lean)
+For matrices use [`matrix_span` and `matrix_lower`](../../Optimlib/Cone/PositiveSemidefinite/AuxiliaryShift.lean)
 with the undoubled upper triangle of each direction.
 
 For [Lemma 11](https://arxiv.org/pdf/2612.27844#page=18), use
-[`IsComplement.compare_vector` or `compare_matrix`](../Optimlib/Cone/PositiveSemidefinite/AuxiliaryProbability.lean)
+[`IsComplement.compare_vector` or `compare_matrix`](../../Optimlib/Cone/PositiveSemidefinite/AuxiliaryProbability.lean)
 with any event on the realized matrices. They give the factor two
 for the independent grids $V,P$. Use `adjoint_eq` or `apply_eq` for
-the identity on $E$. See the [examples](../OptimlibTest/AuxiliaryGrid.lean),
+the identity on $E$. See the [examples](../../OptimlibTest/AuxiliaryGrid.lean),
 including the case of zero complementary directions.
 
 Use the [shared fitted models and row bound (1)](sdp-log-precision.md)
@@ -195,41 +195,41 @@ cost estimate, $u_0'=0$, $u_L'=1$. The tests need
 For both claims the relevant integer cost indices are
 $\lfloor s_i-41\rfloor-1$ and $\lfloor P-s_i-2g_i-41\rfloor-1$ in base
 $R_*$. For [Tang and Lim, Lemma 12](https://arxiv.org/pdf/2612.27844#page=18)
-use [`short_interval_of_scale`](../Optimlib/Analysis/ShortInterval.lean).
+use [`short_interval_of_scale`](../../Optimlib/Analysis/ShortInterval.lean).
 For the actual record precision, pass the normalized vector and trace
-to [`DenseSDP.record_fresh`](../Optimlib/Cone/PositiveSemidefinite/RecordFresh.lean).
+to [`DenseSDP.record_fresh`](../../Optimlib/Cone/PositiveSemidefinite/RecordFresh.lean).
 The resulting profiles apply to either witness, regardless of which
 one selected the subspace.
 
-Use [`FreshProfile.power` or `FreshProfile.small`](../Optimlib/Analysis/FreshProfile.lean)
+Use [`FreshProfile.power` or `FreshProfile.small`](../../Optimlib/Analysis/FreshProfile.lean)
 at a positive stage for both probabilities above. They allow arbitrary
 coordinate offsets, a common interval size between $W^{1/4}$ and $2W$,
 and radius ten times the tolerance. Use `Fresh.transfer` for a test at
 five times the tolerance with at most that much additional pointwise
-error. See the [paired example](../OptimlibTest/ShortInterval.lean).
+error. See the [paired example](../../OptimlibTest/ShortInterval.lean).
 
 For the label count, use
-[`DenseSDP.exists_record_minor_cover`](../Optimlib/Cone/PositiveSemidefinite/RecordLabels.lean)
+[`DenseSDP.exists_record_minor_cover`](../../Optimlib/Cone/PositiveSemidefinite/RecordLabels.lean)
 to choose a common list of at most $cW^{4e\xi m}$ minor keys for
 rank $1\le e<m$. Apply `MinorCover.covers` to the selected subspace,
 then `record_labelSchedule` to the resulting integer basis. Use
 `min_le_right` for the matrix side of the joint profile.
 `Scheduled.exists_coordinates` supplies coordinates at distance at most
 $R^{-(A-1)}$. The result covers **all** labels of the selected alphabet,
-each of norm at most $R/2$. See [`record_table`](../OptimlibTest/MinorCatalogue.lean).
-Use [`LabelSchedule.small` and `LabelSchedule.power`](../Optimlib/Analysis/LabelSchedule.lean)
-for the stage bounds. See [`final_small` and `final_power`](../OptimlibTest/RecordLabels.lean)
+each of norm at most $R/2$. See [`record_table`](../../OptimlibTest/MinorCatalogue.lean).
+Use [`LabelSchedule.small` and `LabelSchedule.power`](../../Optimlib/Analysis/LabelSchedule.lean)
+for the stage bounds. See [`final_small` and `final_power`](../../OptimlibTest/RecordLabels.lean)
 for uniqueness at the two final indices.
 
 For alphabet size $Q$ use $b_*=\log_W Q\le\beta-0.029e$.
-Use [`PairedSavings.alphabet` and `HasPayments`](../Optimlib/Analysis/AlphabetSavings.lean)
+Use [`PairedSavings.alphabet` and `HasPayments`](../../Optimlib/Analysis/AlphabetSavings.lean)
 for the intermediate cutoff $0.001$ and the exact final exponent.
 For each schedule, `Bounds.payments` supplies the paired inequalities
 and `HasPayments.rounded_gaps` gives (4) of the
 [logarithmic proof](sdp-log-precision.md#a-schedule-with-a-logarithmic-number-of-stages).
-See [`rounded_small` and `rounded_large`](../OptimlibTest/ProfileRecord.lean)
+See [`rounded_small` and `rounded_large`](../../OptimlibTest/ProfileRecord.lean)
 for the bound on the net charge. For rational row models use
-[`RationalFamily.target_le`](../Optimlib/Analysis/RowProbability.lean)
+[`RationalFamily.target_le`](../../Optimlib/Analysis/RowProbability.lean)
 without a candidate-cover assumption. The subspace count still
 requires the SDP-specific models.
 
@@ -248,20 +248,20 @@ $$
 \psi_i=\beta(1-u_i-2g_i/P)^\alpha+0.04.
 $$
 
-Use [`PowerGrid.IsGrid.bounds`](../Optimlib/Analysis/PowerSchedule.lean)
+Use [`PowerGrid.IsGrid.bounds`](../../Optimlib/Analysis/PowerSchedule.lean)
 for the first and last scales, the three ordering conditions and the
 two cost bounds with loss below $0.001$. Use
-[`RecordPrecision.length_bounds`](../Optimlib/Analysis/RecordLength.lean)
+[`RecordPrecision.length_bounds`](../../Optimlib/Analysis/RecordLength.lean)
 for $L\le100z$ and $\kappa\ge H/(8z)$.
 
 Let $k_1$ count fixed matrices with weight above one. Use
-[`DenseSDP.record_large_charge`](../Optimlib/Cone/PositiveSemidefinite/RecordCharge.lean)
+[`DenseSDP.record_large_charge`](../../Optimlib/Cone/PositiveSemidefinite/RecordCharge.lean)
 for $(e+1+k_1)L\le300em$ and $\sum_j w_j/\kappa\le8em/(3CH)$.
 The fitted models require $k=O(e+1+k_1)$ distinguished variables.
 For the loss in [(5)](sdp-log-precision.md#charging-large-fixed-entries-uniformly)
-use [`DenseSDP.record_large_loss`](../Optimlib/Cone/PositiveSemidefinite/RecordCoefficientCharge.lean).
+use [`DenseSDP.record_large_loss`](../../Optimlib/Cone/PositiveSemidefinite/RecordCoefficientCharge.lean).
 It gives a bound of $112em/(3CH)$ on the same grid as the length
-and parameter bounds. See [`rounded_record`](../OptimlibTest/PowerCharges.lean)
+and parameter bounds. See [`rounded_record`](../../OptimlibTest/PowerCharges.lean)
 for the statement with all three exponents and the actual input weights.
 
 ## Small dimension: use the interval before the record
@@ -274,7 +274,7 @@ $$
 P=\lfloor(A-1)/\lambda\rfloor.
 $$
 
-Use [`RecordGrid.of_selected`](../Optimlib/Analysis/RecordGrid.lean)
+Use [`RecordGrid.of_selected`](../../Optimlib/Analysis/RecordGrid.lean)
 or `Scheduled.small` for the bounds on $\delta,\lambda$ and $L$,
 including $L\le150eH$. Use `Bounds.clipped` for the widened interval.
 
@@ -302,13 +302,13 @@ $$
 The fields `forward_cost` and `reverse_cost` give losses below $0.001$.
 Use `Bounds.last_cost` at the final forward index.
 For [pivot truncation and column correction](sdp-paired-count.md#why-each-direction-removes-a-parameter),
-use [`PairedPivot.small_schedule`](../Optimlib/Analysis/PivotSchedule.lean).
+use [`PairedPivot.small_schedule`](../../Optimlib/Analysis/PivotSchedule.lean).
 The last threshold need only satisfy $s_L\le P-100$. Use
 `power_schedule` for the large-dimension case. Pass either schedule
-to [`DenseSDP.exists_record_pivots`](../Optimlib/Cone/PositiveSemidefinite/RecordPivots.lean)
+to [`DenseSDP.exists_record_pivots`](../../Optimlib/Cone/PositiveSemidefinite/RecordPivots.lean)
 with the original slack bounds and an approximation to $Y$.
 The result uses one pivot order for all stages, with at least one
-pivot at every stage. See [`schedule_for_record` and `all_stages`](../OptimlibTest/PairedPivot.lean)
+pivot at every stage. See [`schedule_for_record` and `all_stages`](../../OptimlibTest/PairedPivot.lean)
 for the approximation and the bounds on $D_i$.
 
 For clarity, the scale change applies only to the low-cost counts, not
@@ -320,7 +320,7 @@ can also use $P$, since $P-s_i\ge100$. All dimension, random grid and
 label bounds remain valid with the larger base. The residual transfer
 in the row bound still uses mesh error $W^{-4m}$. Keep $tA_0$ exact.
 
-Use [`DenseSDP.record_small_charge`](../Optimlib/Cone/PositiveSemidefinite/RecordCharge.lean)
+Use [`DenseSDP.record_small_charge`](../../Optimlib/Cone/PositiveSemidefinite/RecordCharge.lean)
 with the winning subspace. For $k_{\rm exc}$, the number of matrices
 with positive weight in base $R_*$, this supplies
 
@@ -334,11 +334,11 @@ Use `RecordGrid.Bounds.step_cost` for $\beta/\lambda\le2000000eH/B$.
 The [vector and matrix row models](sdp-coefficient-budgets.md#four-row-models)
 and the [shared label and column fits](sdp-log-precision.md#sharing-the-fitted-variables)
 require $k=O(e+1+k_{\rm exc})$ distinguished variables.
-Use [`DenseSDP.record_small_loss`](../Optimlib/Cone/PositiveSemidefinite/RecordCoefficientCharge.lean)
+Use [`DenseSDP.record_small_loss`](../../Optimlib/Cone/PositiveSemidefinite/RecordCoefficientCharge.lean)
 with $g_i=0$ and the threshold $w_j^*>P-s_i$ for the forward terms.
 It bounds the total loss by $90000000em/(CB)$ without a factor of $L$.
 Pass the identity for exact exponents or use
-[`rounded_small`](../OptimlibTest/PowerCharges.lean) for the rounded ones.
+[`rounded_small`](../../OptimlibTest/PowerCharges.lean) for the rounded ones.
 
 ## Summing the probabilities
 
@@ -359,20 +359,20 @@ $m(\beta+0.039)$, and each further position saves at least $0.026$.
 The other exponent losses are $O(e\beta)$ and the fixed-coefficient
 costs just estimated. The estimates for these counts remain unverified.
 
-Use [`DenseSDP.RecordEstimates`](../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
+Use [`DenseSDP.RecordEstimates`](../../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
 to state the remaining probability estimates on the original grid.
 Supply the following two bounds for each applicable margin:
 
-- `first`: for each vector record, use [`RecordPrecision.term`](../Optimlib/Analysis/RecordLoss.lean)
+- `first`: for each vector record, use [`RecordPrecision.term`](../../Optimlib/Analysis/RecordLoss.lean)
   at $J=0$.
 - `second`: for each matrix record, use the sum of the terms for $0\le J\le n^2$.
 
-Each record is indexed by $(A,e,D^2)$. [`Scheduled.key_mem` and `keys_card`](../Optimlib/Analysis/RecordKeys.lean)
+Each record is indexed by $(A,e,D^2)$. [`Scheduled.key_mem` and `keys_card`](../../Optimlib/Analysis/RecordKeys.lean)
 require no enumeration of previous scales. The term uses an explicit
 constant $a$ and an allowance of $0.004em$ for the remainder in the
-exponent. Apply [`Estimates.expect_le`](../Optimlib/Analysis/RecordUnion.lean)
+exponent. Apply [`Estimates.expect_le`](../../Optimlib/Analysis/RecordUnion.lean)
 with the high-cost bound for the finite union. For both margins, use
-`DenseSDP.marginBound_of_estimates`, which applies `record_high_le` internally. See [`from_uniform_counts`](../OptimlibTest/RecordProbability.lean)
+`DenseSDP.marginBound_of_estimates`, which applies `record_high_le` internally. See [`from_uniform_counts`](../../OptimlibTest/RecordProbability.lean)
 for the order of the constants and `weaker_rates` for the implications
 at larger precisions. These results require the stated estimates;
 they do not prove them.
