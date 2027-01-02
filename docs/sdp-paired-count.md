@@ -68,8 +68,14 @@ S=tA_0+A^*x,\quad S\succeq-R^{-T}I,\quad
 \|SY\|_F\le2R^{-T},\quad \|A(Y)-ub\|_2\le R^{-T}.
 $$
 
-As before omit $tA_0$ in the primal case and $ub$ in the dual case.
-We keep $tA_0$ exact throughout; only $t$ is a parameter.
+Use [`DenseSDP.primal_slack` or `dual_slack`](../Optimlib/Cone/PositiveSemidefinite/RecordSlack.lean)
+with a normalized pair, $R=2^r$ and an integer precision $q$.
+[`RecordPrecision.Budget`](../Optimlib/Analysis/RecordBudget.lean)
+requires $600N\le rT$ and $8rT\le3q$. For $|f|\le2^{-q}$,
+`SlackBounds.lower` and `.product` give the two bounds on $S$ above.
+Use $t=0$ for primal feasibility. For dual feasibility use the single
+$t$ returned for the pair, not a separate value for each stage.
+The cost matrix stays exact. Omit $ub$ in the dual case.
 
 Give matrix $h$ weight $w_h=\log_R z_h$ if its largest absolute fixed
 entry $z_h$ exceeds $R$, and zero otherwise. Put
@@ -133,11 +139,13 @@ $$
 B_i=tA_0+\sum_{w_h>g_i}x_h\bar A_h+R^{g_i+5}I,\qquad B=B_L.
 $$
 
-At an original-grid draw $B_i\succ0$ and
-$\|B_i-S\|\le R^{g_i+6}$: the discarded entries have size at most
-$R^{g_i+1}$ and the random part is bounded by $mnW$. Thus
-$\|B_i-B\|\le R^{g_i+7}$. Let $\lambda_j(B)$ denote the eigenvalues
-in decreasing order. For $l\le r_i$ define
+Use [`DenseSDP.stage_bounds`](../Optimlib/Cone/PositiveSemidefinite/StageMatrix.lean)
+with $r>0$, $R=2^r\ge\max(W,2mn,2n)$, $g_i\ge0$,
+$\|x\|_\infty\le1$ and $\lambda_{\min}(S)\ge-1$.
+It gives $B_i\succ0$, $\|B_i-S\|_F\le R^{g_i+6}$ and
+$\|B_i-B\|_F\le R^{g_i+7}$ on the original grid. Use $g_L=0$.
+Let $\lambda_j(B)$ denote the eigenvalues in decreasing order.
+For $l\le r_i$ define
 
 $$
 b_{il}=\#\{j:\lambda_j(B)>\delta_l R^{s_i+g_i+20}\},\qquad
@@ -185,7 +193,12 @@ Each column of $M_i$ has a common denominator, positive when $G$ is
 invertible and $B_i$ is positive definite. The numerator and denominator
 degrees are at most $n$. They use only variables allowed in $B_i$.
 See [`shared_record` and `rational_column`](../OptimlibTest/SharedMeasurements.lean).
-These results do not establish positivity of the specific $B_i$ above.
+For the record schedules, [`exists_stage_factorization`](../Optimlib/Cone/PositiveSemidefinite/StageFactorization.lean)
+uses the normalized slack bounds instead of requiring positive
+definiteness separately. Use [`stage_column`](../Optimlib/Cone/PositiveSemidefinite/StagePolynomial.lean)
+for the specific $B_i$ above. The entire column, including its
+denominator, uses at most $1+k(g_i)$ variables. See
+[`primal_family`, `dual_stage` and `column_support`](../OptimlibTest/StageMatrix.lean).
 
 ### Why each direction removes a parameter
 

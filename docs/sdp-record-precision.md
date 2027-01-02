@@ -61,6 +61,15 @@ They return normalized witnesses, the residual bound, and
 `DenseSDP.RecordCases`. Use `primal_record_cross` or `dual_record_cross`
 for two draws and the projected cross error. The
 [public API tests](../OptimlibTest/DenseRecord.lean) check both orders.
+Pass the same witnesses and the budget from `(P.record_bounds ℓ hp).budget hp`
+to [`primal_slack` or `dual_slack`](../Optimlib/Cone/PositiveSemidefinite/RecordSlack.lean).
+They bound $\|SY\|_F$ by $2R^{-T}$ and give $S\succeq-R^{-T}I$
+without a separate product assumption. Use
+[`record_stage_bounds` and `exists_stage_factorization`](../Optimlib/Cone/PositiveSemidefinite/StageFactorization.lean)
+with multiplier $1$ or $\lambda$ for the two schedules. The latter
+requires $n\ge400$ and $L\le150\log m$. See the
+[full-grid applications](../OptimlibTest/StageMatrix.lean).
+
 For the translation count, use
 [`DenseSDP.record_high_le`](../Optimlib/Cone/PositiveSemidefinite/RecordHighCost.lean)
 with the same dimension and width bounds. The [geometric construction](../Optimlib/Cone/PositiveSemidefinite/TranslationConstruction.lean)

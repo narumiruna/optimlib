@@ -787,6 +787,10 @@ basis on at least half the draws. Use `column_polynomials` to read the
 degrees and variables of a column, and `exists_recovery` for common
 measurements on affine spaces. See the
 [public examples](../OptimlibTest/SharedMeasurements.lean).
+For the full grid use [`exists_stage_factorization`](../Optimlib/Cone/PositiveSemidefinite/StageFactorization.lean).
+It derives positive definiteness from the slack estimates for the
+chosen pair. See [`StageMatrix`](../OptimlibTest/StageMatrix.lean)
+for both margins and the variable count.
 
 For the full-grid probability bound,
 [`sufficientPrecision_of_estimates`](../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
@@ -819,6 +823,7 @@ lake env lean -DwarningAsError=true OptimlibTest/RecordLabels.lean
 lake env lean -DwarningAsError=true OptimlibTest/MinorCatalogue.lean
 lake env lean -DwarningAsError=true OptimlibTest/PowerCharges.lean
 lake env lean -DwarningAsError=true OptimlibTest/SharedMeasurements.lean
+lake env lean -DwarningAsError=true OptimlibTest/StageMatrix.lean
 lake env lean -DwarningAsError=true OptimlibTest/ShortInterval.lean
 lake env lean -DwarningAsError=true OptimlibTest/AuxiliaryGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/RecordProbability.lean

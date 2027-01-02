@@ -589,6 +589,8 @@ public import Optimlib.Cone.PositiveSemidefinite.MarginMinimax
 public import Optimlib.Cone.PositiveSemidefinite.MarginProduct
 public import Optimlib.Cone.PositiveSemidefinite.RestrictedMargin
 public import Optimlib.Cone.PositiveSemidefinite.MarginPair
+public import Optimlib.Cone.PositiveSemidefinite.MarginSlack
+public import Optimlib.Cone.PositiveSemidefinite.ComplementarityBound
 public import Optimlib.Cone.PositiveSemidefinite.MarginShift
 public import Optimlib.Cone.PositiveSemidefinite.Grid
 public import Optimlib.Cone.PositiveSemidefinite.DiagonalPrediction
@@ -613,6 +615,10 @@ public import Optimlib.Cone.PositiveSemidefinite.DenseRecord
 public import Optimlib.Cone.PositiveSemidefinite.RecordCharge
 public import Optimlib.Cone.PositiveSemidefinite.RecordCoefficientCharge
 public import Optimlib.Cone.PositiveSemidefinite.RecordFactorization
+public import Optimlib.Cone.PositiveSemidefinite.StageMatrix
+public import Optimlib.Cone.PositiveSemidefinite.StagePolynomial
+public import Optimlib.Cone.PositiveSemidefinite.RecordSlack
+public import Optimlib.Cone.PositiveSemidefinite.StageFactorization
 public import Optimlib.Cone.PositiveSemidefinite.RecordFresh
 public import Optimlib.Cone.PositiveSemidefinite.RecordLowHeight
 public import Optimlib.Cone.PositiveSemidefinite.TranslationMap

@@ -48,6 +48,14 @@ private theorem castMatrix_norm_le {N : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (h
   exact_mod_cast (Nat.lt_size_self (A i j).num.natAbs).le.trans
     (Nat.pow_le_pow_right (by decide) (show (A i j).num.natAbs.size ≤ N by omega))
 
+omit [NeZero n] in
+theorem cost_opNorm_le (ℓ : ℕ) : ‖P.cost.toMatrix‖ ≤ ((2 : ℝ) ^ P.inputBits .full ℓ) ^ 2 := by
+  have hd := P.denseBits_le .full ℓ
+  apply castMatrix_norm_le
+  · exact_mod_cast ((Nat.le_mul_self n).trans (P.dimensions_le.1.trans hd)).trans
+      Nat.lt_two_pow_self.le
+  · exact le_trans (show matrixBits P.A₀ ≤ P.denseBits by unfold denseBits; omega) hd
+
 theorem dualSpectralBudget_le_rank_mul (hc : ¬ P.cost.toMatrix.PosSemidef) (ℓ : ℕ) :
     P.dualSpectralBudget ℓ ≤ 17 * (P.cost.toMatrix.rank : ℝ) * P.inputBits .full ℓ := by
   let N := P.inputBits .full ℓ
@@ -62,9 +70,7 @@ theorem dualSpectralBudget_le_rank_mul (hc : ¬ P.cost.toMatrix.PosSemidef) (ℓ
     exact_mod_cast (P.dimensions_le.2.trans hd).trans Nat.lt_two_pow_self.le
   have hT : 2 ≤ T := le_self_pow₀ one_le_two (P.inputBits_pos .full ℓ).ne'
   have h₁ : 1 ≤ T := one_le_two.trans hT
-  have hcost : ‖P.cost.toMatrix‖ ≤ T ^ 2 :=
-    castMatrix_norm_le _ _ hn (le_trans (show matrixBits P.A₀ ≤ P.denseBits by
-      unfold denseBits; omega) hd)
+  have hcost : ‖P.cost.toMatrix‖ ≤ T ^ 2 := P.cost_opNorm_le ℓ
   have hsum : ∑ i, ‖(P.rows i).toMatrix‖ ≤ T ^ 3 := by
     calc
       _ ≤ ∑ _i : Fin m, T ^ 2 := by
