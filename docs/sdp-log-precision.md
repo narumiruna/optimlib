@@ -224,31 +224,23 @@ $$
 \operatorname{dist}(z,z_0+U). \tag{6}
 $$
 
-Subtract a nearest point and apply the inverse on $U$. For $h=0$ use
-the unique point with no measurements. For $h=s$ the reconstruction
-is exact. For a basis matrix $C$ of $U$ whose entries are rational
-functions of the model parameters, use
-$z'=z_0+C(G_{1:h}C)^{-1}(G_{1:h}z-G_{1:h}z_0)$. Here the measurement
-values, not $z$, are model variables. No orthonormal basis needs to
-be computed in the model.
+Use [`SharedMeasurements.affine_error`](../Optimlib/Analysis/AffineMeasurements.lean)
+for (6). Supply the measurement map and a continuous linear equivalence
+on $U$ that agrees with it. For a basis map $C$, see
+[`affine_coordinates`](../OptimlibTest/SharedMeasurements.lean).
+The model variables are the measurements of $z$, not $z$ itself.
 
-In the [Gaussian averaging step](sdp-paired-count.md#a-rational-factorization-with-no-permutation-cost)
-first fix the good half and its matrix. For each of the next two
-applications choose a separate standard Gaussian coordinate matrix per
-column and size, using the same matrix at every stage of that column.
-For a fixed surviving witness and an orthonormal basis of $U$, the
-restriction in (6) is a square matrix of independent standard Gaussians.
-As in (3) of the paired proof, with failure probability $O(n^{-7})$
-its determinant has magnitude at least $n^{-8h}$. The full coordinate
-matrix has norm at most $n^3$ except with probability $O(n^{-4})$ by
-its second moment. Thus the multiplier in (6) is $n^{O(n)}$ at most,
-by the determinant and the upper singular value bounds. A union bound
-over $O(nL)$ applications for that witness costs less than $1/2$.
-Average over the finite set of witnesses again to fix all coordinate
-matrices good for at least half the remaining draws. Only the chosen
-witnesses need these inequalities. This is one more factor two, not a
-conditioning of the independent rows. The subspaces depend on the
-original draw and its first factorization, not on these new matrices.
+After the [first choice of coordinates](sdp-paired-count.md#a-rational-factorization-with-no-permutation-cost),
+use [`exists_recovery`](../Optimlib/Analysis/MeasurementFlags.lean) on
+the remaining draws. Specify at most $n^3$ subspaces of $\mathbb R^n$
+per draw, with $n\ge2$. Use zero padding for shorter vectors.
+One integer matrix with entries in $\{0,\ldots,n^5-1\}$ works on at
+least half the draws for all specified subspaces. Use the first
+$\dim U$ rows for $U$. The result gives uniqueness and a multiplier
+at most $n^{10}$ in (6), with the supremum norm on measurements.
+This selection does not condition the independent row tests or require
+a Gaussian probability estimate. It does not construct the two fitted
+models below.
 
 ### Labels of the matrix witness
 
@@ -343,7 +335,7 @@ $$
 
 apart from $n^{O_\eta(em+J)}$. Choose $\xi$ small, then $C_0,m_0$
 large depending on $\eta$. The prefactors, grid comparison and both
-Gaussian averaging factors are absorbed as in the paired proof. Adding
+averaging factors are absorbed as in the paired proof. Adding
 the high-cost translation bound proves the theorem. $\square$
 
 ## Related results

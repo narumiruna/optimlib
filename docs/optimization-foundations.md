@@ -780,6 +780,14 @@ See the [short interval](../OptimlibTest/ShortInterval.lean) and
 For the exponent loss from large fixed coefficients, see
 [`rounded_record` and `rounded_small`](../OptimlibTest/PowerCharges.lean)
 on the two schedules.
+
+Use [`exists_record_factorization`](../Optimlib/Cone/PositiveSemidefinite/RecordFactorization.lean)
+with positive definite stage matrices to obtain a common change of
+basis on at least half the draws. Use `column_polynomials` to read the
+degrees and variables of a column, and `exists_recovery` for common
+measurements on affine spaces. See the
+[public examples](../OptimlibTest/SharedMeasurements.lean).
+
 For the full-grid probability bound,
 [`sufficientPrecision_of_estimates`](../Optimlib/Cone/PositiveSemidefinite/RecordProbability.lean)
 requires the vector and matrix record probability estimates.
@@ -810,6 +818,7 @@ lake env lean -DwarningAsError=true OptimlibTest/SDPPartialGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/RecordLabels.lean
 lake env lean -DwarningAsError=true OptimlibTest/MinorCatalogue.lean
 lake env lean -DwarningAsError=true OptimlibTest/PowerCharges.lean
+lake env lean -DwarningAsError=true OptimlibTest/SharedMeasurements.lean
 lake env lean -DwarningAsError=true OptimlibTest/ShortInterval.lean
 lake env lean -DwarningAsError=true OptimlibTest/AuxiliaryGrid.lean
 lake env lean -DwarningAsError=true OptimlibTest/RecordProbability.lean

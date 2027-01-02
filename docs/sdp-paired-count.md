@@ -162,36 +162,30 @@ B_i=M_i\operatorname{diag}(\pi_{ij})M_i^\top,\quad
 R^{-1}\lambda_j(B_i)\le\pi_{ij}\le R\lambda_j(B_i). \tag{3}
 $$
 
-Use ordinary unpivoted unit lower triangular elimination on $G^\top B_iG$
-and multiply the triangular factor on the left by $G^{-\top}$. Each
-triangular column consists of ratios of minors with a common leading
-minor as denominator. Left multiplication preserves the degree bound
-$n$ in the entries of $B_i$. The pivots $\pi_{ij}$ need not be ordered.
+Use [`SharedMeasurements.exists_factorization`](../Optimlib/Analysis/SharedFactorization.lean)
+for (3). Supply a finite sample, one positive definite matrix per stage
+and draw, $n\ge2$, $L(n+1)+1\le n^3$ and $R\ge n^{40n^2}$.
+The result gives one invertible $G$ and a subset of at least half the
+sample. On this subset, use `IsFactorization.eq`, `.norm`, `.inv` and
+`.bounds` for all stages. The eigenvalues are in decreasing order;
+the pivots need not be ordered. Count the subset without conditioning
+the random tests on membership.
 
-To justify the choice, select one qualifying witness and record per
-original draw in this case. Fix an orthonormal eigenbasis of each $B_i$
-in decreasing eigenvalue order, breaking ties arbitrarily. Now choose
-$G$ with independent standard Gaussian entries. For each fixed draw,
-with probability at least $1/2$, $\|G\|\le n^3$ and, for every $i,j$,
-the $j\times j$ projection of its first $j$ columns onto the first $j$
-eigenvectors of $B_i$ has absolute determinant at least $n^{-8j}$.
-Indeed each projected matrix is standard Gaussian. Expose its columns
-successively. The distance to the preceding span is at least the
-absolute projection on one unit normal, so the probability it is
-below $n^{-8}$ is $O(n^{-8})$. Use the product formula for volume, a
-union bound over at most $Ln^2$ distances and the second moment of
-$\|G\|_F$. Include $j=n$ to control $G^{-1}$.
+Use [`exists_minor_bounds`](../Optimlib/Analysis/SpectralMinor.lean)
+for positive semidefinite inputs, including singular matrices. The
+lower bound on each leading minor of order $j$ is
+$n^{-16j}\prod_{h\le j}\lambda_h(B_i)$. The upper bound on the
+absolute value of any minor of that order is
+$n^{6j}\prod_{h\le j}\lambda_h(B_i)$. This version uses a finite
+integer grid for the choice of coordinates, not Gaussian sampling.
 
-By Cauchy–Binet the leading minor of order $j$ of $G^\top B_iG$ is at
-least $n^{-16j}\prod_{h\le j}\lambda_h(B_i)$. Every minor of that
-order has absolute value at most $n^{6j}\prod_{h\le j}\lambda_h(B_i)$
-by the exterior-power norm bound. Ratios of consecutive leading minors
-give the pivot bounds in (3); ratios with one row replaced bound the
-triangular entries by $n^{O(n)}$. Triangular inversion costs at most
-$n^{O(n^2)}$. This proves (3). Average over the finite set of chosen
-draws and fix a single $G$ good on at least half of them. From now on
-bound this subset, without conditioning any random test on goodness.
-This avoids even a per-stage factor $n!$ when $n\gg m$.
+For polynomial inputs of degree at most one, use
+[`LeadingFactor.column_polynomials`](../Optimlib/Analysis/FactorPolynomial.lean).
+Each column of $M_i$ has a common denominator, positive when $G$ is
+invertible and $B_i$ is positive definite. The numerator and denominator
+degrees are at most $n$. They use only variables allowed in $B_i$.
+See [`shared_record` and `rational_column`](../OptimlibTest/SharedMeasurements.lean).
+These results do not establish positivity of the specific $B_i$ above.
 
 ### Why each direction removes a parameter
 
@@ -531,8 +525,8 @@ claimed $W^{-cm}$. $\square$
 - [Ballard, Demmel, Dumitriu and Rusciano, Theorem 4.3](https://arxiv.org/pdf/1909.06524#page=6)
   analyze randomized rank-revealing URV at a prescribed split. We need
   only the much weaker factors in (3), but need all splits and rational
-  dependence on the matrix coefficients. The Gaussian choice is used
-  for a counting argument, not as a perturbation of the SDP.
+  dependence on the matrix coefficients. The grid used to select the basis
+  does not perturb the SDP.
 - [Zhang and Kileel, Theorem 2.6](https://arxiv.org/pdf/2311.05116#page=6)
   and [Lemma 2.17](https://arxiv.org/pdf/2311.05116#page=11)
   control metric covers of regular sets and the regularity of rational
